@@ -160,3 +160,16 @@ gh release create vX.Y.Z --target <branch-built-from> \
   keep betas out of the stable channel — all beta releases were re-flagged
   on 2026-09-22 after being published without it) and a
   « Préversion (bêta) » header; see v0.6.0-beta.1…3 for examples.
+
+## Delegation preferences
+
+- Delegate when work is difficult, genuinely parallel, or repetitive enough that parallel judgment materially helps. Keep short, sequential tasks in the root agent.
+- Before dispatch, choose the smallest useful orchestration plan. Prefer one worker that can own a coherent task through investigation and a concise handoff; avoid duplicate scouts, overlapping file edits, tiny follow-up workers, and delegation done only by habit.
+- For repetitive work, batch related items where that saves setup and context. Honor an explicit request for one worker per chat or item across the full requested set, respecting provider limits and batching dispatches as needed. For identical mechanical edits, use deterministic automation when it is more reliable and economical.
+- Prefer Codex Luna when available for bounded implementation, analysis, and repetitive work. Use the normal/default service tier; do not choose Fast or priority mode unless the user asks. Choose the lowest reasoning effort that fits: low for extraction or routine checks, medium for normal work, and higher effort only when complexity or risk warrants it. Avoid xhigh for routine read-only work.
+- Before fan-out, estimate worker count and context volume, define each worker's objective, ownership, acceptance criteria, and stop condition, then keep its prompt to the relevant context. Ask workers for concise handoffs with status, evidence, changes made, checks actually run, and blockers.
+- Treat delegated workers as leaf agents: do not ask them to spawn more agents. Keep write ownership separate; parallelize read-only work freely when scopes are independent, and serialize or split write work to avoid file conflicts.
+- Use the current orchestration capability catalog to choose valid provider and model IDs. In T3, use its native delegation tool for child work and prefer async execution for longer tasks. Reuse completed results and rely on completion notifications instead of frequent status polling.
+- Control usage by reusing existing context and results, narrowing task packets, reducing unnecessary concurrency, and avoiding repeated full-transcript or log dumps. If a request explicitly requires broad fan-out, cover the requested set while staying within concurrency limits.
+- If a worker fails, inspect the cause before acting. Retry a transient failure once or route exact failure evidence to the same owner; do not blindly start a replacement worker. If the main task remains genuinely blocked after focused attempts, send exactly one Codex Astra agent for a narrow independent diagnosis or review, using the normal/default service tier and no Fast/priority mode. Do not let that Astra agent spawn more agents.
+- Incorporate useful findings and continue. If the blocker remains, state the specific limitation instead of escalating to more agents.
