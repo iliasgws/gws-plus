@@ -26,6 +26,7 @@ import school.greenwood.plus.data.repo.RegistreRepository
 import school.greenwood.plus.data.repo.UpdatesRepository
 import school.greenwood.plus.data.session.SessionStore
 import school.greenwood.plus.data.session.VeilleSession
+import school.greenwood.plus.ui.components.CapaciteVerre
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -103,6 +104,8 @@ class GwsApplication : Application() {
         super.onCreate()
         // Chargeur d'images aux clés de cache stables hors URL signée (issue #108).
         SingletonImageLoader.setSafe { context -> fabriquerChargeur(context) }
+        // Capacité de rendu du verre, lue une seule fois (téléphones modestes).
+        CapaciteVerre.initialiser(this)
         container = AppContainer(this)
     }
 }

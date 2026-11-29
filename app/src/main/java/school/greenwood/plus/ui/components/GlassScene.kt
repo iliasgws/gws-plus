@@ -36,6 +36,10 @@ internal fun MessagingGlass(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalGlassBlur provides 32f, content = content)
 }
 
+/** Records the sibling layer only when the glass effects can use it. */
+internal fun Modifier.backdropSiActif(backdrop: com.kyant.backdrop.backdrops.LayerBackdrop): Modifier =
+    if (CapaciteVerre.effetsActifs) layerBackdrop(backdrop) else this
+
 /** Only the sibling gradient is recorded. Controls can never sample themselves. */
 @Composable
 fun GlassScene(
@@ -48,7 +52,7 @@ fun GlassScene(
     val accent = RegistreTheme.accent
     Box(modifier) {
         Box(
-            Modifier.matchParentSize().clip(shape).layerBackdrop(backdrop).background(
+            Modifier.matchParentSize().clip(shape).backdropSiActif(backdrop).background(
                 Brush.linearGradient(listOf(colors.paper, accent.conteneur, colors.page, colors.paper)),
             ),
         )
@@ -73,17 +77,23 @@ internal fun Modifier.glassChrome(
     shape: Shape,
     tint: Color,
     blurDp: Float = GlassBlurDp,
-): Modifier = drawBackdrop(
-    backdrop = backdrop,
-    shape = { shape },
-    effects = {
-        if (glassPolicy(Build.VERSION.SDK_INT).blur) {
-            vibrancy()
-            blur(blurDp.dp.toPx())
-        }
-        if (glassPolicy(Build.VERSION.SDK_INT).lens) {
-            lens(18.dp.toPx(), GlassRefractionDp.dp.toPx(), depthEffect = true, chromaticAberration = true)
-        }
-    },
-    onDrawSurface = { drawRect(tint) },
-)
+): Modifier {
+    val policy = glassPolicy(Build.VERSION.SDK_INT, CapaciteVerre.effetsActifs)
+    // Appareil modeste : aucune couche hors écran ni shader. La teinte opaque
+    // dessinée directement garde le même contraste, sans passe graphique.
+    if (!policy.blur && !policy.lens) return background(tint, shape)
+    return drawBackdrop(
+        backdrop = backdrop,
+        shape = { shape },
+        effects = {
+            if (policy.blur) {
+                vibrancy()
+                blur(blurDp.dp.toPx())
+            }
+            if (policy.lens) {
+                lens(18.dp.toPx(), GlassRefractionDp.dp.toPx(), depthEffect = true, chromaticAberration = true)
+            }
+        },
+        onDrawSurface = { drawRect(tint) },
+    )
+}

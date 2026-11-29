@@ -34,6 +34,11 @@ Modified files retain their upstream names. Local adaptations:
   cancellation callback; cancelling a gesture must not commit navigation or a
   setting.
 - `LiquidBottomTab`, `InteractiveHighlight`, `DragGestureInspector`: unchanged.
+- All glass effects (`vibrancy`/`blur`/`lens` in `LiquidBottomTabs`,
+  `LiquidButton` and `LiquidToggle`) are gated by
+  `school.greenwood.plus.ui.components.CapaciteVerre.effetsActifs`. A modest
+  device skips the GPU effects while keeping the same geometry, tint and
+  interaction.
 
 The rendering implementation is consumed from Maven Central, not vendored:
 `io.github.kyant0:backdrop:1.0.0` and `io.github.kyant0:capsule:2.1.1`.

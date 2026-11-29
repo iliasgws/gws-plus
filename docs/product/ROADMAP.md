@@ -89,6 +89,14 @@ raw probe responses stay out of the repository (personal data).
       being built/tested. Do not claim working preview until this passes.
 - [ ] Real-handset large-file, layout, memory and offline review; no school data.
 
+- [x] Modest-device performance budget: `CapaciteVerre` reads `isLowRamDevice`
+      and total memory once at start-up. A low-RAM phone or one with 4 GiB or
+      less skips blur and lens in `glassPolicy`, the catalog buttons/tabs/
+      toggles and `glassChrome` (opaque tint, no offscreen layer). Strong
+      devices keep the full effect. Covered by `GlassPolicyTest`.
+- [ ] Measure scroll and tab-switch frame time on a real low-RAM handset; no
+      device measurement is claimed yet.
+
 ## Liquid Glass interface (issue #155)
 
 - [x] Publish [0.10.2-beta.5](https://github.com/iliasgws/gws-plus/releases/tag/v0.10.2-beta.5)

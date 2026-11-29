@@ -6,6 +6,13 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [Non publié]
 
+### Corrigé
+
+- Sur un téléphone modeste (mémoire vive limitée ou 4 Gio et moins), le rendu
+  Liquid Glass coupe le flou et la lentille : chaque carte, bouton et onglet
+  garde une teinte opaque lisible au lieu d’une couche hors écran et d’un
+  shader par surface. Les appareils puissants conservent le rendu complet.
+
 ## [0.10.4-beta.2] — 2026-10-26
 
 ### Préversion (bêta)

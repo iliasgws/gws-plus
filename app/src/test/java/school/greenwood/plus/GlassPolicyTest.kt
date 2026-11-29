@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import school.greenwood.plus.ui.components.CapaciteVerre
 import school.greenwood.plus.ui.components.glassPolicy
 import school.greenwood.plus.ui.components.GlassBlurDp
 import school.greenwood.plus.ui.components.GlassRefractionDp
@@ -43,5 +44,19 @@ class GlassPolicyTest {
         assertTrue(GlassBlurDp < 1f)
         assertTrue(GlassRefractionDp > 24f)
         assertTrue(glassPolicy(33).chromeOpacity < glassPolicy(33).surfaceOpacity)
+    }
+
+    @Test fun modestDevicesSkipBlurAndLensAtEveryApi() {
+        for (api in 26..37) {
+            val policy = glassPolicy(api, effetsActifs = false)
+            assertFalse(policy.blur)
+            assertFalse(policy.lens)
+            assertEquals(0.97f, policy.surfaceOpacity, 0f)
+            assertEquals(0.97f, policy.chromeOpacity, 0f)
+        }
+    }
+
+    @Test fun modestDeviceThresholdStaysAtFourGibibytes() {
+        assertEquals(4294967296L, CapaciteVerre.SeuilMémoireFaibleOctets)
     }
 }

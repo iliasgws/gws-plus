@@ -170,7 +170,7 @@ fun VisualiseurImages(
 
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.fillMaxSize().layerBackdrop(imageBackdrop).background(Color.Black),
+                modifier = Modifier.fillMaxSize().backdropSiActif(imageBackdrop).background(Color.Black),
                 userScrollEnabled = !gesteMultiple.value &&
                     (zooms[pagerState.currentPage] ?: 1f) <= 1f,
             ) { page ->
