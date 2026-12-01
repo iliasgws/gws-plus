@@ -19,6 +19,43 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Offline student demo app with Liquid Glass (branch `feat/app-eleve-demo-glass`)
+
+A second, separate application for the child, built on the Liquid Glass beta:
+mock data only, no server, no network permission.
+
+- [x] `eleve` build type: applicationId `school.greenwood.plus.eleve`, label
+      « GWS+ Élève », own version set in `androidComponents`
+      (`0.12.0-eleve`, versionCode 126). Installable beside the real app;
+      `assembleRelease` never builds it.
+- [x] `app/src/eleve/AndroidManifest.xml` removes INTERNET, RECORD_AUDIO,
+      REQUEST_INSTALL_PACKAGES and POST_NOTIFICATIONS. `GwsApplication` and
+      `MainActivity` skip `AppContainer` and the session veille.
+- [x] Five kid-safe tabs — Devoirs, Examens, Notes, Calendrier, Cours — plus a
+      homework/exam detail stack and an in-app reader for fictional
+      attachments and corrected exam copies (fixed paper colours, so dark
+      mode cannot wash out the ink).
+- [x] Liquid Glass: the demo is wrapped in `GlassScene`, provides
+      `LocalScreenBackdrop`, and records its content with `backdropSiActif`;
+      cards use `GlassSurface`, and the bottom tabs keep the shared glass bar.
+      Detail and reader bars float above the scrolling content, so the glass
+      is always on top.
+- [x] Apple-inspired rim: `rimVerre` draws a specular highlight on the top-left
+      edge and a dark rim on the bottom-right, on top of the existing lens
+      and chromatic aberration of `glassChrome`.
+- [x] Motion: destination changes spring/slide by stack depth, tab changes
+      fade, month changes slide, numbers and the average gauge animate, list
+      rows use `animateItem`, and the reader page fades/scales in.
+- [x] Liquid menu: a glass hamburger in the top-right opens a panel that grows
+      from its corner with a spring. Its button and rows use
+      `InteractiveHighlight` + `glassDeformation`: a light follows the finger
+      and the surface deforms while pressed and dragged.
+- [x] Tests: `DonneesDémoTest` (15).
+- [ ] On device: glass on a real handset, menu drag feel, five tabs, copies,
+      back gesture and TalkBack labels (no device available here).
+- [ ] Merge decision: this branch is stacked on `perf/glass-telephones-faibles`
+      and its PR targets that branch, not `main`.
+
 ## Hosted MCP account access (issue #159)
 
 - [x] Add a separate Node.js Streamable HTTP MCP service with OAuth

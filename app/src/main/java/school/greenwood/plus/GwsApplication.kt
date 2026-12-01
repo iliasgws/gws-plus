@@ -106,6 +106,10 @@ class GwsApplication : Application() {
         SingletonImageLoader.setSafe { context -> fabriquerChargeur(context) }
         // Capacité de rendu du verre, lue une seule fois (téléphones modestes).
         CapaciteVerre.initialiser(this)
-        container = AppContainer(this)
+        // La démonstration « élève » ne construit pas le conteneur : aucun
+        // client HTTP, aucun cache de session, aucune préférence n'est ouvert.
+        if (!BuildConfig.DEMO_ELEVE) {
+            container = AppContainer(this)
+        }
     }
 }
