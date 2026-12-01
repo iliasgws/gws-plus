@@ -28,6 +28,9 @@ android {
         versionName = "0.10.4-beta.2"
         buildConfigField("String", "GWS_MCP_PUBLIC_URL", "\"$gwsMcpPublicUrl\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // L'application réelle est la variante par défaut ; la variante
+        // « eleve » (voir buildTypes) est une démonstration hors ligne.
+        buildConfigField("boolean", "DEMO_ELEVE", "false")
     }
 
     signingConfigs {
@@ -49,6 +52,25 @@ android {
                 "proguard-rules.pro",
             )
         }
+
+        /**
+         * Démonstration « élève » : une application distincte, installable à
+         * côté de la vraie, entièrement hors ligne (aucune permission réseau
+         * ni micro, voir app/src/eleve/AndroidManifest.xml). Elle ne sert que
+         * des données fictives (demo/DonneesDemo.kt) et ne touche ni au
+         * serveur Boti, ni à la communauté, ni aux mises à jour.
+         *
+         * La variante n'existe qu'en version de test : `assembleRelease` ne
+         * la construit pas et le chemin de publication reste inchangé.
+         */
+        create("eleve") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".eleve"
+            versionNameSuffix = "-eleve"
+            isDebuggable = true
+            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("boolean", "DEMO_ELEVE", "true")
+        }
     }
 
     compileOptions {
@@ -59,6 +81,21 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+/**
+ * La démonstration a sa propre version : elle évolue sans jamais changer le
+ * versionCode ni le versionName de l'application réelle. La variante n'étant
+ * construite qu'en test, cette version n'entre pas dans le chemin de
+ * publication.
+ */
+androidComponents {
+    onVariants(selector().withBuildType("eleve")) { variante ->
+        variante.outputs.forEach { sortie ->
+            sortie.versionCode.set(126)
+            sortie.versionName.set("0.12.0-eleve")
+        }
     }
 }
 
