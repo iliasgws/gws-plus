@@ -26,7 +26,7 @@ mock data only, no server, no network permission.
 
 - [x] `eleve` build type: applicationId `school.greenwood.plus.eleve`, label
       « GWS+ Élève », own version set in `androidComponents`
-      (`0.12.0-eleve`, versionCode 126). Installable beside the real app;
+      (`0.13.0-eleve`, versionCode 127). Installable beside the real app;
       `assembleRelease` never builds it.
 - [x] `app/src/eleve/AndroidManifest.xml` removes INTERNET, RECORD_AUDIO,
       REQUEST_INSTALL_PACKAGES and POST_NOTIFICATIONS. `GwsApplication` and
@@ -46,10 +46,13 @@ mock data only, no server, no network permission.
 - [x] Motion: destination changes spring/slide by stack depth, tab changes
       fade, month changes slide, numbers and the average gauge animate, list
       rows use `animateItem`, and the reader page fades/scales in.
-- [x] Liquid menu: a glass hamburger in the top-right opens a panel that grows
-      from its corner with a spring. Its button and rows use
-      `InteractiveHighlight` + `glassDeformation`: a light follows the finger
-      and the surface deforms while pressed and dragged.
+- [x] Liquid menu, spring spec: the button compresses (0.92) on press and the
+      rim brightens; dragging off cancels. The panel grows from the top-right
+      corner with a damped spring (`expandIn`/`shrinkOut`), its rows reveal in
+      a 45 ms cascade, and the hamburger bars rotate into a close cross while
+      the middle bar fades. Its rows still use `InteractiveHighlight` +
+      `glassDeformation`, so the light follows the finger and the surface
+      deforms while pressed and dragged. Back/Escape closes the panel first.
 - [x] Tests: `DonneesDémoTest` (15).
 - [ ] On device: glass on a real handset, menu drag feel, five tabs, copies,
       back gesture and TalkBack labels (no device available here).
