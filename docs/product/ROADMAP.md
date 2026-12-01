@@ -31,6 +31,10 @@ A second, separate application for the child: mock data only, no server.
       banner.
 - [x] Tests: `DonneesDémoTest` (11 — weighted average, general average,
       ordering, merged calendar, French labels, note formatting).
+- [x] Draft prerelease `v0.10.1-beta.4-eleve`, built from this branch, asset
+      `GWSEleve-v0.10.1-beta.4.apk` (no `GWS-` prefix on purpose: the update
+      checker of issue #46 only reads `GWS-*.apk` assets, so the demo can never
+      be offered as an update to the real app). Draft = not in the public list.
 - [ ] On device: install `app-eleve.apk`, check the five tabs, calendar dots,
       back gesture and TalkBack labels (no device available here).
 

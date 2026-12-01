@@ -16,7 +16,10 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   actualités, les messages, les demandes administratives et la boutique
   n'existent pas dans cette version. Elle se construit avec
   `./gradlew :app:assembleEleve` et n'est jamais publiée : `assembleRelease`
-  reste réservé à l'application réelle.
+  reste réservé à l'application réelle. Une préversion en brouillon,
+  `v0.10.1-beta.4-eleve`, porte l'APK de démonstration ; elle n'apparaît pas
+  dans la liste publique et ne peut jamais être proposée comme mise à jour de
+  l'application réelle.
 
 ### Corrigé
 
