@@ -40,6 +40,9 @@ Current contents (update this section whenever files are added or removed):
 | `docs/security/` | `SECURITY-NOTES.md` |
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradlew`, `gradle/wrapper/` | Gradle 9.6 build (AGP 9.4.1, Kotlin 2.4.20, built-in Kotlin — no `kotlin.android` plugin) |
 | `app/` | The Android application (`:app` module), namespace `school.greenwood.plus` |
+| `app/src/eleve/` | Demo-only source set: manifest without network/audio/install/notification permissions, and the « GWS+ Élève » app name; built as the debug-only `eleve` variant (`school.greenwood.plus.eleve`) |
+| `…/demo/` | Offline student demo (`AppÉlèveDémo.kt`, `ÉcransDémo.kt`, `DonneesDemo.kt`): five kid-safe tabs (Devoirs, Examens, Notes, Calendrier, Cours), deterministic mock data dated around today, no server and no disk I/O |
+| `app/src/test/java/school/greenwood/plus/DonneesDemoTest.kt` | Demo data invariants: weighted and general averages, homework ordering, merged calendar, French date and note labels |
 | `app/src/main/res/drawable/ic_launcher_monochrome.xml`, `app/src/main/res/mipmap-anydpi-v26/` | Adaptive launcher icons; alpha-only tree, shield and plus for Android 13+ Monet themed icons |
 | `app/src/main/java/school/greenwood/plus/` | Sources — key entries below |
 | `…/GwsApplication.kt` | Manual DI container (`AppContainer`), including homework refresh signals |
@@ -98,6 +101,11 @@ The app builds. These commands must pass before a PR can be merged (JDK 17+, And
 ./gradlew :app:assembleDebug       # must succeed
 ./gradlew :app:testDebugUnitTest   # must pass, zero failures
 ```
+
+The separate offline demo app builds with `./gradlew :app:assembleEleve`
+(output `app/build/outputs/apk/eleve/app-eleve.apk`). It is a debug-only
+variant: it installs beside the real app, carries no network permission and
+never runs `AppContainer`. `assembleRelease` does not build it.
 
 Additional checks before opening a PR:
 

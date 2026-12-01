@@ -8,6 +8,32 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Offline student demo app (branch `feat/app-eleve-demo`)
+
+A second, separate application for the child: mock data only, no server.
+
+- [x] New `eleve` build type: applicationId `school.greenwood.plus.eleve`,
+      label « GWS+ Élève », `DEMO_ELEVE=true`, installable beside the real app.
+      It is a debug-only variant: `assembleRelease` is unchanged and never
+      builds it.
+- [x] `app/src/eleve/AndroidManifest.xml` removes INTERNET, RECORD_AUDIO,
+      REQUEST_INSTALL_PACKAGES and POST_NOTIFICATIONS from the merged manifest —
+      the demo cannot reach a server even by mistake.
+- [x] `GwsApplication` skips `AppContainer` and `MainActivity` skips the veille
+      and session work when `DEMO_ELEVE`.
+- [x] `demo/DonneesDemo.kt`: deterministic mock student (Léa Martin, 4e B),
+      homework, exams, weighted grades, school events and a weekly timetable,
+      all dated relative to today; no I/O, no clock implicit in tests.
+- [x] `demo/AppÉlèveDémo.kt` + `demo/ÉcransDémo.kt`: five kid-safe tabs —
+      Devoirs, Examens, Notes, Calendrier, Cours. The month calendar merges
+      homework (violet), exams (red) and events (green) and lists the selected
+      day. Permanent « Démonstration · données fictives · aucun serveur »
+      banner.
+- [x] Tests: `DonneesDémoTest` (11 — weighted average, general average,
+      ordering, merged calendar, French labels, note formatting).
+- [ ] On device: install `app-eleve.apk`, check the five tabs, calendar dots,
+      back gesture and TalkBack labels (no device available here).
+
 ## Download timeouts (issue #152, branch `fix/telechargements-delais-152`)
 
 - [x] Symptom: every file download could time out in front of a slow server
