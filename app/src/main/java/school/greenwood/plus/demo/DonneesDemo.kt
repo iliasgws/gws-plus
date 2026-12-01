@@ -33,6 +33,52 @@ data class DevoirDémo(
     val consigne: String,
     val échéance: LocalDate,
     val fait: Boolean = false,
+    val piècesJointes: List<PièceJointeDémo> = emptyList(),
+)
+
+/**
+ * Une pièce jointe fictive : un nom de fichier crédible et une page lisible
+ * dans l'application. Aucun octet n'est écrit sur le disque.
+ */
+data class PièceJointeDémo(
+    val id: String,
+    val nom: String,
+    val type: String,
+    val taille: String,
+    val page: PageDémo,
+)
+
+/** Une page de document, dessinée à l'écran (pas un vrai PDF). */
+data class PageDémo(
+    val titre: String,
+    val entête: String,
+    val blocs: List<BlocPageDémo>,
+)
+
+/** Un bloc d'une page : consigne, question corrigée, encadré. */
+sealed interface BlocPageDémo {
+    data class Texte(val texte: String) : BlocPageDémo
+    data class Question(
+        val numéro: String,
+        val énoncé: String,
+        val réponse: String? = null,
+        val juste: Boolean? = null,
+        val remarque: String? = null,
+    ) : BlocPageDémo
+    data class Encadré(val texte: String) : BlocPageDémo
+}
+
+/** Une copie d'examen corrigée, consultable dans la démonstration. */
+data class CopieDémo(
+    val id: String,
+    val examenId: String,
+    val matière: String,
+    val titre: String,
+    val date: LocalDate,
+    val note: Double,
+    val barème: Double = 20.0,
+    val appréciation: String,
+    val page: PageDémo,
 )
 
 /** Un examen planifié (contrôle, évaluation, oral). */
@@ -45,6 +91,8 @@ data class ExamenDémo(
     val durée: String,
     val salle: String,
     val chapitres: List<String>,
+    /** Copie corrigée associée, quand elle existe (examen passé). */
+    val copieId: String? = null,
 )
 
 /** Une évaluation déjà notée, avec son coefficient. */
@@ -53,6 +101,8 @@ data class ÉvaluationDémo(
     val note: Double,
     val barème: Double = 20.0,
     val coefficient: Int = 1,
+    /** Copie corrigée à ouvrir depuis la note, quand elle existe. */
+    val copieId: String? = null,
 )
 
 /** Les notes d'une matière et la moyenne qui en découle. */
@@ -131,6 +181,32 @@ class DonneesDémo(val aujourdhui: LocalDate = LocalDate.now()) {
             titre = "Exercices 12 à 15 page 84",
             consigne = "Théorème de Pythagore : rédiger la démonstration complète.",
             échéance = aujourdhui,
+            piècesJointes = listOf(
+                PièceJointeDémo(
+                    id = "pj-maths",
+                    nom = "exercices-pythagore.pdf",
+                    type = "PDF",
+                    taille = "148 Ko",
+                    page = PageDémo(
+                        titre = "Exercices 12 à 15 — page 84",
+                        entête = "Mathématiques · 4e B · Mme Rousseau",
+                        blocs = listOf(
+                            BlocPageDémo.Texte(
+                                "Exercice 12. Le triangle ABC est rectangle en A, avec AB = 6 cm et AC = 8 cm. Calcule la longueur BC.",
+                            ),
+                            BlocPageDémo.Texte(
+                                "Exercice 13. Un mât de 5 m est soutenu par un câble fixé à 3 m de sa base. Quelle est la longueur du câble ?",
+                            ),
+                            BlocPageDémo.Texte(
+                                "Exercice 14. Le triangle DEF est-il rectangle ? DF = 9 cm, DE = 12 cm, EF = 15 cm.",
+                            ),
+                            BlocPageDémo.Encadré(
+                                "Rappel : dans un triangle rectangle, le carré de l'hypoténuse est égal à la somme des carrés des deux autres côtés.",
+                            ),
+                        ),
+                    ),
+                ),
+            ),
         ),
         DevoirDémo(
             id = "d-francais",
@@ -138,6 +214,32 @@ class DonneesDémo(val aujourdhui: LocalDate = LocalDate.now()) {
             titre = "Lire le chapitre 4",
             consigne = "Surligner les passages qui décrivent le personnage principal.",
             échéance = aujourdhui.plusDays(1),
+            piècesJointes = listOf(
+                PièceJointeDémo(
+                    id = "pj-francais",
+                    nom = "chapitre-4-extrait.pdf",
+                    type = "PDF",
+                    taille = "96 Ko",
+                    page = PageDémo(
+                        titre = "Chapitre 4 — extrait",
+                        entête = "Français · 4e B · M. Bernard",
+                        blocs = listOf(
+                            BlocPageDémo.Texte(
+                                "Le jour se levait à peine quand il poussa la porte de la vieille maison. " +
+                                    "Une odeur de bois mouillé et de cire flottait dans le couloir.",
+                            ),
+                            BlocPageDémo.Texte(
+                                "Il avança sans bruit, les mains le long du corps, comme s'il craignait " +
+                                    "de réveiller les murs eux-mêmes. Au bout du couloir, une lumière pâle " +
+                                    "dessinait le contour d'une silhouette immobile.",
+                            ),
+                            BlocPageDémo.Encadré(
+                                "Consigne : relève deux adjectifs qui décrivent l'atmosphère et explique ton choix.",
+                            ),
+                        ),
+                    ),
+                ),
+            ),
         ),
         DevoirDémo(
             id = "d-histoire",
@@ -145,6 +247,24 @@ class DonneesDémo(val aujourdhui: LocalDate = LocalDate.now()) {
             titre = "Fiche de révision",
             consigne = "Les causes de la Révolution française : trois paragraphes.",
             échéance = aujourdhui.plusDays(2),
+            piècesJointes = listOf(
+                PièceJointeDémo(
+                    id = "pj-histoire",
+                    nom = "fiche-revision-revolution.pdf",
+                    type = "PDF",
+                    taille = "122 Ko",
+                    page = PageDémo(
+                        titre = "Fiche de révision — la Révolution",
+                        entête = "Histoire-Géographie · 4e B · Mme Petit",
+                        blocs = listOf(
+                            BlocPageDémo.Texte("1. Une société d'ordres inégale : clergé, noblesse, tiers état."),
+                            BlocPageDémo.Texte("2. Une crise financière : les dépenses de la cour et les guerres."),
+                            BlocPageDémo.Texte("3. Les idées des Lumières : égalité, liberté, souveraineté du peuple."),
+                            BlocPageDémo.Encadré("À retenir : les états généraux s'ouvrent à Versailles le 5 mai 1789."),
+                        ),
+                    ),
+                ),
+            ),
         ),
         DevoirDémo(
             id = "d-anglais",
@@ -159,6 +279,26 @@ class DonneesDémo(val aujourdhui: LocalDate = LocalDate.now()) {
             titre = "Compléter le schéma de la cellule",
             consigne = "Légender les organites, puis colorier selon la légende.",
             échéance = aujourdhui.plusDays(4),
+            piècesJointes = listOf(
+                PièceJointeDémo(
+                    id = "pj-svt",
+                    nom = "schema-cellule.png",
+                    type = "Image",
+                    taille = "64 Ko",
+                    page = PageDémo(
+                        titre = "Schéma de la cellule",
+                        entête = "SVT · 4e B · M. Moreau",
+                        blocs = listOf(
+                            BlocPageDémo.Texte(
+                                "Légende à compléter : membrane, cytoplasme, noyau, mitochondrie.",
+                            ),
+                            BlocPageDémo.Encadré(
+                                "Colorie le noyau en violet, la membrane en bleu et le cytoplasme en jaune pâle.",
+                            ),
+                        ),
+                    ),
+                ),
+            ),
         ),
         DevoirDémo(
             id = "d-physique",
@@ -183,6 +323,134 @@ class DonneesDémo(val aujourdhui: LocalDate = LocalDate.now()) {
             fait = true,
         ),
     )
+
+    /**
+     * Les copies corrigées. Une copie est une page dessinée à l'écran :
+     * réponses de l'élève en bleu, corrections du professeur en rouge.
+     */
+    val copies: List<CopieDémo> = listOf(
+        CopieDémo(
+            id = "copie-maths-fractions",
+            examenId = "x-maths-fractions",
+            matière = "Mathématiques",
+            titre = "Contrôle de mathématiques — fractions",
+            date = aujourdhui.minusDays(15),
+            note = 17.0,
+            appréciation = "Très bon travail. Pense à écrire la conclusion de chaque calcul.",
+            page = PageDémo(
+                titre = "Contrôle de mathématiques — fractions",
+                entête = "4e B · Mme Rousseau · durée : 1 h · calculatrice interdite",
+                blocs = listOf(
+                    BlocPageDémo.Question(
+                        numéro = "1.",
+                        énoncé = "Simplifie la fraction 12/18.",
+                        réponse = "12/18 = (12 ÷ 6)/(18 ÷ 6) = 2/3",
+                        juste = true,
+                    ),
+                    BlocPageDémo.Question(
+                        numéro = "2.",
+                        énoncé = "Calcule 3/4 + 1/6.",
+                        réponse = "3/4 + 1/6 = 9/12 + 2/12 = 11/12",
+                        juste = true,
+                    ),
+                    BlocPageDémo.Question(
+                        numéro = "3.",
+                        énoncé = "Un gâteau est coupé en 8 parts égales. Léa en mange 3. Quelle fraction du gâteau reste-t-il ?",
+                        réponse = "8/8 − 3/8 = 5/8. Il reste 5/8 du gâteau.",
+                        juste = true,
+                        remarque = "Bien rédigé.",
+                    ),
+                    BlocPageDémo.Question(
+                        numéro = "4.",
+                        énoncé = "Compare 2/3 et 3/5.",
+                        réponse = "2/3 > 3/5",
+                        juste = true,
+                        remarque = "Justifie avec un dénominateur commun la prochaine fois.",
+                    ),
+                ),
+            ),
+        ),
+        CopieDémo(
+            id = "copie-francais-grammaire",
+            examenId = "x-francais-grammaire",
+            matière = "Français",
+            titre = "Évaluation de grammaire",
+            date = aujourdhui.minusDays(9),
+            note = 12.0,
+            appréciation = "Des progrès en analyse. Reprends les accords du participe passé.",
+            page = PageDémo(
+                titre = "Évaluation de grammaire",
+                entête = "4e B · M. Bernard · durée : 45 min",
+                blocs = listOf(
+                    BlocPageDémo.Question(
+                        numéro = "1.",
+                        énoncé = "Accorde le participe passé : « Les feuilles que j'ai (ramasser) sont jaunes. »",
+                        réponse = "ramassées",
+                        juste = true,
+                    ),
+                    BlocPageDémo.Question(
+                        numéro = "2.",
+                        énoncé = "Accorde : « Les enfants sont (partir) tôt ce matin. »",
+                        réponse = "partis",
+                        juste = true,
+                    ),
+                    BlocPageDémo.Question(
+                        numéro = "3.",
+                        énoncé = "Analyse le sujet de : « Dans la cour, les élèves attendent la sonnerie. »",
+                        réponse = "Les élèves",
+                        juste = false,
+                        remarque = "Le groupe sujet est correct, mais il faut donner sa nature et son accord.",
+                    ),
+                    BlocPageDémo.Question(
+                        numéro = "4.",
+                        énoncé = "Réécris la phrase à la forme passive : « Le maître corrige les copies. »",
+                        réponse = "Les copies sont corrigées par le maître.",
+                        juste = true,
+                    ),
+                ),
+            ),
+        ),
+        CopieDémo(
+            id = "copie-histoire-revolution",
+            examenId = "x-histoire-revolution",
+            matière = "Histoire-Géographie",
+            titre = "Contrôle d'histoire — la Révolution",
+            date = aujourdhui.minusDays(21),
+            note = 15.0,
+            appréciation = "Bon trimestre. Développe davantage les causes économiques.",
+            page = PageDémo(
+                titre = "Contrôle d'histoire — la Révolution",
+                entête = "4e B · Mme Petit · durée : 1 h",
+                blocs = listOf(
+                    BlocPageDémo.Question(
+                        numéro = "1.",
+                        énoncé = "Cite les trois ordres de la société d'Ancien Régime.",
+                        réponse = "Le clergé, la noblesse et le tiers état.",
+                        juste = true,
+                    ),
+                    BlocPageDémo.Question(
+                        numéro = "2.",
+                        énoncé = "Explique une cause financière de la Révolution.",
+                        réponse = "La France a dépensé beaucoup d'argent dans les guerres et à la cour.",
+                        juste = true,
+                        remarque = "Complète avec le déficit et les impôts.",
+                    ),
+                    BlocPageDémo.Question(
+                        numéro = "3.",
+                        énoncé = "Que se passe-t-il le 14 juillet 1789 ?",
+                        réponse = "Le peuple de Paris prend la Bastille.",
+                        juste = true,
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    /** La copie corrigée d'un examen, si elle existe. */
+    fun copieDe(examen: ExamenDémo): CopieDémo? =
+        examen.copieId?.let { id -> copies.firstOrNull { it.id == id } }
+
+    fun copie(id: String): CopieDémo? = copies.firstOrNull { it.id == id }
 
     val examens: List<ExamenDémo> = listOf(
         ExamenDémo(
@@ -235,6 +503,41 @@ class DonneesDémo(val aujourdhui: LocalDate = LocalDate.now()) {
             salle = "Labo 2",
             chapitres = listOf("La cellule", "La division cellulaire"),
         ),
+
+        // Examens passés : leur copie corrigée est consultable.
+        ExamenDémo(
+            id = "x-maths-fractions",
+            matière = "Mathématiques",
+            titre = "Contrôle de mathématiques — fractions",
+            date = aujourdhui.minusDays(15),
+            heure = "8 h 30",
+            durée = "1 h",
+            salle = "Salle 204",
+            chapitres = listOf("Fractions", "Proportionnalité"),
+            copieId = "copie-maths-fractions",
+        ),
+        ExamenDémo(
+            id = "x-francais-grammaire",
+            matière = "Français",
+            titre = "Évaluation de grammaire",
+            date = aujourdhui.minusDays(9),
+            heure = "10 h 30",
+            durée = "45 min",
+            salle = "Salle 112",
+            chapitres = listOf("Accords", "Analyse de phrase"),
+            copieId = "copie-francais-grammaire",
+        ),
+        ExamenDémo(
+            id = "x-histoire-revolution",
+            matière = "Histoire-Géographie",
+            titre = "Contrôle d'histoire — la Révolution",
+            date = aujourdhui.minusDays(21),
+            heure = "14 h",
+            durée = "1 h",
+            salle = "Salle 205",
+            chapitres = listOf("La Révolution française", "Les Lumières"),
+            copieId = "copie-histoire-revolution",
+        ),
     )
 
     val matières: List<MatièreNotesDémo> = listOf(
@@ -244,7 +547,7 @@ class DonneesDémo(val aujourdhui: LocalDate = LocalDate.now()) {
             évaluations = listOf(
                 ÉvaluationDémo("Contrôle Pythagore", 16.0, coefficient = 2),
                 ÉvaluationDémo("DM calcul littéral", 14.0),
-                ÉvaluationDémo("Interrogation fractions", 17.0),
+                ÉvaluationDémo("Interrogation fractions", 17.0, copieId = "copie-maths-fractions"),
             ),
         ),
         MatièreNotesDémo(
@@ -252,7 +555,7 @@ class DonneesDémo(val aujourdhui: LocalDate = LocalDate.now()) {
             professeur = "M. Bernard",
             évaluations = listOf(
                 ÉvaluationDémo("Rédaction", 14.0, coefficient = 2),
-                ÉvaluationDémo("Grammaire", 12.0),
+                ÉvaluationDémo("Grammaire", 12.0, copieId = "copie-francais-grammaire"),
                 ÉvaluationDémo("Récitation", 16.0),
             ),
         ),
@@ -260,7 +563,7 @@ class DonneesDémo(val aujourdhui: LocalDate = LocalDate.now()) {
             matière = "Histoire-Géographie",
             professeur = "Mme Petit",
             évaluations = listOf(
-                ÉvaluationDémo("Contrôle Révolution", 15.0, coefficient = 2),
+                ÉvaluationDémo("Contrôle Révolution", 15.0, coefficient = 2, copieId = "copie-histoire-revolution"),
                 ÉvaluationDémo("Carte de France", 13.0),
             ),
         ),

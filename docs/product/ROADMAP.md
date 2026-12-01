@@ -29,8 +29,19 @@ A second, separate application for the child: mock data only, no server.
       homework (violet), exams (red) and events (green) and lists the selected
       day. Permanent « Démonstration · données fictives · aucun serveur »
       banner.
-- [x] Tests: `DonneesDémoTest` (11 — weighted average, general average,
-      ordering, merged calendar, French labels, note formatting).
+- [x] `demo/DétailsDémo.kt`: a local screen stack above the tabs. A homework
+      opens on its full instruction, its state and its attachment list; an
+      attachment opens in an in-app paper reader (A−/A+ text size, no file, no
+      network). An exam opens on its date, room and chapters, and past exams
+      open their corrected copy: pupil answers in blue ink, teacher ticks and
+      remarks in red, mark in a red circle.
+- [x] Three past exams carry a corrected copy (maths 17/20, French 12/20,
+      history 15/20). The same copy is reachable from the matching grade in
+      the Notes tab, so the mark and the paper agree.
+- [x] Calendar rows for a homework or an exam open the same detail screens.
+- [x] Tests: `DonneesDémoTest` (15 — weighted average, general average,
+      ordering, merged calendar, French labels, note formatting, attachment
+      pages, copy-to-exam links, copy marks, grade-to-copy links).
 - [x] Draft prerelease `v0.10.1-beta.4-eleve`, built from this branch, asset
       `GWSEleve-v0.10.1-beta.4.apk` (no `GWS-` prefix on purpose: the update
       checker of issue #46 only reads `GWS-*.apk` assets, so the demo can never

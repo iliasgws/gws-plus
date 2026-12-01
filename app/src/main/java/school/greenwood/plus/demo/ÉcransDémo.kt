@@ -75,13 +75,15 @@ private fun SectionTitreDémo(texte: String) {
 // ---------------------------------------------------------------------------
 
 @Composable
-internal fun ÉcranDevoirsDémo(données: DonneesDémo, accent: GwsAccent) {
-    val faitsLocaux = remember { mutableStateMapOf<String, Boolean>() }
-    val faitsParDéfaut = remember(données) { données.devoirs.filter { it.fait }.map { it.id }.toSet() }
-    fun estFait(devoir: DevoirDémo): Boolean = faitsLocaux[devoir.id] ?: (devoir.id in faitsParDéfaut)
-
-    val restants = données.devoirs.filterNot { estFait(it) }.sortedBy { it.échéance }
-    val faits = données.devoirs.filter { estFait(it) }.sortedByDescending { it.échéance }
+internal fun ÉcranDevoirsDémo(
+    données: DonneesDémo,
+    accent: GwsAccent,
+    estFait: (String) -> Boolean,
+    onBasculerFait: (String, Boolean) -> Unit,
+    onOuvrirDevoir: (String) -> Unit,
+) {
+    val restants = données.devoirs.filterNot { estFait(it.id) }.sortedBy { it.échéance }
+    val faits = données.devoirs.filter { estFait(it.id) }.sortedByDescending { it.échéance }
 
     LazyColumn(contentPadding = PaddingListe, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
@@ -101,7 +103,8 @@ internal fun ÉcranDevoirsDémo(données: DonneesDémo, accent: GwsAccent) {
                     aujourdhui = données.aujourdhui,
                     accent = accent,
                     fait = false,
-                    onBasculer = { faitsLocaux[devoir.id] = true },
+                    onBasculer = { onBasculerFait(devoir.id, true) },
+                    onOuvrir = { onOuvrirDevoir(devoir.id) },
                 )
             }
         }
@@ -133,7 +136,8 @@ internal fun ÉcranDevoirsDémo(données: DonneesDémo, accent: GwsAccent) {
                     aujourdhui = données.aujourdhui,
                     accent = accent,
                     fait = true,
-                    onBasculer = { faitsLocaux[devoir.id] = false },
+                    onBasculer = { onBasculerFait(devoir.id, false) },
+                    onOuvrir = { onOuvrirDevoir(devoir.id) },
                 )
             }        }
     }
@@ -218,6 +222,7 @@ private fun CarteDevoirDémo(
     accent: GwsAccent,
     fait: Boolean,
     onBasculer: () -> Unit,
+    onOuvrir: () -> Unit,
 ) {
     CarteDémo {
         Row(
@@ -232,7 +237,13 @@ private fun CarteDevoirDémo(
                     checkmarkColor = RegistreTheme.colors.page,
                 ),
             )
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clickable(onClick = onOuvrir)
+                    .padding(vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PuceDémo(devoir.matière, accent)
                     if (devoir.échéance.isBefore(aujourdhui) && !fait) {
@@ -240,6 +251,13 @@ private fun CarteDevoirDémo(
                             "à rendre",
                             style = MaterialTheme.typography.labelSmall,
                             color = RegistreTheme.colors.redPen,
+                        )
+                    }
+                    if (devoir.piècesJointes.isNotEmpty()) {
+                        Text(
+                            "📎 ${devoir.piècesJointes.size}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = RegistreTheme.colors.chalk,
                         )
                     }
                 }
@@ -254,6 +272,11 @@ private fun CarteDevoirDémo(
                     style = MaterialTheme.typography.bodySmall,
                     color = RegistreTheme.colors.chalk,
                 )
+                Text(
+                    text = "Ouvrir le devoir",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = accent.teinte,
+                )
             }
         }
     }
@@ -264,7 +287,11 @@ private fun CarteDevoirDémo(
 // ---------------------------------------------------------------------------
 
 @Composable
-internal fun ÉcranExamensDémo(données: DonneesDémo, accent: GwsAccent) {
+internal fun ÉcranExamensDémo(
+    données: DonneesDémo,
+    accent: GwsAccent,
+    onOuvrirExamen: (String) -> Unit,
+) {
     val prochain = données.prochainExamen()
     val àVenir = données.examens.filter { !it.date.isBefore(données.aujourdhui) }.sortedBy { it.date }
     val passés = données.examens.filter { it.date.isBefore(données.aujourdhui) }
@@ -283,13 +310,13 @@ internal fun ÉcranExamensDémo(données: DonneesDémo, accent: GwsAccent) {
         if (àVenir.isNotEmpty()) {
             item { SectionTitreDémo("À venir") }
             items(àVenir, key = { it.id }) { examen ->
-                CarteExamenDémo(examen, données.aujourdhui, accent)
+                CarteExamenDémo(examen, données.aujourdhui, accent) { onOuvrirExamen(examen.id) }
             }
         }
         if (passés.isNotEmpty()) {
             item { SectionTitreDémo("Passés") }
             items(passés, key = { it.id }) { examen ->
-                CarteExamenDémo(examen, données.aujourdhui, accent, passé = true)
+                CarteExamenDémo(examen, données.aujourdhui, accent, passé = true) { onOuvrirExamen(examen.id) }
             }
         }
     }
@@ -339,11 +366,15 @@ private fun CarteExamenDémo(
     aujourdhui: LocalDate,
     accent: GwsAccent,
     passé: Boolean = false,
+    onOuvrir: () -> Unit,
 ) {
     val alpha = if (passé) 0.55f else 1f
     CarteDémo {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onOuvrir)
+                .padding(14.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.Top,
         ) {
@@ -386,6 +417,9 @@ private fun CarteExamenDémo(
                         color = RegistreTheme.colors.chalk.copy(alpha = alpha),
                     )
                 }
+                if (examen.copieId != null) {
+                    PuceDémo("Ma copie corrigée", accent)
+                }
             }
         }
     }
@@ -396,7 +430,11 @@ private fun CarteExamenDémo(
 // ---------------------------------------------------------------------------
 
 @Composable
-internal fun ÉcranNotesDémo(données: DonneesDémo, accent: GwsAccent) {
+internal fun ÉcranNotesDémo(
+    données: DonneesDémo,
+    accent: GwsAccent,
+    onOuvrirCopie: (String) -> Unit,
+) {
     LazyColumn(contentPadding = PaddingListe, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             EnTêteDémo(
@@ -408,7 +446,7 @@ internal fun ÉcranNotesDémo(données: DonneesDémo, accent: GwsAccent) {
         item { MoyenneGénéraleDémo(données.moyenneGénérale, accent) }
         item { SectionTitreDémo("Par matière") }
         items(données.matières, key = { it.matière }) { matière ->
-            CarteMatièreDémo(matière, accent)
+            CarteMatièreDémo(matière, accent, onOuvrirCopie)
         }
     }
 }
@@ -453,7 +491,11 @@ private fun MoyenneGénéraleDémo(moyenne: Double, accent: GwsAccent) {
 }
 
 @Composable
-private fun CarteMatièreDémo(matière: MatièreNotesDémo, accent: GwsAccent) {
+private fun CarteMatièreDémo(
+    matière: MatièreNotesDémo,
+    accent: GwsAccent,
+    onOuvrirCopie: (String) -> Unit,
+) {
     CarteDémo {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -483,16 +525,35 @@ private fun CarteMatièreDémo(matière: MatièreNotesDémo, accent: GwsAccent) 
                 color = RegistreTheme.colors.sage,
             )
             matière.évaluations.forEach { évaluation ->
+                val copieId = évaluation.copieId
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(AnnotationShape)
+                        .then(
+                            if (copieId != null) {
+                                Modifier.clickable { onOuvrirCopie(copieId) }
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .padding(vertical = 5.dp, horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = évaluation.titre,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = RegistreTheme.colors.ink,
-                        modifier = Modifier.weight(1f),
-                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = évaluation.titre,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = RegistreTheme.colors.ink,
+                        )
+                        if (copieId != null) {
+                            Text(
+                                text = "Voir ma copie corrigée",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = accent.teinte,
+                            )
+                        }
+                    }
                     if (évaluation.coefficient > 1) {
                         Text(
                             text = "coef. ${évaluation.coefficient}",
@@ -517,7 +578,12 @@ private fun CarteMatièreDémo(matière: MatièreNotesDémo, accent: GwsAccent) 
 // ---------------------------------------------------------------------------
 
 @Composable
-internal fun ÉcranCalendrierDémo(données: DonneesDémo, accents: Map<String, GwsAccent>) {
+internal fun ÉcranCalendrierDémo(
+    données: DonneesDémo,
+    accents: Map<String, GwsAccent>,
+    onOuvrirDevoir: (String) -> Unit,
+    onOuvrirExamen: (String) -> Unit,
+) {
     val accent = accents.getValue("calendrier")
     var mois by remember { mutableStateOf(YearMonth.from(données.aujourdhui)) }
     var sélection by remember { mutableStateOf(données.aujourdhui) }
@@ -578,7 +644,15 @@ internal fun ÉcranCalendrierDémo(données: DonneesDémo, accents: Map<String, 
             }
         } else {
             items(élémentsSélection, key = { cléÉlément(it) }) { élément ->
-                LigneÉlémentDémo(élément, accents)
+                LigneÉlémentDémo(
+                    élément = élément,
+                    accents = accents,
+                    onOuvrir = when (élément) {
+                        is ÉlémentCalendrier.Devoir -> ({ onOuvrirDevoir(élément.devoir.id) })
+                        is ÉlémentCalendrier.Examen -> ({ onOuvrirExamen(élément.examen.id) })
+                        is ÉlémentCalendrier.Événement -> null
+                    },
+                )
             }
         }
     }
@@ -739,7 +813,11 @@ private fun cléÉlément(élément: ÉlémentCalendrier): String = when (élém
 }
 
 @Composable
-private fun LigneÉlémentDémo(élément: ÉlémentCalendrier, accents: Map<String, GwsAccent>) {
+private fun LigneÉlémentDémo(
+    élément: ÉlémentCalendrier,
+    accents: Map<String, GwsAccent>,
+    onOuvrir: (() -> Unit)?,
+) {
     val couleur = when (élément) {
         is ÉlémentCalendrier.Devoir -> accents.getValue("devoirs").teinte
         is ÉlémentCalendrier.Examen -> RegistreTheme.colors.redPen
@@ -752,7 +830,10 @@ private fun LigneÉlémentDémo(élément: ÉlémentCalendrier, accents: Map<Str
     }
     CarteDémo {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (onOuvrir != null) Modifier.clickable(onClick = onOuvrir) else Modifier)
+                .padding(14.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.Top,
         ) {
@@ -789,6 +870,13 @@ private fun LigneÉlémentDémo(élément: ÉlémentCalendrier, accents: Map<Str
                             color = RegistreTheme.colors.chalk,
                         )
                     }
+                }
+                if (onOuvrir != null) {
+                    Text(
+                        text = "Ouvrir le détail",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = couleur,
+                    )
                 }
             }
         }

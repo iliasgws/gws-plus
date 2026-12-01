@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +26,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -80,35 +83,126 @@ fun AppÉlèveDémo() {
     val données = remember { DonneesDémo() }
     val accents = accentsDémo()
     var onglet by rememberSaveable { mutableStateOf("devoirs") }
+    val pile = remember { mutableStateListOf<ÉcranDémo>() }
+    val écran = pile.lastOrNull()
 
-    // Le retour ramène d'abord à Devoirs ; depuis Devoirs, il quitte l'app.
-    BackHandler(enabled = onglet != "devoirs") { onglet = "devoirs" }
+    // Marques « fait » locales : elles survivent à l'ouverture d'un détail.
+    val faitsParDéfaut = remember(données) { données.devoirs.filter { it.fait }.map { it.id }.toSet() }
+    val faitsLocaux = remember { mutableStateMapOf<String, Boolean>() }
+    fun estFait(id: String): Boolean = faitsLocaux[id] ?: (id in faitsParDéfaut)
+
+    val lirePièce: (PièceJointeDémo, String) -> Unit = { pièce, matière ->
+        pile.add(
+            ÉcranDémo.Lecture(
+                titre = pièce.nom,
+                sousTitre = "Pièce jointe · $matière",
+                page = pièce.page,
+            ),
+        )
+    }
+    val lireCopie: (CopieDémo) -> Unit = { copie ->
+        pile.add(
+            ÉcranDémo.Lecture(
+                titre = copie.titre,
+                sousTitre = "Copie corrigée · ${copie.matière}",
+                page = copie.page,
+                note = copie.note,
+                barème = copie.barème,
+                appréciation = copie.appréciation,
+            ),
+        )
+    }
+
+    // Le retour ferme d'abord un détail, puis ramène à Devoirs ; depuis
+    // Devoirs, il quitte l'application.
+    BackHandler(enabled = pile.isNotEmpty()) { pile.removeAt(pile.lastIndex) }
+    BackHandler(enabled = pile.isEmpty() && onglet != "devoirs") { onglet = "devoirs" }
 
     Scaffold(
         containerColor = RegistreTheme.colors.paper,
         bottomBar = {
-            BarreOnglets(
-                onglets = OngletsDémo,
-                routeSélectionnée = onglet,
-                accents = accents,
-                onOnglet = { onglet = it },
-            )
+            if (écran !is ÉcranDémo.Lecture) {
+                BarreOnglets(
+                    onglets = OngletsDémo,
+                    routeSélectionnée = onglet,
+                    accents = accents,
+                    onOnglet = { route ->
+                        // Changer d'onglet referme un détail ou une lecture.
+                        pile.clear()
+                        onglet = route
+                    },
+                )
+            }
         },
     ) { padding ->
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
                 .padding(padding)
                 .statusBarsPadding(),
         ) {
-            BandeauDémo()
-            Box(Modifier.fillMaxWidth()) {
-                when (onglet) {
-                    "devoirs" -> ÉcranDevoirsDémo(données, accents.getValue("devoirs"))
-                    "examens" -> ÉcranExamensDémo(données, accents.getValue("examens"))
-                    "notes" -> ÉcranNotesDémo(données, accents.getValue("notes"))
-                    "calendrier" -> ÉcranCalendrierDémo(données, accents)
-                    "cours" -> ÉcranCoursDémo(données, accents.getValue("cours"))
+            when (écran) {
+                is ÉcranDémo.Lecture -> ÉcranLecture(
+                    écran = écran,
+                    onRetour = { pile.removeAt(pile.lastIndex) },
+                )
+
+                is ÉcranDémo.Devoir -> {
+                    BandeauDémo()
+                    ÉcranDétailDevoir(
+                        données = données,
+                        devoirId = écran.id,
+                        accent = accents.getValue("devoirs"),
+                        fait = estFait(écran.id),
+                        onRetour = { pile.removeAt(pile.lastIndex) },
+                        onLirePièce = { pièce ->
+                            val devoir = données.devoirs.firstOrNull { it.id == écran.id }
+                            lirePièce(pièce, devoir?.matière ?: "Devoir")
+                        },
+                    )
+                }
+
+                is ÉcranDémo.Examen -> {
+                    BandeauDémo()
+                    ÉcranDétailExamen(
+                        données = données,
+                        examenId = écran.id,
+                        accent = accents.getValue("examens"),
+                        onRetour = { pile.removeAt(pile.lastIndex) },
+                        onLireCopie = lireCopie,
+                    )
+                }
+
+                null -> {
+                    BandeauDémo()
+                    Box(Modifier.fillMaxSize()) {
+                        when (onglet) {
+                            "devoirs" -> ÉcranDevoirsDémo(
+                                données = données,
+                                accent = accents.getValue("devoirs"),
+                                estFait = ::estFait,
+                                onBasculerFait = { id, fait -> faitsLocaux[id] = fait },
+                                onOuvrirDevoir = { id -> pile.add(ÉcranDémo.Devoir(id)) },
+                            )
+                            "examens" -> ÉcranExamensDémo(
+                                données = données,
+                                accent = accents.getValue("examens"),
+                                onOuvrirExamen = { id -> pile.add(ÉcranDémo.Examen(id)) },
+                            )
+                            "notes" -> ÉcranNotesDémo(
+                                données = données,
+                                accent = accents.getValue("notes"),
+                                onOuvrirCopie = { id -> données.copie(id)?.let(lireCopie) },
+                            )
+                            "calendrier" -> ÉcranCalendrierDémo(
+                                données = données,
+                                accents = accents,
+                                onOuvrirDevoir = { id -> pile.add(ÉcranDémo.Devoir(id)) },
+                                onOuvrirExamen = { id -> pile.add(ÉcranDémo.Examen(id)) },
+                            )
+                            "cours" -> ÉcranCoursDémo(données, accents.getValue("cours"))
+                        }
+                    }
                 }
             }
         }
