@@ -9,7 +9,7 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ### Ajouté
 
 - Une seconde application de démonstration, « GWS+ Élève »
-  (`school.greenwood.plus.eleve`, version `0.12.0-eleve`), s'installe à côté de
+  (`school.greenwood.plus.eleve`, version `0.13.0-eleve`), s'installe à côté de
   l'application réelle et fonctionne entièrement hors ligne, sans aucune
   permission réseau. Elle ne montre à l'élève que cinq écrans — Devoirs,
   Examens, Notes, Calendrier et Cours — remplis de données fictives calculées
@@ -19,9 +19,10 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   L'interface reprend le Liquid Glass de la bêta : cartes en verre, barre
   d'onglets et barres de lecture flottantes au-dessus du contenu, liseré
   spéculaire, transitions à ressort, chiffres et jauges animés. Un menu
-  liquide s'ouvre depuis le coin haut-droit : il grandit avec un ressort, et
-  le verre s'illumine et se déforme sous le doigt, y compris pendant un
-  glissement. Elle se construit avec `./gradlew :app:assembleEleve` et n'est
+  liquide s'ouvre depuis le coin haut-droit : le bouton se comprime à
+  l'appui, le panneau grandit depuis son coin avec un ressort amorti, ses
+  lignes se révèlent en cascade et l'icône se replie en croix. Une lumière
+  suit le doigt et le verre se déforme pendant l'appui et le glissement. Elle se construit avec `./gradlew :app:assembleEleve` et n'est
   jamais publiée : `assembleRelease` reste réservé à l'application réelle. La
   démonstration porte sa propre version, réglée dans `androidComponents`, donc
   la mettre à jour ne change ni le versionCode ni le versionName de
