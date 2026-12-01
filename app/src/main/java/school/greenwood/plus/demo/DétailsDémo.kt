@@ -156,7 +156,7 @@ internal fun ÉcranDétailDevoir(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            CarteDémo {
+            CarteDémo(modifier = Modifier.morphDevoir(devoir.id)) {
                 Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     PuceDémo(devoir.matière, accent)
                     Text(

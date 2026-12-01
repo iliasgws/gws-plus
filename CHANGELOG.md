@@ -9,7 +9,7 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ### Ajouté
 
 - Une seconde application de démonstration, « GWS+ Élève »
-  (`school.greenwood.plus.eleve`, version `0.13.0-eleve`), s'installe à côté de
+  (`school.greenwood.plus.eleve`, version `0.14.0-eleve`), s'installe à côté de
   l'application réelle et fonctionne entièrement hors ligne, sans aucune
   permission réseau. Elle ne montre à l'élève que cinq écrans — Devoirs,
   Examens, Notes, Calendrier et Cours — remplis de données fictives calculées

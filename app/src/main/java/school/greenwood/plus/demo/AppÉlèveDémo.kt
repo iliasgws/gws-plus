@@ -2,6 +2,10 @@ package school.greenwood.plus.demo
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -40,6 +44,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,6 +100,30 @@ internal fun accentsDémo(): Map<String, GwsAccent> {
     }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
+private val LocalPartageDémo = staticCompositionLocalOf<SharedTransitionScope?> { null }
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+private val LocalPortéeDémo = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
+
+/**
+ * Le morphing d'un devoir : la carte de la liste et l'en-tête du détail
+ * portent la même clé, donc la première devient la seconde — sans glissement.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+internal fun Modifier.morphDevoir(id: String): Modifier {
+    val partage = LocalPartageDémo.current ?: return this
+    val portée = LocalPortéeDémo.current ?: return this
+    return with(partage) {
+        this@morphDevoir.sharedBounds(
+            sharedContentState = rememberSharedContentState(key = "devoir-$id"),
+            animatedVisibilityScope = portée,
+        )
+    }
+}
+
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun AppÉlèveDémo() {
     val données = remember { DonneesDémo() }
@@ -141,6 +170,8 @@ fun AppÉlèveDémo() {
 
     CompositionLocalProvider(LocalScreenBackdrop provides screenBackdrop) {
         GlassScene(Modifier.fillMaxSize()) {
+            SharedTransitionLayout(Modifier.fillMaxSize()) {
+            val partage = this
             Box(Modifier.fillMaxSize()) {
             Scaffold(
                 containerColor = Color.Transparent,
@@ -162,20 +193,28 @@ fun AppÉlèveDémo() {
                 AnimatedContent(
                     targetState = DestinationDémo(écran, onglet, pile.size),
                     transitionSpec = {
-                        // Aller plus profond glisse depuis la droite ; revenir
-                        // glisse depuis la gauche ; un changement d'onglet fond.
-                        val sens = targetState.profondeur.compareTo(initialState.profondeur)
-                        val entrée = when {
-                            sens > 0 -> slideInHorizontally(tween(340)) { it / 4 } + fadeIn(tween(220))
-                            sens < 0 -> slideInHorizontally(tween(340)) { -it / 4 } + fadeIn(tween(220))
-                            else -> fadeIn(tween(220))
+                        // Un devoir s'ouvre par un morphing partagé : la carte
+                        // devient l'en-tête, sans glissement.
+                        val morphDévoir = targetState.écran is ÉcranDémo.Devoir ||
+                            initialState.écran is ÉcranDémo.Devoir
+                        if (morphDévoir) {
+                            fadeIn(tween(220)) togetherWith fadeOut(tween(200))
+                        } else {
+                            // Aller plus profond glisse depuis la droite ; revenir
+                            // glisse depuis la gauche ; un changement d'onglet fond.
+                            val sens = targetState.profondeur.compareTo(initialState.profondeur)
+                            val entrée = when {
+                                sens > 0 -> slideInHorizontally(tween(340)) { it / 4 } + fadeIn(tween(220))
+                                sens < 0 -> slideInHorizontally(tween(340)) { -it / 4 } + fadeIn(tween(220))
+                                else -> fadeIn(tween(220))
+                            }
+                            val sortie = when {
+                                sens > 0 -> fadeOut(tween(150)) + slideOutHorizontally(tween(340)) { -it / 12 }
+                                sens < 0 -> fadeOut(tween(150)) + slideOutHorizontally(tween(340)) { it / 12 }
+                                else -> fadeOut(tween(140))
+                            }
+                            (entrée togetherWith sortie).using(SizeTransform(clip = false))
                         }
-                        val sortie = when {
-                            sens > 0 -> fadeOut(tween(150)) + slideOutHorizontally(tween(340)) { -it / 12 }
-                            sens < 0 -> fadeOut(tween(150)) + slideOutHorizontally(tween(340)) { it / 12 }
-                            else -> fadeOut(tween(140))
-                        }
-                        (entrée togetherWith sortie).using(SizeTransform(clip = false))
                     },
                     modifier = Modifier
                         .fillMaxSize()
@@ -184,6 +223,11 @@ fun AppÉlèveDémo() {
                         .backdropSiActif(screenBackdrop),
                     label = "destination",
                 ) { état ->
+                    val portée = this
+                    CompositionLocalProvider(
+                        LocalPartageDémo provides partage,
+                        LocalPortéeDémo provides portée,
+                    ) {
                     Column(Modifier.fillMaxSize()) {
                         when (val cible = état.écran) {
                             is ÉcranDémo.Lecture -> ÉcranLecture(
@@ -250,6 +294,7 @@ fun AppÉlèveDémo() {
                             }
                         }
                     }
+                    }
                 }
             }
             if (écran == null) {
@@ -261,6 +306,7 @@ fun AppÉlèveDémo() {
                         onglet = route
                     },
                 )
+            }
             }
             }
         }
