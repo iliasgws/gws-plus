@@ -26,7 +26,7 @@ mock data only, no server, no network permission.
 
 - [x] `eleve` build type: applicationId `school.greenwood.plus.eleve`, label
       « GWS+ Élève », own version set in `androidComponents`
-      (`0.13.0-eleve`, versionCode 127). Installable beside the real app;
+      (`0.14.0-eleve`, versionCode 128). Installable beside the real app;
       `assembleRelease` never builds it.
 - [x] `app/src/eleve/AndroidManifest.xml` removes INTERNET, RECORD_AUDIO,
       REQUEST_INSTALL_PACKAGES and POST_NOTIFICATIONS. `GwsApplication` and
@@ -46,6 +46,10 @@ mock data only, no server, no network permission.
 - [x] Motion: destination changes spring/slide by stack depth, tab changes
       fade, month changes slide, numbers and the average gauge animate, list
       rows use `animateItem`, and the reader page fades/scales in.
+- [x] Homework morph: `SharedTransitionLayout` + `sharedBounds`; the list card
+      and the detail header share the key `devoir-<id>`, so the card becomes
+      the header instead of sliding. The screen fade is shortened for that
+      transition; the back gesture morphs it home.
 - [x] Liquid menu, spring spec: the button compresses (0.92) on press and the
       rim brightens; dragging off cancels. The panel grows from the top-right
       corner with a damped spring (`expandIn`/`shrinkOut`), its rows reveal in

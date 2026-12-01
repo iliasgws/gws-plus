@@ -238,7 +238,7 @@ private fun CarteDevoirDémo(
     onBasculer: () -> Unit,
     onOuvrir: () -> Unit,
 ) {
-    CarteDémo {
+    CarteDémo(modifier = Modifier.morphDevoir(devoir.id)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 6.dp, end = 14.dp, top = 8.dp, bottom = 12.dp),
             verticalAlignment = Alignment.Top,

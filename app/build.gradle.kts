@@ -93,8 +93,8 @@ android {
 androidComponents {
     onVariants(selector().withBuildType("eleve")) { variante ->
         variante.outputs.forEach { sortie ->
-            sortie.versionCode.set(127)
-            sortie.versionName.set("0.13.0-eleve")
+            sortie.versionCode.set(128)
+            sortie.versionName.set("0.14.0-eleve")
         }
     }
 }

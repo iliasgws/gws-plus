@@ -115,7 +115,7 @@ The separate offline demo app builds with `./gradlew :app:assembleEleve`
 (output `app/build/outputs/apk/eleve/app-eleve.apk`). It is a debug-only
 variant: it installs beside the real app, carries no network permission and
 never runs `AppContainer`. `assembleRelease` does not build it. The demo has
-its own version, set in `androidComponents` (`0.13.0-eleve`, versionCode 127),
+its own version, set in `androidComponents` (`0.14.0-eleve`, versionCode 128),
 so bumping the demo never changes the real app's version.
 
 Additional checks before opening a PR:
