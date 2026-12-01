@@ -25,6 +25,7 @@ import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.effects.vibrancy
 import com.kyant.capsule.ContinuousCapsule
+import school.greenwood.plus.ui.components.CapaciteVerre
 import school.greenwood.plus.ui.components.rememberGlassStretch
 
 @Composable
@@ -47,9 +48,11 @@ fun LiquidButton(
                 backdrop = backdrop,
                 shape = { shape },
                 effects = {
-                    vibrancy()
-                    blur(blurRadius.toPx())
-                    lens(18f.dp.toPx(), 48f.dp.toPx(), chromaticAberration = true)
+                    if (CapaciteVerre.effetsActifs) {
+                        vibrancy()
+                        blur(blurRadius.toPx())
+                        lens(18f.dp.toPx(), 48f.dp.toPx(), chromaticAberration = true)
+                    }
                 },
                 onDrawSurface = {
                     if (tint.isSpecified) {

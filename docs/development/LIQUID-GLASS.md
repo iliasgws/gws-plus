@@ -132,6 +132,25 @@ buttons use 0.75 dp). Text itself is not frosted.
 
 Pinned source and modifications: [`third_party/kyant-backdrop/`](../../third_party/kyant-backdrop/).
 
+## Modest-device performance budget
+
+Blur and lensing cost one offscreen layer plus a GPU pass per glass surface.
+On API 33+ every visible card also runs the refraction and chromatic
+aberration shader. That is fine on a recent flagship and drops frames on a
+low-RAM phone.
+
+`CapaciteVerre` decides once at start-up, in `GwsApplication.onCreate`:
+`ActivityManager.isLowRamDevice`, or total memory at or below 4 GiB, marks a
+modest device. `glassPolicy(api, effetsActifs)` then reports no blur and no
+lens on every API, and every surface uses the 97% tint already used below
+API 31. `Modifier.glassChrome` paints that tint directly instead of sampling
+a backdrop; the catalog buttons, bottom tabs and toggles skip their effect
+blocks. Strong devices are unchanged.
+
+The choice is read once and never changes while a screen is shown, so no
+surface switches renderer mid-frame. A device that reports 8 GiB on slow
+silicon still gets the full effect; the policy follows the memory class only.
+
 ## Verification
 
 Run the ordinary debug assembly and JVM suite, `:app:lintDebug`, and

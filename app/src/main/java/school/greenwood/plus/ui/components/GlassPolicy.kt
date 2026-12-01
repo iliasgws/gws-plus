@@ -11,9 +11,17 @@ internal data class GlassPolicy(
 internal const val GlassBlurDp = 0.75f
 internal const val GlassRefractionDp = 48f
 
-internal fun glassPolicy(api: Int): GlassPolicy = GlassPolicy(
-    blur = api >= 31,
-    lens = api >= 33,
-    surfaceOpacity = if (api >= 31) 0.80f else 0.97f,
-    chromeOpacity = if (api >= 31) 0.16f else 0.97f,
-)
+/**
+ * [effetsActifs] vaut faux sur un appareil modeste (voir [CapaciteVerre]) :
+ * le flou et la lentille sont coupés, et les surfaces deviennent plus opaques
+ * pour rester lisibles sans décor.
+ */
+internal fun glassPolicy(api: Int, effetsActifs: Boolean = true): GlassPolicy {
+    val verre = effetsActifs && api >= 31
+    return GlassPolicy(
+        blur = verre,
+        lens = verre && api >= 33,
+        surfaceOpacity = if (api >= 31 && effetsActifs) 0.80f else 0.97f,
+        chromeOpacity = if (api >= 31 && effetsActifs) 0.16f else 0.97f,
+    )
+}

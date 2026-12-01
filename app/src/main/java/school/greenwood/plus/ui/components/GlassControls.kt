@@ -80,7 +80,7 @@ fun GlassSurface(
 ): Unit = WithGlassScene {
     val backdrop = LocalGlassScene.current!!.backdrop
     val glassShape = continuousShape(shape)
-    val policy = glassPolicy(Build.VERSION.SDK_INT)
+    val policy = glassPolicy(Build.VERSION.SDK_INT, CapaciteVerre.effetsActifs)
     val tint = color.copy(alpha = color.alpha * if (floating) policy.chromeOpacity else policy.surfaceOpacity)
     androidx.compose.material3.Surface(
         modifier = modifier.glassChrome(backdrop, glassShape, tint, LocalGlassBlur.current),
@@ -107,7 +107,7 @@ fun GlassSurface(
     content: @Composable () -> Unit,
 ): Unit = WithGlassScene {
     val glassShape = continuousShape(shape)
-    val policy = glassPolicy(Build.VERSION.SDK_INT)
+    val policy = glassPolicy(Build.VERSION.SDK_INT, CapaciteVerre.effetsActifs)
     androidx.compose.material3.Surface(
         onClick = onClick,
         enabled = enabled,
@@ -168,7 +168,7 @@ fun GlassTextButton(
 ): Unit = GlassButton(
     onClick, modifier, enabled,
     colors = ButtonDefaults.buttonColors(
-        containerColor = RegistreTheme.colors.page.copy(alpha = glassPolicy(Build.VERSION.SDK_INT).chromeOpacity),
+        containerColor = RegistreTheme.colors.page.copy(alpha = glassPolicy(Build.VERSION.SDK_INT, CapaciteVerre.effetsActifs).chromeOpacity),
         contentColor = MaterialTheme.colorScheme.primary,
         disabledContainerColor = RegistreTheme.colors.page.copy(alpha = 0.35f),
         disabledContentColor = RegistreTheme.colors.chalk.copy(alpha = 0.5f),
@@ -183,7 +183,7 @@ fun GlassIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    containerColor: Color = RegistreTheme.colors.page.copy(alpha = glassPolicy(Build.VERSION.SDK_INT).chromeOpacity),
+    containerColor: Color = RegistreTheme.colors.page.copy(alpha = glassPolicy(Build.VERSION.SDK_INT, CapaciteVerre.effetsActifs).chromeOpacity),
     content: @Composable () -> Unit,
 ): Unit = WithGlassScene {
     androidx.compose.material3.IconButton(

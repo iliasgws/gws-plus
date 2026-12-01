@@ -50,6 +50,7 @@ import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.InnerShadow
 import com.kyant.backdrop.shadow.Shadow
 import com.kyant.capsule.ContinuousCapsule
+import school.greenwood.plus.ui.components.CapaciteVerre
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -156,9 +157,11 @@ fun LiquidBottomTabs(
                     backdrop = backdrop,
                     shape = { ContinuousCapsule },
                     effects = {
-                        vibrancy()
-                        blur(6f.dp.toPx())
-                        lens(24f.dp.toPx(), 48f.dp.toPx())
+                        if (CapaciteVerre.effetsActifs) {
+                            vibrancy()
+                            blur(6f.dp.toPx())
+                            lens(24f.dp.toPx(), 48f.dp.toPx())
+                        }
                     },
                     layerBlock = {
                         val progress = dampedDragAnimation.pressProgress
@@ -193,13 +196,15 @@ fun LiquidBottomTabs(
                         backdrop = backdrop,
                         shape = { ContinuousCapsule },
                         effects = {
-                            val progress = dampedDragAnimation.pressProgress
-                            vibrancy()
-                            blur(6f.dp.toPx())
-                            lens(
-                                24f.dp.toPx() * progress,
-                                48f.dp.toPx() * progress,
-                            )
+                            if (CapaciteVerre.effetsActifs) {
+                                val progress = dampedDragAnimation.pressProgress
+                                vibrancy()
+                                blur(6f.dp.toPx())
+                                lens(
+                                    24f.dp.toPx() * progress,
+                                    48f.dp.toPx() * progress,
+                                )
+                            }
                         },
                         highlight = {
                             val progress = dampedDragAnimation.pressProgress
@@ -231,11 +236,13 @@ fun LiquidBottomTabs(
                     backdrop = rememberCombinedBackdrop(backdrop, tabsBackdrop),
                     shape = { ContinuousCapsule },
                     effects = {
-                        val progress = dampedDragAnimation.pressProgress
-                        lens(
-                            10f.dp.toPx() * (0.5f + progress * 0.5f),
-                            32f.dp.toPx() * (0.5f + progress * 0.5f)
-                        )
+                        if (CapaciteVerre.effetsActifs) {
+                            val progress = dampedDragAnimation.pressProgress
+                            lens(
+                                10f.dp.toPx() * (0.5f + progress * 0.5f),
+                                32f.dp.toPx() * (0.5f + progress * 0.5f)
+                            )
+                        }
                     },
                     highlight = {
                         val progress = dampedDragAnimation.pressProgress

@@ -40,6 +40,9 @@ Current contents (update this section whenever files are added or removed):
 | `docs/security/` | `SECURITY-NOTES.md` |
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradlew`, `gradle/wrapper/` | Gradle 9.6 build (AGP 9.4.1, Kotlin 2.4.20, built-in Kotlin — no `kotlin.android` plugin) |
 | `app/` | The Android application (`:app` module), namespace `school.greenwood.plus` |
+| `app/src/eleve/` | Demo-only source set: manifest without network/audio/install/notification permissions, and the « GWS+ Élève » app name; built as the debug-only `eleve` variant (`school.greenwood.plus.eleve`), own version in `androidComponents` |
+| `…/demo/` | Offline student demo on the Liquid Glass base (`AppÉlèveDémo.kt`, `ÉcransDémo.kt`, `DétailsDémo.kt`, `MenuLiquideDémo.kt`, `DonneesDemo.kt`): five kid-safe tabs, spring navigation, glass cards and floating bars, specular rim, a finger-following liquid menu, in-app readers for fictional attachments and corrected exam copies, deterministic mock data, no server and no disk I/O |
+| `app/src/test/java/school/greenwood/plus/DonneesDemoTest.kt` | Demo data invariants: averages, ordering, merged calendar, attachment pages, copy-to-exam and grade-to-copy links, French labels |
 | `…/documents/Wordcraft{Activity,Intents,Policy,Sandbox,Settings}.kt`, `app/src/main/assets/wordcraft/`, `third_party/wordcraft/` | Default-off WordCraft beta attachment preview; bounded local document, bundled pinned WASM engine, strict offline WebView allowlist and external fallback; upstream licenses/attribution and Android adaptation retained |
 | `docs/development/WORDCRAFT.md`, `app/src/test/java/school/greenwood/plus/WordcraftPolicyTest.kt`, `app/src/androidTest/java/school/greenwood/plus/WordcraftViewerTest.kt` | WordCraft scope/privacy/build contract, routing/allowlist tests and synthetic DOCX Android smoke check |
 | `app/src/main/res/drawable/ic_launcher_monochrome.xml`, `app/src/main/res/mipmap-anydpi-v26/` | Adaptive launcher icons; alpha-only tree, shield and plus for Android 13+ Monet themed icons |
@@ -55,7 +58,7 @@ Current contents (update this section whenever files are added or removed):
 | `…/ui/components/BanniereOnglet.kt` | Shared banner artwork, 140/40 dp dimensions and 64 dp fade for Registre, Cours, Devoirs, Documents, and Actualités |
 | `…/ui/components/EcranBanniere.kt` | Shared collapsing-banner list viewport for Devoirs, Documents, and Actualités; optional pull-to-refresh and status-bar appearance lifecycle |
 | `…/ui/components/GwsLoadingIndicator.kt` | Shared official AndroidX Material 3 Expressive morphing loader for circular loading states; `GwsPullToRefreshBox` uses the native expressive refresh indicator, including drag-driven morphing, offset below enabled banners; Apache-2.0 dependency, no Metrolist source copied |
-| `…/ui/components/GlassScene.kt`, `GlassControls.kt`, `GlassPolicy.kt` | Liquid Glass (issue #155): owner-local sibling-gradient sampling, shared surfaces/actions/dialogs/menus/picker and API fallback; shell screen capture is sampled only by the external bottom tabs |
+| `…/ui/components/GlassScene.kt`, `GlassControls.kt`, `GlassPolicy.kt`, `CapaciteVerre.kt` | Liquid Glass (issue #155): owner-local sibling-gradient sampling, shared surfaces/actions/dialogs/menus/picker and API fallback; shell screen capture is sampled only by the external bottom tabs; modest devices (low RAM or ≤ 4 GiB) skip blur and lens through `CapaciteVerre` |
 | `…/ui/components/GlassFloatingScaffold.kt` | Fixed transparent chrome above a separately recorded scrolling sibling; measured header insets belong inside scroll content, preserving live refraction and reachable final actions in Boutique and post/homework/product details |
 | `…/ui/components/GlassScene.kt` (`MessagingGlass`), `GlassFloatingScaffold.kt` footer | Scoped 32 dp frosting for Messages/composers/account; measured floating composer footer reserves scroll padding without shortening the viewport; account sheet uses a window-local glass scene and spring corner/scale morph |
 | `…/ui/components/GlassMotion.kt`, `app/src/test/java/school/greenwood/plus/GlassMotionTest.kt` | Shared original Kyant-template deformation applied to whole buttons, icon actions and clickable surfaces; bottom tabs retain stable theme tints (adaptive bitmap probing removed) |
@@ -107,6 +110,13 @@ The app builds. These commands must pass before a PR can be merged (JDK 17+, And
 ./gradlew :app:assembleDebug       # must succeed
 ./gradlew :app:testDebugUnitTest   # must pass, zero failures
 ```
+
+The separate offline demo app builds with `./gradlew :app:assembleEleve`
+(output `app/build/outputs/apk/eleve/app-eleve.apk`). It is a debug-only
+variant: it installs beside the real app, carries no network permission and
+never runs `AppContainer`. `assembleRelease` does not build it. The demo has
+its own version, set in `androidComponents` (`0.14.0-eleve`, versionCode 128),
+so bumping the demo never changes the real app's version.
 
 Additional checks before opening a PR:
 
