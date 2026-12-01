@@ -71,6 +71,21 @@ android {
     }
 }
 
+/**
+ * La démonstration a sa propre version : elle évolue sans jamais changer le
+ * versionCode ni le versionName de l'application réelle. La variante n'étant
+ * construite qu'en test, cette version n'entre pas dans le chemin de
+ * publication.
+ */
+androidComponents {
+    onVariants(selector().withBuildType("eleve")) { variante ->
+        variante.outputs.forEach { sortie ->
+            sortie.versionCode.set(125)
+            sortie.versionName.set("0.11.0-eleve")
+        }
+    }
+}
+
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2026.09.00")

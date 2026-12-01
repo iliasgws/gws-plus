@@ -42,10 +42,13 @@ A second, separate application for the child: mock data only, no server.
 - [x] Tests: `DonneesDémoTest` (15 — weighted average, general average,
       ordering, merged calendar, French labels, note formatting, attachment
       pages, copy-to-exam links, copy marks, grade-to-copy links).
-- [x] Draft prerelease `v0.10.1-beta.4-eleve`, built from this branch, asset
-      `GWSEleve-v0.10.1-beta.4.apk` (no `GWS-` prefix on purpose: the update
-      checker of issue #46 only reads `GWS-*.apk` assets, so the demo can never
-      be offered as an update to the real app). Draft = not in the public list.
+- [x] Draft prerelease `v0.11.0-eleve`, built from this branch, asset
+      `GWSEleve-v0.11.0.apk` (no `GWS-` prefix on purpose: the update checker
+      of issue #46 only reads `GWS-*.apk` assets, so the demo can never be
+      offered as an update to the real app). Draft = not in the public list.
+- [x] The demo has its own version, set in `androidComponents`
+      (`0.11.0-eleve`, versionCode 125): bumping it never touches the real
+      app's versionCode/versionName.
 - [ ] On device: install `app-eleve.apk`, check the five tabs, calendar dots,
       back gesture and TalkBack labels (no device available here).
 

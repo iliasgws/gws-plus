@@ -105,7 +105,9 @@ The app builds. These commands must pass before a PR can be merged (JDK 17+, And
 The separate offline demo app builds with `./gradlew :app:assembleEleve`
 (output `app/build/outputs/apk/eleve/app-eleve.apk`). It is a debug-only
 variant: it installs beside the real app, carries no network permission and
-never runs `AppContainer`. `assembleRelease` does not build it.
+never runs `AppContainer`. `assembleRelease` does not build it. The demo has
+its own version, set in `androidComponents` (`0.11.0-eleve`, versionCode 125),
+so bumping the demo never changes the real app's version.
 
 Additional checks before opening a PR:
 
