@@ -109,6 +109,10 @@ class GwsApplication : Application() {
         super.onCreate()
         // Chargeur d'images aux clés de cache stables hors URL signée (issue #108).
         SingletonImageLoader.setSafe { context -> fabriquerChargeur(context) }
-        container = AppContainer(this)
+        // La démonstration « élève » ne construit pas le conteneur : aucun
+        // client HTTP, aucun cache de session, aucune préférence n'est ouvert.
+        if (!BuildConfig.DEMO_ELEVE) {
+            container = AppContainer(this)
+        }
     }
 }

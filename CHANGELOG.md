@@ -6,6 +6,26 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [Non publié]
 
+### Ajouté
+
+- Une seconde application de démonstration, « GWS+ Élève », s'installe à
+  côté de l'application réelle (`school.greenwood.plus.eleve`) et fonctionne
+  entièrement hors ligne, sans aucune permission réseau. Elle ne montre à
+  l'élève que cinq écrans — Devoirs, Examens, Notes, Calendrier et Cours —
+  remplis de données fictives calculées autour du jour courant. Les
+  actualités, les messages, les demandes administratives et la boutique
+  n'existent pas dans cette version. Elle se construit avec
+  `./gradlew :app:assembleEleve` et n'est jamais publiée : `assembleRelease`
+  reste réservé à l'application réelle. Chaque devoir s'ouvre sur sa
+  consigne et ses pièces jointes fictives, chaque examen sur ses chapitres,
+  et les contrôles passés montrent la copie corrigée — réponses de l'élève,
+  corrections en rouge et note. Une préversion en brouillon, `v0.11.0-eleve`,
+  porte l'APK de démonstration ; elle n'apparaît pas dans la liste publique
+  et ne peut jamais être proposée comme mise à jour de l'application réelle.
+  La démonstration porte sa propre version (`0.11.0-eleve`, versionCode 125) :
+  elle évolue sans changer le versionCode ni le versionName de l'application
+  réelle.
+
 ### Corrigé
 
 - Tout téléchargement de fichier expirait devant un serveur ou un lien lent

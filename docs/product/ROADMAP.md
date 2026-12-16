@@ -8,6 +8,50 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Offline student demo app (branch `feat/app-eleve-demo`)
+
+A second, separate application for the child: mock data only, no server.
+
+- [x] New `eleve` build type: applicationId `school.greenwood.plus.eleve`,
+      label « GWS+ Élève », `DEMO_ELEVE=true`, installable beside the real app.
+      It is a debug-only variant: `assembleRelease` is unchanged and never
+      builds it.
+- [x] `app/src/eleve/AndroidManifest.xml` removes INTERNET, RECORD_AUDIO,
+      REQUEST_INSTALL_PACKAGES and POST_NOTIFICATIONS from the merged manifest —
+      the demo cannot reach a server even by mistake.
+- [x] `GwsApplication` skips `AppContainer` and `MainActivity` skips the veille
+      and session work when `DEMO_ELEVE`.
+- [x] `demo/DonneesDemo.kt`: deterministic mock student (Léa Martin, 4e B),
+      homework, exams, weighted grades, school events and a weekly timetable,
+      all dated relative to today; no I/O, no clock implicit in tests.
+- [x] `demo/AppÉlèveDémo.kt` + `demo/ÉcransDémo.kt`: five kid-safe tabs —
+      Devoirs, Examens, Notes, Calendrier, Cours. The month calendar merges
+      homework (violet), exams (red) and events (green) and lists the selected
+      day. Permanent « Démonstration · données fictives · aucun serveur »
+      banner.
+- [x] `demo/DétailsDémo.kt`: a local screen stack above the tabs. A homework
+      opens on its full instruction, its state and its attachment list; an
+      attachment opens in an in-app paper reader (A−/A+ text size, no file, no
+      network). An exam opens on its date, room and chapters, and past exams
+      open their corrected copy: pupil answers in blue ink, teacher ticks and
+      remarks in red, mark in a red circle.
+- [x] Three past exams carry a corrected copy (maths 17/20, French 12/20,
+      history 15/20). The same copy is reachable from the matching grade in
+      the Notes tab, so the mark and the paper agree.
+- [x] Calendar rows for a homework or an exam open the same detail screens.
+- [x] Tests: `DonneesDémoTest` (15 — weighted average, general average,
+      ordering, merged calendar, French labels, note formatting, attachment
+      pages, copy-to-exam links, copy marks, grade-to-copy links).
+- [x] Draft prerelease `v0.11.0-eleve`, built from this branch, asset
+      `GWSEleve-v0.11.0.apk` (no `GWS-` prefix on purpose: the update checker
+      of issue #46 only reads `GWS-*.apk` assets, so the demo can never be
+      offered as an update to the real app). Draft = not in the public list.
+- [x] The demo has its own version, set in `androidComponents`
+      (`0.11.0-eleve`, versionCode 125): bumping it never touches the real
+      app's versionCode/versionName.
+- [ ] On device: install `app-eleve.apk`, check the five tabs, calendar dots,
+      back gesture and TalkBack labels (no device available here).
+
 ## Download timeouts (issue #152, branch `fix/telechargements-delais-152`)
 
 - [x] Symptom: every file download could time out in front of a slow server

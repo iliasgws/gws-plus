@@ -49,6 +49,20 @@ cd gws-plus
 L'APK sort dans `app/build/outputs/apk/debug/`. Guide complet
 (JDK, SDK, `local.properties`) → [docs/development/SETUP.md](docs/development/SETUP.md).
 
+### Démonstration « élève » (hors ligne)
+
+Une seconde application, `GWS+ Élève`, sert de démonstration sans serveur :
+cinq écrans pour l'élève (Devoirs, Examens, Notes, Calendrier, Cours), des
+données fictives et aucune permission réseau.
+
+```bash
+./gradlew :app:assembleEleve
+```
+
+L'APK sort dans `app/build/outputs/apk/eleve/`. Elle s'installe à côté de
+l'application réelle, sous le nom « GWS+ Élève », et n'existe qu'en version
+de test.
+
 ## Documentation
 
 | | |
