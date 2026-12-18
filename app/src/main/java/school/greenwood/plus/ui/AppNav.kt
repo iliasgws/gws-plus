@@ -53,6 +53,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import school.greenwood.plus.AppContainer
+import school.greenwood.plus.data.session.ModeCompte
 import school.greenwood.plus.ui.components.BarreOnglets
 import school.greenwood.plus.ui.components.GlassScene
 import school.greenwood.plus.ui.components.LocalScreenBackdrop
@@ -112,6 +113,22 @@ val Onglets = listOf(
     Onglet("messages", "Messages", Icons.Rounded.QuestionAnswer),
     Onglet("plus", "Plus", Icons.Rounded.MoreHoriz),
 )
+
+/**
+ * Mode élève : exactement quatre onglets. L'aperçu garde la route « registre »
+ * (accueil du jour), les devoirs fusionnent école + communauté, le cours est
+ * l'emploi du temps et les documents portent les ressources et quiz.
+ */
+val OngletsÉlève = listOf(
+    Onglet("registre", "Aperçu", Icons.Rounded.Home),
+    Onglet("devoirs", "Devoirs", Icons.AutoMirrored.Rounded.MenuBook),
+    Onglet("cours", "Cours", Icons.Rounded.CalendarMonth),
+    Onglet("documents", "Documents", Icons.Rounded.Folder),
+)
+
+/** La barre du bas suit le mode : 6 onglets parent, 4 onglets élève. */
+fun ongletsPour(mode: ModeCompte): List<Onglet> =
+    if (mode == ModeCompte.Élève) OngletsÉlève else Onglets
 
 /** Les routes racines des onglets (destination de départ incluse). */
 private val RoutesOnglets = Onglets.map { it.route }.toSet()
@@ -203,8 +220,21 @@ fun Shell(container: AppContainer) {
 
     // L'onglet actif suit la pile : une sous-page (post, quiz, conversation…)
     // laisse son onglet parent actif dans la barre basse (issue #34).
-    val pile by navController.currentBackStack.collectAsStateWithLifecycle(initialValue = emptyList())
-    val ongletActif = ongletActifDe(pile) ?: RouteDépart
+    val stack by navController.currentBackStack.collectAsStateWithLifecycle(initialValue = emptyList())
+    val ongletActif = ongletActifDe(stack) ?: RouteDépart
+
+    // Mode parent (6 onglets) ou élève (4 onglets) — la barre et les routes
+    // racines autorisées suivent ce choix, réglable dans Paramètres.
+    val modeCompte by container.session.modeCompte.collectAsStateWithLifecycle(initialValue = ModeCompte.Parent)
+    val ongletsActifs = ongletsPour(modeCompte)
+    val routesActives = ongletsActifs.map { it.route }.toSet()
+    // Un onglet parent (Messages, Plus) encore ouvert au moment du passage en
+    // mode élève est refermé sur l'aperçu — jamais de route racine interdite.
+    LaunchedEffect(modeCompte, routeCourante) {
+        if (routeCourante in RoutesOnglets && routeCourante !in routesActives) {
+            navController.allerÀLOnglet(RouteDépart)
+        }
+    }
 
     // Un quiz en cours protège sa sortie (issue #17) : changer d'onglet pendant
     // la partie demande confirmation — l'onglet demandé est mis en attente le
@@ -241,7 +271,7 @@ fun Shell(container: AppContainer) {
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             bottomBar = {
                 BarreOnglets(
-                    onglets = Onglets,
+                    onglets = ongletsActifs,
                     routeSélectionnée = ongletActif,
                     accents = couleurs.accents,
                     onOnglet = { route ->
@@ -274,6 +304,7 @@ fun Shell(container: AppContainer) {
                 RegistreScreen(
                     container = container,
                     padding = padding,
+                    modeÉlève = modeCompte == ModeCompte.Élève,
                     ouvrirDemandes = { navController.allerDétail("demandes") },
                     ouvrirParamètres = { navController.allerDétail("parametres") },
                     ouvrirRepas = { navController.allerDétail("repas-invite") },
