@@ -59,6 +59,7 @@ import school.greenwood.plus.ui.components.GlassScene
 import school.greenwood.plus.ui.components.LocalScreenBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import school.greenwood.plus.ui.screens.ChoixModeScreen
 import school.greenwood.plus.ui.screens.LoginScreen
 import school.greenwood.plus.ui.screens.OnboardingScreen
 import school.greenwood.plus.ui.screens.boutique.BoutiqueHistoriqueScreen
@@ -136,24 +137,46 @@ private val RoutesOnglets = Onglets.map { it.route }.toSet()
 /** La route de départ de la coquille, utilisée comme repère de toutes les piles. */
 private const val RouteDépart = "registre"
 
-private enum class ÉcranRacine { Chargement, Onboarding, Connexion, Registre }
+internal enum class ÉcranRacine { Chargement, ChoixMode, Onboarding, Connexion, Registre }
+
+/**
+ * Écran racine : un mode jamais choisi (premier lancement) mène toujours au
+ * choix parent/élève avant tout le reste ; une fois enregistré, l'écran ne
+ * revient plus jamais, même après déconnexion ou changement de compte école.
+ */
+internal fun écranRacinePour(
+    onboardingVu: Boolean?,
+    modeChoisi: ModeCompte?,
+    authentifié: Boolean,
+): ÉcranRacine = when {
+    onboardingVu == null -> ÉcranRacine.Chargement
+    modeChoisi == null -> ÉcranRacine.ChoixMode
+    authentifié -> ÉcranRacine.Registre
+    !onboardingVu -> ÉcranRacine.Onboarding
+    else -> ÉcranRacine.Connexion
+}
 
 @Composable
 fun AppNav(container: AppContainer) {
     val session by container.session.state.collectAsStateWithLifecycle(initialValue = null)
     val onboardingVu by container.session.onboardingVu.collectAsStateWithLifecycle(initialValue = null)
+    val modeChoisi by container.session.modeCompteChoisi.collectAsStateWithLifecycle(initialValue = null)
 
-    val écran: ÉcranRacine = when {
-        onboardingVu == null -> ÉcranRacine.Chargement
-        session?.isAuthentifie == true -> ÉcranRacine.Registre
-        onboardingVu == false -> ÉcranRacine.Onboarding
-        else -> ÉcranRacine.Connexion
-    }
+    val écran = écranRacinePour(
+        onboardingVu = onboardingVu,
+        modeChoisi = modeChoisi,
+        authentifié = session?.isAuthentifie == true,
+    )
 
     val portée = rememberCoroutineScope()
     Crossfade(targetState = écran, animationSpec = tween(250), label = "racine") { é ->
         when (é) {
             ÉcranRacine.Chargement -> Box(Modifier.fillMaxSize().background(RegistreTheme.colors.paper))
+            ÉcranRacine.ChoixMode -> GlassScene {
+                ChoixModeScreen(
+                    onChoisir = { mode -> portée.launch { container.session.définirModeCompte(mode) } },
+                )
+            }
             ÉcranRacine.Onboarding -> GlassScene {
                 OnboardingScreen(
                     onFini = { portée.launch { container.session.marquerOnboardingVu() } },

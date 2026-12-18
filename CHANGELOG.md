@@ -18,6 +18,12 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   recoupe un devoir officiel (même matière, même échéance, accents et casse
   ignorés) le confirme sous sa carte (« Confirmé par la communauté ») ; les
   autres restent affichées comme lignes « Communauté ».
+- Premier lancement : tant qu'aucun type de compte n'est enregistré, un
+  écran plein écran en verre liquide propose deux grandes destinations,
+  Parent et Élève (barre d'onglets en verre agrandie), avec la note
+  « Modifiable plus tard dans Paramètres. ». Un appui enregistre le mode et
+  passe directement à la suite ; l'écran ne réapparaît jamais une fois le
+  mode enregistré, et le réglage reste disponible dans Paramètres.
 
 ## [0.10.2-beta.5] — 2026-10-20
 

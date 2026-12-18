@@ -260,9 +260,14 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
 
     val onboardingVu: Flow<Boolean> = context.dataStore.data.map { it[Clefs.onboardingVu] ?: false }
 
-    /** Mode d'interface (parent = vue complète, élève = 4 onglets). */
-    val modeCompte: Flow<ModeCompte> =
-        context.dataStore.data.map { ModeCompte.depuis(it[Clefs.modeCompte]) }
+    /** Mode choisi par l'utilisateur, ou null tant que rien n'a été enregistré
+     *  (premier lancement → l'écran de choix s'affiche une seule fois). */
+    val modeCompteChoisi: Flow<ModeCompte?> = context.dataStore.data.map { p ->
+        p[Clefs.modeCompte]?.let(ModeCompte::depuis)
+    }
+
+    /** Mode d'interface effectif (parent = vue complète, élève = 4 onglets). */
+    val modeCompte: Flow<ModeCompte> = modeCompteChoisi.map { it ?: ModeCompte.Parent }
 
     suspend fun définirModeCompte(mode: ModeCompte) {
         context.dataStore.edit { it[Clefs.modeCompte] = mode.name }

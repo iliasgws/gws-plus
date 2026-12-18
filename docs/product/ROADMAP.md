@@ -29,6 +29,14 @@ raw probe responses stay out of the repository (personal data).
       entered in Paramètres → « Serveur communautaire », the community side
       of the merge is simply empty (no error), and only official homework
       appears.
+- [x] First launch: while no account type is stored (`modeCompteChoisi ==
+      null`), `AppNav` shows a full-screen `ChoixModeScreen` wrapped in
+      `GlassScene`, using the branch's `LiquidBottomTabs`/`LiquidBottomTab`
+      (taller `height` parameter, 148 dp) as the big liquid-glass two-choice
+      selector (Parent / Élève). Tapping saves `mode_compte` and continues to
+      onboarding/login/shell; there is no skip, and once stored the screen is
+      never shown again (`écranRacinePour` unit-tested in `ModeCompteTest`).
+      Paramètres → « Type de compte » still switches modes later.
 
 ## Liquid Glass interface (issue #155)
 

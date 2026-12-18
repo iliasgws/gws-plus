@@ -27,6 +27,8 @@ Modified files retain their upstream names. Local adaptations:
   remember keys; selection changes from navigation animate without issuing a
   second navigation request. A drag requests navigation only on release and
   does not locally commit selection (the quiz confirmation can reject it).
+  GWS+ adds an optional `height: Dp = 64.dp` parameter (default unchanged) for
+  the larger first-launch Parent / Élève selector.
 - `LiquidToggle`: theme accent; latest callbacks and values; layout-aware keys;
   decorative mode for the existing accessible settings row; no duplicate thumb
   semantics. Cancellation restores external state without writing a setting.

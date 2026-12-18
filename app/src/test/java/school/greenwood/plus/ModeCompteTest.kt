@@ -3,6 +3,8 @@ package school.greenwood.plus
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.ui.ÉcranRacine
+import school.greenwood.plus.ui.écranRacinePour
 
 class ModeCompteTest {
 
@@ -15,5 +17,20 @@ class ModeCompteTest {
     @Test fun `les deux modes se relisent depuis leur nom stocke`() {
         assertEquals(ModeCompte.Parent, ModeCompte.depuis("Parent"))
         assertEquals(ModeCompte.Élève, ModeCompte.depuis("Élève"))
+    }
+
+    @Test fun `premier lancement sans mode enregistre montre le choix de mode`() {
+        assertEquals(ÉcranRacine.ChoixMode, écranRacinePour(onboardingVu = false, modeChoisi = null, authentifié = false))
+        assertEquals(ÉcranRacine.ChoixMode, écranRacinePour(onboardingVu = true, modeChoisi = null, authentifié = true))
+    }
+
+    @Test fun `un mode deja enregistre ne montre plus jamais le choix`() {
+        assertEquals(ÉcranRacine.Onboarding, écranRacinePour(onboardingVu = false, modeChoisi = ModeCompte.Parent, authentifié = false))
+        assertEquals(ÉcranRacine.Connexion, écranRacinePour(onboardingVu = true, modeChoisi = ModeCompte.Élève, authentifié = false))
+        assertEquals(ÉcranRacine.Registre, écranRacinePour(onboardingVu = true, modeChoisi = ModeCompte.Élève, authentifié = true))
+    }
+
+    @Test fun `avant le chargement des preferences l'ecran reste en chargement`() {
+        assertEquals(ÉcranRacine.Chargement, écranRacinePour(onboardingVu = null, modeChoisi = null, authentifié = false))
     }
 }
