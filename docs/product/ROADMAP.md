@@ -38,6 +38,29 @@ raw probe responses stay out of the repository (personal data).
       never shown again (`écranRacinePour` unit-tested in `ModeCompteTest`).
       Paramètres → « Type de compte » still switches modes later.
 
+## Espace élève à six onglets + base locale + IA Jev (PR #174)
+
+- [x] Mode élève : six onglets — Aperçu, Devoirs, Examens, Notes, Actualités,
+      Événements — avec bascule Liste / Calendrier sur chacun. Mode parent
+      inchangé.
+- [x] Base SQLite locale (`StudentDb`, tables devoirs, examens, notes,
+      evenements, actualites, matieres) alimentée par `StudentRepository` :
+      école (Boti `devoirs`, `note_matieres`, `examens_v2`, `nouveautes`) +
+      communauté (`/devoirs`, `/evenements`), fusion et dédoublonnage
+      (`FusionÉtudiant.kt`). Les onglets lisent uniquement la base.
+- [x] `AiClassifier` : Jev primaire via le proxy du serveur communautaire
+      (`POST /ia/decisions`, clé `JEV_API_KEY` côté serveur) → LLM de repli si
+      confiance < 0,75 ou date illisible → heuristique locale sans clé
+      (`AiClassifierTest`, 11 tests). Formes JSON dans
+      `docs/api/AI-CLASSIFIER.md`.
+- [x] Serveur communautaire déployé (LXC 195, `http://192.168.1.136:8090`,
+      URL par défaut de l'app) avec `/evenements` et `/ia/decisions` ;
+      données d'exemple publiées (3 devoirs, 3 événements).
+- [ ] `JEV_API_KEY` pas encore fournie : le proxy répond 503 et la
+      classification reste sur l'heuristique locale. `note_matieres` et
+      `examens_v2` sont parsés de façon tolérante mais jamais testés contre
+      le vrai serveur (connexion école refusée — mot de passe erroné).
+
 ## Liquid Glass interface (issue #155)
 
 - [x] Publish [0.10.2-beta.5](https://github.com/iliasgws/gws-plus/releases/tag/v0.10.2-beta.5)

@@ -23,7 +23,11 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Newspaper
 import school.greenwood.plus.ui.screens.actualites.ActualitesScreen
+import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.Grade
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Newspaper
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.QuestionAnswer
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -59,6 +63,12 @@ import school.greenwood.plus.ui.components.GlassScene
 import school.greenwood.plus.ui.components.LocalScreenBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import school.greenwood.plus.ui.screens.etudiant.ActualitesÉtudiantScreen
+import school.greenwood.plus.ui.screens.etudiant.ApercuÉtudiantScreen
+import school.greenwood.plus.ui.screens.etudiant.DevoirsÉtudiantScreen
+import school.greenwood.plus.ui.screens.etudiant.EvenementsÉtudiantScreen
+import school.greenwood.plus.ui.screens.etudiant.ExamensÉtudiantScreen
+import school.greenwood.plus.ui.screens.etudiant.NotesÉtudiantScreen
 import school.greenwood.plus.ui.screens.ChoixModeScreen
 import school.greenwood.plus.ui.screens.LoginScreen
 import school.greenwood.plus.ui.screens.OnboardingScreen
@@ -123,16 +133,18 @@ val Onglets = listOf(
 val OngletsÉlève = listOf(
     Onglet("registre", "Aperçu", Icons.Rounded.Home),
     Onglet("devoirs", "Devoirs", Icons.AutoMirrored.Rounded.MenuBook),
-    Onglet("cours", "Cours", Icons.Rounded.CalendarMonth),
-    Onglet("documents", "Documents", Icons.Rounded.Folder),
+    Onglet("examens", "Examens", Icons.Rounded.School),
+    Onglet("notes", "Notes", Icons.Rounded.Grade),
+    Onglet("actualites", "Actualités", Icons.Rounded.Newspaper),
+    Onglet("evenements", "Événements", Icons.Rounded.Event),
 )
 
 /** La barre du bas suit le mode : 6 onglets parent, 4 onglets élève. */
 fun ongletsPour(mode: ModeCompte): List<Onglet> =
     if (mode == ModeCompte.Élève) OngletsÉlève else Onglets
 
-/** Les routes racines des onglets (destination de départ incluse). */
-private val RoutesOnglets = Onglets.map { it.route }.toSet()
+/** Les routes racines des onglets, dans les deux modes (départ inclus). */
+private val RoutesOnglets = (Onglets + OngletsÉlève).map { it.route }.toSet()
 
 /** La route de départ de la coquille, utilisée comme repère de toutes les piles. */
 private const val RouteDépart = "registre"
@@ -205,6 +217,9 @@ private fun accentDe(route: String?, couleurs: school.greenwood.plus.ui.theme.Gw
         "actualites", "post" -> couleurs.accents.getValue("actualites")
         "cours" -> couleurs.accents.getValue("cours")
         "devoirs" -> couleurs.accents.getValue("devoirs")
+        "examens" -> couleurs.accents.getValue("examens")
+        "notes" -> couleurs.accents.getValue("notes")
+        "evenements" -> couleurs.accents.getValue("evenements")
         "documents" -> couleurs.accents.getValue("documents")
         "messages", "demandes" -> couleurs.accents.getValue("messages")
         "communaute" -> couleurs.accents.getValue("devoirs")
@@ -324,7 +339,9 @@ fun Shell(container: AppContainer) {
             },
         ) {
             écran("registre") {
-                RegistreScreen(
+                if (modeCompte == ModeCompte.Élève) {
+                    ApercuÉtudiantScreen(container = container, padding = padding)
+                } else RegistreScreen(
                     container = container,
                     padding = padding,
                     modeÉlève = modeCompte == ModeCompte.Élève,
@@ -342,12 +359,17 @@ fun Shell(container: AppContainer) {
                 )
             }
             écran("actualites") {
-                ActualitesScreen(
+                if (modeCompte == ModeCompte.Élève) {
+                    ActualitesÉtudiantScreen(container = container, padding = padding)
+                } else ActualitesScreen(
                     container = container,
                     padding = padding,
                     ouvrirPost = { id -> navController.allerDétail("post/$id") },
                 )
             }
+            écran("examens") { ExamensÉtudiantScreen(container = container, padding = padding) }
+            écran("notes") { NotesÉtudiantScreen(container = container, padding = padding) }
+            écran("evenements") { EvenementsÉtudiantScreen(container = container, padding = padding) }
             écran("plus") {
                 PlusScreen(
                     padding = padding,
@@ -404,7 +426,9 @@ fun Shell(container: AppContainer) {
                 CoursScreen(container = container, padding = padding)
             }
             écran("devoirs") {
-                DevoirsScreen(
+                if (modeCompte == ModeCompte.Élève) {
+                    DevoirsÉtudiantScreen(container = container, padding = padding)
+                } else DevoirsScreen(
                     container = container,
                     padding = padding,
                     onOuvrirDevoir = { id -> navController.navigate("devoir/$id") },

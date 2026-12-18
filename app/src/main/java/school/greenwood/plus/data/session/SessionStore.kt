@@ -29,6 +29,9 @@ import school.greenwood.plus.data.ai.TonIA
 import school.greenwood.plus.model.Eleve
 import school.greenwood.plus.model.ParentInfo
 
+/** Serveur communautaire par défaut (LXC 195 du nœud Proxmox, port 8090). */
+const val URL_COMMUNAUTAIRE_DÉFAUT = "http://192.168.1.136:8090"
+
 private val Context.dataStore by preferencesDataStore(name = "gws_session")
 
 /** État de session persistant (hors mots de passe — jamais stockés). */
@@ -394,10 +397,11 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
 
     // — Serveur communautaire (issue #88) ----------------------------------
 
-    /** URL du serveur communautaire (vide = non configuré — réglable dans
-     *  les Paramètres), normalisée à l'écriture. */
+    /** URL du serveur communautaire — serveur par défaut déployé sur le LAN
+     *  (http://192.168.1.136:8090, CT 195), sinon celle réglée dans les
+     *  Paramètres. Une valeur vide enregistrée désactive la communauté. */
     val urlCommunautaire: Flow<String> =
-        context.dataStore.data.map { it[Clefs.commUrl] ?: "" }
+        context.dataStore.data.map { it[Clefs.commUrl] ?: URL_COMMUNAUTAIRE_DÉFAUT }
 
     suspend fun définirUrlCommunautaire(brut: String) {
         context.dataStore.edit { it[Clefs.commUrl] = normaliserUrlServeur(brut) }

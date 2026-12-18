@@ -25,6 +25,26 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   passe directement à la suite ; l'écran ne réapparaît jamais une fois le
   mode enregistré, et le réglage reste disponible dans Paramètres.
 
+### Ajouté (espace élève)
+
+- Mode élève à six onglets : Aperçu, Devoirs, Examens, Notes, Actualités,
+  Événements. Chaque onglet propose une bascule Liste / Calendrier (grille
+  mensuelle, jours marqués, sélection d'un jour). Le mode parent à six
+  onglets reste inchangé.
+- Base locale SQLite de l'élève (`etudiant.db`) : devoirs, examens, notes,
+  événements, actualités et référentiel `matieres`, rattachés par élève,
+  matière, date et source (école / communauté). Les six onglets lisent
+  uniquement cette base ; la fusion école + communauté y dédoublonne les
+  suggestions qui confirment un devoir officiel.
+- IA de classement : Jev (`POST /api/v1/decisions/run`) via proxy du serveur
+  communautaire (clé `JEV_API_KEY` côté serveur, jamais dans l'APK) pour
+  devoir/examen et la catégorie des événements ; repli LLM (réglages IA) sous
+  0,75 de confiance ou pour une date illisible ; heuristique locale sans clé.
+- Serveur communautaire par défaut : `http://192.168.1.136:8090` (LXC 195),
+  avec événements communautaires (`GET/POST /evenements`) et proxy
+  `POST /ia/decisions`. Trois devoirs et trois événements d'exemple y sont
+  publiés.
+
 ## [0.10.2-beta.5] — 2026-10-20
 
 ### Préversion (bêta)
