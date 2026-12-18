@@ -6,6 +6,25 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [Non publié]
 
+### Ajouté
+
+- Modes élève et parent : un type de compte réglable dans Paramètres →
+  « Type de compte » (préférence d'appareil, conservée à la déconnexion).
+  Le mode élève n'affiche que quatre onglets — Aperçu, Devoirs, Cours,
+  Documents — et masque les demandes administratives et « Repas invité » ;
+  le mode parent garde la vue complète à six onglets.
+- Devoirs : l'onglet fusionne les devoirs officiels de l'école et les
+  propositions des familles (serveur communautaire). Une proposition qui
+  recoupe un devoir officiel (même matière, même échéance, accents et casse
+  ignorés) le confirme sous sa carte (« Confirmé par la communauté ») ; les
+  autres restent affichées comme lignes « Communauté ».
+- Premier lancement : tant qu'aucun type de compte n'est enregistré, un
+  écran plein écran en verre liquide propose deux grandes destinations,
+  Parent et Élève (barre d'onglets en verre agrandie), avec la note
+  « Modifiable plus tard dans Paramètres. ». Un appui enregistre le mode et
+  passe directement à la suite ; l'écran ne réapparaît jamais une fois le
+  mode enregistré, et le réglage reste disponible dans Paramètres.
+
 ## [0.10.2-beta.5] — 2026-10-20
 
 ### Préversion (bêta)

@@ -8,6 +8,36 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Student and parent modes + merged homework (branch `feat/modes-eleve-parent`)
+
+- [x] Account type `ModeCompte` (Parent default / Élève), stored as an app
+      preference (`mode_compte`) in `SessionStore`, switchable in Paramètres →
+      « Type de compte »; survives sign-out and school-account changes.
+- [x] Student mode shows exactly four bottom tabs — Aperçu (route `registre`),
+      Devoirs, Cours, Documents — and closes any parent-only root tab still
+      open when switching; parent mode keeps the full six-tab shell.
+- [x] Student mode hides parent-only shortcuts: the « Mes demandes » drawer
+      entry and « Repas invité » quick access on the Aperçu screen.
+- [x] Homework tab merges the official school homework (`GET devoirs`, Boti)
+      with the crowdsourced community homework (`GET devoirs` of
+      gws-community-server via `CommunauteRepository`, already the adapter
+      layer): `logic/FusionDevoirs.kt` matches on same subject (accents/case
+      ignored) + same due date. Matched suggestions become « Confirmé par la
+      communauté » under the official card; unmatched suggestions stay as
+      « Communauté » rows. Unit tests cover the matching rules.
+- [ ] Community server URL still has no default deployment: until an URL is
+      entered in Paramètres → « Serveur communautaire », the community side
+      of the merge is simply empty (no error), and only official homework
+      appears.
+- [x] First launch: while no account type is stored (`modeCompteChoisi ==
+      null`), `AppNav` shows a full-screen `ChoixModeScreen` wrapped in
+      `GlassScene`, using the branch's `LiquidBottomTabs`/`LiquidBottomTab`
+      (taller `height` parameter, 148 dp) as the big liquid-glass two-choice
+      selector (Parent / Élève). Tapping saves `mode_compte` and continues to
+      onboarding/login/shell; there is no skip, and once stored the screen is
+      never shown again (`écranRacinePour` unit-tested in `ModeCompteTest`).
+      Paramètres → « Type de compte » still switches modes later.
+
 ## Liquid Glass interface (issue #155)
 
 - [x] Publish [0.10.2-beta.5](https://github.com/iliasgws/gws-plus/releases/tag/v0.10.2-beta.5)
