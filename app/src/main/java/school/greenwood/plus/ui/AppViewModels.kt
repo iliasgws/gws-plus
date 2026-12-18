@@ -22,6 +22,7 @@ import school.greenwood.plus.data.cache.SnapshotRegistre
 import school.greenwood.plus.data.repo.NoticeRequise
 import school.greenwood.plus.data.repo.SensSemaine
 import school.greenwood.plus.data.repo.RegistreDuJour
+import school.greenwood.plus.data.session.ModeCompte
 import school.greenwood.plus.data.session.SessionState
 import school.greenwood.plus.model.BilanAbsences
 import school.greenwood.plus.model.CantineJour
@@ -1808,6 +1809,8 @@ class CoursViewModel(private val container: AppContainer) : ViewModel() {
 
 /** — Paramètres --------------------------------------------------------- */
 data class ParamètresÉtat(
+    /** Parent (vue complète) ou élève (4 onglets). */
+    val modeCompte: ModeCompte = ModeCompte.Parent,
     val bannièreRegistreActivée: Boolean = true,
     val bannièreCoursActivée: Boolean = true,
     val bannièreDevoirsActivée: Boolean = true,
@@ -1837,6 +1840,11 @@ class ParametresViewModel(private val container: AppContainer) : ViewModel() {
     val état: StateFlow<ParamètresÉtat> = _état.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            container.session.modeCompte.collect { mode ->
+                _état.update { it.copy(modeCompte = mode) }
+            }
+        }
         viewModelScope.launch {
             container.session.chauffageToutActivé.collect { actif ->
                 _état.update { it.copy(chauffageToutActivé = actif) }
@@ -1888,6 +1896,10 @@ class ParametresViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.session.définirActualisationRetour(minutes)
         }
+    }
+
+    fun choisirMode(mode: ModeCompte) {
+        viewModelScope.launch { container.session.définirModeCompte(mode) }
     }
 
     fun définirChauffageTout(actif: Boolean) {

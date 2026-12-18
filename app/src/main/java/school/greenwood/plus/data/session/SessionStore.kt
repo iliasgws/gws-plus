@@ -49,6 +49,24 @@ sealed interface SessionEvent {
     data object Expirée : SessionEvent
 }
 
+/**
+ * Type de compte choisi pour l'interface : le parent garde la vue complète
+ * (six onglets, registre, demandes…), l'élève reste sur quatre onglets
+ * (Aperçu, Devoirs, Cours, Documents). Préférence d'appareil, conservée à la
+ * déconnexion et au changement de compte scolaire ; le mode parent est le
+ * défaut pour ne rien changer aux installations existantes.
+ */
+enum class ModeCompte(val libellé: String, val sousTitre: String) {
+    Parent("Parent", "Vue complète : registre, cours, devoirs, documents, messages et plus"),
+    Élève("Élève", "Vue simplifiée : aperçu, devoirs, cours et documents");
+
+    companion object {
+        /** Valeur stockée inconnue ou absente → mode parent. */
+        fun depuis(valeur: String?): ModeCompte =
+            entries.firstOrNull { it.name == valeur } ?: Parent
+    }
+}
+
 @Serializable
 private data class EleveStocke(
     val id: String,
@@ -71,6 +89,9 @@ private object Clefs {
     val eleveIndex = intPreferencesKey("eleve_index")
     val retenir = booleanPreferencesKey("retenir")
     val onboardingVu = booleanPreferencesKey("onboarding_vu")
+
+    /** Mode d'interface choisi (parent ou élève) — préférence d'app. */
+    val modeCompte = stringPreferencesKey("mode_compte")
 
     val ecritureNouveautes = booleanPreferencesKey("ecriture_nouveautes_activee")
 
@@ -238,6 +259,14 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
     val retenir: Flow<Boolean> = context.dataStore.data.map { it[Clefs.retenir] ?: true }
 
     val onboardingVu: Flow<Boolean> = context.dataStore.data.map { it[Clefs.onboardingVu] ?: false }
+
+    /** Mode d'interface (parent = vue complète, élève = 4 onglets). */
+    val modeCompte: Flow<ModeCompte> =
+        context.dataStore.data.map { ModeCompte.depuis(it[Clefs.modeCompte]) }
+
+    suspend fun définirModeCompte(mode: ModeCompte) {
+        context.dataStore.edit { it[Clefs.modeCompte] = mode.name }
+    }
 
     val ecritureNouveautesActivée: Flow<Boolean> = context.dataStore.data.map { it[Clefs.ecritureNouveautes] ?: false }
 
