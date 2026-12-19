@@ -28,7 +28,26 @@ import java.time.LocalDate
  * source_id sont uniques par (eleve_id, source, source_id) — dédoublonnage
  * garanti par la base en plus de la fusion côté logique.
  */
-class StudentDb(context: Context) : SQLiteOpenHelper(context.applicationContext, "etudiant.db", null, 1) {
+class StudentDb(context: Context) : SQLiteOpenHelper(context.applicationContext, NOM_BASE, null, 1) {
+
+    private val contexteApplication = context.applicationContext
+
+    /**
+     * Accès défensif : une base locale corrompue ou incomplète (arrêt brutal
+     * pendant une écriture, migration future) ne doit jamais bloquer l'app —
+     * on la supprime et on la recrée, les données étant re-synchronisables
+     * depuis l'école et la communauté.
+     */
+    private fun baseSûre(écriture: Boolean): SQLiteDatabase =
+        try {
+            if (écriture) writableDatabase else readableDatabase
+        } catch (e: Exception) {
+            runCatching { close() }
+            runCatching { contexteApplication.deleteDatabase(NOM_BASE) }
+            if (écriture) writableDatabase else readableDatabase
+        }
+
+    companion object { private const val NOM_BASE = "etudiant.db" }
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -140,7 +159,7 @@ class StudentDb(context: Context) : SQLiteOpenHelper(context.applicationContext,
     }
 
     fun remplacerTravaux(eleveId: String, travaux: List<TravailÉtudiant>) {
-        val db = writableDatabase
+        val db = baseSûre(écriture = true)
         db.beginTransaction()
         try {
             db.delete("devoirs", "eleve_id = ?", arrayOf(eleveId))
@@ -175,7 +194,7 @@ class StudentDb(context: Context) : SQLiteOpenHelper(context.applicationContext,
     }
 
     fun remplacerNotes(eleveId: String, notes: List<NoteÉtudiante>) {
-        val db = writableDatabase
+        val db = baseSûre(écriture = true)
         db.beginTransaction()
         try {
             db.delete("notes", "eleve_id = ?", arrayOf(eleveId))
@@ -207,7 +226,7 @@ class StudentDb(context: Context) : SQLiteOpenHelper(context.applicationContext,
     }
 
     fun remplacerÉvénements(eleveId: String, événements: List<ÉvénementÉtudiant>) {
-        val db = writableDatabase
+        val db = baseSûre(écriture = true)
         db.beginTransaction()
         try {
             db.delete("evenements", "eleve_id = ?", arrayOf(eleveId))
@@ -237,7 +256,7 @@ class StudentDb(context: Context) : SQLiteOpenHelper(context.applicationContext,
     }
 
     fun remplacerActualités(eleveId: String, actualités: List<ActualitéÉtudiante>) {
-        val db = writableDatabase
+        val db = baseSûre(écriture = true)
         db.beginTransaction()
         try {
             db.delete("actualites", "eleve_id = ?", arrayOf(eleveId))
@@ -266,7 +285,7 @@ class StudentDb(context: Context) : SQLiteOpenHelper(context.applicationContext,
     }
 
     private fun <T> lire(table: String, eleveId: String, mapper: (Cursor) -> T): List<T> {
-        val db = readableDatabase
+        val db = baseSûre(écriture = false)
         val curseur = db.query(table, null, "eleve_id = ?", arrayOf(eleveId), null, null, "date ASC, id ASC")
         return curseur.use { c -> buildList { while (c.moveToNext()) add(mapper(c)) } }
     }
@@ -340,7 +359,7 @@ class StudentDb(context: Context) : SQLiteOpenHelper(context.applicationContext,
         }
 
     fun compterMatières(eleveId: String): Int {
-        readableDatabase.rawQuery("SELECT COUNT(*) FROM matieres WHERE eleve_id = ?", arrayOf(eleveId)).use { c ->
+        baseSûre(écriture = false).rawQuery("SELECT COUNT(*) FROM matieres WHERE eleve_id = ?", arrayOf(eleveId)).use { c ->
             return if (c.moveToFirst()) c.getInt(0) else 0
         }
     }

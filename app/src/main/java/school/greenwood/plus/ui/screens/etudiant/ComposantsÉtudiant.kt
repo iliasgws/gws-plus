@@ -4,7 +4,14 @@ import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -58,8 +65,6 @@ import school.greenwood.plus.ui.theme.AnnotationShape
 import school.greenwood.plus.ui.theme.ControlShape
 import school.greenwood.plus.ui.theme.PiluleShape
 import school.greenwood.plus.ui.theme.RegistreTheme
-import com.kyant.backdrop.catalog.components.LiquidBottomTab
-import com.kyant.backdrop.catalog.components.LiquidBottomTabs
 import school.greenwood.plus.util.frenchShort
 import java.time.LocalDate
 import java.time.YearMonth
@@ -84,47 +89,67 @@ fun vmÉtudiant(container: AppContainer): ÉtudiantViewModel {
 }
 
 /**
- * Bascule Liste / Calendrier : vrai contrôle segmenté en verre liquide — le
- * même composant que la barre d'onglets du bas ([LiquidBottomTabs] /
- * [LiquidBottomTab], hauteur compacte 50 dp) : capsule de sélection en verre
- * avec réfraction, teinte d'accent et glissement animé entre les deux choix.
+ * Bascule Liste / Calendrier : contrôle segmenté en verre liquide. Le fond
+ * est un vrai [GlassSurface] (réfraction + flou + teinte) et la capsule de
+ * sélection glisse d'un côté à l'autre avec un ressort. NOTE : ne pas
+ * réutiliser [LiquidBottomTabs] ici — deux instances de la barre d'onglets
+ * dans la même scène de verre (la bascule + la barre du bas) provoquent un
+ * débordement de pile du RenderThread Android (crash natif SIGSEGV).
  */
 @Composable
 fun BasculeVue(
     vue: VueÉtudiant,
     onChange: (VueÉtudiant) -> Unit,
     modifier: Modifier = Modifier,
-) = WithGlassScene {
+) {
     val options = VueÉtudiant.entries
     val index = options.indexOf(vue).coerceAtLeast(0)
-    val backdrop = LocalScreenBackdrop.current ?: LocalGlassScene.current!!.backdrop
-    LiquidBottomTabs(
-        selectedTabIndex = { index },
-        onTabSelected = { i -> options.getOrNull(i)?.let(onChange) },
-        backdrop = backdrop,
-        tabsCount = options.size,
-        modifier = modifier.fillMaxWidth(),
-        height = 50.dp,
-        containerColor = RegistreTheme.colors.page.copy(
-            alpha = glassPolicy(Build.VERSION.SDK_INT).chromeOpacity,
-        ),
-        accentColor = RegistreTheme.accent.teinte,
-    ) {
-        options.forEachIndexed { i, option ->
-            val actif = i == index
-            val tint = if (actif) RegistreTheme.accent.teinte else RegistreTheme.colors.chalk
-            LiquidBottomTab(onClick = { onChange(option) }) {
-                Icon(
-                    imageVector = if (option == VueÉtudiant.Liste) Icons.Rounded.ViewList else Icons.Rounded.CalendarMonth,
-                    contentDescription = null,
-                    tint = tint,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(
-                    text = option.libellé,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = tint,
-                )
+    GlassSurface(modifier = modifier.fillMaxWidth(), shape = PiluleShape) {
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(4.dp)) {
+            val demi = maxWidth / 2
+            val décalage by animateDpAsState(
+                targetValue = demi * index,
+                animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
+                label = "curseurVue",
+            )
+            Box(
+                modifier = Modifier
+                    .offset(x = décalage)
+                    .width(demi)
+                    .height(40.dp)
+                    .clip(PiluleShape)
+                    .background(RegistreTheme.accent.conteneur),
+            )
+            Row(modifier = Modifier.fillMaxWidth()) {
+                options.forEachIndexed { i, option ->
+                    val actif = i == index
+                    val teinte by animateColorAsState(
+                        targetValue = if (actif) RegistreTheme.accent.teinte else RegistreTheme.colors.chalk,
+                        label = "teinteVue",
+                    )
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(40.dp)
+                            .clip(PiluleShape)
+                            .clickable(role = Role.Tab) { onChange(option) },
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = if (option == VueÉtudiant.Liste) Icons.Rounded.ViewList else Icons.Rounded.CalendarMonth,
+                            contentDescription = null,
+                            tint = teinte,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.size(6.dp))
+                        Text(
+                            text = option.libellé,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = teinte,
+                        )
+                    }
+                }
             }
         }
     }

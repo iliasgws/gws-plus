@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -232,6 +233,7 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
         context.dataStore.data.map { p -> sessionPersistante(p) },
         éphémère,
     ) { persistante, mémoire -> mémoire ?: persistante }
+        .catch { emit(null) }
         .flowOn(Dispatchers.IO)
 
     private fun sessionPersistante(p: androidx.datastore.preferences.core.Preferences): SessionState? {
@@ -261,13 +263,15 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
 
     val retenir: Flow<Boolean> = context.dataStore.data.map { it[Clefs.retenir] ?: true }
 
-    val onboardingVu: Flow<Boolean> = context.dataStore.data.map { it[Clefs.onboardingVu] ?: false }
+    val onboardingVu: Flow<Boolean> = context.dataStore.data
+        .map { it[Clefs.onboardingVu] ?: false }
+        .catch { emit(false) }
 
     /** Mode choisi par l'utilisateur, ou null tant que rien n'a été enregistré
      *  (premier lancement → l'écran de choix s'affiche une seule fois). */
     val modeCompteChoisi: Flow<ModeCompte?> = context.dataStore.data.map { p ->
         p[Clefs.modeCompte]?.let(ModeCompte::depuis)
-    }
+    }.catch { emit(null) }
 
     /** Mode d'interface effectif (parent = vue complète, élève = 4 onglets). */
     val modeCompte: Flow<ModeCompte> = modeCompteChoisi.map { it ?: ModeCompte.Parent }
