@@ -66,6 +66,7 @@ private fun CadreÉtudiant(
     vue: VueÉtudiant,
     onVue: (VueÉtudiant) -> Unit,
     onRéessayer: () -> Unit,
+    ouvrirParametres: () -> Unit,
     contenu: LazyListScope.() -> Unit,
 ) {
     LazyColumn(
@@ -79,7 +80,7 @@ private fun CadreÉtudiant(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item(key = "entete") {
-            EnTêteÉtudiant(titre, sousTitre, vue, onVue)
+            EnTêteÉtudiant(titre, sousTitre, vue, onVue, ouvrirParametres)
         }
         état.erreur?.let { message ->
             item(key = "erreur") {
@@ -127,7 +128,7 @@ private fun TexteVide(texte: String) {
 /* ── 1. Aperçu ─────────────────────────────────────────────────────────── */
 
 @Composable
-fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
+fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
     val vm = vmÉtudiant(container)
     val état by vm.état.collectAsStateWithLifecycle()
     var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
@@ -137,7 +138,7 @@ fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
     val m = YearMonth.parse(mois)
     val j = LocalDate.parse(jour)
 
-    CadreÉtudiant(container, padding, "Aperçu", "Ton école en un coup d'œil · école + communauté", état, vue, { vue = it }, vm::rafraichir) {
+    CadreÉtudiant(container, padding, "Aperçu", "Ton école en un coup d'œil · école + communauté", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
         if (vue == VueÉtudiant.Calendrier) {
             val marques = compteParJour(état.devoirs + état.examens) +
                 filtrerÉvénements(état.événements).mapNotNull { e -> e.date?.let { it to 1 } }
@@ -194,7 +195,7 @@ fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
 /* ── 2. Devoirs ────────────────────────────────────────────────────────── */
 
 @Composable
-fun DevoirsÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
+fun DevoirsÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
     val vm = vmÉtudiant(container)
     val état by vm.état.collectAsStateWithLifecycle()
     var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
@@ -203,7 +204,7 @@ fun DevoirsÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
     val m = YearMonth.parse(mois)
     val j = LocalDate.parse(jour)
 
-    CadreÉtudiant(container, padding, "Devoirs", "École + propositions de la communauté, fusionnés", état, vue, { vue = it }, vm::rafraichir) {
+    CadreÉtudiant(container, padding, "Devoirs", "École + propositions de la communauté, fusionnés", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
         if (vue == VueÉtudiant.Liste) {
             if (état.devoirs.isEmpty()) {
                 item(key = "vide") { EmptyState("Aucun devoir", "Les devoirs de l'école et de la communauté apparaîtront ici.", icone = Icons.Rounded.FactCheck) }
@@ -228,7 +229,7 @@ fun DevoirsÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
 /* ── 3. Examens ────────────────────────────────────────────────────────── */
 
 @Composable
-fun ExamensÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
+fun ExamensÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
     val vm = vmÉtudiant(container)
     val état by vm.état.collectAsStateWithLifecycle()
     var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
@@ -237,7 +238,7 @@ fun ExamensÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
     val m = YearMonth.parse(mois)
     val j = LocalDate.parse(jour)
 
-    CadreÉtudiant(container, padding, "Examens", "Travaux classés « examen » (Jev) et examens de l'école", état, vue, { vue = it }, vm::rafraichir) {
+    CadreÉtudiant(container, padding, "Examens", "Travaux classés « examen » (Jev) et examens de l'école", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
         if (vue == VueÉtudiant.Liste) {
             if (état.examens.isEmpty()) {
                 item(key = "vide") { EmptyState("Aucun examen", "Les contrôles et examens annoncés apparaîtront ici.", icone = Icons.Rounded.School) }
@@ -262,7 +263,7 @@ fun ExamensÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
 /* ── 4. Notes ──────────────────────────────────────────────────────────── */
 
 @Composable
-fun NotesÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
+fun NotesÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
     val vm = vmÉtudiant(container)
     val état by vm.état.collectAsStateWithLifecycle()
     var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
@@ -271,7 +272,7 @@ fun NotesÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
     val m = YearMonth.parse(mois)
     val j = LocalDate.parse(jour)
 
-    CadreÉtudiant(container, padding, "Notes", "Résultats par matière et moyenne générale", état, vue, { vue = it }, vm::rafraichir) {
+    CadreÉtudiant(container, padding, "Notes", "Résultats par matière et moyenne générale", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
         if (vue == VueÉtudiant.Liste) {
             if (état.notes.isEmpty()) {
                 item(key = "vide") { EmptyState("Aucune note", "Les notes publiées par l'école apparaîtront ici.", icone = Icons.Rounded.Grade) }
@@ -338,7 +339,7 @@ fun NotesÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
 /* ── 5. Actualités ─────────────────────────────────────────────────────── */
 
 @Composable
-fun ActualitesÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
+fun ActualitesÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
     val vm = vmÉtudiant(container)
     val état by vm.état.collectAsStateWithLifecycle()
     var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
@@ -347,7 +348,7 @@ fun ActualitesÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
     val m = YearMonth.parse(mois)
     val j = LocalDate.parse(jour)
 
-    CadreÉtudiant(container, padding, "Actualités", "Annonces de l'école", état, vue, { vue = it }, vm::rafraichir) {
+    CadreÉtudiant(container, padding, "Actualités", "Annonces de l'école", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
         if (vue == VueÉtudiant.Liste) {
             if (état.actualités.isEmpty()) {
                 item(key = "vide") { EmptyState("Aucune actualité", "L'école n'a pas encore publié d'actualités.", icone = Icons.Rounded.Newspaper) }
@@ -377,7 +378,7 @@ fun ActualitesÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
 /* ── 6. Événements ─────────────────────────────────────────────────────── */
 
 @Composable
-fun EvenementsÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
+fun EvenementsÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
     val vm = vmÉtudiant(container)
     val état by vm.état.collectAsStateWithLifecycle()
     var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
@@ -387,7 +388,7 @@ fun EvenementsÉtudiantScreen(container: AppContainer, padding: PaddingValues) {
     val m = YearMonth.parse(mois)
     val cat = catégorie?.let { nom -> CatégorieÉvénement.entries.firstOrNull { it.name == nom } }
 
-    CadreÉtudiant(container, padding, "Événements", "Classés par catégorie (Jev) · filtrables par catégorie et date", état, vue, { vue = it }, vm::rafraichir) {
+    CadreÉtudiant(container, padding, "Événements", "Classés par catégorie (Jev) · filtrables par catégorie et date", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
         item(key = "filtres") {
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),

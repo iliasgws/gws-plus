@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ViewList
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,6 +46,7 @@ import school.greenwood.plus.model.TravailÉtudiant
 import school.greenwood.plus.model.ÉvénementÉtudiant
 import school.greenwood.plus.ui.ÉtudiantViewModel
 import school.greenwood.plus.ui.components.GlassSurface
+import school.greenwood.plus.ui.components.GlassIconButton
 import school.greenwood.plus.ui.components.GlassTextButton
 import school.greenwood.plus.ui.components.LocalGlassScene
 import school.greenwood.plus.ui.components.LocalScreenBackdrop
@@ -133,14 +136,31 @@ fun EnTêteÉtudiant(
     sousTitre: String,
     vue: VueÉtudiant,
     onVue: (VueÉtudiant) -> Unit,
+    ouvrirParametres: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = titre,
-            style = MaterialTheme.typography.displayLarge,
-            color = RegistreTheme.colors.ink,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = titre,
+                style = MaterialTheme.typography.displayLarge,
+                color = RegistreTheme.colors.ink,
+                modifier = Modifier.weight(1f),
+            )
+            // Accès permanent aux Paramètres depuis chaque onglet élève
+            // (type de compte, serveur communautaire, déconnexion…).
+            GlassIconButton(onClick = ouvrirParametres) {
+                Icon(
+                    imageVector = Icons.Rounded.Settings,
+                    contentDescription = "Paramètres",
+                    tint = RegistreTheme.colors.ink,
+                )
+            }
+        }
         Box(
             modifier = Modifier
                 .padding(top = 6.dp)
@@ -178,21 +198,28 @@ fun CalendrierMois(
     Column(modifier = modifier.fillMaxWidth()) {
         GlassSurface(modifier = Modifier.fillMaxWidth(), shape = ControlShape) {
             Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                // Contrôles du mois au-dessus du texte (mois précédent / suivant
+                // puis le libellé « décembre 2026 » en dessous).
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     GlassTextButton(onClick = { onMois(mois.minusMonths(1)) }) {
                         Icon(Icons.Rounded.ChevronLeft, "Mois précédent", tint = RegistreTheme.colors.ink)
                     }
-                    Text(
-                        text = mois.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH))
-                            .replaceFirstChar { it.titlecase(Locale.FRENCH) },
-                        style = MaterialTheme.typography.titleLarge,
-                        color = RegistreTheme.colors.ink,
-                        modifier = Modifier.weight(1f),
-                    )
                     GlassTextButton(onClick = { onMois(mois.plusMonths(1)) }) {
                         Icon(Icons.Rounded.ChevronRight, "Mois suivant", tint = RegistreTheme.colors.ink)
                     }
                 }
+                Text(
+                    text = mois.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH))
+                        .replaceFirstChar { it.titlecase(Locale.FRENCH) },
+                    style = MaterialTheme.typography.titleLarge,
+                    color = RegistreTheme.colors.ink,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 Row(Modifier.fillMaxWidth()) {
                     listOf("L", "M", "M", "J", "V", "S", "D").forEach { lettre ->
                         Box(Modifier.weight(1f).height(22.dp), contentAlignment = Alignment.Center) {
