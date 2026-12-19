@@ -6,6 +6,17 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [Non publié]
 
+## [0.10.5-beta.7] — 2026-12-19
+
+### Préversion (bêta)
+
+Même certificat que 0.10.5-beta.1 à beta.6 (keystore de développement local) ; les bêtas 0.10.4 et antérieures doivent toujours être désinstallées avant installation.
+
+### Corrigé
+
+- Plantage au démarrage de l'espace élève (juste après la connexion, puis au lancement suivante en boucle) : la bascule Liste / Calendrier réutilisait une seconde instance de la barre d'onglets en verre (`LiquidBottomTabs`) dans la même scène de verre que la barre du bas. Le RenderThread Android récursait alors sans fin dans l'arbre de rendu (`SIGSEGV`, « stack pointer is not in a rw map; likely due to stack overflow ») et tuait l'application. La bascule est maintenant un contrôle segmenté en verre (`GlassSurface` réel avec réfraction/flou + capsule de sélection animée) sans seconde barre imbriquée ; elle reste en verre liquide et compacte au-dessus du contenu. Introduit par 0.10.5-beta.5 (bascule passée à `LiquidBottomTabs`).
+- Démarrage plus défensif : une base SQLite élève corrompue ou illisible est supprimée et recréée automatiquement (les données se resynchronisent), les flux de session/mode/onboarding absorbent une erreur de lecture des préférences au lieu de bloquer la racine, et le rafraîchissement élève capture toute exception.
+
 ## [0.10.5-beta.6] — 2026-12-19
 
 ### Préversion (bêta)
