@@ -6,6 +6,16 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [Non publié]
 
+## [0.10.5-beta.5] — 2026-12-19
+
+### Préversion (bêta)
+
+Même certificat que 0.10.5-beta.1 à beta.4 (keystore de développement local) ; les bêtas 0.10.4 et antérieures doivent toujours être désinstallées avant installation.
+
+### Changé
+
+- Espace élève : la bascule Liste / Calendrier des six onglets (Aperçu, Devoirs, Examens, Notes, Actualités, Événements) est désormais un vrai contrôle segmenté en verre liquide — le composant `LiquidBottomTabs` / `LiquidBottomTab` de la barre d'onglets, en version compacte 50 dp, dans la scène de verre : capsule de sélection avec réfraction, teinte d'accent et glissement animé entre les deux choix. L'état calendrier/liste est conservé.
+
 ## [0.10.5-beta.4] — 2026-12-19
 
 ### Préversion (bêta)
