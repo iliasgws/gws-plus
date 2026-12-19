@@ -350,7 +350,8 @@ fun ParametresScreen(
                     Switch(checked = wordcraftActif, onCheckedChange = null)
                 }
             }
-            Spacer(Modifier.height(16.dp))            SectionLabel("Apparence")
+            Spacer(Modifier.height(16.dp))
+            SectionLabel("Apparence")
             GwsCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
