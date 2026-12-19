@@ -6,6 +6,16 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [Non publié]
 
+## [0.10.5-beta.3] — 2026-12-19
+
+### Préversion (bêta)
+
+Même certificat que 0.10.5-beta.1 et beta.2 (keystore de développement local) ; les bêtas 0.10.4 et antérieures doivent toujours être désinstallées avant installation.
+
+### Changé
+
+- Choix Parent / Élève au premier lancement : « Continuer » n'enregistre plus directement. Le bouton en verre se rétracte et une demande d'approbation en verre liquide s'ouvre, avec deux boutons « Approuver » (enregistre le type de compte et poursuit) et « Refuser » (referme la demande sans rien enregistrer, en gardant le côté surligné). Rien n'est écrit sur le disque avant « Approuver ».
+
 ## [0.10.5-beta.2] — 2026-12-19
 
 ### Préversion (bêta)

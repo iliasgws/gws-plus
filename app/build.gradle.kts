@@ -24,8 +24,8 @@ android {
         applicationId = "school.greenwood.plus"
         minSdk = 26
         targetSdk = 36
-        versionCode = 135
-        versionName = "0.10.5-beta.2"
+        versionCode = 136
+        versionName = "0.10.5-beta.3"
         buildConfigField("String", "GWS_MCP_PUBLIC_URL", "\"$gwsMcpPublicUrl\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
