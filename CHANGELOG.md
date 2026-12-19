@@ -6,6 +6,20 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [Non publié]
 
+## [0.10.5-beta.6] — 2026-12-19
+
+### Préversion (bêta)
+
+Même certificat que 0.10.5-beta.1 à beta.5 (keystore de développement local) ; les bêtas 0.10.4 et antérieures doivent toujours être désinstallées avant installation.
+
+### Ajouté
+
+- Espace élève : un bouton engrenage en verre liquide (`GlassIconButton`) dans l'en-tête de chacun des six onglets ouvre les Paramètres complets (type de compte Parent/Élève, serveur communautaire, déconnexion, etc.). Le mode parent garde son onglet Plus.
+
+### Changé
+
+- Calendrier des onglets élève : les boutons « mois précédent » et « mois suivant » sont désormais au-dessus du libellé du mois (« décembre 2026 »), qui occupe la ligne en dessous, centré ; la grille des jours reste inchangée.
+
 ## [0.10.5-beta.5] — 2026-12-19
 
 ### Préversion (bêta)
