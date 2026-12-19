@@ -6,6 +6,17 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [Non publié]
 
+## [0.10.5-beta.4] — 2026-12-19
+
+### Préversion (bêta)
+
+Même certificat que 0.10.5-beta.1 à beta.3 (keystore de développement local) ; les bêtas 0.10.4 et antérieures doivent toujours être désinstallées avant installation.
+
+### Changé
+
+- Écran de connexion : « Rester connecté » utilise désormais un interrupteur en verre liquide (`GlassSwitch`, liquide/rebond doux) à la place de la case à cocher. Toute la ligne reste cliquable et accessible (rôle interrupteur).
+- Le texte d'aide sous « Rester connecté » (« Sans cela, la session vit jusqu'à la fermeture de l'application : une prochaine ouverture redemandera une connexion. ») est supprimé.
+
 ## [0.10.5-beta.3] — 2026-12-19
 
 ### Préversion (bêta)
