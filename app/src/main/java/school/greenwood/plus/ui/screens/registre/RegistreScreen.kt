@@ -132,6 +132,8 @@ fun RegistreScreen(
     ouvrirActualités: () -> Unit,
     ouvrirDevoir: (String) -> Unit,
     ouvrirConversation: (String) -> Unit,
+    /** Mode élève : pas de demandes administratives ni de repas invité (réservés au parent). */
+    modeÉlève: Boolean = false,
 ) {
     // Une seule instance de VM partagée entre le registre et le détail d'un
     // post (portée activité) : le détail hérite du registre déjà chargé.
@@ -202,13 +204,15 @@ fun RegistreScreen(
                     color = RegistreTheme.colors.ink,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 )
-                LigneTiroir(
-                    label = "Mes demandes",
-                    sousTitre = "Suivre et relancer",
-                    icone = Icons.Rounded.Description,
-                    accent = RegistreTheme.colors.accents["messages"],
-                    onClick = { actionDepuisTiroir(ouvrirDemandes) },
-                )
+                if (!modeÉlève) {
+                    LigneTiroir(
+                        label = "Mes demandes",
+                        sousTitre = "Suivre et relancer",
+                        icone = Icons.Rounded.Description,
+                        accent = RegistreTheme.colors.accents["messages"],
+                        onClick = { actionDepuisTiroir(ouvrirDemandes) },
+                    )
+                }
                 LigneTiroir(
                     label = "Paramètres",
                     sousTitre = "Actualisation au retour",
@@ -387,7 +391,11 @@ fun RegistreScreen(
                 }
 
                 item(key = "acces-rapides") {
-                    SectionAccèsRapides(ouvrirEmploi = ouvrirEmploi, ouvrirRepas = ouvrirRepas)
+                    SectionAccèsRapides(
+                        ouvrirEmploi = ouvrirEmploi,
+                        ouvrirRepas = ouvrirRepas,
+                        montrerRepas = !modeÉlève,
+                    )
                 }
 
                 item(key = "label-jour") { SectionLabel(text = "Aujourd'hui") }

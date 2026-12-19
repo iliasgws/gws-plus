@@ -1,0 +1,87 @@
+# Classification IA de l'espace élève (Jev + replis)
+
+> Ce que l'app envoie et reçoit pour classer devoirs/examens et événements.
+> La clé Jev ne quitte jamais le serveur communautaire.
+
+## Pourquoi Jev
+
+[Jev](https://iajev.com) est une API de **décision rapide** (`POST /api/v1/decisions/run`),
+pas un LLM : on lui donne un état, une question et 2 à 8 choix étiquetés ;
+il renvoie le libellé choisi, les probabilités par choix et une confiance,
+en 70–500 ms pour environ 0,001 $ par décision.
+
+## Architecture
+
+```
+Écran élève (VM) ──> StudentRepository ──> AiClassifier (ClassifieurIA)
+                                              ├─ 1. Jev  (via proxy serveur communautaire)
+                                              ├─ 2. LLM  (OpenAI-compatible, réglages IA de l'app)
+                                              └─ 3. Heuristique locale (aucune clé, aucun réseau)
+```
+
+- **Jev** est le classifieur primaire pour : `devoirs` → Devoir vs Examen, et
+  `événements` → catégorie (8 libellés : Réunion, Sortie, Vacances, Examens,
+  Sport, Culture, Administration, Autre).
+- **LLM de repli** (BYOK, réglages « Assistant IA » existants) : utilisé
+  uniquement quand la confiance Jev est **< 0,75**, ou pour extraire une date
+  que l'extraction locale n'a pas su lire. Jamais appelé si Jev est simplement
+  indisponible (pas de clé / hors ligne) : on passe directement à l'heuristique.
+- **Heuristique locale** : mots-clés (examen/contrôle/DS/interro… → Examen ;
+  réunion/sortie/vacances/examen/sport/culture/administration → catégorie) et
+  dates ISO, `jj/mm/aaaa`, « 15 janvier 2027 ». C'est aussi le mode par défaut
+  tant qu'aucune clé Jev n'est configurée.
+- **Dates** : jamais envoyées à Jev. Extraction locale d'abord, LLM si
+  configuré et date illisible.
+
+## Proxy Jev (clé côté serveur)
+
+L'app n'embarque **aucune** clé Jev. Elle appelle le proxy du serveur
+communautaire :
+
+```
+POST {serveur_communautaire}/ia/decisions
+Content-Type: application/json
+
+{"state":"Titre : …\nMatière : …","question":"…","choices":["Devoir","Examen"]}
+```
+
+Le serveur ajoute `Authorization: Bearer $JEV_API_KEY` et relaie vers
+`https://iajev.com/api/v1/decisions/run`. Sans `JEV_API_KEY` dans
+`/etc/gws/gws.env`, le proxy répond `503 {"erreur":"JEV_API_KEY non configurée"}`
+et l'app retombe sur l'heuristique locale.
+
+Réponse attendue (transmise telle quelle) :
+
+```json
+{
+  "label": "Examen",
+  "confidence": 0.93,
+  "probabilities": {"Devoir": 0.07, "Examen": 0.93}
+}
+```
+
+Le parseur de l'app accepte aussi `choice`, `chosen`, `decision`, `selected`
+pour le libellé, et un tableau `probabilities`/`probabilités`
+(`[{"label":"…","probability":0.93}]`). Sans `confidence`, la probabilité du
+libellé choisi sert de confiance.
+
+## Ce qu'il faut configurer pour activer Jev
+
+1. Obtenir une clé API Jev (iajev.com).
+2. Sur le serveur communautaire (CT 195, `192.168.1.136:8090`) :
+   ajouter `JEV_API_KEY=…` dans `/etc/gws/gws.env`, puis
+   `systemctl restart gws-community-server`.
+3. Vérifier : `curl -X POST http://192.168.1.136:8090/ia/decisions -H 'Content-Type: application/json' -d '{"state":"DS de maths","question":"Devoir ou examen ?","choices":["Devoir","Examen"]}'`
+   doit renvoyer du JSON Jev (plus le 503).
+
+Tant que la clé manque, tout fonctionne : la classification passe par
+l'heuristique locale (origine `Heuristique` visible sur les cartes).
+
+## Sources et stockage
+
+- École (Boti) : `devoirs`, `note_matieres`, `examens_v2`, `nouveautes`.
+- Communauté : `GET /devoirs`, `GET /evenements`.
+- Tout est fusionné puis stocké dans la base SQLite locale de l'élève
+  (`etudiant.db` : tables `devoirs`, `examens`, `notes`, `evenements`,
+  `actualites`, référentiel `matieres`). Les six onglets élève lisent
+  uniquement cette base.

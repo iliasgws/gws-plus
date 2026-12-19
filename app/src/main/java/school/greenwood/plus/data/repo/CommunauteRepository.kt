@@ -13,6 +13,7 @@ import school.greenwood.plus.data.session.CompteCommunautaire
 import school.greenwood.plus.model.CibleSignalement
 import school.greenwood.plus.model.CorrectionHoraire
 import school.greenwood.plus.model.DevoirSuggéré
+import school.greenwood.plus.model.ÉvénementCommunautaire
 import school.greenwood.plus.model.PièceJointeCommunautaire
 import java.io.File
 import school.greenwood.plus.model.FiltreHoraire
@@ -149,6 +150,20 @@ class CommunauteRepository(
     /** Première page déjà vue, relu hors connexion. */
     suspend fun devoirsEnCache(tri: TriDevoirs = TriDevoirs.Votes): PageCommunautaire<DevoirSuggéré>? =
         deEnvelope("commu-devoirs-$tri")?.let { (corps, total) -> pageDevoirs(corps, total) }
+
+    /** Événements publics du serveur communautaire (GET `/evenements`). */
+    suspend fun événements(limite: Int = 100): List<ÉvénementCommunautaire> {
+        val réponse = api.lecture(
+            "evenements",
+            mapOf("limite" to limite.coerceIn(1, CommunParams.LIMITE_MAXIMALE).toString()),
+        )
+        return CommunNormalizers.liste(réponse.corps, CommunNormalizers::événement)
+    }
+
+    suspend fun événementsEnCache(): List<ÉvénementCommunautaire>? =
+        deEnvelope("commu-evenements")?.let { (corps, _) ->
+            CommunNormalizers.liste(corps, CommunNormalizers::événement)
+        }
 
     suspend fun problèmes(
         filtre: FiltreHoraire = FiltreHoraire.Tous,

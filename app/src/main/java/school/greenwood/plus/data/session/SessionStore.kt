@@ -29,6 +29,9 @@ import school.greenwood.plus.data.ai.TonIA
 import school.greenwood.plus.model.Eleve
 import school.greenwood.plus.model.ParentInfo
 
+/** Serveur communautaire par défaut (LXC 195 du nœud Proxmox, port 8090). */
+const val URL_COMMUNAUTAIRE_DÉFAUT = "http://192.168.1.136:8090"
+
 private val Context.dataStore by preferencesDataStore(name = "gws_session")
 
 /** État de session persistant (hors mots de passe — jamais stockés). */
@@ -47,6 +50,24 @@ data class SessionState(
 /** Événements de session émis une fois, consommés par la navigation racine. */
 sealed interface SessionEvent {
     data object Expirée : SessionEvent
+}
+
+/**
+ * Type de compte choisi pour l'interface : le parent garde la vue complète
+ * (six onglets, registre, demandes…), l'élève reste sur quatre onglets
+ * (Aperçu, Devoirs, Cours, Documents). Préférence d'appareil, conservée à la
+ * déconnexion et au changement de compte scolaire ; le mode parent est le
+ * défaut pour ne rien changer aux installations existantes.
+ */
+enum class ModeCompte(val libellé: String, val sousTitre: String) {
+    Parent("Parent", "Vue complète : registre, cours, devoirs, documents, messages et plus"),
+    Élève("Élève", "Vue simplifiée : aperçu, devoirs, cours et documents");
+
+    companion object {
+        /** Valeur stockée inconnue ou absente → mode parent. */
+        fun depuis(valeur: String?): ModeCompte =
+            entries.firstOrNull { it.name == valeur } ?: Parent
+    }
 }
 
 @Serializable
@@ -71,6 +92,9 @@ private object Clefs {
     val eleveIndex = intPreferencesKey("eleve_index")
     val retenir = booleanPreferencesKey("retenir")
     val onboardingVu = booleanPreferencesKey("onboarding_vu")
+
+    /** Mode d'interface choisi (parent ou élève) — préférence d'app. */
+    val modeCompte = stringPreferencesKey("mode_compte")
 
     val ecritureNouveautes = booleanPreferencesKey("ecriture_nouveautes_activee")
 
@@ -239,6 +263,19 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
 
     val onboardingVu: Flow<Boolean> = context.dataStore.data.map { it[Clefs.onboardingVu] ?: false }
 
+    /** Mode choisi par l'utilisateur, ou null tant que rien n'a été enregistré
+     *  (premier lancement → l'écran de choix s'affiche une seule fois). */
+    val modeCompteChoisi: Flow<ModeCompte?> = context.dataStore.data.map { p ->
+        p[Clefs.modeCompte]?.let(ModeCompte::depuis)
+    }
+
+    /** Mode d'interface effectif (parent = vue complète, élève = 4 onglets). */
+    val modeCompte: Flow<ModeCompte> = modeCompteChoisi.map { it ?: ModeCompte.Parent }
+
+    suspend fun définirModeCompte(mode: ModeCompte) {
+        context.dataStore.edit { it[Clefs.modeCompte] = mode.name }
+    }
+
     val ecritureNouveautesActivée: Flow<Boolean> = context.dataStore.data.map { it[Clefs.ecritureNouveautes] ?: false }
 
     suspend fun définirEcritureNouveautes(actif: Boolean) {
@@ -360,10 +397,11 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
 
     // — Serveur communautaire (issue #88) ----------------------------------
 
-    /** URL du serveur communautaire (vide = non configuré — réglable dans
-     *  les Paramètres), normalisée à l'écriture. */
+    /** URL du serveur communautaire — serveur par défaut déployé sur le LAN
+     *  (http://192.168.1.136:8090, CT 195), sinon celle réglée dans les
+     *  Paramètres. Une valeur vide enregistrée désactive la communauté. */
     val urlCommunautaire: Flow<String> =
-        context.dataStore.data.map { it[Clefs.commUrl] ?: "" }
+        context.dataStore.data.map { it[Clefs.commUrl] ?: URL_COMMUNAUTAIRE_DÉFAUT }
 
     suspend fun définirUrlCommunautaire(brut: String) {
         context.dataStore.edit { it[Clefs.commUrl] = normaliserUrlServeur(brut) }

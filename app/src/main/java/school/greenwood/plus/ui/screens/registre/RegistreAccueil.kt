@@ -666,7 +666,11 @@ private fun Vignette(url: String?, modifier: Modifier = Modifier) {
  * par le contenu (les sous-titres se replient, jamais tronqués).
  */
 @Composable
-internal fun SectionAccèsRapides(ouvrirEmploi: () -> Unit, ouvrirRepas: () -> Unit) {
+internal fun SectionAccèsRapides(
+    ouvrirEmploi: () -> Unit,
+    ouvrirRepas: () -> Unit,
+    montrerRepas: Boolean = true,
+) {
     Column {
         SectionLabel(text = "Accès rapides")
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -677,13 +681,15 @@ internal fun SectionAccèsRapides(ouvrirEmploi: () -> Unit, ouvrirRepas: () -> U
                 accent = RegistreTheme.colors.accents["cours"],
                 onClick = ouvrirEmploi,
             )
-            CarteAccès(
-                intitulé = "Repas invité",
-                sousTitre = "Réserver le repas d'un jour de la cantine",
-                icone = Icons.Rounded.Restaurant,
-                accent = RegistreTheme.colors.accents["plus"],
-                onClick = ouvrirRepas,
-            )
+            if (montrerRepas) {
+                CarteAccès(
+                    intitulé = "Repas invité",
+                    sousTitre = "Réserver le repas d'un jour de la cantine",
+                    icone = Icons.Rounded.Restaurant,
+                    accent = RegistreTheme.colors.accents["plus"],
+                    onClick = ouvrirRepas,
+                )
+            }
         }
     }
 }

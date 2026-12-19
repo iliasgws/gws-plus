@@ -1,5 +1,6 @@
 package school.greenwood.plus.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +33,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.painterResource
 import kotlinx.coroutines.launch
+import school.greenwood.plus.R
 import school.greenwood.plus.ui.theme.ControlShape
 import school.greenwood.plus.ui.theme.RegistreTheme
 
@@ -73,6 +76,15 @@ fun OnboardingScreen(onFini: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+
+        Image(
+            painter = painterResource(R.mipmap.ic_launcher_foreground),
+            contentDescription = "Logo Greenwood School +",
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 24.dp)
+                .size(64.dp),
+        )
 
         Column(
             modifier = Modifier

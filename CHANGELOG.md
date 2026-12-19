@@ -6,6 +6,27 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [Non publié]
 
+## [0.10.5-beta.1] — 2026-12-19
+
+### Préversion (bêta)
+
+Même certificat que les bêtas 0.10.4 (keystore de développement historique `~/.android/debug.keystore`) : mise à jour directe par-dessus 0.10.4-beta.2.
+
+### Ajouté
+
+- Modes Parent et Élève : un type de compte réglable dans Paramètres → « Type de compte », conservé sur l'appareil à la déconnexion. Le mode parent garde les six onglets complets ; le mode élève propose six onglets dédiés.
+- Premier lancement : tant qu'aucun type de compte n'est enregistré, un écran plein écran en verre liquide (barre d'onglets agrandie `LiquidBottomTabs`) propose deux grandes destinations, Parent et Élève, avec le logo GWS+. Un appui enregistre le mode et poursuit vers la suite ; l'écran ne réapparaît jamais une fois le choix fait. Le logo GWS+ est aussi affiché sur l'onboarding.
+- Espace élève à six onglets : Aperçu, Devoirs, Examens, Notes, Actualités, Événements. Chaque onglet dispose d'une bascule Liste / Calendrier (grille mensuelle, jours marqués, sélection du jour) ; les événements se filtrent par catégorie et par date.
+- Base locale SQLite de l'élève (`etudiant.db`) : devoirs, examens, notes, événements, actualités et référentiel `matieres`, rattachés par élève, matière, date et source (école ou communauté). Les six onglets lisent uniquement cette base ; la fusion école + communauté dédoublonne les propositions qui confirment un devoir officiel.
+- Classement IA : Jev (API de décision `POST /api/v1/decisions/run`) via le proxy du serveur communautaire — la clé `JEV_API_KEY` reste côté serveur, jamais dans l'APK — pour trier devoir/examen et catégoriser les événements. Repli LLM (réglages IA existants) sous 0,75 de confiance ou pour une date illisible, heuristique locale sinon.
+- Serveur communautaire par défaut : `http://192.168.1.136:8090` (LXC 195) avec `GET/POST /evenements` et le proxy `/ia/decisions` ; quelques devoirs et événements d'exemple y sont publiés.
+
+### Limites connues
+
+- La clé `JEV_API_KEY` n'est pas encore fournie : le proxy répond 503 et le classement utilise l'heuristique locale.
+- Les endpoints école `note_matieres` et `examens_v2` sont lus de façon tolérante mais n'ont pas été vérifiés contre le serveur réel (connexion école indisponible).
+- L'adresse du serveur communautaire est en DHCP ; une IP fixe est recommandée.
+
 ## [0.10.4-beta.2] — 2026-10-26
 
 ### Préversion (bêta)
@@ -76,7 +97,6 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   toujours disponible. PDF, Excel et PowerPoint restent externes.
 - Présentation expérimentale : les modifications dans le lecteur ne sont pas
   enregistrées ; compatibilité et mise en page variables selon l’appareil.
-
 ## [0.10.2-beta.5] — 2026-10-20
 
 ### Préversion (bêta)
