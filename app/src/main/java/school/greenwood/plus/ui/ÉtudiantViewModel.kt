@@ -45,7 +45,7 @@ class ÉtudiantViewModel(private val container: AppContainer) : ViewModel() {
     fun rafraichir() {
         viewModelScope.launch {
             _état.update { it.copy(rafraichissement = it.devoirs.isNotEmpty() || it.examens.isNotEmpty(), erreur = null) }
-            val résultat = container.etudiant.rafraichir()
+            val résultat = runCatching { container.etudiant.rafraichir() }.getOrElse { Result.failure(it) }
             relire()
             _état.update {
                 it.copy(

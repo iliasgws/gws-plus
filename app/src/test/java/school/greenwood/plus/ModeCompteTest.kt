@@ -83,4 +83,13 @@ class ModeCompteTest {
         assertEquals(Onglets, ongletsPour(ModeCompte.Parent))
         assertEquals(6, OngletsÉlève.size)
     }
+
+    @Test fun `une session enregistree avec mode eleve ouvre la racine Registre sans exception`() {
+        val écran = runCatching {
+            écranRacinePour(onboardingVu = true, modeChoisi = ModeCompte.Élève, authentifié = true)
+        }.getOrThrow()
+        assertEquals(ÉcranRacine.Registre, écran)
+        // Relire un mode inconnu stocké (préférence corrompue) ne lève pas et retombe sur Parent.
+        assertEquals(ModeCompte.Parent, ModeCompte.depuis("valeur_invalide"))
+    }
 }
