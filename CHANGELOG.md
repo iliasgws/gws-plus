@@ -6,6 +6,16 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [Non publié]
 
+## [0.10.5-beta.2] — 2026-12-19
+
+### Préversion (bêta)
+
+Même certificat que 0.10.5-beta.1 (keystore de développement local) ; désinstaller toute bêta 0.10.4 ou antérieure avant installation.
+
+### Changé
+
+- Écran de choix Parent / Élève au premier lancement : toucher un côté ne fait plus que le surligner ; un grand bouton en verre liquide « Continuer », grisé tant qu'aucun choix n'est fait, enregistre le type de compte et ouvre la suite. Quitter ou redémarrer avant de confirmer réaffiche l'écran ; la note « Modifiable plus tard dans Paramètres. » est conservée.
+
 ## [0.10.5-beta.1] — 2026-12-19
 
 ### Préversion (bêta)
