@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import school.greenwood.plus.data.session.ModeCompte
 import school.greenwood.plus.ui.ÉcranRacine
+import school.greenwood.plus.ui.screens.ÉtatChoixMode
 import school.greenwood.plus.ui.écranRacinePour
 
 class ModeCompteTest {
@@ -32,5 +33,19 @@ class ModeCompteTest {
 
     @Test fun `avant le chargement des preferences l'ecran reste en chargement`() {
         assertEquals(ÉcranRacine.Chargement, écranRacinePour(onboardingVu = null, modeChoisi = null, authentifié = false))
+    }
+
+    @Test fun `l'ecran de choix - surligner ne confirme rien avant le bouton Continuer`() {
+        val initial = ÉtatChoixMode()
+        assertEquals(false, initial.peutConfirmer)
+        assertEquals(null, initial.confirmer())
+
+        val surligne = initial.sélectionner(ModeCompte.Parent)
+        assertEquals(ModeCompte.Parent, surligne.choix)
+        assertEquals(true, surligne.peutConfirmer)
+
+        val change = surligne.sélectionner(ModeCompte.Élève)
+        assertEquals(ModeCompte.Élève, change.choix)
+        assertEquals(ModeCompte.Élève, change.confirmer())
     }
 }

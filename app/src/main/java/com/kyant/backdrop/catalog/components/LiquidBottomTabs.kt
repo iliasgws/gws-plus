@@ -67,6 +67,8 @@ fun LiquidBottomTabs(
     containerColor: Color = Color(0xFFFAFAFA).copy(0.8f),
     /** Local adaptation: taller bar for large-choice pickers; default navbar height unchanged. */
     height: Dp = 64.dp,
+    /** Local adaptation: hide the selection capsule while nothing is chosen yet. */
+    selectionVisible: Boolean = true,
     content: @Composable RowScope.() -> Unit
 ) {
     require(tabsCount > 0)
@@ -277,6 +279,7 @@ fun LiquidBottomTabs(
                 )
                 .height(height - 8.dp)
                 .fillMaxWidth(1f / tabsCount)
+                .alpha(if (selectionVisible) 1f else 0f)
         )
     }
 }
