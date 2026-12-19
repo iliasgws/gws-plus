@@ -340,7 +340,7 @@ fun Shell(container: AppContainer) {
         ) {
             écran("registre") {
                 if (modeCompte == ModeCompte.Élève) {
-                    ApercuÉtudiantScreen(container = container, padding = padding)
+                    ApercuÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") })
                 } else RegistreScreen(
                     container = container,
                     padding = padding,
@@ -360,16 +360,16 @@ fun Shell(container: AppContainer) {
             }
             écran("actualites") {
                 if (modeCompte == ModeCompte.Élève) {
-                    ActualitesÉtudiantScreen(container = container, padding = padding)
+                    ActualitesÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") })
                 } else ActualitesScreen(
                     container = container,
                     padding = padding,
                     ouvrirPost = { id -> navController.allerDétail("post/$id") },
                 )
             }
-            écran("examens") { ExamensÉtudiantScreen(container = container, padding = padding) }
-            écran("notes") { NotesÉtudiantScreen(container = container, padding = padding) }
-            écran("evenements") { EvenementsÉtudiantScreen(container = container, padding = padding) }
+            écran("examens") { ExamensÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
+            écran("notes") { NotesÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
+            écran("evenements") { EvenementsÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
             écran("plus") {
                 PlusScreen(
                     padding = padding,
@@ -427,7 +427,7 @@ fun Shell(container: AppContainer) {
             }
             écran("devoirs") {
                 if (modeCompte == ModeCompte.Élève) {
-                    DevoirsÉtudiantScreen(container = container, padding = padding)
+                    DevoirsÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") })
                 } else DevoirsScreen(
                     container = container,
                     padding = padding,

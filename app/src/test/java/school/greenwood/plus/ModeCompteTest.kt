@@ -3,7 +3,10 @@ package school.greenwood.plus
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.ui.Onglets
+import school.greenwood.plus.ui.OngletsÉlève
 import school.greenwood.plus.ui.ÉcranRacine
+import school.greenwood.plus.ui.ongletsPour
 import school.greenwood.plus.ui.screens.ÉtatChoixMode
 import school.greenwood.plus.ui.écranRacinePour
 
@@ -69,5 +72,15 @@ class ModeCompteTest {
         val rien = ÉtatChoixMode().demanderApprobation()
         assertEquals(false, rien.approbationDemandée)
         assertEquals(null, rien.approuver())
+    }
+
+    @Test fun `le mode eleve garde six onglets avec Parametres accessible et le parent ses six onglets`() {
+        val eleve = ongletsPour(ModeCompte.Élève)
+        assertEquals(listOf("registre", "devoirs", "examens", "notes", "actualites", "evenements"), eleve.map { it.route })
+        assertEquals(6, eleve.size)
+        // Paramètres reste une route de détail hors barre dans les deux modes.
+        assertEquals(6, ongletsPour(ModeCompte.Parent).size)
+        assertEquals(Onglets, ongletsPour(ModeCompte.Parent))
+        assertEquals(6, OngletsÉlève.size)
     }
 }
