@@ -1,5 +1,6 @@
 package school.greenwood.plus.ui.screens.etudiant
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,12 +45,18 @@ import school.greenwood.plus.model.ÉvénementÉtudiant
 import school.greenwood.plus.ui.ÉtudiantViewModel
 import school.greenwood.plus.ui.components.GlassSurface
 import school.greenwood.plus.ui.components.GlassTextButton
+import school.greenwood.plus.ui.components.LocalGlassScene
+import school.greenwood.plus.ui.components.LocalScreenBackdrop
+import school.greenwood.plus.ui.components.WithGlassScene
+import school.greenwood.plus.ui.components.glassPolicy
 import school.greenwood.plus.ui.components.Puce
 import school.greenwood.plus.ui.screens.devoirs.joursDuMois
 import school.greenwood.plus.ui.theme.AnnotationShape
 import school.greenwood.plus.ui.theme.ControlShape
 import school.greenwood.plus.ui.theme.PiluleShape
 import school.greenwood.plus.ui.theme.RegistreTheme
+import com.kyant.backdrop.catalog.components.LiquidBottomTab
+import com.kyant.backdrop.catalog.components.LiquidBottomTabs
 import school.greenwood.plus.util.frenchShort
 import java.time.LocalDate
 import java.time.YearMonth
@@ -73,43 +80,48 @@ fun vmÉtudiant(container: AppContainer): ÉtudiantViewModel {
     }
 }
 
-/** Bascule Liste / Calendrier : deux segments en verre, sélection animée par l'accent. */
+/**
+ * Bascule Liste / Calendrier : vrai contrôle segmenté en verre liquide — le
+ * même composant que la barre d'onglets du bas ([LiquidBottomTabs] /
+ * [LiquidBottomTab], hauteur compacte 50 dp) : capsule de sélection en verre
+ * avec réfraction, teinte d'accent et glissement animé entre les deux choix.
+ */
 @Composable
 fun BasculeVue(
     vue: VueÉtudiant,
     onChange: (VueÉtudiant) -> Unit,
     modifier: Modifier = Modifier,
-) {
-    GlassSurface(modifier = modifier.fillMaxWidth(), shape = PiluleShape) {
-        Row(
-            modifier = Modifier.padding(4.dp).fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            VueÉtudiant.entries.forEach { option ->
-                val actif = option == vue
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(PiluleShape)
-                        .background(if (actif) RegistreTheme.accent.conteneur else Color.Transparent)
-                        .clickable(role = Role.Tab) { onChange(option) }
-                        .padding(vertical = 9.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = if (option == VueÉtudiant.Liste) Icons.Rounded.ViewList else Icons.Rounded.CalendarMonth,
-                        contentDescription = null,
-                        tint = if (actif) RegistreTheme.accent.teinte else RegistreTheme.colors.chalk,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.size(6.dp))
-                    Text(
-                        text = option.libellé,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (actif) RegistreTheme.accent.teinte else RegistreTheme.colors.chalk,
-                    )
-                }
+) = WithGlassScene {
+    val options = VueÉtudiant.entries
+    val index = options.indexOf(vue).coerceAtLeast(0)
+    val backdrop = LocalScreenBackdrop.current ?: LocalGlassScene.current!!.backdrop
+    LiquidBottomTabs(
+        selectedTabIndex = { index },
+        onTabSelected = { i -> options.getOrNull(i)?.let(onChange) },
+        backdrop = backdrop,
+        tabsCount = options.size,
+        modifier = modifier.fillMaxWidth(),
+        height = 50.dp,
+        containerColor = RegistreTheme.colors.page.copy(
+            alpha = glassPolicy(Build.VERSION.SDK_INT).chromeOpacity,
+        ),
+        accentColor = RegistreTheme.accent.teinte,
+    ) {
+        options.forEachIndexed { i, option ->
+            val actif = i == index
+            val tint = if (actif) RegistreTheme.accent.teinte else RegistreTheme.colors.chalk
+            LiquidBottomTab(onClick = { onChange(option) }) {
+                Icon(
+                    imageVector = if (option == VueÉtudiant.Liste) Icons.Rounded.ViewList else Icons.Rounded.CalendarMonth,
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = option.libellé,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = tint,
+                )
             }
         }
     }

@@ -135,4 +135,10 @@ class FusionÉtudiantTest {
         assertEquals(1, school.greenwood.plus.logic.actualitésDuMois(actus, YearMonth.of(2027, 1)).size)
         assertEquals("Réunion", school.greenwood.plus.logic.actualitésDuMois(actus, YearMonth.of(2027, 1)).single().titre)
     }
+
+    @Test fun `la bascule Liste Calendrier expose exactement deux options dans l'ordre`() {
+        val options = school.greenwood.plus.ui.screens.etudiant.VueÉtudiant.entries
+        assertEquals(2, options.size)
+        assertEquals(listOf("Liste", "Calendrier"), options.map { it.libellé })
+    }
 }
