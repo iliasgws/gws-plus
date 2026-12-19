@@ -1,6 +1,14 @@
 package school.greenwood.plus.ui.screens
 
 import android.os.Build
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +34,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -33,7 +43,9 @@ import com.kyant.backdrop.catalog.components.LiquidBottomTab
 import com.kyant.backdrop.catalog.components.LiquidBottomTabs
 import school.greenwood.plus.R
 import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.ui.components.GlassAlertDialog
 import school.greenwood.plus.ui.components.GlassButton
+import school.greenwood.plus.ui.components.GlassTextButton
 import school.greenwood.plus.ui.components.LocalGlassScene
 import school.greenwood.plus.ui.components.LocalScreenBackdrop
 import school.greenwood.plus.ui.components.glassPolicy
@@ -51,14 +63,30 @@ import school.greenwood.plus.ui.theme.RegistreTheme
  * Paramètres et jamais redemandé une fois enregistré.
  */
 
-/** État pur de l'écran : surligner ≠ enregistrer. Testé sur JVM. */
-data class ÉtatChoixMode(val choix: ModeCompte? = null) {
+/**
+ * État pur de l'écran : surligner ≠ demander confirmation ≠ approuver.
+ * Testé sur JVM. « Continuer » ouvre la demande d'approbation ; seul
+ * « Approuver » renvoie le mode à enregistrer. « Refuser » referme la
+ * demande sans rien enregistrer, en gardant le choix surligné.
+ */
+data class ÉtatChoixMode(
+    val choix: ModeCompte? = null,
+    val approbationDemandée: Boolean = false,
+) {
     val peutConfirmer: Boolean get() = choix != null
 
     fun sélectionner(mode: ModeCompte): ÉtatChoixMode = copy(choix = mode)
 
-    /** Le mode à enregistrer — uniquement quand l'utilisateur confirme. */
-    fun confirmer(): ModeCompte? = choix
+    /** « Continuer » : ouvre la demande d'approbation si un côté est choisi. */
+    fun demanderApprobation(): ÉtatChoixMode =
+        if (choix == null) this else copy(approbationDemandée = true)
+
+    /** « Approuver » : le mode à enregistrer, seulement depuis la demande. */
+    fun approuver(): ModeCompte? =
+        if (approbationDemandée) choix else null
+
+    /** « Refuser » : referme la demande, le surlignage reste, rien n'est enregistré. */
+    fun refuser(): ÉtatChoixMode = copy(approbationDemandée = false)
 }
 
 @Composable
@@ -171,26 +199,39 @@ fun ChoixModeScreen(onChoisir: (ModeCompte) -> Unit) {
         }
 
         Spacer(Modifier.height(22.dp))
-        GlassButton(
-            onClick = {
-                état.confirmer()?.let(onChoisir)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            enabled = état.peutConfirmer,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = RegistreTheme.accent.teinte,
-                contentColor = RegistreTheme.colors.page,
-                disabledContainerColor = RegistreTheme.colors.sage,
-                disabledContentColor = RegistreTheme.colors.chalk.copy(alpha = 0.6f),
-            ),
+        // Le bouton s'efface en se rétractant quand la demande d'approbation
+        // s'ouvre — le panneau de verre prend sa place (morphose douce).
+        AnimatedVisibility(
+            visible = !état.approbationDemandée,
+            enter = fadeIn(tween(220)) + scaleIn(initialScale = 0.94f, animationSpec = spring()),
+            exit = fadeOut(tween(160)) + scaleOut(targetScale = 0.86f, animationSpec = tween(180)),
         ) {
-            Text(
-                text = "Continuer",
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
+            val échelle by animateFloatAsState(
+                targetValue = if (état.peutConfirmer) 1f else 0.98f,
+                animationSpec = spring(),
+                label = "echelleContinuer",
             )
+            GlassButton(
+                onClick = { état = état.demanderApprobation() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .graphicsLayer { scaleX = échelle; scaleY = échelle }
+                    .alpha(if (état.peutConfirmer) 1f else 0.6f),
+                enabled = état.peutConfirmer,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = RegistreTheme.accent.teinte,
+                    contentColor = RegistreTheme.colors.page,
+                    disabledContainerColor = RegistreTheme.colors.sage,
+                    disabledContentColor = RegistreTheme.colors.chalk.copy(alpha = 0.6f),
+                ),
+            ) {
+                Text(
+                    text = "Continuer",
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
 
         Spacer(Modifier.height(16.dp))
@@ -199,6 +240,44 @@ fun ChoixModeScreen(onChoisir: (ModeCompte) -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = RegistreTheme.colors.chalk,
             textAlign = TextAlign.Center,
+        )
+    }
+
+    // Demande d'approbation en verre liquide (GlassAlertDialog existant) :
+    // « Approuver » enregistre le mode et poursuit, « Refuser » referme.
+    if (état.approbationDemandée) {
+        val mode = état.choix
+        GlassAlertDialog(
+            onDismissRequest = { état = état.refuser() },
+            title = { Text("Confirmer ton espace", color = RegistreTheme.colors.ink) },
+            text = {
+                Text(
+                    text = "Tu as choisi « ${mode?.libellé ?: ""} ». " +
+                        "Ce choix sera enregistré sur cet appareil et tu pourras le changer plus tard dans Paramètres.",
+                    color = RegistreTheme.colors.chalk,
+                )
+            },
+            dismissButton = {
+                GlassTextButton(onClick = { état = état.refuser() }) {
+                    Text("Refuser")
+                }
+            },
+            confirmButton = {
+                GlassButton(
+                    onClick = {
+                        état.approuver()?.let { choisi ->
+                            état = état.copy(approbationDemandée = false)
+                            onChoisir(choisi)
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = RegistreTheme.accent.teinte,
+                        contentColor = RegistreTheme.colors.page,
+                    ),
+                ) {
+                    Text("Approuver")
+                }
+            },
         )
     }
 }

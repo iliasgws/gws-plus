@@ -35,17 +35,39 @@ class ModeCompteTest {
         assertEquals(ÉcranRacine.Chargement, écranRacinePour(onboardingVu = null, modeChoisi = null, authentifié = false))
     }
 
-    @Test fun `l'ecran de choix - surligner ne confirme rien avant le bouton Continuer`() {
+    @Test fun `l'ecran de choix - surligner ne confirme rien avant Continuer`() {
         val initial = ÉtatChoixMode()
         assertEquals(false, initial.peutConfirmer)
-        assertEquals(null, initial.confirmer())
+        assertEquals(null, initial.approuver())
 
         val surligne = initial.sélectionner(ModeCompte.Parent)
         assertEquals(ModeCompte.Parent, surligne.choix)
         assertEquals(true, surligne.peutConfirmer)
+        assertEquals(false, surligne.approbationDemandée)
+        assertEquals("approuver sans demande ne renvoie rien", null, surligne.approuver())
+    }
 
-        val change = surligne.sélectionner(ModeCompte.Élève)
-        assertEquals(ModeCompte.Élève, change.choix)
-        assertEquals(ModeCompte.Élève, change.confirmer())
+    @Test fun `Continuer ouvre la demande puis Approuver renvoie le mode choisi`() {
+        val demande = ÉtatChoixMode().sélectionner(ModeCompte.Élève).demanderApprobation()
+        assertEquals(true, demande.approbationDemandée)
+        assertEquals(ModeCompte.Élève, demande.approuver())
+
+        // Changer de côté avant d'approuver, c'est le dernier surligné qui compte.
+        val change = demande.sélectionner(ModeCompte.Parent)
+        assertEquals(ModeCompte.Parent, change.approuver())
+    }
+
+    @Test fun `Refuser referme la demande sans rien enregistrer et garde le surlignage`() {
+        val demande = ÉtatChoixMode().sélectionner(ModeCompte.Parent).demanderApprobation()
+        val refuse = demande.refuser()
+        assertEquals(false, refuse.approbationDemandée)
+        assertEquals(ModeCompte.Parent, refuse.choix)
+        assertEquals(null, refuse.approuver())
+    }
+
+    @Test fun `Continuer sans avoir choisi un cote n'ouvre aucune demande`() {
+        val rien = ÉtatChoixMode().demanderApprobation()
+        assertEquals(false, rien.approbationDemandée)
+        assertEquals(null, rien.approuver())
     }
 }
