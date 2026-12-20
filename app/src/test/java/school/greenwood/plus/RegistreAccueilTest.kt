@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import school.greenwood.plus.ui.screens.registre.AUCUN_DEVOIR_AUJOURDHUI
 import school.greenwood.plus.ui.screens.registre.actualiteUneVerticale
 import school.greenwood.plus.ui.screens.registre.ceSoirVertical
 import school.greenwood.plus.ui.screens.registre.échéanceCeSoir
@@ -44,6 +45,11 @@ class RegistreAccueilTest {
     @Test
     fun `échéance - la rentrée du lendemain porte aussi sa date`() {
         assertEquals("à rendre pour mardi 6 octobre", échéanceCeSoir(lundi.plusDays(1)))
+    }
+
+    @Test
+    fun `ce soir - message vide en français accentué`() {
+        assertEquals("Pas de devoir à rendre aujourd'hui", AUCUN_DEVOIR_AUJOURDHUI)
     }
 
     @Test
