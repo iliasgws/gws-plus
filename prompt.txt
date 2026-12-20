@@ -1,0 +1,19 @@
+You are working in the Greenwood School Plus repository (Android app, Kotlin + Jetpack Compose).
+GitHub issue #178: Accueil : afficher « Pas de devoir à rendre aujourd'hui » et mettre la ligne « à rendre pour… » en gras en bas
+
+## Issue description
+## Demande
+- Quand aucun devoir n'est à rendre aujourd'hui, le texte actuel (« Aucun devoir pour la prochaine rentrée / La rentrée prochaine est tranquille ») doit devenir **« Pas de devoir à rendre aujourd'hui »**.
+- La ligne « à rendre pour … » doit être mise en **gras**, placée en bas de la carte.
+
+## Capture
+![Accueil](https://raw.githubusercontent.com/iliasgws/gws-plus/main/docs/remarques/2026-12-20/04-accueil-devoirs-jour.jpeg)
+
+## Source
+`08-accueil-pas-de-devoir-aujourdhui.ogg` : « C'est même pas "pas de devoir", c'est "pas de devoir à rendre aujourd'hui". »
+`07-accueil-ligne-a-rendre.ogg` : « … affiche celle qui est en bas en gras … »
+
+## Request in the comment
+Implémente cette issue. Suis AGENTS.md (style, tests). Lance `./gradlew :app:testDebugUnitTest :app:assembleDebug`, ouvre une PR vers `main` qui référence cette issue et résume les changements.
+
+Implement the request in this repository. Read AGENTS.md first and follow the repo conventions. Keep the diff focused: touch only what the issue needs, and update/add unit tests when the logic changes. Do not commit, push or open a PR — the workflow does that after you finish. Reply with a short summary of the changes and of anything you could not do.

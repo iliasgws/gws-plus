@@ -1,0 +1,452 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -rn "prochaine rentrée\|rentrée prochaine est tranquille\|à rendre pour" app/src --include=*.kt | head -50
+app/src/main/java/school/greenwood/plus/logic/CeSoir.kt:12: * pour la *prochaine rentrée* — les devoirs dont l'échéance est demain matin,
+app/src/main/java/school/greenwood/plus/logic/CeSoir.kt:42:    /** Les devoirs à préparer pour la prochaine rentrée, triés par échéance. */
+app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt:122:internal fun échéanceCeSoir(horizon: LocalDate): String = "à rendre pour ${horizon.frenchLongDay()}"
+app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt:339:                        text = "Aucun devoir pour la prochaine rentrée",
+app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt:344:                        text = "La rentrée prochaine est tranquille.",
+app/src/main/java/school/greenwood/plus/ui/screens/OnboardingScreen.kt:50:            "Ce qu'il faut préparer pour la prochaine rentrée, en un coup " +
+app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt:41:        assertEquals("à rendre pour lundi 5 octobre", échéanceCeSoir(lundi))
+app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt:46:        assertEquals("à rendre pour mardi 6 octobre", échéanceCeSoir(lundi.plusDays(1)))
+app/src/test/java/school/greenwood/plus/CeSoirTest.kt:12: * La carte « Ce soir » (docs/product/DESIGN.md §2) : échéance = prochaine rentrée.
+[0m$ [0mgit status && git log --oneline -5
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	oc.log
+	prompt.txt
+
+nothing added to commit but untracked files present (use "git add" to track)
+e0f7e78 ci(opencode): workflow autonome — opencode v2 (opencode run) + opencode-go/deepseek-v4.1-flash, tests + PR
+> build · deepseek-v4.1-flash
+[0m→ [0mRead app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt 
+[0m→ [0mRead app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt 
+[0m→ [0mRead app/src/main/java/school/greenwood/plus/logic/CeSoir.kt 
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -rn "échéanceCeSoir\|fontWeight\|FontWeight" app/src/main/java/school/greenwood/plus/ui/screens/registre app/src/main/java/school/greenwood/plus/ui/theme | head -40
+app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt:122:internal fun échéanceCeSoir(horizon: LocalDate): String = "à rendre pour ${horizon.frenchLongDay()}"
+app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt:322:                                "${CeSoir.compteur(restants)} · ${échéanceCeSoir(registre.horizonCeSoir)}"
+app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt:323:                            } else échéanceCeSoir(registre.horizonCeSoir),
+app/src/main/java/school/greenwood/plus/ui/screens/registre/PostDetailScreen.kt:60:import androidx.compose.ui.text.font.FontWeight
+app/src/main/java/school/greenwood/plus/ui/screens/registre/PostDetailScreen.kt:603:                    fontWeight = FontWeight.SemiBold,
+app/src/main/java/school/greenwood/plus/ui/screens/registre/PostDetailScreen.kt:659:                fontWeight = FontWeight.Medium,
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:8:import androidx.compose.ui.text.font.FontWeight
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:20:private fun variableFont(resId: Int, weight: FontWeight, opsz: Boolean) = Font(
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:30:private fun bricolageFont(weight: FontWeight) =
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:33:private fun publicSansFont(weight: FontWeight) =
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:39:    FontWeight(400),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:40:    FontWeight(500),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:41:    FontWeight(600),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:42:    FontWeight(700),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:54:private fun display(weight: FontWeight, size: Int, tracking: Float = 0f) = TextStyle(
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:56:    fontWeight = weight,
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:62:private fun interfaceStyle(weight: FontWeight, size: Int, lineHeight: Int) = TextStyle(
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:64:    fontWeight = weight,
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:71:    displayLarge = display(FontWeight(700), 30, tracking = -0.5f),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:73:    headlineMedium = display(FontWeight(700), 24, tracking = -0.3f),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:74:    headlineSmall = display(FontWeight(700), 21),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:76:    displaySmall = display(FontWeight(700), 18),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:78:    titleLarge = interfaceStyle(FontWeight(600), 18, 24),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:79:    titleMedium = interfaceStyle(FontWeight(600), 17, 24),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:80:    titleSmall = interfaceStyle(FontWeight(600), 14, 20),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:82:    bodyLarge = interfaceStyle(FontWeight(400), 16, 24),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:83:    bodyMedium = interfaceStyle(FontWeight(400), 15, 22),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:85:    bodySmall = interfaceStyle(FontWeight(400), 13, 18),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:87:    labelLarge = interfaceStyle(FontWeight(500), 15, 20),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:88:    labelMedium = interfaceStyle(FontWeight(500), 13, 18),
+app/src/main/java/school/greenwood/plus/ui/theme/Type.kt:89:    labelSmall = interfaceStyle(FontWeight(500), 11, 16),
+[0m$ [0mgrep -rn "Aucun devoir pour la prochaine rentrée\|La rentrée prochaine est tranquille\|Pas de devoir" . --exclude-dir=.git --exclude=oc.log --exclude=prompt.txt | head -30
+./app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt:339:                        text = "Aucun devoir pour la prochaine rentrée",
+./app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt:344:                        text = "La rentrée prochaine est tranquille.",
+[0m$ [0mcurl -sL "https://raw.githubusercontent.com/iliasgws/gws-plus/main/docs/remarques/2026-12-20/04-accueil-devoirs-jour.jpeg" -o /tmp/opencode/accueil.jpeg && file /tmp/opencode/accueil.jpeg
+/tmp/opencode/accueil.jpeg: JPEG image data, JFIF standard 1.01, aspect ratio, density 1x1, segment length 16, progressive, precision 8, 610x1356, components 3
+> build · deepseek-v4.1-flash
+[93m[1m! [0mretrying (attempt 2): rate_limit_error: Rate limit exceeded. Please try again later.
+[93m[1m! [0mretrying (attempt 3): rate_limit_error: Rate limit exceeded. Please try again later.
+[93m[1m! [0mretrying (attempt 4): rate_limit_error: Rate limit exceeded. Please try again later.
+[93m[1m! [0mretrying (attempt 5): rate_limit_error: Rate limit exceeded. Please try again later.
+[0m→ [0mRead /tmp/opencode/accueil.jpeg 
+> build · deepseek-v4.1-flash
+[93m[1m! [0mretrying (attempt 2): rate_limit_error: Rate limit exceeded. Please try again later.
+[93m[1m! [0mretrying (attempt 3): rate_limit_error: Rate limit exceeded. Please try again later.
+[93m[1m! [0mretrying (attempt 4): rate_limit_error: Your workspace has reached the concurrency limit for this model (current limit: 20). We may adjust this limit during peak hours to keep access fair across workspaces. Please send fewer requests in parallel and retry when a slot is available.
+[0m✱ [0mGrep "fun TextStyle.tabulaire|tabulaire\(" [90min app/src/main/java/school/greenwood/plus/ui/theme · 2 matches[0m
+[0m✱ [0mGrep "CarteCeSoir|CeSoirTest|ceSoir" [90min app/src/test · 16 matches[0m
+[0m$ [0mls docs/remarques/2026-12-20/ 2>/dev/null || true; find docs -iname "*accueil*" -o -iname "*devoir*" | head
+01-choix-espace.jpeg
+02-confirmer-espace.jpeg
+03-registre-du-jour.jpeg
+04-accueil-devoirs-jour.jpeg
+05-accueil.jpeg
+06-accueil-variante.jpeg
+07-mes-commandes.jpeg
+08-apercu-examens.jpeg
+09-devoirs-liste.jpeg
+docs/remarques/2026-12-20/09-devoirs-liste.jpeg
+docs/remarques/2026-12-20/04-accueil-devoirs-jour.jpeg
+docs/remarques/2026-12-20/06-accueil-variante.jpeg
+docs/remarques/2026-12-20/05-accueil.jpeg
+> build · deepseek-v4.1-flash
+[93m[1m! [0mretrying (attempt 2): rate_limit_error: Your workspace has reached the concurrency limit for this model (current limit: 20). We may adjust this limit during peak hours to keep access fair across workspaces. Please send fewer requests in parallel and retry when a slot is available.
+[93m[1m! [0mretrying (attempt 3): rate_limit_error: Your workspace has reached the concurrency limit for this model (current limit: 20). We may adjust this limit during peak hours to keep access fair across workspaces. Please send fewer requests in parallel and retry when a slot is available.
+[0m→ [0mRead docs/remarques/2026-12-20/04-accueil-devoirs-jour.jpeg 
+> build · deepseek-v4.1-flash
+[0m← [0mEdit app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+Index: app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+===================================================================
+--- app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
++++ app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+@@ -51,8 +51,9 @@
+ import androidx.compose.ui.platform.LocalDensity
+ import androidx.compose.ui.semantics.contentDescription
+ import androidx.compose.ui.semantics.semantics
+ import androidx.compose.ui.semantics.stateDescription
++import androidx.compose.ui.text.font.FontWeight
+ import androidx.compose.ui.text.style.TextOverflow
+ import androidx.compose.ui.unit.dp
+ import androidx.lifecycle.Lifecycle
+ import androidx.lifecycle.compose.LocalLifecycleOwner
+
+[0m← [0mEdit app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt
+Index: app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt
+===================================================================
+--- app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt
++++ app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt
+@@ -4,8 +4,9 @@
+ import org.junit.Assert.assertFalse
+ import org.junit.Assert.assertNull
+ import org.junit.Assert.assertTrue
+ import org.junit.Test
++import school.greenwood.plus.ui.screens.registre.AUCUN_DEVOIR_AUJOURDHUI
+ import school.greenwood.plus.ui.screens.registre.actualiteUneVerticale
+ import school.greenwood.plus.ui.screens.registre.ceSoirVertical
+ import school.greenwood.plus.ui.screens.registre.échéanceCeSoir
+ import school.greenwood.plus.ui.screens.registre.piluleAccueil
+
+[0m← [0mEdit app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+Index: app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+===================================================================
+--- app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
++++ app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+@@ -121,8 +121,11 @@
+ 
+ /** Échéance complète de la carte « Ce soir », issue de l'horizon réel. */
+ internal fun échéanceCeSoir(horizon: LocalDate): String = "à rendre pour ${horizon.frenchLongDay()}"
+ 
++/** Message de la carte « Ce soir » quand aucun devoir n'est à rendre aujourd'hui. */
++internal const val AUCUN_DEVOIR_AUJOURDHUI = "Pas de devoir à rendre aujourd'hui"
++
+ /**
+  * L'en-tête : la barre de commandes (menu, pilule profil) puis la date
+  * éditoriale sur sa propre ligne — jamais en concurrence avec le bloc profil,
+  * sur 320 dp comme sur 430 dp. Une ligne quand elle tient, deux quand la
+
+[0m← [0mEdit app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt
+Index: app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt
+===================================================================
+--- app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt
++++ app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt
+@@ -47,8 +47,13 @@
+         assertEquals("à rendre pour mardi 6 octobre", échéanceCeSoir(lundi.plusDays(1)))
+     }
+ 
+     @Test
++    fun `ce soir - aucun devoir à rendre aujourd'hui, message exact`() {
++        assertEquals("Pas de devoir à rendre aujourd'hui", AUCUN_DEVOIR_AUJOURDHUI)
++    }
++
++    @Test
+     fun `ce soir - composition verticale sur petit écran`() {
+         assertTrue(ceSoirVertical(280f))   // 320 dp de large
+         assertTrue(ceSoirVertical(320f))   // 360 dp de large
+         assertTrue(ceSoirVertical(343.9f))
+
+[0m← [0mEdit app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+Index: app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+===================================================================
+--- app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
++++ app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+@@ -320,15 +320,8 @@
+                                 style = MaterialTheme.typography.headlineSmall.tabulaire(),
+                                 color = accent.surConteneur,
+                             )
+                         }
+-                        Text(
+-                            text = if (soir) {
+-                                "${CeSoir.compteur(restants)} · ${échéanceCeSoir(registre.horizonCeSoir)}"
+-                            } else échéanceCeSoir(registre.horizonCeSoir),
+-                            style = MaterialTheme.typography.labelMedium.tabulaire(),
+-                            color = RegistreTheme.colors.chalk,
+-                        )
+                     }
+                     Icon(
+                         imageVector = Icons.Rounded.ChevronRight,
+                         contentDescription = "Voir les devoirs",
+
+[0m← [0mEdit app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+Index: app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+===================================================================
+--- app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
++++ app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+@@ -332,17 +332,12 @@
+ 
+                 if (registre.ceSoir.isEmpty()) {
+                     // Le vide est une bonne nouvelle, pas un manque.
+                     Text(
+-                        text = "Aucun devoir pour la prochaine rentrée",
++                        text = AUCUN_DEVOIR_AUJOURDHUI,
+                         style = MaterialTheme.typography.titleLarge,
+                         color = accent.surConteneur,
+                     )
+-                    Text(
+-                        text = "La rentrée prochaine est tranquille.",
+-                        style = MaterialTheme.typography.bodySmall,
+-                        color = RegistreTheme.colors.chalk,
+-                    )
+                 } else {
+                     if (restants == 0) {
+                         Text(
+                             text = "Tout est fait !",
+@@ -361,8 +356,18 @@
+                         }
+                         LigneDevoir(devoir = devoir, vertical = vertical)
+                     }
+                 }
++
++                // L'échéance reste en bas de la carte, en gras.
++                Text(
++                    text = if (soir) {
++                        "${CeSoir.compteur(restants)} · ${échéanceCeSoir(registre.horizonCeSoir)}"
++                    } else échéanceCeSoir(registre.horizonCeSoir),
++                    style = MaterialTheme.typography.labelMedium.tabulaire(),
++                    fontWeight = FontWeight.Bold,
++                    color = RegistreTheme.colors.chalk,
++                )
+             }
+         }
+     }
+ }
+
+> build · deepseek-v4.1-flash
+[93m[1m! [0mretrying (attempt 2): rate_limit_error: Your workspace has reached the concurrency limit for this model (current limit: 20). We may adjust this limit during peak hours to keep access fair across workspaces. Please send fewer requests in parallel and retry when a slot is available.
+[93m[1m! [0mretrying (attempt 3): rate_limit_error: Rate limit exceeded. Please try again later.
+[93m[1m! [0mretrying (attempt 4): rate_limit_error: Your workspace has reached the concurrency limit for this model (current limit: 20). We may adjust this limit during peak hours to keep access fair across workspaces. Please send fewer requests in parallel and retry when a slot is available.
+[0m$ [0m./gradlew :app:testDebugUnitTest :app:assembleDebug
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.6.0-bin.zip
+.............10%.............20%..............30%.............40%..............50%.............60%.............70%..............80%.............90%..............100%
+
+Welcome to Gradle 9.6.0!
+
+Here are the highlights of this release:
+ - Improved Configuration Cache hit rates
+ - Additional CLI rendering options
+ - Important project hierarchy lookup deprecations
+
+For more details see https://docs.gradle.org/9.6.0/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugAarMetadata
+> Task :app:generateDebugRFile
+> Task :app:compileDebugNavigationResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:processDebugManifestForPackage
+> Task :app:compressDebugAssets
+> Task :app:mergeDebugResources
+> Task :app:generateDebugGlobalSynthetics
+> Task :app:processDebugResources
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugJniLibFolders
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugNativeLibs
+> Task :app:compileDebugKotlin
+> Task :app:mergeExtDexDebug
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/ai/ComposeurIA.kt:153:35 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/repo/DevoirsRepository.kt:97:51 Elvis operator (?:) always returns the left operand of non-nullable type 'DevoirDétail'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/repo/DevoirsRepository.kt:105:52 Elvis operator (?:) always returns the left operand of non-nullable type 'DevoirDétail'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/repo/NouveautesRepository.kt:75:22 Unnecessary safe call on a non-null receiver of type 'JsonObject'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/repo/UpdatesRepository.kt:287:32 Condition is always 'true'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/AppNav.kt:185:39 Unnecessary safe call on a non-null receiver of type 'NavDestination'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt:247:71 Unnecessary safe call on a non-null receiver of type 'SnapshotRegistre'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt:397:21 Condition is always 'true'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/boutique/BoutiqueHistoriqueScreen.kt:146:43 'val Icons.Rounded.ReceiptLong: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ReceiptLong.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/demandes/DemandesScreen.kt:218:53 'val Icons.Rounded.InsertDriveFile: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.InsertDriveFile.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/devoirs/DevoirDetailScreen.kt:149:37 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/documents/QuizScreen.kt:312:44 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/messages/PanneauIA.kt:79:57 'val Icons.Rounded.FormatAlignLeft: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.FormatAlignLeft.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/parametres/ParametresScreen.kt:573:53 'val Icons.Rounded.Logout: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.Logout.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/registre/Apercu.kt:171:19 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/registre/PostDetailScreen.kt:151:37 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreScreen.kt:752:19 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreScreen.kt:866:39 'val Icons.Rounded.Logout: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.Logout.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/util/Fichiers.kt:113:65 The corresponding parameter in the supertype 'Callback' is named 'response'. This may cause problems when calling this function with named arguments.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:mergeDebugJavaResource
+> Task :app:mergeLibDexDebug
+> Task :app:dexBuilderDebug
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/test/java/school/greenwood/plus/CompteCommunautaireTest.kt:144:42 Unchecked cast of 'Throwable' to 'T (of fun <T : Throwable> échecAttendu)'.
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :app:mergeProjectDexDebug
+> Task :app:validateSigningDebug
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+
+[Incubating] Problems report is available at: file:///home/runner/work/gws-plus/gws-plus/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m 35s
+44 actionable tasks: 43 executed, 1 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+> build · deepseek-v4.1-flash
+[93m[1m! [0mretrying (attempt 2): rate_limit_error: Rate limit exceeded. Please try again later.
+[93m[1m! [0mretrying (attempt 3): rate_limit_error: Rate limit exceeded. Please try again later.
+[0m$ [0mgit diff --stat && git diff -- app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt
+.../plus/ui/screens/registre/RegistreAccueil.kt    | 28 ++++++++++++----------
+ .../school/greenwood/plus/RegistreAccueilTest.kt   |  6 +++++
+ 2 files changed, 21 insertions(+), 13 deletions(-)
+diff --git a/app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt b/app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+index 79588f1..ac7f7fc 100644
+--- a/app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
++++ b/app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalDensity
+ import androidx.compose.ui.semantics.contentDescription
+ import androidx.compose.ui.semantics.semantics
+ import androidx.compose.ui.semantics.stateDescription
++import androidx.compose.ui.text.font.FontWeight
+ import androidx.compose.ui.text.style.TextOverflow
+ import androidx.compose.ui.unit.dp
+ import androidx.lifecycle.Lifecycle
+@@ -121,6 +122,9 @@ internal fun piluleAccueil(date: LocalDate): String? =
+ /** Échéance complète de la carte « Ce soir », issue de l'horizon réel. */
+ internal fun échéanceCeSoir(horizon: LocalDate): String = "à rendre pour ${horizon.frenchLongDay()}"
+ 
++/** Message de la carte « Ce soir » quand aucun devoir n'est à rendre aujourd'hui. */
++internal const val AUCUN_DEVOIR_AUJOURDHUI = "Pas de devoir à rendre aujourd'hui"
++
+ /**
+  * L'en-tête : la barre de commandes (menu, pilule profil) puis la date
+  * éditoriale sur sa propre ligne — jamais en concurrence avec le bloc profil,
+@@ -317,13 +321,6 @@ internal fun CarteCeSoir(registre: RegistreDuJour, ouvrirDevoirs: () -> Unit) {
+                                 color = accent.surConteneur,
+                             )
+                         }
+-                        Text(
+-                            text = if (soir) {
+-                                "${CeSoir.compteur(restants)} · ${échéanceCeSoir(registre.horizonCeSoir)}"
+-                            } else échéanceCeSoir(registre.horizonCeSoir),
+-                            style = MaterialTheme.typography.labelMedium.tabulaire(),
+-                            color = RegistreTheme.colors.chalk,
+-                        )
+                     }
+                     Icon(
+                         imageVector = Icons.Rounded.ChevronRight,
+@@ -336,15 +333,10 @@ internal fun CarteCeSoir(registre: RegistreDuJour, ouvrirDevoirs: () -> Unit) {
+                 if (registre.ceSoir.isEmpty()) {
+                     // Le vide est une bonne nouvelle, pas un manque.
+                     Text(
+-                        text = "Aucun devoir pour la prochaine rentrée",
++                        text = AUCUN_DEVOIR_AUJOURDHUI,
+                         style = MaterialTheme.typography.titleLarge,
+                         color = accent.surConteneur,
+                     )
+-                    Text(
+-                        text = "La rentrée prochaine est tranquille.",
+-                        style = MaterialTheme.typography.bodySmall,
+-                        color = RegistreTheme.colors.chalk,
+-                    )
+                 } else {
+                     if (restants == 0) {
+                         Text(
+@@ -365,6 +357,16 @@ internal fun CarteCeSoir(registre: RegistreDuJour, ouvrirDevoirs: () -> Unit) {
+                         LigneDevoir(devoir = devoir, vertical = vertical)
+                     }
+                 }
++
++                // L'échéance reste en bas de la carte, en gras.
++                Text(
++                    text = if (soir) {
++                        "${CeSoir.compteur(restants)} · ${échéanceCeSoir(registre.horizonCeSoir)}"
++                    } else échéanceCeSoir(registre.horizonCeSoir),
++                    style = MaterialTheme.typography.labelMedium.tabulaire(),
++                    fontWeight = FontWeight.Bold,
++                    color = RegistreTheme.colors.chalk,
++                )
+             }
+         }
+     }
+diff --git a/app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt b/app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt
+index a8d0497..1682246 100644
+--- a/app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt
++++ b/app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt
+@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
+ import org.junit.Assert.assertNull
+ import org.junit.Assert.assertTrue
+ import org.junit.Test
++import school.greenwood.plus.ui.screens.registre.AUCUN_DEVOIR_AUJOURDHUI
+ import school.greenwood.plus.ui.screens.registre.actualiteUneVerticale
+ import school.greenwood.plus.ui.screens.registre.ceSoirVertical
+ import school.greenwood.plus.ui.screens.registre.échéanceCeSoir
+@@ -46,6 +47,11 @@ class RegistreAccueilTest {
+         assertEquals("à rendre pour mardi 6 octobre", échéanceCeSoir(lundi.plusDays(1)))
+     }
+ 
++    @Test
++    fun `ce soir - aucun devoir à rendre aujourd'hui, message exact`() {
++        assertEquals("Pas de devoir à rendre aujourd'hui", AUCUN_DEVOIR_AUJOURDHUI)
++    }
++
+     @Test
+     fun `ce soir - composition verticale sur petit écran`() {
+         assertTrue(ceSoirVertical(280f))   // 320 dp de large
+> build · deepseek-v4.1-flash
+[93m[1m! [0mretrying (attempt 2): rate_limit_error: Rate limit exceeded. Please try again later.
+[93m[1m! [0mretrying (attempt 3): rate_limit_error: Rate limit exceeded. Please try again later.
+Implemented issue #178.
+
+**Changes:**
+- `RegistreAccueil.kt`:
+  - The empty-state card now shows the single exact message **« Pas de devoir à rendre aujourd'hui »** instead of the two previous lines.
+  - Moved the **« à rendre pour … »** line (including the evening counter prefix) to the bottom of the card and set it to **bold** (`FontWeight.Bold`).
+  - Extracted the empty-state message as `AUCUN_DEVOIR_AUJOURDHUI`.
+- `RegistreAccueilTest.kt`: added a unit test asserting the exact new message.
+
+**Verification:**
+- `./gradlew :app:testDebugUnitTest :app:assembleDebug` — **BUILD SUCCESSFUL**, all unit tests pass.
+
+No commit, push, or PR was created.
