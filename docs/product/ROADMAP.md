@@ -8,6 +8,26 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Login phone local prefix `0` (issue #176)
+
+The app had no literal `+212` prefix: the login phone field was simply
+empty, while the API expects the local format `06xxxxxxxx`
+(`docs/api/BOTI-API.md`). The field now opens with `0` and converts any
+pasted international Moroccan number to the local `0` format.
+
+- [x] `logic/NuméroTéléphoneMarocain.kt`: prefix `0`, whitespace/punctuation
+      cleanup, `+212` / `00212` / `212` → `0` normalization, usable-number
+      check (a lone `0` is rejected).
+- [x] Login screen: phone field starts with `0` and shows the local
+      placeholder `06 12 34 56 78`; every edit is normalized in the
+      ViewModel and `AuthRepository` sends the normalized `login` field for
+      both login and forgot-password.
+- [x] Tests: `NuméroTéléphoneMarocainTest` covers local numbers, all
+      international prefixes, partial `212` typing and the lone `0`.
+- [x] `:app:assembleDebug` + `:app:testDebugUnitTest` green.
+- [ ] On-device check: login screen shows `0` with no `+212`, a pasted
+      `+212 6 12 34 56 78` becomes `0612345678`, and login succeeds.
+
 ## Experimental WordCraft viewer (issue #157)
 
 - [x] Default-off Settings beta toggle; route supported attachments through a

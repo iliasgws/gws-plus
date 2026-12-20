@@ -32,6 +32,13 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 - Premier lancement : tant qu'aucun type de compte n'est enregistré, un
   écran plein écran en verre liquide propose deux grandes destinations,
   Parent et Élève (barre d'onglets en verre agrandie), avec la note
+  « Modifiable plus tard dans Paramètres. ». Un appui enregistre le mode et
+  passe directement à la suite ; l'écran ne réapparaît jamais une fois le
+  mode enregistré, et le réglage reste disponible dans Paramètres.
+- Connexion : le champ téléphone propose le préfixe local marocain `0`
+  (format `06 12 34 56 78`) au lieu du format international. Un numéro collé
+  avec `+212`, `00212` ou `212` est ramené au format local `0…` avant
+  l'envoi à l'API (issue #176).
   « Modifiable plus tard dans Paramètres. ». Le bouton de validation est
   « Se connecter » et la confirmation « Accepter » (ou « Refuser »). Un appui
   enregistre le mode et passe directement à la suite ; l'écran ne réapparaît
