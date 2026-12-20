@@ -1207,6 +1207,13 @@ cart/checkout flow does not participate here.
 
 **GET** `shop?new_history=true` — order history, newest first.
 
+- The history payload carries **no rubrique / category field** (probed
+  2026-09-21). GWS+ separates the two follow-ups (issue #197) from the real
+  article fields: `product_id` `"25"` (the documented « Repas invité »
+  product) or `label` « Repas invité » (accents/case ignored). An order is a
+  guest meal only when all its articles match; any other order stays in the
+  shop list.
+
 ```json
 { "products": [ { "id": "14", "date": "20 Jul 2026 14:01", "price": "150",
     "articles_count": "x1 Articles",

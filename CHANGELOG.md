@@ -17,6 +17,10 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ### Ajouté
 
+- Boutique : « Mes commandes » sépare désormais le suivi des commandes de la
+  boutique de celui des repas invités (deux filtres « Boutique » et « Repas
+  invités », états vides distincts) ; le classement s'appuie sur les champs
+  serveur réels `product_id` et `label` de l'historique (issue #197).
 - Paramètres → Fonctionnalités expérimentales : « Lecteur WordCraft — bêta »,
   désactivé par défaut. Aperçu local de Word, ODT, RTF et textes dans l’app,
   sans téléversement ; moteur embarqué, limite de 10 Mo et ouverture externe
