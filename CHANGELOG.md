@@ -6,6 +6,45 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [Non publié]
 
+### Ajouté
+
+- Modes élève et parent : un type de compte réglable dans Paramètres →
+  « Type de compte » (préférence d'appareil, conservée à la déconnexion).
+  Le mode élève n'affiche que quatre onglets — Aperçu, Devoirs, Cours,
+  Documents — et masque les demandes administratives et « Repas invité » ;
+  le mode parent garde la vue complète à six onglets.
+- Devoirs : l'onglet fusionne les devoirs officiels de l'école et les
+  propositions des familles (serveur communautaire). Une proposition qui
+  recoupe un devoir officiel (même matière, même échéance, accents et casse
+  ignorés) le confirme sous sa carte (« Confirmé par la communauté ») ; les
+  autres restent affichées comme lignes « Communauté ».
+- Premier lancement : tant qu'aucun type de compte n'est enregistré, un
+  écran plein écran en verre liquide propose deux grandes destinations,
+  Parent et Élève (barre d'onglets en verre agrandie), avec la note
+  « Modifiable plus tard dans Paramètres. ». Un appui enregistre le mode et
+  passe directement à la suite ; l'écran ne réapparaît jamais une fois le
+  mode enregistré, et le réglage reste disponible dans Paramètres.
+
+### Ajouté (espace élève)
+
+- Mode élève à six onglets : Aperçu, Devoirs, Examens, Notes, Actualités,
+  Événements. Chaque onglet propose une bascule Liste / Calendrier (grille
+  mensuelle, jours marqués, sélection d'un jour). Le mode parent à six
+  onglets reste inchangé.
+- Base locale SQLite de l'élève (`etudiant.db`) : devoirs, examens, notes,
+  événements, actualités et référentiel `matieres`, rattachés par élève,
+  matière, date et source (école / communauté). Les six onglets lisent
+  uniquement cette base ; la fusion école + communauté y dédoublonne les
+  suggestions qui confirment un devoir officiel.
+- IA de classement : Jev (`POST /api/v1/decisions/run`) via proxy du serveur
+  communautaire (clé `JEV_API_KEY` côté serveur, jamais dans l'APK) pour
+  devoir/examen et la catégorie des événements ; repli LLM (réglages IA) sous
+  0,75 de confiance ou pour une date illisible ; heuristique locale sans clé.
+- Serveur communautaire par défaut : `http://192.168.1.136:8090` (LXC 195),
+  avec événements communautaires (`GET/POST /evenements`) et proxy
+  `POST /ia/decisions`. Trois devoirs et trois événements d'exemple y sont
+  publiés.
+
 ## [0.10.2-beta.5] — 2026-10-20
 
 ### Préversion (bêta)

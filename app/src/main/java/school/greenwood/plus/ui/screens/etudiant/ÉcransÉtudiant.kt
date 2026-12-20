@@ -1,0 +1,438 @@
+package school.greenwood.plus.ui.screens.etudiant
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.FactCheck
+import androidx.compose.material.icons.rounded.Grade
+import androidx.compose.material.icons.rounded.Newspaper
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import school.greenwood.plus.AppContainer
+import school.greenwood.plus.data.ai.CatégorieÉvénement
+import school.greenwood.plus.logic.actualitésDuMois
+import school.greenwood.plus.logic.compteParJour
+import school.greenwood.plus.logic.filtrerÉvénements
+import school.greenwood.plus.logic.moyenneGénérale
+import school.greenwood.plus.logic.moyenneMatière
+import school.greenwood.plus.logic.notesParMatière
+import school.greenwood.plus.logic.travauxDuMois
+import school.greenwood.plus.ui.ÉtudiantÉtat
+import school.greenwood.plus.ui.components.BandeauErreur
+import school.greenwood.plus.ui.components.EmptyState
+import school.greenwood.plus.ui.components.GlassSurface
+import school.greenwood.plus.ui.components.Puce
+import school.greenwood.plus.ui.theme.RegistreTheme
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.TextStyle
+import java.util.Locale
+
+/* Les six onglets de l'espace élève. Chacun lit la base locale via le même
+ * ÉtudiantViewModel et propose la bascule Liste / Calendrier. */
+
+@Composable
+private fun CadreÉtudiant(
+    container: AppContainer,
+    padding: PaddingValues,
+    titre: String,
+    sousTitre: String,
+    état: ÉtudiantÉtat,
+    vue: VueÉtudiant,
+    onVue: (VueÉtudiant) -> Unit,
+    onRéessayer: () -> Unit,
+    ouvrirParametres: () -> Unit,
+    contenu: LazyListScope.() -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = padding.calculateTopPadding() + 16.dp,
+            bottom = padding.calculateBottomPadding() + 24.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item(key = "entete") {
+            EnTêteÉtudiant(titre, sousTitre, vue, onVue, ouvrirParametres)
+        }
+        état.erreur?.let { message ->
+            item(key = "erreur") {
+                BandeauErreur(message = message, réessayer = onRéessayer)
+            }
+        }
+        if (état.chargement) {
+            item(key = "chargement") {
+                Text(
+                    text = "Chargement des données de l'élève…",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RegistreTheme.colors.chalk,
+                    modifier = Modifier.padding(vertical = 16.dp),
+                )
+            }
+        } else {
+            contenu()
+        }
+    }
+}
+
+@Composable
+private fun CarteStat(libellé: String, valeur: String, modifier: Modifier = Modifier) {
+    GlassSurface(modifier = modifier, shape = MaterialTheme.shapes.large) {
+        Column(
+            Modifier.padding(vertical = 14.dp, horizontal = 10.dp).fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(valeur, style = MaterialTheme.typography.titleLarge, color = RegistreTheme.accent.teinte)
+            Text(libellé, style = MaterialTheme.typography.labelSmall, color = RegistreTheme.colors.chalk)
+        }
+    }
+}
+
+@Composable
+private fun TexteVide(texte: String) {
+    Text(
+        text = texte,
+        style = MaterialTheme.typography.bodySmall,
+        color = RegistreTheme.colors.chalk,
+        modifier = Modifier.padding(vertical = 4.dp),
+    )
+}
+
+/* ── 1. Aperçu ─────────────────────────────────────────────────────────── */
+
+@Composable
+fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
+    val vm = vmÉtudiant(container)
+    val état by vm.état.collectAsStateWithLifecycle()
+    var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
+    var mois by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
+    var jour by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
+    val aujourdhui = LocalDate.now()
+    val m = YearMonth.parse(mois)
+    val j = LocalDate.parse(jour)
+
+    CadreÉtudiant(container, padding, "Aperçu", "Ton école en un coup d'œil · école + communauté", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
+        if (vue == VueÉtudiant.Calendrier) {
+            val marques = compteParJour(état.devoirs + état.examens) +
+                filtrerÉvénements(état.événements).mapNotNull { e -> e.date?.let { it to 1 } }
+                    .groupBy({ it.first }, { it.second }).mapValues { (_, v) -> v.sum() } +
+                état.actualités.mapNotNull { a -> a.date?.let { it to 1 } }
+                    .groupBy({ it.first }, { it.second }).mapValues { (_, v) -> v.sum() }
+            item(key = "cal") {
+                CalendrierMois(m, { mois = it.toString() }, marques, j, { jour = it.toString() })
+            }
+            val devoirsJour = état.devoirs.filter { it.date == j }
+            val examensJour = état.examens.filter { it.date == j }
+            val événementsJour = filtrerÉvénements(état.événements, du = j, au = j)
+            val actusJour = état.actualités.filter { it.date == j }
+            if (devoirsJour.isEmpty() && examensJour.isEmpty() && événementsJour.isEmpty() && actusJour.isEmpty()) {
+                item(key = "vide") { EmptyState("Rien ce jour-là", "Aucun devoir, examen, événement ni actualité à cette date.") }
+            }
+            items(devoirsJour, key = { "d-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
+            items(examensJour, key = { "e-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
+            items(événementsJour, key = { "ev-${it.source.name}-${it.sourceId}" }) { CarteÉvénementÉtudiant(it) }
+            items(actusJour, key = { "a-${it.sourceId}" }) { CarteActualitéÉtudiante(it) }
+        } else {
+            val prochainsDevoirs = état.devoirs.filter { it.date == null || it.date >= aujourdhui }.take(4)
+            val prochainsExamens = état.examens.filter { it.date == null || it.date >= aujourdhui }.take(3)
+            val prochainsÉvénements = filtrerÉvénements(état.événements, du = aujourdhui).take(3)
+            val moyenne = moyenneGénérale(état.notes)
+
+            item(key = "stats") {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CarteStat("Devoirs", état.devoirs.count { it.date == null || it.date >= aujourdhui }.toString(), Modifier.weight(1f))
+                    CarteStat("Examens", état.examens.count { it.date == null || it.date >= aujourdhui }.toString(), Modifier.weight(1f))
+                    CarteStat("Moyenne", moyenne?.let { String.format(Locale.FRENCH, "%.1f", it) } ?: "—", Modifier.weight(1f))
+                }
+            }
+            item(key = "titre-devoirs") { TitreSectionÉtudiant("Devoirs à venir") }
+            if (prochainsDevoirs.isEmpty()) item(key = "vide-d") { TexteVide("Aucun devoir à venir.") }
+            items(prochainsDevoirs, key = { "d-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
+
+            item(key = "titre-examens") { TitreSectionÉtudiant("Examens à venir") }
+            if (prochainsExamens.isEmpty()) item(key = "vide-e") { TexteVide("Aucun examen annoncé.") }
+            items(prochainsExamens, key = { "e-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
+
+            item(key = "titre-events") { TitreSectionÉtudiant("Prochains événements") }
+            if (prochainsÉvénements.isEmpty()) item(key = "vide-ev") { TexteVide("Aucun événement à venir.") }
+            items(prochainsÉvénements, key = { "ev-${it.source.name}-${it.sourceId}" }) { CarteÉvénementÉtudiant(it) }
+
+            item(key = "titre-notes") { TitreSectionÉtudiant("Dernières notes") }
+            val dernièresNotes = état.notes.sortedByDescending { it.date ?: LocalDate.MIN }.take(3)
+            if (dernièresNotes.isEmpty()) item(key = "vide-n") { TexteVide("Aucune note pour l'instant.") }
+            items(dernièresNotes, key = { "n-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }
+        }
+    }
+}
+
+/* ── 2. Devoirs ────────────────────────────────────────────────────────── */
+
+@Composable
+fun DevoirsÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
+    val vm = vmÉtudiant(container)
+    val état by vm.état.collectAsStateWithLifecycle()
+    var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
+    var mois by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
+    var jour by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
+    val m = YearMonth.parse(mois)
+    val j = LocalDate.parse(jour)
+
+    CadreÉtudiant(container, padding, "Devoirs", "École + propositions de la communauté, fusionnés", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
+        if (vue == VueÉtudiant.Liste) {
+            if (état.devoirs.isEmpty()) {
+                item(key = "vide") { EmptyState("Aucun devoir", "Les devoirs de l'école et de la communauté apparaîtront ici.", icone = Icons.Rounded.FactCheck) }
+            }
+            items(état.devoirs, key = { "d-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
+        } else {
+            item(key = "cal") {
+                CalendrierMois(m, { mois = it.toString() }, compteParJour(état.devoirs), j, { jour = it.toString() })
+            }
+            val duJour = état.devoirs.filter { it.date == j }
+            if (duJour.isEmpty()) item(key = "vide") { TexteVide("Aucun devoir ce jour-là.") }
+            items(duJour, key = { "dj-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
+            val duMois = travauxDuMois(état.devoirs, m)
+            if (duMois.isNotEmpty() && m != YearMonth.from(j)) {
+                item(key = "mois") { TitreSectionÉtudiant("Dans ${m.month.getDisplayName(TextStyle.FULL, Locale.FRENCH)}") }
+                items(duMois, key = { "dm-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
+            }
+        }
+    }
+}
+
+/* ── 3. Examens ────────────────────────────────────────────────────────── */
+
+@Composable
+fun ExamensÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
+    val vm = vmÉtudiant(container)
+    val état by vm.état.collectAsStateWithLifecycle()
+    var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
+    var mois by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
+    var jour by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
+    val m = YearMonth.parse(mois)
+    val j = LocalDate.parse(jour)
+
+    CadreÉtudiant(container, padding, "Examens", "Travaux classés « examen » (Jev) et examens de l'école", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
+        if (vue == VueÉtudiant.Liste) {
+            if (état.examens.isEmpty()) {
+                item(key = "vide") { EmptyState("Aucun examen", "Les contrôles et examens annoncés apparaîtront ici.", icone = Icons.Rounded.School) }
+            }
+            items(état.examens, key = { "e-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
+        } else {
+            item(key = "cal") {
+                CalendrierMois(m, { mois = it.toString() }, compteParJour(état.examens), j, { jour = it.toString() })
+            }
+            val duJour = état.examens.filter { it.date == j }
+            if (duJour.isEmpty()) item(key = "vide") { TexteVide("Aucun examen ce jour-là.") }
+            items(duJour, key = { "ej-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
+            val duMois = travauxDuMois(état.examens, m)
+            if (duMois.isNotEmpty() && m != YearMonth.from(j)) {
+                item(key = "mois") { TitreSectionÉtudiant("Ce mois-ci") }
+                items(duMois, key = { "em-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
+            }
+        }
+    }
+}
+
+/* ── 4. Notes ──────────────────────────────────────────────────────────── */
+
+@Composable
+fun NotesÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
+    val vm = vmÉtudiant(container)
+    val état by vm.état.collectAsStateWithLifecycle()
+    var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
+    var mois by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
+    var jour by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
+    val m = YearMonth.parse(mois)
+    val j = LocalDate.parse(jour)
+
+    CadreÉtudiant(container, padding, "Notes", "Résultats par matière et moyenne générale", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
+        if (vue == VueÉtudiant.Liste) {
+            if (état.notes.isEmpty()) {
+                item(key = "vide") { EmptyState("Aucune note", "Les notes publiées par l'école apparaîtront ici.", icone = Icons.Rounded.Grade) }
+            }
+            moyenneGénérale(état.notes)?.let { moyenne ->
+                item(key = "moyenne") {
+                    GlassSurface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+                        Row(
+                            Modifier.padding(16.dp).fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Text(
+                                String.format(Locale.FRENCH, "%.2f", moyenne) + "/20",
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = RegistreTheme.accent.teinte,
+                            )
+                            Text("Moyenne générale", style = MaterialTheme.typography.bodyMedium, color = RegistreTheme.colors.ink)
+                        }
+                    }
+                }
+            }
+            notesParMatière(état.notes).forEach { (matière, notes) ->
+                item(key = "mat-$matière") {
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Puce(matière, accent = RegistreTheme.accent)
+                        Spacer(Modifier.weight(1f))
+                        moyenneMatière(notes)?.let { moy ->
+                            Text(
+                                text = "moyenne " + String.format(Locale.FRENCH, "%.2f", moy) + "/20",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = RegistreTheme.colors.chalk,
+                            )
+                        }
+                    }
+                }
+                items(notes, key = { "n-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }
+            }
+        } else {
+            val marques = état.notes.mapNotNull { n -> n.date?.let { it to 1 } }
+                .groupBy({ it.first }, { it.second }).mapValues { (_, v) -> v.sum() }
+            item(key = "cal") {
+                CalendrierMois(m, { mois = it.toString() }, marques, j, { jour = it.toString() })
+            }
+            val duMois = état.notes.filter { it.date != null && YearMonth.from(it.date) == m }
+            val duJour = état.notes.filter { it.date == j }
+            if (duJour.isNotEmpty()) {
+                item(key = "jour") { TitreSectionÉtudiant("Ce jour-là") }
+                items(duJour, key = { "nj-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }
+            } else if (duMois.isNotEmpty()) {
+                item(key = "mois") { TitreSectionÉtudiant("Ce mois-ci") }
+                items(duMois, key = { "nm-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }
+            } else {
+                item(key = "vide") { TexteVide("Aucune note ce mois-là.") }
+            }
+        }
+    }
+}
+
+/* ── 5. Actualités ─────────────────────────────────────────────────────── */
+
+@Composable
+fun ActualitesÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
+    val vm = vmÉtudiant(container)
+    val état by vm.état.collectAsStateWithLifecycle()
+    var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
+    var mois by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
+    var jour by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
+    val m = YearMonth.parse(mois)
+    val j = LocalDate.parse(jour)
+
+    CadreÉtudiant(container, padding, "Actualités", "Annonces de l'école", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
+        if (vue == VueÉtudiant.Liste) {
+            if (état.actualités.isEmpty()) {
+                item(key = "vide") { EmptyState("Aucune actualité", "L'école n'a pas encore publié d'actualités.", icone = Icons.Rounded.Newspaper) }
+            }
+            items(état.actualités, key = { "a-${it.sourceId}" }) { CarteActualitéÉtudiante(it) }
+        } else {
+            val marques = état.actualités.mapNotNull { a -> a.date?.let { it to 1 } }
+                .groupBy({ it.first }, { it.second }).mapValues { (_, v) -> v.sum() }
+            item(key = "cal") {
+                CalendrierMois(m, { mois = it.toString() }, marques, j, { jour = it.toString() })
+            }
+            val duJour = état.actualités.filter { it.date == j }
+            val duMois = actualitésDuMois(état.actualités, m)
+            if (duJour.isNotEmpty()) {
+                item(key = "jour") { TitreSectionÉtudiant("Ce jour-là") }
+                items(duJour, key = { "aj-${it.sourceId}" }) { CarteActualitéÉtudiante(it) }
+            } else if (duMois.isNotEmpty()) {
+                item(key = "mois") { TitreSectionÉtudiant("Ce mois-ci") }
+                items(duMois, key = { "am-${it.sourceId}" }) { CarteActualitéÉtudiante(it) }
+            } else {
+                item(key = "vide") { TexteVide("Aucune actualité ce mois-là.") }
+            }
+        }
+    }
+}
+
+/* ── 6. Événements ─────────────────────────────────────────────────────── */
+
+@Composable
+fun EvenementsÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
+    val vm = vmÉtudiant(container)
+    val état by vm.état.collectAsStateWithLifecycle()
+    var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
+    var catégorie by rememberSaveable { mutableStateOf<String?>(null) }
+    var mois by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
+    var jour by rememberSaveable { mutableStateOf("") }
+    val m = YearMonth.parse(mois)
+    val cat = catégorie?.let { nom -> CatégorieÉvénement.entries.firstOrNull { it.name == nom } }
+
+    CadreÉtudiant(container, padding, "Événements", "Classés par catégorie (Jev) · filtrables par catégorie et date", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
+        item(key = "filtres") {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val options: List<Pair<String, CatégorieÉvénement?>> =
+                    listOf("Toutes" to null) + CatégorieÉvénement.entries.map { it.libellé to it }
+                options.forEach { (libellé, option) ->
+                    val actif = (option == null && cat == null) || option == cat
+                    Box(Modifier.clip(MaterialTheme.shapes.large).clickable { catégorie = option?.name }) {
+                        Puce(libellé, accent = if (actif) RegistreTheme.accent else null)
+                    }
+                }
+            }
+        }
+        if (vue == VueÉtudiant.Liste) {
+            val liste = filtrerÉvénements(état.événements, catégorie = cat)
+            if (liste.isEmpty()) {
+                item(key = "vide") { EmptyState("Aucun événement", "Les événements de l'école et de la communauté apparaîtront ici.", icone = Icons.Rounded.Event) }
+            }
+            items(liste, key = { "ev-${it.source.name}-${it.sourceId}" }) { CarteÉvénementÉtudiant(it) }
+        } else {
+            val filtrés = filtrerÉvénements(état.événements, catégorie = cat)
+            val marques = filtrés.mapNotNull { e -> e.date?.let { it to 1 } }
+                .groupBy({ it.first }, { it.second }).mapValues { (_, v) -> v.sum() }
+            item(key = "cal") {
+                CalendrierMois(
+                    mois = m,
+                    onMois = { mois = it.toString(); jour = "" },
+                    marques = marques,
+                    jourChoisi = jour.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) },
+                    onJour = { jour = it.toString() },
+                )
+            }
+            val jourChoisi = jour.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
+            if (jourChoisi != null) {
+                val duJour = filtrés.filter { it.date == jourChoisi }
+                if (duJour.isEmpty()) item(key = "vide-jour") { TexteVide("Aucun événement ce jour-là.") }
+                items(duJour, key = { "evj-${it.source.name}-${it.sourceId}" }) { CarteÉvénementÉtudiant(it) }
+            } else {
+                val duMois = filtrerÉvénements(filtrés, du = m.atDay(1), au = m.atEndOfMonth())
+                if (duMois.isEmpty()) item(key = "vide-mois") { TexteVide("Aucun événement ce mois-là.") }
+                items(duMois, key = { "evm-${it.source.name}-${it.sourceId}" }) { CarteÉvénementÉtudiant(it) }
+            }
+        }
+    }
+}

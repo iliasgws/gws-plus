@@ -8,6 +8,59 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Student and parent modes + merged homework (branch `feat/modes-eleve-parent`)
+
+- [x] Account type `ModeCompte` (Parent default / Élève), stored as an app
+      preference (`mode_compte`) in `SessionStore`, switchable in Paramètres →
+      « Type de compte »; survives sign-out and school-account changes.
+- [x] Student mode shows exactly four bottom tabs — Aperçu (route `registre`),
+      Devoirs, Cours, Documents — and closes any parent-only root tab still
+      open when switching; parent mode keeps the full six-tab shell.
+- [x] Student mode hides parent-only shortcuts: the « Mes demandes » drawer
+      entry and « Repas invité » quick access on the Aperçu screen.
+- [x] Homework tab merges the official school homework (`GET devoirs`, Boti)
+      with the crowdsourced community homework (`GET devoirs` of
+      gws-community-server via `CommunauteRepository`, already the adapter
+      layer): `logic/FusionDevoirs.kt` matches on same subject (accents/case
+      ignored) + same due date. Matched suggestions become « Confirmé par la
+      communauté » under the official card; unmatched suggestions stay as
+      « Communauté » rows. Unit tests cover the matching rules.
+- [ ] Community server URL still has no default deployment: until an URL is
+      entered in Paramètres → « Serveur communautaire », the community side
+      of the merge is simply empty (no error), and only official homework
+      appears.
+- [x] First launch: while no account type is stored (`modeCompteChoisi ==
+      null`), `AppNav` shows a full-screen `ChoixModeScreen` wrapped in
+      `GlassScene`, using the branch's `LiquidBottomTabs`/`LiquidBottomTab`
+      (taller `height` parameter, 148 dp) as the big liquid-glass two-choice
+      selector (Parent / Élève). Tapping saves `mode_compte` and continues to
+      onboarding/login/shell; there is no skip, and once stored the screen is
+      never shown again (`écranRacinePour` unit-tested in `ModeCompteTest`).
+      Paramètres → « Type de compte » still switches modes later.
+
+## Espace élève à six onglets + base locale + IA Jev (PR #174)
+
+- [x] Mode élève : six onglets — Aperçu, Devoirs, Examens, Notes, Actualités,
+      Événements — avec bascule Liste / Calendrier sur chacun. Mode parent
+      inchangé.
+- [x] Base SQLite locale (`StudentDb`, tables devoirs, examens, notes,
+      evenements, actualites, matieres) alimentée par `StudentRepository` :
+      école (Boti `devoirs`, `note_matieres`, `examens_v2`, `nouveautes`) +
+      communauté (`/devoirs`, `/evenements`), fusion et dédoublonnage
+      (`FusionÉtudiant.kt`). Les onglets lisent uniquement la base.
+- [x] `AiClassifier` : Jev primaire via le proxy du serveur communautaire
+      (`POST /ia/decisions`, clé `JEV_API_KEY` côté serveur) → LLM de repli si
+      confiance < 0,75 ou date illisible → heuristique locale sans clé
+      (`AiClassifierTest`, 11 tests). Formes JSON dans
+      `docs/api/AI-CLASSIFIER.md`.
+- [x] Serveur communautaire déployé (LXC 195, `http://192.168.1.136:8090`,
+      URL par défaut de l'app) avec `/evenements` et `/ia/decisions` ;
+      données d'exemple publiées (3 devoirs, 3 événements).
+- [ ] `JEV_API_KEY` pas encore fournie : le proxy répond 503 et la
+      classification reste sur l'heuristique locale. `note_matieres` et
+      `examens_v2` sont parsés de façon tolérante mais jamais testés contre
+      le vrai serveur (connexion école refusée — mot de passe erroné).
+
 ## Liquid Glass interface (issue #155)
 
 - [x] Publish [0.10.2-beta.5](https://github.com/iliasgws/gws-plus/releases/tag/v0.10.2-beta.5)

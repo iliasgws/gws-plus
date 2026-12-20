@@ -4,6 +4,9 @@ import android.app.Application
 import android.content.Context
 import coil3.SingletonImageLoader
 import kotlinx.coroutines.flow.first
+import school.greenwood.plus.data.ai.ClassifieurIA
+import school.greenwood.plus.data.ai.OpenAiCompatibleLlm
+import school.greenwood.plus.data.ai.ProxyJev
 import school.greenwood.plus.data.api.BotiClient
 import school.greenwood.plus.data.api.BotiHttp
 import school.greenwood.plus.data.api.CommunApi
@@ -12,6 +15,8 @@ import school.greenwood.plus.data.cache.CachesSession
 import school.greenwood.plus.data.cache.PurgeMedias
 import school.greenwood.plus.data.cache.SnapshotsRegistre
 import school.greenwood.plus.data.cache.fabriquerChargeur
+import school.greenwood.plus.data.local.StudentDb
+import school.greenwood.plus.data.local.StudentRepository
 import school.greenwood.plus.data.repo.AuthRepository
 import school.greenwood.plus.data.repo.BoutiqueRepository
 import school.greenwood.plus.data.repo.ChauffageTout
@@ -85,6 +90,24 @@ class AppContainer(context: Context) {
         CommunApi(base = { session.urlCommunautaire.first() }),
         session,
         caches,
+    )
+
+    // Espace élève : classifieur Jev (via le proxy du serveur communautaire,
+    // clé côté serveur) → LLM de repli (réglages IA) → heuristique locale ;
+    // toutes les données passent par la base SQLite locale.
+    private val classifieurIA = ClassifieurIA(
+        jev = ProxyJev(base = { session.urlCommunautaire.first() }),
+        llm = OpenAiCompatibleLlm(réglages = { session.réglagesIA.first() }),
+    )
+
+    val etudiant = StudentRepository(
+        db = StudentDb(context),
+        session = session,
+        boti = client,
+        devoirs = devoirs,
+        nouveautes = nouveautes,
+        communaute = communaute,
+        classifieur = classifieurIA,
     )
 
     val chauffage = ChauffageTout(

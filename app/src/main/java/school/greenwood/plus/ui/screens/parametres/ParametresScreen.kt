@@ -47,6 +47,7 @@ import school.greenwood.plus.AppContainer
 import school.greenwood.plus.data.ai.PresetsFournisseurs
 import school.greenwood.plus.data.ai.TonIA
 import school.greenwood.plus.data.repo.UpdatesRepository
+import school.greenwood.plus.data.session.ModeCompte
 import school.greenwood.plus.BuildConfig
 import school.greenwood.plus.ui.MiseÀJourViewModel
 import school.greenwood.plus.ui.ParametresViewModel
@@ -168,6 +169,53 @@ fun ParametresScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
         ) {
+            SectionLabel("Type de compte")
+            GwsCard(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                    ModeCompte.entries.forEach { mode ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(ControlShape)
+                                .clickable { vm.choisirMode(mode) }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = mode.libellé,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = RegistreTheme.colors.ink,
+                                )
+                                Text(
+                                    text = mode.sousTitre,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = RegistreTheme.colors.chalk,
+                                )
+                            }
+                            if (état.modeCompte == mode) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CheckCircle,
+                                    contentDescription = "Choisi",
+                                    tint = RegistreTheme.accent.teinte,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            Text(
+                text = "Le mode élève garde exactement quatre onglets — Aperçu, Devoirs, Cours, " +
+                    "Documents — et masque les demandes administratives. Le mode parent garde la " +
+                    "vue complète à six onglets. Ce réglage reste sur l'appareil et survit à la " +
+                    "déconnexion.",
+                style = MaterialTheme.typography.bodySmall,
+                color = RegistreTheme.colors.chalk,
+                modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),
+            )
+
             SectionLabel("Apparence")
             GwsCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
