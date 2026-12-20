@@ -86,6 +86,47 @@ quittables — rien à perdre.
 le geste système prédit le retour sur tous les écrans. **À ne pas régresser**
 — c'est le point de vigilance n°1 des revues.
 
+## Adaptive tablet layout (issue #134)
+
+The shell changes its navigation presentation at 840 readable dp of allocated
+width: the tab rail and bottom bar call the same `allerÀLOnglet` callback and
+share quiz-exit confirmation. Width changes never navigate or recreate a second
+controller. Readable width is actual pane width divided by font scale (minimum
+1), so enlarged text falls back to fewer columns.
+
+Messages uses a 320-dp list beside the conversation at 760 readable dp of content
+width. The selected conversation remains a real back-stack destination, including
+when opened from the Registre. Selecting a different sidebar conversation replaces
+that detail entry, keeping its original caller below it; back returns there.
+The right-hand conversation stays at the same composition call site during a
+width change, preserving its ViewModel and draft. Compact windows show only the
+conversation. Post, homework and quiz details, the new-message form and settings
+are centered at a maximum width of 840 dp.
+
+## Rounded destination exits (issue #124)
+
+All shell destinations use the shared `écran` wrapper in `AppNav.kt`. Its
+paper background is clipped from 0 to 28 dp by the destination's
+`AnimatedContentScope.transition`, while NavHost's pop exit scales to 0.92
+and fades over 240 ms. **Predictive back has separate callbacks**:
+`predictivePopExitTransition` explicitly uses linear 240 ms scale/fade specs
+matching the corner animation, and `predictivePopEnterTransition` is `None`
+so the previous page stays opaque. Configuring only `popExitTransition`
+leaves the predictive default (scale without fade) active. Navigation Compose
+seeks the predictive animations and reverses them on cancellation; linear
+easing avoids an artificial slow-start threshold. Forward exits also round
+while retaining their existing fade; forward entrance motion is unchanged.
+No additional back callback or manual pop is introduced. The bottom tab bar
+stays outside the animated surface; dialogs and quiz exit confirmation retain
+their own back handling.
+
+Each `écran` also provides `LocalGwsAccent` from its own back-stack entry's
+route (#127). During predictive back the controller's current route still
+belongs to the outgoing screen, so a shared shell accent cannot theme both
+visible destinations correctly. The per-entry provider keeps the preview's
+accent correct on drag, cancellation and completion, including child dialogs;
+the shell-level provider remains available for UI outside destinations.
+
 ## Composeur et clavier
 
 Les écrans avec composeur (conversation, nouveau message) appliquent

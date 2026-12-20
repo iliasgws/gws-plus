@@ -30,9 +30,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import school.greenwood.plus.ui.components.GlassSurface as Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import school.greenwood.plus.ui.components.GlassTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,9 +44,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.delay
 import school.greenwood.plus.ui.theme.AnnotationShape
 import school.greenwood.plus.ui.theme.ControlShape
@@ -264,7 +268,7 @@ fun BandeauErreur(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
         shape = ControlShape,
         color = MaterialTheme.colorScheme.errorContainer,
     ) {
@@ -277,9 +281,41 @@ fun BandeauErreur(
                 icone = Icons.Rounded.ErrorOutline,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = réessayer) {
+            TextButton(onClick = réessayer, blurRadius = 8.dp) {
                 Text(
                     text = "Réessayer",
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
+    }
+}
+
+/** Alerte rouge non permanente (issue #188) : signale une erreur de date sans
+ *  masquer le devoir concerné. L'utilisateur la ferme d'un geste. */
+@Composable
+fun BandeauAlerte(
+    message: String,
+    fermer: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        shape = ControlShape,
+        color = MaterialTheme.colorScheme.errorContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ErrorInline(
+                message = message,
+                icone = Icons.Rounded.ErrorOutline,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = fermer, blurRadius = 8.dp) {
+                Text(
+                    text = "Fermer",
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
@@ -295,27 +331,27 @@ fun GwsAvatar(
     modifier: Modifier = Modifier,
     size: Int = 36,
 ) {
-    if (imageUrl != null) {
-        coil3.compose.AsyncImage(
-            model = imageUrl,
-            contentDescription = null,
-            modifier = modifier
-                .size(size.dp)
-                .clip(CircleShape),
+    Box(
+        modifier = modifier
+            .size(size.dp)
+            .clip(CircleShape)
+            .background(RegistreTheme.colors.sage),
+        contentAlignment = Alignment.Center,
+    ) {
+        // Les initiales restent visibles pendant le chargement et en cas
+        // d'échec réseau ; une URL présente ne garantit pas une photo valide.
+        Text(
+            text = initiales,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight(600),
+            color = RegistreTheme.colors.ink,
         )
-    } else {
-        Box(
-            modifier = modifier
-                .size(size.dp)
-                .clip(CircleShape)
-                .background(RegistreTheme.colors.sage),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = initiales,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight(600),
-                color = RegistreTheme.colors.ink,
+        if (!imageUrl.isNullOrBlank()) {
+            coil3.compose.AsyncImage(
+                model = imageUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
             )
         }
     }
@@ -508,10 +544,14 @@ fun SqueletteRegistre() {
 /** Squelette des devoirs : cartes de devoir sous le sélecteur de jour réel
  *  (toujours affiché au-dessus) — matière, titre, corps déroulé. */
 @Composable
-fun SqueletteDevoirs() {
+fun SqueletteDevoirs(défilable: Boolean = true) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+<<<<<<< HEAD
+=======
+            .then(if (défilable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+>>>>>>> origin/main
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -549,11 +589,11 @@ fun SqueletteDevoirs() {
  *  au-dessus ; ici, groupes par matière — monogramme sur annotation puis deux
  *  lignes de texte. */
 @Composable
-fun SqueletteDocuments() {
+fun SqueletteDocuments(défilable: Boolean = true) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .fillMaxWidth()
+            .then(if (défilable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .padding(horizontal = 16.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -676,6 +716,61 @@ fun SqueletteDemandes() {
                     ) {
                         BlocSquelette(modifier = Modifier.width(70.dp).height(22.dp))
                         BlocSquelette(modifier = Modifier.width(110.dp).height(12.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Squelette de la Discipline (issue #195) : badge coloré, titre, description
+ *  et puces de score, même géométrie que les cartes réelles. */
+@Composable
+fun SqueletteDiscipline() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        repeat(2) { index ->
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = PageShape,
+                color = RegistreTheme.colors.page,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        BlocSquelette(modifier = Modifier.size(44.dp), forme = ControlShape)
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            BlocSquelette(
+                                modifier = Modifier
+                                    .fillMaxWidth(if (index == 0) 0.55f else 0.4f)
+                                    .height(16.dp),
+                            )
+                            BlocSquelette(modifier = Modifier.width(90.dp).height(12.dp))
+                        }
+                    }
+                    BlocSquelette(modifier = Modifier.fillMaxWidth().height(14.dp))
+                    BlocSquelette(modifier = Modifier.fillMaxWidth(0.7f).height(14.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        BlocSquelette(modifier = Modifier.width(80.dp).height(22.dp))
+                        BlocSquelette(modifier = Modifier.width(100.dp).height(22.dp))
                     }
                 }
             }
@@ -862,11 +957,11 @@ fun SqueletteQuiz() {
 
 /** Squelette du flux d'actualités : cartes d'actualités avec vignette. */
 @Composable
-fun SqueletteActualites() {
+fun SqueletteActualites(défilable: Boolean = true) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .fillMaxWidth()
+            .then(if (défilable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -934,11 +1029,11 @@ fun SquelettePostDetail() {
 
 /** Squelette de l'emploi du temps : navigation de semaine, puces de jours, créneaux. */
 @Composable
-fun SqueletteCours() {
+fun SqueletteCours(défilable: Boolean = true) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .fillMaxWidth()
+            .then(if (défilable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

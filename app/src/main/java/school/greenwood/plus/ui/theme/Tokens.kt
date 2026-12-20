@@ -50,6 +50,9 @@ fun lightGwsColors() = GwsColors(
         "documents" to GwsAccent(OcreTeinteLight, OcreConteneurLight, OcreSurConteneurLight),
         "messages" to GwsAccent(CorailTeinteLight, CorailConteneurLight, CorailSurConteneurLight),
         "plus" to GwsAccent(SarcelleTeinteLight, SarcelleConteneurLight, SarcelleSurConteneurLight),
+        "examens" to GwsAccent(CorailTeinteLight, CorailConteneurLight, CorailSurConteneurLight),
+        "notes" to GwsAccent(OcreTeinteLight, OcreConteneurLight, OcreSurConteneurLight),
+        "evenements" to GwsAccent(BleuTeinteLight, BleuConteneurLight, BleuSurConteneurLight),
     ),
 )
 
@@ -69,14 +72,17 @@ fun darkGwsColors() = GwsColors(
         "documents" to GwsAccent(OcreTeinteDark, OcreConteneurDark, OcreSurConteneurDark),
         "messages" to GwsAccent(CorailTeinteDark, CorailConteneurDark, CorailSurConteneurDark),
         "plus" to GwsAccent(SarcelleTeinteDark, SarcelleConteneurDark, SarcelleSurConteneurDark),
+        "examens" to GwsAccent(CorailTeinteDark, CorailConteneurDark, CorailSurConteneurDark),
+        "notes" to GwsAccent(OcreTeinteDark, OcreConteneurDark, OcreSurConteneurDark),
+        "evenements" to GwsAccent(BleuTeinteDark, BleuConteneurDark, BleuSurConteneurDark),
     ),
 )
 
 val LocalGwsColors = staticCompositionLocalOf { lightGwsColors() }
 
 /**
- * L'accent de l'endroit où l'on se trouve, fourni autour du Scaffold par
- * AppNav (`LocalGwsAccent provides …`, fondu animé au changement d'onglet).
+ * L'accent de chaque destination, fourni par AppNav d'après sa propre route.
+ * La coquille garde un accent animé pour ses éléments hors destination.
  * Les écrans lisent `RegistreTheme.accent` sans paramètre de plus.
  */
 val LocalGwsAccent = staticCompositionLocalOf {

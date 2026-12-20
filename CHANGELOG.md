@@ -4,16 +4,1117 @@ Toutes les évolutions notables de Greenwood School + sont listées ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/) ; chaque
 version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/releases).
 
-## [0.9.4] — 2026-10-02
+## [0.9.13-beta.1] — 2026-10-06
+## [Non publié]
 
-Stable après huit bêtas : le Registre refondu (en-tête et date éditoriale,
-carte « Ce soir » avec échéance complète, dernière actualité compacte,
-accès rapides), les **catégories de message** au composeur — toujours
-visibles, obligatoires sur les deux chemins d'envoi — et la **déconnexion**
-depuis le profil (« Mon compte »). Le détail de chaque étape figure dans
-les sections de bêta ci-dessous.
+### Ajouté
+
+- Une seconde application de démonstration, « GWS+ Élève », s'installe à
+  côté de l'application réelle (`school.greenwood.plus.eleve`) et fonctionne
+  entièrement hors ligne, sans aucune permission réseau. Elle ne montre à
+  l'élève que cinq écrans — Devoirs, Examens, Notes, Calendrier et Cours —
+  remplis de données fictives calculées autour du jour courant. Les
+  actualités, les messages, les demandes administratives et la boutique
+  n'existent pas dans cette version. Elle se construit avec
+  `./gradlew :app:assembleEleve` et n'est jamais publiée : `assembleRelease`
+  reste réservé à l'application réelle. Chaque devoir s'ouvre sur sa
+  consigne et ses pièces jointes fictives, chaque examen sur ses chapitres,
+  et les contrôles passés montrent la copie corrigée — réponses de l'élève,
+  corrections en rouge et note. Une préversion en brouillon, `v0.11.0-eleve`,
+  porte l'APK de démonstration ; elle n'apparaît pas dans la liste publique
+  et ne peut jamais être proposée comme mise à jour de l'application réelle.
+  La démonstration porte sa propre version (`0.11.0-eleve`, versionCode 125) :
+  elle évolue sans changer le versionCode ni le versionName de l'application
+  réelle.
+- Prototype Web Compose/Wasm dans `web/` (#165), avec le vrai moteur KMPLiquidGlass,
+  le fond fourni, un bouton ancré à déformation élastique et une barre de navigation
+  tactile à lentille mobile, réfraction chromatique et flou arrière léger.
+- Composants réutilisables, documentation et compétence d’agent dédiée ; clics et
+  glissements partagent la compression et le rebond du sélecteur.
+### Changé
+
+- La barre des six onglets adopte une surface arrondie translucide à reflet
+  lumineux, liseré discret et capsule d'accent dégradée. Un appui comprime
+  brièvement le contenu de l'onglet avant le rebond ; les libellés, les
+  accents, les zones tactiles et la navigation Android sont conservés.
+  Cet effet visuel ne réalise pas encore le flou ni la réfraction du fond.
+### Ajouté
+
+- Une seconde application de démonstration, « GWS+ Élève »
+  (`school.greenwood.plus.eleve`, version `0.14.0-eleve`), s'installe à côté de
+  l'application réelle et fonctionne entièrement hors ligne, sans aucune
+  permission réseau. Elle ne montre à l'élève que cinq écrans — Devoirs,
+  Examens, Notes, Calendrier et Cours — remplis de données fictives calculées
+  autour du jour courant. Chaque devoir s'ouvre sur sa consigne et ses pièces
+  jointes fictives ; chaque examen sur ses chapitres, et les contrôles passés
+  montrent la copie corrigée (réponses en bleu, corrections en rouge, note).
+  L'interface reprend le Liquid Glass de la bêta : cartes en verre, barre
+  d'onglets et barres de lecture flottantes au-dessus du contenu, liseré
+  spéculaire, transitions à ressort, chiffres et jauges animés. Un menu
+  liquide s'ouvre depuis le coin haut-droit : le bouton se comprime à
+  l'appui, le panneau grandit depuis son coin avec un ressort amorti, ses
+  lignes se révèlent en cascade et l'icône se replie en croix. Une lumière
+  suit le doigt et le verre se déforme pendant l'appui et le glissement. Elle se construit avec `./gradlew :app:assembleEleve` et n'est
+  jamais publiée : `assembleRelease` reste réservé à l'application réelle. La
+  démonstration porte sa propre version, réglée dans `androidComponents`, donc
+  la mettre à jour ne change ni le versionCode ni le versionName de
+  l'application réelle.
+
+### Corrigé
+
+- Sur un téléphone modeste (mémoire vive limitée ou 4 Gio et moins), le rendu
+  Liquid Glass coupe le flou et la lentille : chaque carte, bouton et onglet
+  garde une teinte opaque lisible au lieu d’une couche hors écran et d’un
+  shader par surface. Les appareils puissants conservent le rendu complet.
+
+## [0.10.4-beta.2] — 2026-10-26
+
+### Préversion (bêta)
+
+### Corrigé
+
+- La bêta précédente, construite depuis une branche basée sur la version stable 0.10.0, n’incluait pas les changements visuels et expérimentaux du train 0.10.3. Cette version cumulative réintègre l’interface Liquid Glass de la PR #156 et le lecteur WordCraft de la PR #158, tout en conservant l’accès MCP de la PR #160 et les réglages de la PR #162.
+
+## [0.10.4-beta.1] — 2026-10-25
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Le serveur MCP hébergé (#159) propose des outils de lecture pour les
+  principales sections scolaires, le téléchargement borné des PDF de la
+  Bibliothèque et des actions de messages, quiz et boutique soumises chacune à
+  confirmation, lie chaque autorisation à l’élève confirmé par le
+  parent, chiffre les secrets de session et permet de consulter ou révoquer les
+  accès depuis `/account`. Un lien peut apparaître dans Paramètres
+  lorsque `GWS_MCP_PUBLIC_URL` est configuré. Le service reste à valider et
+  nécessite une revue sécurité/confidentialité avant déploiement. Il transmet
+  aussi aux agents connectés des instructions détaillées (ce qu’est le portail,
+  l’enchaînement des outils, les cas où leur usage est pertinent ou non),
+  signale les données scolaires comme non fiables, clarifie l’identité OAuth
+  affichée et renouvelle
+  une session expirée lors d’une lecture. Les connexions et les principaux
+  points d’entrée OAuth sont limités par des seuils persistants sans stocker
+  directement les adresses IP ; l’hôte et l’origine des requêtes sont aussi
+  contrôlés. Des rappels chiffrés, liés à l’élève et au compte
+  MCP, peuvent être programmés après confirmation puis consultés, annulés ou
+  terminés depuis les outils MCP ; aucune notification proactive n’est envoyée.
+  Le serveur MCP accepte aussi les clients des deux générations de protocole ;
+  les sessions héritées sont liées au compte OAuth, et chaque confirmation
+  d’action est signée, limitée dans le temps et utilisable une seule fois.
+  Les outils exposent un titre, des annotations (lecture seule, destructif,
+  idempotent) et leur politique OAuth ; le serveur annonce `offline_access`
+  dans les métadonnées du serveur d’autorisation et l’accepte à `/authorize`,
+  tout en le retirant des métadonnées de ressource qui ne listent que les
+  scopes de l’API scolaire, afin que les clients comme ChatGPT conservent un
+  jeton de rafraîchissement sans le traiter comme une permission de ressource.
+  Les absences et retards sont accessibles avec un scope dédié, en conservant
+  la réponse source sans supposer la forme des éléments non vérifiés.
+  Le marquage officiel d’un devoir comme fait est proposé sous le scope
+  `homework:write`, après une confirmation montrant le titre, la matière et
+  l’échéance ; aucune pièce jointe ni copie n’est envoyée par ce chemin.
+  Les pages web du serveur (connexion, choix de l’élève, autorisation,
+  gestion des accès) reprennent l’identité de l’écran de connexion de
+  l’application : illustration de l’école en fond, icône et « GWS+ », panneaux
+  de verre dépoli avec reflet et liseré, polices Bricolage Grotesque et Public
+  Sans, apparence claire ou sombre selon le système. Aucun script n’y est
+  chargé et la politique de sécurité de contenu reste fermée par défaut.
+- Paramètres présente le serveur MCP hébergé dans une carte Liquid Glass
+  lorsque son URL publique est configurée : gestion des accès, copie de
+  l'adresse MCP, compatibilité expliquée et transparence sur le caractère
+  non officiel du service (#161). La bannière promotionnelle dédiée reste à
+  intégrer dès que son fichier sera disponible.
+
+## [0.10.3-beta.1] — 2026-10-20
+
+### Préversion (bêta)
+
+### Corrigé
+
+- Le bouton « + » « Proposer un devoir manquant » rouvre toujours le
+  formulaire de proposition après un retour arrière : chaque appui porte une
+  nouvelle demande, sans rouvrir le formulaire après une simple rotation ou un
+  changement d'onglet (issue #196).
+
+### Ajouté
+
+- Cours : après 17 h, quand la journée d'aujourd'hui est affichée, un bandeau
+  ambre discret propose « Voir le prochain jour ». Le bouton sélectionne le
+  prochain jour ouvré portant réellement des cours, ou charge la semaine
+  suivante et y choisit ce jour ; rien ne change tant que l'utilisateur n'a
+  pas appuyé. Le bandeau disparaît pour toute autre date et avant 17 h.
+- Calendriers (onglet Devoirs et espace élève) : les jours off au Maroc
+  s'affichent en gris — week-ends, vacances scolaires officielles
+  2025-2026 et 2026-2027, et jours fériés civils à date fixe — avec leur
+  motif annoncé aux lecteurs d'écran et une légende sous la grille.
+- Boutique : « Mes commandes » sépare désormais le suivi des commandes de la
+  boutique de celui des repas invités (deux filtres « Boutique » et « Repas
+  invités », états vides distincts) ; le classement s'appuie sur les champs
+  serveur réels `product_id` et `label` de l'historique (issue #197).
+- Paramètres → Fonctionnalités expérimentales : « Lecteur WordCraft — bêta »,
+  désactivé par défaut. Aperçu local de Word, ODT, RTF et textes dans l’app,
+  sans téléversement ; moteur embarqué, limite de 10 Mo et ouverture externe
+  toujours disponible. PDF, Excel et PowerPoint restent externes.
+- Présentation expérimentale : les modifications dans le lecteur ne sont pas
+  enregistrées ; compatibilité et mise en page variables selon l’appareil.
+
+### Changé
+
+- Communauté : en mode parent, l'écran Communauté est en lecture seule —
+  les listes restent consultables et le menu « Signaler » reste disponible,
+  mais les propositions (devoir, problème d'emploi du temps, correction),
+  les votes et la suppression sont masqués (issue #193).
+
+### Ajouté
+
+- Parents : la rubrique « Discipline » revient dans l'onglet Plus. Elle lit
+  `GET discipline?page=1` et affiche les entrées résumées de l'école
+  (libellé, description, score, icône et couleur, compteur, score réel,
+  traductions). Un état vide honnête s'affiche quand aucun détail n'est
+  fourni ; les sous-éléments de `details` restent masqués tant que leur forme
+  n'est pas vérifiée. Cache mémoire et disque par session, rafraîchissement
+  au retour et au chauffage des sections.
+- Modes élève et parent : un type de compte réglable dans Paramètres →
+  « Type de compte » (préférence d'appareil, conservée à la déconnexion).
+  Le mode élève affiche sept onglets — Aperçu, Devoirs, Documents, Examens,
+  Notes, Actualités, Événements — et masque les demandes administratives et
+  « Repas invité » ; le mode parent garde la vue complète à six onglets.
+- Espace élève : nouvel onglet Documents (issue #189), identique à la vue
+  parent — la Bibliothèque des cours rangée par matière, les ressources et
+  les quiz, avec la recherche et le filtre Tout / Quiz / Documents.
+- Devoirs : l'onglet fusionne les devoirs officiels de l'école et les
+  propositions des familles (serveur communautaire). Une proposition qui
+  recoupe un devoir officiel (même matière, même échéance, accents et casse
+  ignorés) le confirme sous sa carte (« Confirmé par la communauté ») ; les
+  autres restent affichées comme lignes « Communauté ».
+- Devoirs (vues parent et élève) : un devoir nouvellement ajouté avec une
+  date déjà passée reste affiché, et une alerte rouge non permanente
+  « Un devoir vient d'être ajouté à une date passée » apparaît en haut de
+  l'onglet Devoirs. Elle peut être fermée et ne réapparaît pas pour les
+  devoirs déjà connus (issue #188).
+- Premier lancement : tant qu'aucun type de compte n'est enregistré, un
+  écran plein écran en verre liquide propose deux grandes destinations,
+  Parent et Élève (barre d'onglets en verre agrandie), avec la note
+  « Modifiable plus tard dans Paramètres. ». Un appui enregistre le mode et
+  passe directement à la suite ; l'écran ne réapparaît jamais une fois le
+  mode enregistré, et le réglage reste disponible dans Paramètres.
+- Accueil (mode parent) : une section « Absences et retards » affiche les
+  décomptes vérifiés de `GET absences` (total des absences avec justifiées
+  et non justifiées, total des retards avec justifiés et non justifiés) puis
+  les listes individuelles : absences justifiées, absences non justifiées et
+  retards (`actions` où `retard` est vrai), avec date, motif de
+  justification, nombre de séances et séances (matière, enseignant, séance).
+  Les seuls champs vérifiés sont affichés (issue #194).
+- Emploi du temps : une carte « Cours partagés par les profs » tout en bas
+  de l'écran ouvre l'onglet Documents (ressources et documents publiés par
+  les enseignants), sans nouvelle vue par jour (issue #192).
+- Accueil (parent) : la section « Accès rapides » comporte une entrée
+  « Notes » qui ouvre les résultats par matière et la moyenne générale
+  (issue #179).
+- Connexion : le champ téléphone propose le préfixe local marocain `0`
+  (format `06 12 34 56 78`) au lieu du format international. Un numéro collé
+  avec `+212`, `00212` ou `212` est ramené au format local `0…` avant
+  l'envoi à l'API (issue #176).
+  « Modifiable plus tard dans Paramètres. ». Le bouton de validation est
+  « Se connecter » et la confirmation « Accepter » (ou « Refuser »). Un appui
+  enregistre le mode et passe directement à la suite ; l'écran ne réapparaît
+  jamais une fois le mode enregistré, et un utilisateur existant ne le voit
+  pas. Le réglage reste disponible dans Paramètres.
+
+### Modifié
+
+- Devoirs : le raccourci « Proposer un devoir manquant » est masqué en mode
+  parent. Il reste disponible dans l'espace élève.
+
+### Ajouté (espace élève)
+
+- Mode élève à sept onglets : Aperçu, Devoirs, Documents, Examens, Notes,
+  Actualités, Événements. Chaque onglet propose une bascule Liste / Calendrier
+  (grille mensuelle, jours marqués, sélection d'un jour), sauf Documents qui
+  reprend la vue parent. Le mode parent à six onglets reste inchangé.
+- Base locale SQLite de l'élève (`etudiant.db`) : devoirs, examens, notes,
+  événements, actualités et référentiel `matieres`, rattachés par élève,
+  matière, date et source (école / communauté). Les six onglets alimentés par
+  la base lisent uniquement cette base ; l'onglet Documents reprend la vue
+  parent. La fusion école + communauté y dédoublonne les suggestions qui
+  confirment un devoir officiel.
+- IA de classement : Jev (`POST /api/v1/decisions/run`) via proxy du serveur
+  communautaire (clé `JEV_API_KEY` côté serveur, jamais dans l'APK) pour
+  devoir/examen et la catégorie des événements ; repli LLM (réglages IA) sous
+  0,75 de confiance ou pour une date illisible ; heuristique locale sans clé.
+- Serveur communautaire par défaut : `http://192.168.1.136:8090` (LXC 195),
+  avec événements communautaires (`GET/POST /evenements`) et proxy
+  `POST /ia/decisions`. Trois devoirs et trois événements d'exemple y sont
+  publiés.
+- Emploi du temps (issue #190) : les créneaux lisent `cahier_text` (description
+  HTML du professeur sur ce qui a été fait en classe, champ du bundle
+  officiel) et l'affichent directement dans chaque carte de cours, quand la
+  semaine renvoyée porte `show_cahier_text` à vrai ; `matiere_intro` est
+  affichée sous la matière.
+- Vue élève (issue #191) : un planning de révision est proposé dans l'Aperçu à
+  partir des leçons notées dans l'emploi du temps — 15 min par matière,
+  30 min maximum par matière, 2 h maximum par jour (le surplus passe au jour
+  suivant).
+- Espace élève : les listes Devoirs, Examens et Actualités sont triées du plus
+  récent au plus ancien ; « Prochains événements » sur l'Aperçu affiche aussi
+  le plus récent en premier.
+- Examens à venir (issue #181) : la rubrique Examens rassemble les examens de
+  l'école (`examens_v2`), les devoirs classés « examen » par l'IA, les
+  actualités classées « Examens » et les annonces d'examens de la communauté
+  (`GET /evenements`, catégorie « Examens »). Les élèves publient une annonce
+  avec la matière, la date et les leçons concernées (`POST /evenements`,
+  champs réels `titre`, `description`, `categorie`, `date`), et les leçons
+  s'affichent sur la carte de l'examen (`etudiant.db` v2).
+- Accueil parent (issue #180) : une brique « Examens à venir » affiche les
+  examens issus de l'issue #181, avec leur date ou la mention « prévu pour
+  l'année prochaine » quand la date exacte n'est pas connue.
+- Accueil élève (issue #184) : les briques « Devoirs à venir », « Examens à
+  venir » et « Dernières notes » de l'Aperçu portent une commande « Voir
+  tout » qui ouvre l'onglet correspondant, comme « Dernière actualité » sur
+  l'accueil parent.
+- Calendrier de l'aperçu élève (issue #187) : trois vues — Examens, Devoirs
+  et Actualités / Événements — chacune avec ses propres jours marqués ; un
+  clic sur un jour affiche le détail des éléments de cette catégorie.
+
+### Changé
+
+- Accueil, carte « Ce soir » : sans devoir à rendre aujourd'hui, le message
+  devient « Pas de devoir à rendre aujourd'hui » ; la ligne « à rendre
+  pour … » passe en gras, en bas de la carte.
+### Modifié
+
+- Renommage de l'écran « Le registre du jour » en « L'actualité du jour »
+  (premier écran de l'onboarding), avec le libellé de l'onglet parent
+  (« Actualité ») et les textes associés (bannière dans Paramètres, message
+  d'erreur, description du mode parent) (issue #177).
+
+### Corrigé (espace élève)
+
+- **Notes** (issue #185) : les notes enregistrées côté école s'affichent.
+  L'onglet lit désormais l'endpoint parent `examens_dynamic` (blocs
+  `list_examens`, objet `note`) au lieu de `note_matieres`, réservé aux
+  enseignants. Le calendrier dédié aux notes et sa bascule Liste / Calendrier
+  sont retirés ; les autres onglets gardent le leur.
+- **Notes : coefficients et moyenne** (issue #186) : le coefficient de la
+  matière est lu depuis la réponse de l'école (champ de l'examen, de la note
+  ou de la matière, y compris imbriqué, avec repli à 1). Il s'affiche devant
+  chaque note et dans l'en-tête de la matière quand il est commun. La carte
+  de moyenne devient « Estimation de la moyenne » : moyenne pondérée
+  (somme des notes × coefficients divisée par le total des coefficients),
+  chaque examen compté une seule fois même s'il arrive en double.
+
+## [0.10.2-beta.5] — 2026-10-20
+
+### Préversion (bêta)
+
+Même certificat `4ff056a3…` que les bêtas 1 à 4 : mise à jour directe,
+sans désinstallation.
+
+### Changé
+
+- Messages, conversations et nouveau message : en-têtes transparents fixes,
+  contenu défilant derrière les commandes et le composeur, sans bandes opaques.
+- Verre très givré dans la messagerie et « Mon compte » : flou de fond de
+  32 dp sur les appareils compatibles, sans flouter le texte ni les icônes.
+- Composeur fixe au-dessus du clavier, avec sa hauteur réservée dans le
+  contenu défilant ; catégories, pièces jointes, vocal et panneau IA conservés.
+- « Mon compte » : feuille en verre arrondi avec ouverture et fermeture
+  souples combinant expansion et transformation de la courbure.
+
+## [0.10.2-beta.4] — 2026-10-20
+
+### Préversion (bêta)
+
+Même certificat `4ff056a3…` que les bêtas 1 à 3 : mise à jour directe,
+sans désinstallation.
+
+### Corrigé
+
+- Registre : suppression du geste de balayage du menu latéral ; le bouton
+  Menu, le retour Android et l’actualisation par glissement restent disponibles.
+- Boutons, icônes et profil : étirement du modèle Kyant appliqué à toute la
+  commande, contenu compris, et non au seul fond de verre.
+- Onglets : suppression de la recoloration adaptative ; retour aux couleurs
+  stables du thème, sans lecture de pixels en arrière-plan.
+- Demandes : en-tête transparent fixe au-dessus de la liste, sans bande opaque.
+- Documents : recherche et filtres fixes en haut ; contenu défilant derrière
+  les commandes et les onglets, sans bande de pied de page opaque.
+
+## [0.10.2-beta.3] — 2026-10-20
+
+### Préversion (bêta)
+
+Même certificat `4ff056a3…` que les bêtas 1 et 2 : mise à jour directe,
+sans désinstallation.
+
+### Corrigé
+
+- Dialogue : le fond dégradé du verre est découpé sur la forme arrondie —
+  plus de coins blancs carrés autour de la bulle.
+- Devoirs : la bascule « fait pour moi » redevient un cercle de verre net
+  de 40 dp, ni débordant ni rogné par la carte.
+
+### Changé
+
+- Barre d’onglets : disparition de l’aberration chromatique, flou porté à
+  6 dp, et adaptation automatique des icônes/libellés au fond — ils passent
+  au clair dès qu’un contenu sombre touche leur zone, même partiellement.
+- Pilule profil : bénéficie du même étirement au glisser que les boutons
+  de verre.
+
+## [0.10.2-beta.2] — 2026-10-19
+
+### Préversion (bêta)
+
+Même certificat `4ff056a3…` que la 0.10.2-beta.1 : cette mise à jour s’installe
+au-dessus de la bêta 1 sans désinstallation. Les versions signées autrement
+nécessitent toujours une désinstallation préalable, avec perte de la session
+et des caches locaux.
+
+### Corrigé
+
+- Verre nettement moins givré : flou des commandes réduit à 0,75 dp,
+  teinte des commandes flottantes à 16 %, réfraction renforcée et légère
+  aberration chromatique sur les appareils compatibles. Les cartes de lecture
+  restent suffisamment opaques pour préserver la lisibilité.
+- Boutique : suppression des bandes opaques au-dessus et au-dessous de la
+  grille. Recherche, rubriques et historique restent visibles et échantillonnent
+  les produits qui défilent derrière eux ; la dernière ligne peut toujours
+  être dégagée au-dessus des onglets.
+- Retour des actualités, devoirs et produits : commandes fixes au-dessus du
+  contenu défilant, sans panneau d’en-tête opaque. Les piles et le retour
+  prédictif Android restent inchangés.
+- Visualiseur d’images : croix blanche lisible sur un bouton sombre transparent,
+  avec le même flou réduit, réfraction renforcée et aberration chromatique.
+  Le bouton reste fixe au-dessus des images et échantillonne le visualiseur
+  lui-même, jamais un fond clair provenant d’une autre fenêtre.
+
+## [0.10.2-beta.1] — 2026-10-19
+
+### Préversion (bêta)
+
+Exception de signature explicitement autorisée par l’utilisateur : cette bêta
+utilise le certificat local `4ff056a3…`, différent du certificat historique
+`775498f7…` et de celui de la 0.10.1-beta.5 (`5680e661…`). Elle ne s’installe
+pas au-dessus de ces versions : il faut désinstaller l’application précédente,
+ce qui supprime sa session et ses caches locaux. Cette branche part
+de la version stable 0.10.0 ; elle n’intègre pas les changements non fusionnés
+des bêtas 0.10.1 (Copier, ChatGPT et correctif des délais de téléchargement).
+
+### Modifié
+
+- Interface Liquid Glass (#155) : cartes, actions, barre à six onglets,
+  interrupteurs, dialogues et menus utilisent de vrais fonds échantillonnés
+  avec Kyant Backdrop ; les accents de chaque section sont conservés. Le choix
+  du délai d’actualisation se déploie avec un ressort et se referme par Retour.
+  Les surfaces restent plus opaques avant Android 12 ; l’effet de lentille
+  nécessite Android 13. Les actions scolaires, les piles de navigation et la
+  confirmation de sortie du quiz sont conservées. Validation sur téléphone
+  encore requise avant fusion ou publication stable.
+
+### Corrigé
+
+- Tout téléchargement de fichier expirait devant un serveur ou un lien lent
+  (#152) : le chemin privé — pièces jointes de messages, documents de la
+  Bibliothèque, mises à jour et préchargement — utilisait les délais par
+  défaut d'OkHttp (10 s de lecture). Tous les téléchargements portent
+  désormais la même recette que les devoirs : connexion 20 s,
+  lecture/écriture 60 s. Un transfert qui progresse, aussi lent soit-il, a
+  le temps de finir ; seule une pause sans octet reste un échec — net,
+  sans fichier entamé.
+
+## [0.10.1-beta.4] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- ChatGPT : les images d'une actualité partent vraiment (#150) — à côté des
+  pièces jointes déclarées par l'école, les images intégrées au texte
+  (`<img>`), la couverture et la galerie sont téléchargées et jointes au
+  partage, sans jamais envoyer deux fois la même photo. Ce qui n'a pas pu
+  être joint (téléchargement, URL, limite) est annoncé « NON joints » dans
+  le prompt. Le message demande aussi fortement une interface interactive
+  (quiz, cartes mémoire, tableaux) avec repli Markdown, sans en promettre
+  le rendu.
+
+## [0.10.1-beta.3] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- ChatGPT : le partage « Ouvrir dans ChatGPT » devient un vrai prompt (#150) —
+  profil vérifié de l'école, élément ouvert en entier, index complet des autres
+  devoirs (métadonnées seulement) et de toutes les actualités (titres
+  seulement), plus les pièces jointes téléchargées et jointes au partage.
+  L'index tronqué pour la taille est annoncé « PARTIEL » dans le prompt, jamais
+  présenté comme complet ; ChatGPT reçoit pour consigne de demander
+  l'élément complet dans GWS Plus plutôt que d'inventer à partir des titres.
+
+## [0.10.1-beta.2] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Détails de devoir et d'actualité : bouton **« Ouvrir dans ChatGPT »** à côté
+  de « Copier » (#150) — le même texte part en prompt pré-rempli dans l'app
+  ChatGPT Android, jamais envoyé. Sans ChatGPT installé, la feuille de partage
+  système prend le relais avec un message ; « Copier » reste inchangé.
+
+## [0.10.1-beta.1] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Actualités : bouton **Copier** dans le détail d'une note d'information (#148) —
+  titre, catégorie, date, auteur et texte de l'annonce (HTML retiré) partent
+  d'un seul geste dans le presse-papiers, avec la confirmation « Actualité
+  copiée ». Le bouton reste inactif tant que l'annonce n'est pas chargée.
+
+### Ajouté
+
+- Le connecteur MCP (#159, #164) reçoit une identité officielle (titre et icône
+  de l’application), des instructions d’agent réorganisées et un outil de
+  téléchargement borné des pièces jointes de devoirs, avec vérification des
+  formats et protections réseau. Les pages présentent les notices techniques
+  de confidentialité et d’utilisation. Des contrôles OAuth automatisés, une
+  surveillance du service et des sauvegardes SQLite chiffrées avec restauration
+  contrôlée complètent l’exploitation ; la restauration invalide les anciens
+  accès. La destination de sauvegarde externe et le contact de l’exploitant
+  restent à définir.
+
+- Le serveur MCP hébergé (#159) propose des outils de lecture pour les
+  principales sections scolaires, le téléchargement borné des PDF de la
+  Bibliothèque et des actions de messages, quiz et boutique soumises chacune à
+  confirmation, lie chaque autorisation à l’élève confirmé par le
+  parent, chiffre les secrets de session et permet de consulter ou révoquer les
+  accès depuis `/account`. Un lien peut apparaître dans Paramètres
+  lorsque `GWS_MCP_PUBLIC_URL` est configuré. Le service reste à valider et
+  nécessite une revue sécurité/confidentialité avant déploiement. Il transmet
+  aussi aux agents connectés des instructions détaillées (ce qu’est le portail,
+  l’enchaînement des outils, les cas où leur usage est pertinent ou non),
+  signale les données scolaires comme non fiables, clarifie l’identité OAuth
+  affichée et renouvelle
+  une session expirée lors d’une lecture. Les connexions et les principaux
+  points d’entrée OAuth sont limités par des seuils persistants sans stocker
+  directement les adresses IP ; l’hôte et l’origine des requêtes sont aussi
+  contrôlés. Des rappels chiffrés, liés à l’élève et au compte
+  MCP, peuvent être programmés après confirmation puis consultés, annulés ou
+  terminés depuis les outils MCP ; aucune notification proactive n’est envoyée.
+  Le serveur MCP accepte aussi les clients des deux générations de protocole ;
+  les sessions héritées sont liées au compte OAuth, et chaque confirmation
+  d’action est signée, limitée dans le temps et utilisable une seule fois.
+  Les outils exposent un titre, des annotations (lecture seule, destructif,
+  idempotent) et leur politique OAuth ; le serveur annonce `offline_access`
+  dans les métadonnées du serveur d’autorisation et l’accepte à `/authorize`,
+  tout en le retirant des métadonnées de ressource qui ne listent que les
+  scopes de l’API scolaire, afin que les clients comme ChatGPT conservent un
+  jeton de rafraîchissement sans le traiter comme une permission de ressource.
+  Les absences et retards sont accessibles avec un scope dédié, en conservant
+  la réponse source sans supposer la forme des éléments non vérifiés.
+  Le marquage officiel d’un devoir comme fait est proposé sous le scope
+  `homework:write`, après une confirmation montrant le titre, la matière et
+  l’échéance ; aucune pièce jointe ni copie n’est envoyée par ce chemin.
+  Les pages web du serveur (connexion, choix de l’élève, autorisation,
+  gestion des accès) reprennent l’identité de l’écran de connexion de
+  l’application : illustration de l’école en fond, icône et « GWS+ », panneaux
+  de verre dépoli avec reflet et liseré, polices Bricolage Grotesque et Public
+  Sans, apparence claire ou sombre selon le système. Aucun script n’y est
+  chargé et la politique de sécurité de contenu reste fermée par défaut.
+
+### Corrigé
+
+- L’autorisation MCP ne reste plus bloquée après « Autoriser » dans les
+  navigateurs qui contrôlent la redirection du formulaire : la page de
+  consentement autorise uniquement l’origine de retour enregistrée du client.
+  Les formulaires de connexion conservent leur restriction au serveur.
+
+## [0.10.0] — 2026-10-10
+
+Version stable après les bêtas 0.9.14-beta.1 à 0.9.14-beta.3 et
+0.10.0-beta.1 à 0.10.0-beta.2, acceptée par l'utilisateur avec sa demande
+de publication stable et de fusion du PR #146. Elle regroupe le
+chargement parallèle des sources du Registre (#145), l'instantané disque
+du dernier écran affiché, l'honnêteté hors ligne (panne annoncée, jamais
+un contenu effacé), le chauffage global des caches avec son réglage dans
+Paramètres, et l'ouverture hors ligne de toutes les sections et des
+écrans déjà ouverts. Voir les sections bêta ci-dessous pour le détail.
+
+## [0.10.0-beta.2] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- L'application s'ouvre hors connexion (#145) : chaque section conserve sur
+  disque sa dernière réponse utile — Cours, Devoirs, Documents,
+  Bibliothèque, Demandes, Messages, Actualités, Boutique, Repas invité,
+  Historique des commandes, contact de l'école et listes communautaires —
+  ainsi que les écrans déjà ouverts (fil de discussion, actualité, devoir,
+  fiche de bibliothèque, produit). Après un redémarrage sans réseau, tous
+  les onglets s'ouvrent remplis avec le contenu déjà vu, et le contenu neuf
+  reste — comme toujours — soumis au réseau avec son « Réessayer ». Les
+  fichiers sont chiffrés au Keystore, hors des sauvegardes Android, limités
+  au compte et à l'enfant actuels, purgés à la connexion comme à la
+  déconnexion ; rien n'est écrit quand « Rester connecté » est décoché.
+  Le chauffage global couvre aussi la Boutique, le Repas invité,
+  l'historique, le contact et les listes communautaires.
+
+## [0.10.0-beta.1] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Le chauffage global des caches : dès l'ouverture de l'application (et à
+  chaque actualisation d'un écran), toutes les sections — Cours, Devoirs,
+  Documents, Bibliothèque, Demandes, Messages, Actualités — se rafraîchissent
+  en arrière-plan, et leurs images, pièces jointes et messages vocaux déjà
+  visibles entrent dans les caches binaires. Chaque onglet s'ouvre donc déjà
+  rempli, même s'il n'a jamais été ouvert. Un interrupteur dans Paramètres
+  (« Actualiser toutes les sections en arrière-plan ») coupe ou réactive le
+  chauffage immédiatement — activé par défaut.
+
+## [0.9.14-beta.3] — 2026-10-10
+
+### Préversion (bêta)
+
+### Corrigé
+
+- Hors ligne, le Registre disait qu'il était à jour : les quatre sources
+  échouant ensemble rendaient un registre vide que l'application prenait pour
+  un succès — le contenu connu disparaissait (« 0 devoir ») sans aucun
+  avertissement (#145). Désormais un échec total affiche « Connexion
+  impossible — vérifie ta connexion internet » avec « Réessayer » par-dessus
+  le contenu déjà affiché, et une source qui tombe seule conserve ses
+  entrées connues tout en signalant les sections non actualisées.
+
+## [0.9.14-beta.2] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Le Registre retrouve instantanément le dernier écran affiché au
+  redémarrage de l'application (#145) : le contenu est relu d'un instantané
+  disque chiffré (Keystore), hors des sauvegardes Android, purgé à la
+  connexion comme à la déconnexion et strictement limité au compte et à
+  l'enfant actuels. Tant que le réseau n'a pas répondu, un bandeau explicite
+  annonce « Contenu du dernier affichage — actualisation en cours… » : rien
+  n'est présenté comme frais tant qu'il n'est pas rafraîchi.
+
+## [0.9.14-beta.1] — 2026-10-09
+
+### Préversion (bêta)
+
+### Changé
+
+- L’espace disponible sur tablette est utilisé pour afficher le Registre en
+  deux colonnes, avec les devoirs à venir et la dernière actualité côte à côte (#134).
+- Le calendrier des Devoirs reste accessible à côté de la liste du jour ;
+  le mois consulté est conservé lorsque la fenêtre change de largeur.
+- Les Cours affichent plusieurs journées côte à côte ; les Documents et
+  Actualités passent en plusieurs colonnes selon la place disponible.
+- Les Messages affichent la liste des fils et la conversation sélectionnée
+  côte à côte sur les fenêtres larges, avec une bordure sur le fil actif.
+- Une navigation latérale remplace la barre basse sur les fenêtres larges.
+  Les détails et formulaires gardent une largeur de lecture confortable.
+- Les dispositions suivent la largeur de la fenêtre et la taille de police,
+  avec une présentation compacte en écran partagé étroit.
+- Le Registre charge ses quatre sources (devoirs, actualités, absences,
+  messages) en parallèle au lieu de les appeler l'une après l'autre : le
+  contenu complet apparaît au rythme de la requête la plus lente, pas de la
+  somme des quatre (#145). Un endpoint en panne ne masque plus les autres
+  sections, et une annulation (changement de compte ou d'enfant) interrompt
+  le chargement au lieu d'afficher un registre à moitié vide.
+- La validation de session (`acces_check`) garde sa place en tête : les
+  requêtes de données attendent sa clé rafraîchie, sans course.
+
+## [0.9.13] — 2026-10-08
+
+Version stable après la bêta 0.9.13-beta.2 (renforcement de sécurité,
+issues #136–#141), acceptée par l'utilisateur avec sa demande de
+publication stable. Cette version conserve le contenu de la bêta ; seuls
+le numéro de version et la documentation de publication évoluent.
+Voir la section 0.9.13-beta.2 ci-dessous pour le détail.
+
+## [0.9.13-beta.2] — 2026-10-08
+
+### Préversion (bêta)
+
+### Sécurité
+
+- Les jetons de session Boti et communautaire ainsi que la clé du fournisseur
+  IA sont chiffrés avec Android Keystore (AES-GCM) ; les anciennes valeurs en
+  clair sont migrées automatiquement au démarrage (#138).
+- La session école, ses clés et les documents privés — ainsi que le registre
+  des téléchargements publics — sont exclus des sauvegardes et transferts
+  Android, sur Android 12+ comme sur les sauvegardes historiques (#137).
+- Les téléchargements de documents (100 Mo) et d'APK (250 Mo) sont bornés,
+  y compris lorsque le serveur ment ou omet la taille ; un fichier déjà en
+  cache survit à un remplacement raté (#141).
+
+### Ajouté
+
+- « Rester connecté » : décocher la case n'écrit plus rien de la session sur
+  disque — la session vit en mémoire et un redémarrage de l'application impose
+  une nouvelle connexion. La signification de la case est expliquée sur
+  l'écran de connexion (#140).
+- Paramètres → compte communautaire : « Oublier le compte communautaire »
+  supprime le jeton et l'historique local de votes après confirmation, avec
+  avertissement d'irréversibilité (#139). La déconnexion de l'école conserve
+  le compte communautaire, indépendant par conception.
+
+### Documentation
+
+- La politique de signature des APK est documentée (#136) : la release
+  conserve le certificat historique tant que le plan de migration n'existe
+  pas — le changer casserait les mises à jour sans désinstallation.
+
+## [0.9.12] — 2026-10-06
+
+Version stable après la bêta 0.9.12-beta.2, acceptée par l'utilisateur
+avec sa demande de publication stable.
+
+### Changé
+
+- Les chargements utilisent l'animation officielle Material 3 Expressive :
+  des formes arrondies qui tournent et se transforment, avec les couleurs
+  de chaque écran en thème clair comme sombre.
+- L'actualisation par glissement utilise le même composant natif ; la forme
+  se transforme au fil du geste puis s'anime pendant le chargement.
+
+### Corrigé
+
+- L'indicateur d'actualisation reste visible sous les bannières activées
+  dans le Registre, les Cours, les Devoirs, les Documents et les Actualités.
+- Cette version conserve les fonctionnalités de la bêta 2 ; seuls le numéro
+  de version et la documentation de publication évoluent.
+
+## [0.9.12-beta.2] — 2026-10-06
+
+### Préversion (bêta)
+
+### Corrigé
+
+- L'indicateur d'actualisation apparaît plus bas, sous la bannière lorsqu'elle
+  est activée, dans le Registre, les Cours, les Devoirs, les Documents et les
+  Actualités. L'illustration ne masque plus l'animation ; sans bannière,
+  l'indicateur conserve sa position habituelle.
+
+## [0.9.12-beta.1] — 2026-10-06
+
+### Préversion (bêta)
+
+Basée sur la stable 0.9.11. S'installe au-dessus de celle-ci sans désinstallation.
+
+### Changé
+
+- Les indicateurs de chargement utilisent l'animation officielle Material 3
+  Expressive : des formes arrondies qui tournent et se transforment, comme dans
+  Metrolist. Le composant AndroidX est utilisé directement, avec les couleurs
+  de Greenwood School + en thème clair comme sombre.
+- Les boutons, chargements intégrés et gestes d'actualisation partagent cette
+  animation. Pendant le geste, la forme suit la progression du glissement.
+  Les squelettes de premier chargement conservent la structure du contenu.
+
+## [0.9.11] — 2026-10-06
+
+Version stable après la bêta 0.9.11-beta.3, acceptée par l'utilisateur
+avec sa demande de publication stable.
+
+### Changé
+
+- La carte des devoirs du Registre adapte son titre à l'heure locale :
+  formulations du soir de 18 h à minuit, compteur de devoirs restants en journée.
+- Chaque période dispose de 100 formulations françaises, choisies au hasard
+  toutes les 12 secondes sans répétition immédiate, avec un fondu de 450 ms.
+  Le titre de journée conserve le nombre de devoirs ; le soir, le compteur
+  reste visible dans le sous-titre. La rotation s'arrête quand la carte n'est
+  plus active.
+
+### Corrigé
+
+- Les devoirs faits ou marqués « fait pour moi » sont exclus du compteur,
+  qui suit les changements de statut. Une carte entièrement terminée affiche
+  « Tout est fait ! » (#126).
+- Cette version conserve les fonctionnalités de la bêta 3 ; seuls le numéro
+  de version et la documentation de publication évoluent.
+
+## [0.9.11-beta.3] — 2026-10-06
+
+### Préversion (bêta)
+
+### Changé
+
+- En journée, la carte des devoirs varie aussi parmi 100 formulations
+  françaises, choisies aléatoirement toutes les 12 secondes sans répétition
+  immédiate, avec le même fondu de 450 ms. Chaque titre commence par le nombre
+  de devoirs restants (« 1 devoir », « 2 devoirs »…) ; le compteur suit les
+  changements de statut. La rotation s'arrête lorsque la carte n'est plus active.
+
+## [0.9.11-beta.2] — 2026-10-06
+
+### Préversion (bêta)
+
+Basée sur la stable 0.9.10 et les corrections de la bêta 0.9.11-beta.1.
+
+### Changé
+
+- Le titre du soir varie parmi 100 formulations françaises courtes, choisies
+  aléatoirement toutes les 12 secondes sans répétition immédiate, avec un fondu
+  de 450 ms. La rotation s'arrête en journée et en arrière-plan ; le compteur
+  des devoirs restants et l'échéance restent visibles.
+
+## [0.9.11-beta.1] — 2026-10-06
+
+### Préversion (bêta)
+
+Basée sur la dernière version stable 0.9.10, avec les corrections de couleur
+des aperçus du retour prédictif. S'installe au-dessus de la 0.9.10 sans
+désinstallation.
+
+### Corrigé
+
+- La carte des devoirs du Registre affiche « Ce soir » uniquement de 18 h à
+  minuit (heure locale). En journée, son titre indique « X devoir » ou
+  « X devoirs » restant à faire, sans compter les devoirs faits ou marqués
+  « fait pour moi ». Le compteur reste visible le soir et suit les changements
+  de statut ; une carte entièrement terminée indique « Tout est fait ! » (#126).
+
+## [0.9.10] — 2026-10-05
+
+Version stable après la bêta 0.9.10-beta.3, acceptée par l'utilisateur
+avec sa demande de fusion et de publication stable.
+
+### Changé
+
+- Les écrans des menus, onglets et détails prennent des coins arrondis,
+  se réduisent légèrement et s'estompent pendant le geste de retour Android.
+- Les coins, la réduction et l'opacité suivent une progression linéaire ;
+  l'écran précédent reste opaque et annuler le geste restaure l'écran courant.
+
+### Corrigé
+
+- Chaque écran conserve sa propre couleur pendant l'aperçu du retour prédictif,
+  y compris entre des sections aux accents différents (#127).
+- Cette version conserve les fonctionnalités de la bêta 3 ; seuls le numéro
+  de version et la documentation de publication évoluent.
+
+## [0.9.10-beta.3] — 2026-10-05
+
+### Préversion (bêta)
+
+### Corrigé
+
+- Pendant le retour prédictif entre des sections de couleurs différentes,
+  chaque écran conserve son propre accent : la page précédente en aperçu
+  n'hérite plus de la couleur de la page quittée. La couleur reste correcte
+  lorsque le geste est annulé ou validé (#127).
+
+## [0.9.10-beta.2] — 2026-10-05
+
+### Préversion (bêta)
+
+### Corrigé
+
+- Le fondu s'applique maintenant pendant le geste de retour prédictif, et
+  pas seulement après un retour classique. Les coins arrondis, la réduction
+  et l'opacité suivent une progression linéaire, sans seuil ajouté ; l'écran
+  précédent reste opaque pendant le geste (#124).
+
+## [0.9.10-beta.1] — 2026-10-05
+
+### Préversion (bêta)
+
+### Changé
+
+- Les écrans des menus, onglets et détails prennent des coins arrondis,
+  se réduisent légèrement et s'estompent pendant le geste de retour Android
+  pour révéler l'écran précédent. Annuler le geste restaure l'écran en douceur
+  sans modifier la pile de navigation (#124).
+
+## [0.9.9] — 2026-10-05
+
+Version stable après la bêta 0.9.9-beta.1, installée et confirmée sur appareil
+par l'utilisateur : calendrier des devoirs et navigation par retour Android.
+
+### Changé
+
+- Les devoirs se consultent dans un calendrier mensuel du lundi au dimanche,
+  avec navigation entre les mois, raccourci « Aujourd'hui » et points de suivi.
+- Les devoirs et propositions des familles du jour sélectionné s'affichent
+  sous le calendrier, dans une seule page défilante. Les détails, pièces
+  jointes, marquages « fait pour moi » et réglages de bannière sont conservés.
+- Cette version conserve les fonctionnalités de la bêta ; seuls le numéro
+  de version et la documentation de publication évoluent.
+
+## [0.9.9-beta.1] — 2026-10-05
+
+### Préversion (bêta)
+
+### Changé
+
+- Les devoirs se consultent dans un calendrier mensuel : sélection d'un jour,
+  points de suivi sur les échéances, navigation entre les mois et raccourci
+  « Aujourd'hui ». Les devoirs et propositions des familles du jour choisi
+  s'affichent sous le calendrier, dans une seule page défilante.
+- La bannière des Devoirs et son réglage dans Apparence sont conservés.
+
+## [0.9.8] — 2026-10-04
+
+Version stable après dix bêtas, avec la bêta 0.9.8-beta.10 installée et
+confirmée sur appareil par l'utilisateur.
+
+### Ajouté
+
+- Bannières illustrées du Registre, des Cours, des Devoirs, des Documents et
+  des Actualités : défilement puis épinglage, fondu inférieur de 64 dp et
+  interrupteurs indépendants mémorisés dans Paramètres → Apparence.
+
+### Changé
+
+- L'icône thématique Android 13+ (Monet) reprend l'arbre, le bouclier et le
+  « + » de Greenwood School et s'accorde aux couleurs du fond d'écran.
+- Cette version conserve les fonctionnalités de la dernière bêta ; seuls
+  le numéro de version et la documentation de publication évoluent.
+
+## [0.9.8-beta.10] — 2026-10-04
+
+### Préversion (bêta)
+
+### Changé
+
+- L'icône thématique Android 13+ (Monet) reprend désormais l'arbre, le
+  bouclier et le « + » de Greenwood School ; ses couleurs s'accordent au
+  fond d'écran lorsque les icônes thématiques sont activées dans le lanceur.
+- Cette bêta inclut les fonctionnalités des bêtas 0.9.8 précédentes :
+  bannières illustrées du Registre, des Cours, des Devoirs, des Documents et
+  des Actualités, défilement puis épinglage, fondu de 64 dp et interrupteurs
+  indépendants mémorisés dans Paramètres → Apparence.
+
+## [0.9.8-beta.9] — 2026-10-03
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Devoirs, Documents et Actualités affichent chacun l'illustration fournie,
+  avec le même défilement puis épinglage et le fondu de 64 dp.
+- Chaque bannière dispose de son propre interrupteur mémorisé dans
+  Paramètres → Apparence, indépendamment du Registre et des Cours.
+- Les en-têtes, filtres et contenus partagent le défilement ; les actions
+  des devoirs, les téléchargements, les quiz et la pagination des actualités
+  restent disponibles.
+
+## [0.9.8-beta.8] — 2026-10-03
+
+### Préversion (bêta)
+
+### Ajouté
+
+- L'onglet Cours affiche l'illustration de l'emploi du temps avec le même
+  défilement, épinglage et fondu que le Registre. Le contenu passe derrière
+  la bande réduite et la barre d'état reste visible.
+- « Bannière des Cours » dans Paramètres → Apparence est un interrupteur
+  indépendant de « Bannière du Registre ». Les deux choix sont mémorisés.
+
+## [0.9.8-beta.7] — 2026-10-03
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Une bannière illustrée en haut du Registre, derrière la barre d'état
+  visible : elle défile d'abord avec le contenu, puis sa courte bande
+  inférieure reste épinglée pendant que le flux passe derrière.
+- Un fondu inférieur de 64 dp adoucit la transition vers la page.
+- Le guide `docs/development/REGISTRE-BANNER.md` détaille le défilement,
+  le seuil d'épinglage, les couches, le fondu et la gestion de la barre d'état.
+- Un interrupteur « Bannière du Registre » dans Paramètres → Apparence
+  permet de masquer l'illustration. Le choix est mémorisé, y compris après
+  une déconnexion ; la bannière est activée par défaut.
+
+## [0.9.7] — 2026-10-03
+
+Version stable après trois bêtas, avec le rendu de la dernière bêta confirmé
+par l'utilisateur.
+
+### Changé
+
+- L'écran de connexion affiche l'icône à côté du titre « GWS+ » sur une
+  illustration de l'école en plein écran.
+- Les panneaux du titre et du formulaire sont à 78 % d'opacité : le fond
+  reste visible, tandis que les textes et les contrôles restent opaques.
+- Le fond reste fixe à l'ouverture du clavier et le formulaire reste défilable.
+
+## [0.9.6] — 2026-10-03
+
+Correctif stable après la bêta 0.9.6-beta.1, confirmé sur appareil : la
+photo de profil retrouve un lien valide au chargement du Registre et lors
+de son actualisation. Les initiales restent visibles pendant le chargement
+ou en cas d'échec de l'image. Le détail figure dans la section de bêta
+ci-dessous.
+
+## [0.9.6-beta.1] — 2026-10-03
+
+### Préversion (bêta)
+
+Correctif de la photo de profil après la version 0.9.5.
+
+### Corrigé
+
+- **Photo de profil** : les liens signés des avatars sont renouvelés au
+  chargement du Registre, au retour après une absence prolongée et en tirant
+  pour actualiser. La photo ne reste plus liée à l'URL expirée conservée lors
+  de la connexion ; les initiales restent visibles pendant le chargement ou
+  si l'image échoue.
+
+## [0.9.7-beta.1] — 2026-10-03
+
+### Préversion (bêta)
+
+### Changé
+
+- L'écran de connexion affiche l'icône de l'application à côté du titre « GWS+ ».
 
 ## Non publié
+
+## [0.9.8-beta.6] — 2026-10-03
+
+### Préversion (bêta)
+
+### Changé
+
+- Le fondu inférieur de la bannière est élargi de 32 à 64 dp pour une
+  transition plus douce vers la page. Le défilement puis l'épinglage sont
+  conservés.
+
+## [0.9.8-beta.5] — 2026-10-03
+
+### Préversion (bêta)
+
+### Corrigé
+
+- La bannière démarre entièrement visible, défile avec le Registre, puis
+  se fixe lorsqu'il ne reste que sa courte bande inférieure. Le fondu est
+  conservé et le contenu continue de défiler derrière cette bande.
+
+## [0.9.8-beta.4] — 2026-10-03
+
+### Préversion (bêta)
+
+### Changé
+
+- La bannière démarre réduite à une courte bande de sa partie inférieure,
+  fixée en haut de l'écran. Son bord inférieur reste fondu dans la page et
+  le contenu du Registre défile derrière elle, comme dans l'aperçu fourni.
+
+## [0.9.8-beta.3] — 2026-10-03
+
+### Préversion (bêta)
+
+### Corrigé
+
+- La bannière défile avec le Registre et disparaît en remontant le contenu.
+  Le fondu inférieur est conservé et les icônes de la barre d'état s'adaptent
+  au fond lorsque l'image disparaît.
+
+## [0.9.8-beta.2] — 2026-10-03
+
+### Préversion (bêta)
+
+### Changé
+
+- La bannière reste fixée en arrière-plan du Registre et se fond dans la
+  couleur de la page à son bord inférieur. Le contenu peut défiler vers le
+  haut devant l'image, sans être bloqué sous la bannière ; la barre d'état
+  reste visible et dégagée.
+
+## [0.9.8-beta.1] — 2026-10-03
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Une bannière illustrée de l'école apparaît en haut du Registre et se
+  prolonge derrière la barre d'état. L'heure et les icônes système restent
+  visibles ; la bannière n'ouvre pas le visualiseur plein écran.
+
+## [0.9.7-beta.3] — 2026-10-03
+
+### Préversion (bêta)
+
+### Changé
+
+- Les panneaux du titre et du formulaire de connexion passent à 78 %
+  d'opacité pour laisser davantage apparaître l'illustration, sans atténuer
+  les textes ni les contrôles.
+
+## [0.9.7-beta.2] — 2026-10-03
+
+### Préversion (bêta)
+
+### Changé
+
+- L'écran de connexion utilise l'illustration de l'école en arrière-plan plein
+  écran. Le titre et le formulaire restent lisibles sur leurs panneaux ; le
+  fond reste fixe à l'ouverture du clavier.
+
+## [0.9.5] — 2026-10-03
+
+Stable après deux bêtas : le Registre s'actualise en tirant vers le bas —
+le bouton « Actualiser » de l'en-tête a disparu — et un appui long sur une
+carte ouvre un aperçu de son contenu sans quitter le fil. S'y ajoutent deux
+évolutions livrées après la dernière bêta, détaillées ci-dessous : les
+images d'actualités en plein écran et la cohérence des caches de médias.
+
+### Ajouté
+
+- **Images des actualités en plein écran** (issue #109) : un appui simple
+  sur la couverture ou une vignette ouvre un visualiseur plein écran —
+  pincement pour zoomer, glissement d'une image à l'autre avec indicateur
+  « 2 / 5 », fermeture par le bouton ou par le retour système. Un appui long
+  sur une image affiche d'abord un aperçu rapide avec « Agrandir ». Le reste
+  de la carte continue d'ouvrir l'article, et le Registre reste inchangé.
+
+### Corrigé
+
+- **Médias** (issue #108) : les images, les pièces jointes et les messages
+  vocaux sont enfin mis en cache comme il se doit. Une même actualité
+  affichée sur le Registre, dans Actualités puis dans son détail ne se
+  re-télécharge plus : les clés de cache portent sur la ressource (URL sans
+  sa signature, qui change à chaque réponse du serveur) et non sur l'URL
+  brute. Une pièce jointe déjà téléchargée s'ouvre localement au lieu de
+  relancer un GET, les écritures sont atomiques (plus de fichier tronqué),
+  et « Downloads/gws-plus » ne reçoit plus de copies en double — un bouton
+  « Re-télécharger » reste disponible sur le détail d'un devoir pour
+  forcer une nouvelle copie. Les messages vocaux se conservent en cache
+  local (48 Mo au plus, effacement des plus anciens) pour se relancer même
+  après expiration des URL signées. Tous ces caches sont purgés à la
+  connexion et à la déconnexion : un compte ne retrouve jamais les médias du
+  précédent.
+
+## [0.9.5-beta.2] — 2026-10-03
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Sur l'accueil (Registre), un **appui long sur une carte** ouvre un
+  aperçu immédiat de son contenu — type, titre, date, détails, corps, et
+  vignette pour les actualités — sans quitter le fil : la feuille se
+  referme au toucher extérieur ou au retour Android.
+- Quand l'entrée le permet, l'aperçu propose une action — « Lire
+  l'actualité », « Ouvrir le devoir » ou « Ouvrir la conversation » — qui
+  referme la feuille avant d'ouvrir l'écran demandé.
+
+## [0.9.5-beta.1] — 2026-10-03
+
+### Préversion (bêta)
 
 ### Changé
 
@@ -28,6 +1129,15 @@ les sections de bêta ci-dessous.
   jour de l'application ; le contenu affiché ne bouge pas pendant
   l'opération, et un échec laisse le flux en place sous le bandeau
   « Réessayer ».
+
+## [0.9.4] — 2026-10-02
+
+Stable après huit bêtas : le Registre refondu (en-tête et date éditoriale,
+carte « Ce soir » avec échéance complète, dernière actualité compacte,
+accès rapides), les **catégories de message** au composeur — toujours
+visibles, obligatoires sur les deux chemins d'envoi — et la **déconnexion**
+depuis le profil (« Mon compte »). Le détail de chaque étape figure dans
+les sections de bêta ci-dessous.
 
 ## [0.9.4-beta.4] — 2026-09-30
 

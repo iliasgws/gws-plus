@@ -1,8 +1,10 @@
 package school.greenwood.plus.ui.screens.cours
 
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,41 +15,70 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import school.greenwood.plus.ui.components.GlassIconButton as IconButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import school.greenwood.plus.ui.components.GlassSurface as Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.zIndex
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import school.greenwood.plus.AppContainer
+import school.greenwood.plus.R
+import school.greenwood.plus.logic.ProchainJourCours
+import school.greenwood.plus.logic.SuggestionFinJournée
 import school.greenwood.plus.model.Créneau
 import school.greenwood.plus.model.JournéeCours
 import school.greenwood.plus.ui.CoursViewModel
 import school.greenwood.plus.ui.components.BandeauErreur
 import school.greenwood.plus.ui.components.EmptyState
 import school.greenwood.plus.ui.components.GwsCard
+import school.greenwood.plus.ui.components.GwsLoadingIndicator
+import school.greenwood.plus.ui.components.GwsPullToRefreshBox
+import school.greenwood.plus.ui.components.BanniereOnglet
+import school.greenwood.plus.ui.components.HauteurBannièreComplète
+import school.greenwood.plus.ui.components.HauteurBannièreRéduite
 import school.greenwood.plus.ui.components.SectionLabel
 import school.greenwood.plus.ui.components.SqueletteCours
+import school.greenwood.plus.ui.components.DispositionAdaptative
+import school.greenwood.plus.ui.components.cartesEnColonnes
 import school.greenwood.plus.ui.theme.AnnotationShape
 import school.greenwood.plus.ui.theme.ControlShape
 import school.greenwood.plus.ui.theme.RegistreTheme
@@ -55,6 +86,8 @@ import school.greenwood.plus.ui.theme.tabulaire
 import school.greenwood.plus.util.frenchLongDay
 import school.greenwood.plus.util.frenchShort
 import school.greenwood.plus.util.htmlToPlainMultiline
+import kotlinx.coroutines.delay
+import java.time.LocalDateTime
 
 /*
  * L'onglet Emploi du temps (GET `cours_v2`, ENDPOINT-MAP 2026-09-20) :
@@ -70,21 +103,80 @@ import school.greenwood.plus.util.htmlToPlainMultiline
 fun CoursScreen(
     container: AppContainer,
     padding: PaddingValues,
+    onOuvrirRessources: () -> Unit,
 ) {
     val vm: CoursViewModel = viewModel { CoursViewModel(container) }
     val état by vm.état.collectAsStateWithLifecycle()
+    val bannièreActivée by container.session.bannièreCoursActivée.collectAsStateWithLifecycle(initialValue = true)
+    val liste = rememberLazyListState()
+    val hauteurBannière = if (bannièreActivée) HauteurBannièreComplète else 0.dp
+    val seuilBannièrePx = with(LocalDensity.current) {
+        (HauteurBannièreComplète - HauteurBannièreRéduite).roundToPx()
+    }
+    val activité = LocalContext.current as? ComponentActivity
+    val pageClaire = RegistreTheme.colors.page.luminance() > 0.5f
+    // Réévaluer au retour au premier plan et au passage de 17 h (issue #144).
+    val cycle = LocalLifecycleOwner.current.lifecycle
+    val maintenant by produceState(initialValue = LocalDateTime.now(), cycle) {
+        cycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                value = LocalDateTime.now()
+                delay(60_000L - value.second * 1_000L - value.nano / 1_000_000L)
+            }
+        }
+    }
+    DisposableEffect(activité, bannièreActivée, pageClaire) {
+        val contrôleur = activité?.let { WindowCompat.getInsetsController(it.window, it.window.decorView) }
+        val apparencePrécédente = contrôleur?.isAppearanceLightStatusBars
+        contrôleur?.isAppearanceLightStatusBars = !bannièreActivée && pageClaire
+        onDispose {
+            if (apparencePrécédente != null) contrôleur.isAppearanceLightStatusBars = apparencePrécédente
+        }
+    }
 
     // « 14 sept. – 20 sept. » — dérivé du lundi connu, jamais du libellé serveur.
     val plageSemaine = état.semaine?.lundi?.let { lundi ->
         "${lundi.frenchShort()} – ${lundi.plusDays(6).frenchShort()}"
     }
 
-    Column(
+    DispositionAdaptative { largeur ->
+    val colonnes = (largeur.value / 320f).toInt().coerceIn(1, 4)
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(RegistreTheme.colors.paper)
-            .padding(padding),
+            .clipToBounds()
+            .background(RegistreTheme.colors.paper),
     ) {
+        if (bannièreActivée) {
+            BanniereOnglet(
+                image = R.drawable.cours_banner,
+                hauteurBarreÉtat = padding.calculateTopPadding(),
+                modifier = Modifier.zIndex(1f).offset {
+                    val défilement = if (liste.firstVisibleItemIndex == 0) {
+                        liste.firstVisibleItemScrollOffset.coerceAtMost(seuilBannièrePx)
+                    } else {
+                        seuilBannièrePx
+                    }
+                    IntOffset(0, -défilement)
+                },
+            )
+        }
+        GwsPullToRefreshBox(
+            isRefreshing = état.rafraîchissement,
+            onRefresh = { vm.rafraîchir() },
+            modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
+            indicatorTopInset = hauteurBannière,
+        ) {
+        LazyColumn(
+            state = liste,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                top = hauteurBannière,
+                bottom = padding.calculateBottomPadding() + 24.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+        item(key = "entete") {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -110,8 +202,10 @@ fun CoursScreen(
                 color = RegistreTheme.colors.chalk,
             )
         }
+        }
 
         // Navigation ←/→ entre semaines
+        item(key = "semaine") {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -135,9 +229,8 @@ fun CoursScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 if (état.navigation) {
-                    CircularProgressIndicator(
+                    GwsLoadingIndicator(
                         modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
                         color = RegistreTheme.accent.teinte,
                     )
                 } else {
@@ -159,42 +252,38 @@ fun CoursScreen(
                 )
             }
         }
+        }
 
         état.erreur?.let { err ->
+            item(key = "erreur") {
             BandeauErreur(
                 message = err,
                 réessayer = { vm.charger(force = true) },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
+            }
         }
 
-        PullToRefreshBox(
-            isRefreshing = état.rafraîchissement,
-            onRefresh = { vm.rafraîchir() },
-            modifier = Modifier.fillMaxSize(),
-        ) {
             val semaine = état.semaine
             when {
-                état.chargement && semaine == null -> SqueletteCours()
+                état.chargement && semaine == null -> item(key = "chargement") { SqueletteCours(défilable = false) }
 
-                semaine == null -> EmptyState(
+                semaine == null -> item(key = "vide") { EmptyState(
                     titre = "Pas encore d'emploi du temps",
                     message = "L'école n'a pas publié d'emploi du temps pour ce compte.",
                     modifier = Modifier.padding(top = 40.dp, start = 16.dp, end = 16.dp),
-                )
+                ) }
 
                 else -> {
                     val journée = semaine.journées.firstOrNull { it.jour == état.jourChoisi }
                         ?: semaine.journées.firstOrNull()
 
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
                         // Le résumé de la semaine : une puce par jour, avec son nombre de cours.
-                        item(key = "jours") {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                         if (colonnes == 1) item(key = "jours") {
+                            LazyRow(
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
                                 items(semaine.journées, key = { it.jour }) { jour ->
                                     PuceJourCours(
                                         journée = jour,
@@ -205,15 +294,47 @@ fun CoursScreen(
                             }
                         }
 
-                        if (semaine.restreint) {
-                            item(key = "restriction") {
-                                CarteRestriction(message = semaine.messageRestriction?.htmlToPlainMultiline())
+                        val suggestion = SuggestionFinJournée.suggérer(
+                            semaine = semaine,
+                            jourChoisi = journée?.jour ?: état.jourChoisi,
+                            maintenant = maintenant,
+                        )
+                        if (suggestion != ProchainJourCours.Aucun) {
+                            item(key = "fin-journee") {
+                                BandeauFinJournée(
+                                    chargement = état.navigation,
+                                    onVoir = { vm.choisirProchainJour(suggestion) },
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                )
                             }
                         }
 
-                        if (journée == null || journée.créneaux.isEmpty()) {
+                        if (semaine.restreint) {
+                            item(key = "restriction") {
+                                Box(Modifier.padding(horizontal = 16.dp)) {
+                                    CarteRestriction(message = semaine.messageRestriction?.htmlToPlainMultiline())
+                                }
+                            }
+                        }
+
+                         if (colonnes > 1 && semaine.journées.isNotEmpty()) {
+                             cartesEnColonnes(semaine.journées, colonnes, clé = { "jour-${it.jour}" }) { jour ->
+                                 Column(
+                                     Modifier.padding(horizontal = 8.dp),
+                                     verticalArrangement = Arrangement.spacedBy(12.dp),
+                                 ) {
+                                     PuceJourCours(jour, jour.jour == journée?.jour) { vm.choisirJour(jour.jour) }
+                                     if (jour.créneaux.isEmpty()) Text(
+                                         semaine.aucunCours ?: "Aucun cours",
+                                         style = MaterialTheme.typography.bodySmall,
+                                         color = RegistreTheme.colors.chalk,
+                                     )
+                                     jour.créneaux.forEach { CarteCréneau(it) }
+                                 }
+                             }
+                         } else if (journée == null || journée.créneaux.isEmpty()) {
                             item(key = "vide-jour") {
-                                Column {
+                                Column(Modifier.padding(horizontal = 16.dp)) {
                                     Spacer(Modifier.height(8.dp))
                                     EmptyState(
                                         titre = "Aucun cours",
@@ -224,19 +345,131 @@ fun CoursScreen(
                             }
                         } else {
                             item(key = "jour-label") {
+                                Box(Modifier.padding(horizontal = 16.dp)) {
                                 SectionLabel(
                                     text = journée.date?.frenchLongDay()
                                         ?: journée.label?.let { "Jour $it" }
                                         ?: "Jour",
                                 )
+                                }
                             }
                             itemsIndexed(journée.créneaux) { _, créneau ->
-                                CarteCréneau(créneau = créneau)
+                                CarteCréneau(
+                                    créneau = créneau,
+                                    afficherCahierTexte = semaine.montrerCahierTexte,
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                )
                             }
                         }
-                    }
                 }
             }
+
+            // Raccourci vers la page Documents : les cours et ressources
+            // partagés par les enseignants, sans nouvelle vue par jour.
+            item(key = "ressources") {
+                CarteRessources(
+                    onClick = onOuvrirRessources,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+        }
+        }
+    }
+}
+}
+
+<<<<<<< HEAD
+/** Bandeau ambre de fin de journée (issue #144), non bloquant. */
+@Composable
+private fun BandeauFinJournée(
+    chargement: Boolean,
+    onVoir: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val ambre = RegistreTheme.colors.accents.getValue("actualites")
+    Surface(
+        shape = ControlShape,
+        color = ambre.conteneur,
+        border = BorderStroke(1.dp, ambre.teinte.copy(alpha = 0.35f)),
+        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = "La journée est terminée. Consulte l'emploi du temps du prochain jour de cours.",
+                style = MaterialTheme.typography.bodySmall,
+                color = ambre.surConteneur,
+            )
+            TextButton(
+                onClick = onVoir,
+                enabled = !chargement,
+                colors = ButtonDefaults.textButtonColors(contentColor = ambre.surConteneur),
+            ) {
+                Text(
+                    text = "Voir le prochain jour",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight(600),
+                )
+            }
+=======
+/** Raccourci en bas de l'emploi du temps vers les cours partagés par les profs. */
+@Composable
+private fun CarteRessources(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val accent = RegistreTheme.accent
+    GwsCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        relief = 1.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(accent.conteneur),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.FolderOpen,
+                    contentDescription = null,
+                    tint = accent.teinte,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = "Cours partagés par les profs",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = RegistreTheme.colors.ink,
+                )
+                Text(
+                    text = "Ressources et documents publiés par les enseignants",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RegistreTheme.colors.chalk,
+                )
+            }
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = RegistreTheme.colors.chalk,
+                modifier = Modifier.size(20.dp),
+            )
+>>>>>>> origin/main
         }
     }
 }
@@ -284,10 +517,11 @@ private fun PuceJourCours(
     }
 }
 
-/** Un créneau : horaire à gauche, matière, salle et enseignant. */
+/** Un créneau : horaire à gauche, matière, salle, enseignant et cahier de texte. */
 @Composable
 private fun CarteCréneau(
     créneau: Créneau,
+    afficherCahierTexte: Boolean,
     modifier: Modifier = Modifier,
 ) {
     GwsCard(modifier = modifier.fillMaxWidth()) {
@@ -324,6 +558,13 @@ private fun CarteCréneau(
                     style = MaterialTheme.typography.titleMedium,
                     color = RegistreTheme.colors.ink,
                 )
+                créneau.matièreIntro?.let { intro ->
+                    Text(
+                        text = intro,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = RegistreTheme.colors.chalk,
+                    )
+                }
                 créneau.salle?.let { salle ->
                     Text(
                         text = "Salle $salle",
@@ -336,6 +577,25 @@ private fun CarteCréneau(
                         text = enseignant,
                         style = MaterialTheme.typography.labelSmall,
                         color = RegistreTheme.colors.chalk,
+                    )
+                }
+                val enClasse = if (afficherCahierTexte) {
+                    créneau.cahierTexte?.htmlToPlainMultiline()?.takeIf { it.isNotBlank() }
+                } else {
+                    null
+                }
+                if (enClasse != null) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "Ce qui a été fait en classe",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight(600),
+                        color = RegistreTheme.accent.teinte,
+                    )
+                    Text(
+                        text = enClasse,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = RegistreTheme.colors.ink,
                     )
                 }
             }

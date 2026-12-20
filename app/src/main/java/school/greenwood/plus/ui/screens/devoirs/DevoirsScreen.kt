@@ -13,39 +13,59 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+<<<<<<< HEAD
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+=======
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+>>>>>>> origin/main
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Attachment
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material3.Button
+import school.greenwood.plus.ui.components.GlassButton as Button
+import school.greenwood.plus.ui.components.GlassSurface
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import school.greenwood.plus.ui.components.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+<<<<<<< HEAD
+=======
+import androidx.compose.foundation.shape.CircleShape
+>>>>>>> origin/main
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.time.LocalDate
+import java.time.YearMonth
 import school.greenwood.plus.AppContainer
+import school.greenwood.plus.R
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.DevoirSuggéré
+import school.greenwood.plus.logic.LigneDevoir
+import school.greenwood.plus.logic.fusionnerDevoirs
 import school.greenwood.plus.ui.DevoirsViewModel
+import school.greenwood.plus.ui.components.BandeauAlerte
 import school.greenwood.plus.ui.components.BandeauErreur
 import school.greenwood.plus.ui.components.EmptyState
 import school.greenwood.plus.ui.components.ErrorInline
 import school.greenwood.plus.ui.components.GwsCard
+import school.greenwood.plus.ui.components.EcranBanniere
+import school.greenwood.plus.ui.components.DispositionAdaptative
 import school.greenwood.plus.ui.components.Puce
 import school.greenwood.plus.ui.components.SqueletteDevoirs
 import school.greenwood.plus.ui.theme.AnnotationShape
@@ -78,11 +98,14 @@ fun DevoirsScreen(
     container: AppContainer,
     padding: PaddingValues,
     onOuvrirDevoir: (String) -> Unit = {},
+    afficherProposerDevoirManquant: Boolean = false,
     onProposerDevoirManquant: () -> Unit = {},
 ) {
     val vm: DevoirsViewModel = viewModel { DevoirsViewModel(container) }
     val état by vm.état.collectAsStateWithLifecycle()
     val aujourdhui = LocalDate.now()
+    val bannièreActivée by container.session.bannièreDevoirsActivée.collectAsStateWithLifecycle(initialValue = true)
+    val liste = rememberLazyListState()
 
     val étatsJours = remember(état.tous, état.propositionsCommunautaires, aujourdhui) {
         val officiels = état.tous.filter { it.dateRemise != null }.groupBy { it.dateRemise!! }
@@ -101,6 +124,7 @@ fun DevoirsScreen(
     val propositions = état.propositionsCommunautaires.filter {
         it.dateRemise == état.jourChoisi || (it.dateRemise == null && état.jourChoisi == aujourdhui)
     }
+<<<<<<< HEAD
 
     LazyColumn(
         modifier = Modifier
@@ -112,6 +136,35 @@ fun DevoirsScreen(
     ) {
         item(key = "titre") {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+=======
+    // Fusion : devoirs officiels + propositions des familles, une seule liste
+    // pour la journée — les propositions qui recoupent un devoir officiel le
+    // confirment sous sa carte, les autres restent des lignes communauté.
+    val fusion = remember(duJour, propositions) { fusionnerDevoirs(duJour, propositions) }
+
+    // The month belongs to the screen, not to either responsive placement.
+    var moisAffiché by rememberSaveable(état.jourChoisi) {
+        mutableStateOf(YearMonth.from(état.jourChoisi).toString())
+    }
+    val calendrier: @Composable () -> Unit = {
+        CalendrierDevoirs(
+            jourChoisi = état.jourChoisi,
+            aujourdhui = aujourdhui,
+            étatsJours = étatsJours,
+            onChoisirJour = vm::choisirJour,
+            moisAffiché = moisAffiché,
+            onChangerMois = { moisAffiché = it },
+        )
+    }
+    DispositionAdaptative { largeur ->
+    val deuxPanneaux = largeur >= 760.dp
+    EcranBanniere(
+        R.drawable.devoirs_banner, bannièreActivée, padding, liste,
+        panneauLatéral = if (deuxPanneaux) calendrier else null,
+    ) {
+        item(key = "titre") {
+            Column {
+>>>>>>> origin/main
                 Text(
                     text = "Devoirs",
                     style = MaterialTheme.typography.displayLarge,
@@ -133,6 +186,7 @@ fun DevoirsScreen(
                 )
             }
         }
+<<<<<<< HEAD
         item(key = "calendrier") {
             CalendrierDevoirs(
                 jourChoisi = état.jourChoisi,
@@ -142,12 +196,20 @@ fun DevoirsScreen(
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
+=======
+<<<<<<< HEAD
+        if (!deuxPanneaux) item(key = "calendrier") { calendrier() }
+>>>>>>> origin/main
         item(key = "proposer") {
             Button(
                 onClick = onProposerDevoirManquant,
                 modifier = Modifier
                     .fillMaxWidth()
+<<<<<<< HEAD
                     .padding(horizontal = 16.dp, vertical = 4.dp),
+=======
+                    .padding(vertical = 4.dp),
+>>>>>>> origin/main
                 colors = ButtonDefaults.buttonColors(
                     containerColor = RegistreTheme.colors.ink,
                     contentColor = RegistreTheme.colors.page,
@@ -157,10 +219,37 @@ fun DevoirsScreen(
                 Icon(imageVector = Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(6.dp))
                 Text("Proposer un devoir manquant")
+<<<<<<< HEAD
             }
         }
         item(key = "jour") {
             Column(Modifier.padding(horizontal = 16.dp)) {
+=======
+=======
+        if (état.alerteDatePassee) item(key = "alerte-date-passee") {
+            BandeauAlerte(
+                message = "Un devoir vient d'être ajouté à une date passée",
+                fermer = vm::fermerAlerteDatePassee,
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
+        }
+        item(key = "calendrier") {
+            CalendrierDevoirs(
+                jourChoisi = état.jourChoisi,
+                aujourdhui = aujourdhui,
+                étatsJours = étatsJours,
+                onChoisirJour = vm::choisirJour,
+            )
+        }
+        if (afficherProposerDevoirManquant) {
+            item(key = "proposer") {
+                BoutonProposerDevoirManquant(onClick = onProposerDevoirManquant)
+>>>>>>> origin/main
+            }
+        }
+        item(key = "jour") {
+            Column {
+>>>>>>> origin/main
                 Text(
                     état.jourChoisi.frenchLongDay(),
                     style = MaterialTheme.typography.titleLarge,
@@ -174,7 +263,11 @@ fun DevoirsScreen(
             }
         }
         when {
+<<<<<<< HEAD
             état.chargement -> item { SqueletteDevoirs() }
+=======
+            état.chargement -> item(key = "chargement") { SqueletteDevoirs(défilable = false) }
+>>>>>>> origin/main
             état.erreur != null && état.tous.isEmpty() && état.propositionsCommunautaires.isEmpty() -> item {
                 Column(
                     Modifier.fillMaxWidth().padding(16.dp),
@@ -201,11 +294,15 @@ fun DevoirsScreen(
                         BandeauErreur(
                             message = message,
                             réessayer = { vm.charger(force = true) },
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(vertical = 8.dp),
                         )
                     }
                 }
+<<<<<<< HEAD
                 if (duJour.isEmpty() && propositions.isEmpty()) {
+=======
+                if (fusion.isEmpty()) {
+>>>>>>> origin/main
                     item(key = "vide") {
                         Box(
                             Modifier
@@ -220,6 +317,7 @@ fun DevoirsScreen(
                         }
                     }
                 } else {
+<<<<<<< HEAD
                     if (propositions.isNotEmpty()) {
                         item(key = "familles") {
                             Text(
@@ -241,11 +339,50 @@ fun DevoirsScreen(
                                 onOuvrir = { onOuvrirDevoir(devoir.id) },
                                 onBasculerFaitLocal = { vm.basculerFaitLocal(devoir) },
                             )
+=======
+                    itemsIndexed(fusion, key = { _, ligne -> when (ligne) {
+                        is LigneDevoir.Officiel -> "devoir-${ligne.devoir.id}"
+                        is LigneDevoir.Communauté -> "communaute-${ligne.proposition.id}"
+                    } }) { _, ligne ->
+                        when (ligne) {
+                            is LigneDevoir.Officiel -> CarteDevoir(
+                                devoir = ligne.devoir,
+                                aujourdhui = aujourdhui,
+                                onOuvrir = { onOuvrirDevoir(ligne.devoir.id) },
+                                onBasculerFaitLocal = { vm.basculerFaitLocal(ligne.devoir) },
+                                confirmations = ligne.confirmations,
+                            )
+                            is LigneDevoir.Communauté -> CarteProposition(ligne.proposition)
+>>>>>>> origin/main
                         }
                     }
                 }
             }
         }
+    }
+    }
+}
+
+/** Raccourci partagé avec l'espace élève (issue #182). */
+@Composable
+fun BoutonProposerDevoirManquant(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = RegistreTheme.colors.ink,
+            contentColor = RegistreTheme.colors.page,
+        ),
+        shape = ControlShape,
+    ) {
+        Icon(imageVector = Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.size(6.dp))
+        Text("Proposer un devoir manquant")
     }
 }
 
@@ -277,6 +414,7 @@ private fun CarteDevoir(
     aujourdhui: LocalDate,
     onOuvrir: () -> Unit,
     onBasculerFaitLocal: () -> Unit,
+    confirmations: List<DevoirSuggéré> = emptyList(),
 ) {
     GwsCard(
         modifier = Modifier
@@ -285,34 +423,38 @@ private fun CarteDevoir(
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (devoir.matiere.isNotBlank()) Puce(devoir.matiere)
-                devoir.categorie?.takeIf { it.isNotBlank() }?.let { Puce(it) }
+                if (devoir.matiere.isNotBlank()) Puce(devoir.matiere, Modifier.weight(1f, fill = false))
+                devoir.categorie?.takeIf { it.isNotBlank() }?.let { Puce(it, Modifier.weight(1f, fill = false)) }
                 Spacer(Modifier.weight(1f))
                 // Bascule « fait pour moi » (issue #82) : local, réversible
                 // d'un clic, invisible pour l'école. Orange quand le travail
                 // est fait pour soi mais pas encore pour l'école ; vert
                 // Greenwood quand l'école le sait aussi.
-                IconButton(
+                GlassSurface(
                     onClick = onBasculerFaitLocal,
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(40.dp),
+                    shape = CircleShape,
+                    floating = true,
                 ) {
-                    Icon(
-                        imageVector = if (devoir.faitLocal) Icons.Rounded.CheckCircle
-                        else Icons.Rounded.RadioButtonUnchecked,
-                        contentDescription = if (devoir.faitLocal)
-                            "Retirer le marquage « fait pour moi »"
-                        else "Marquer fait pour moi (local, invisible à l'école)",
-                        tint = when {
-                            devoir.faitLocal && devoir.fait ->
-                                RegistreTheme.colors.accents.getValue("registre").teinte
-                            devoir.faitLocal -> RegistreTheme.colors.signetVif
-                            else -> RegistreTheme.colors.chalk
-                        },
-                        modifier = Modifier.size(22.dp),
-                    )
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (devoir.faitLocal) Icons.Rounded.CheckCircle
+                            else Icons.Rounded.RadioButtonUnchecked,
+                            contentDescription = if (devoir.faitLocal)
+                                "Retirer le marquage « fait pour moi »"
+                            else "Marquer fait pour moi (local, invisible à l'école)",
+                            tint = when {
+                                devoir.faitLocal && devoir.fait ->
+                                    RegistreTheme.colors.accents.getValue("registre").teinte
+                                devoir.faitLocal -> RegistreTheme.colors.signetVif
+                                else -> RegistreTheme.colors.chalk
+                            },
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
                 }
             }
             Text(
@@ -368,6 +510,32 @@ private fun CarteDevoir(
                         style = MaterialTheme.typography.labelSmall,
                         color = RegistreTheme.colors.chalk,
                     )
+                }
+            }
+            // Fusion avec la communauté : les propositions qui recoupent ce
+            // devoir (même matière, même échéance) sont affichées dessous.
+            if (confirmations.isNotEmpty()) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Puce("Confirmé par la communauté")
+                    Text(
+                        text = "${confirmations.size} proposition(s)",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = RegistreTheme.colors.chalk,
+                    )
+                }
+                confirmations.forEach { proposition ->
+                    if (proposition.contenu.isNotBlank()) {
+                        Text(
+                            text = proposition.contenu,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = RegistreTheme.colors.chalk,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }

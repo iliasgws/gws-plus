@@ -10,18 +10,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import school.greenwood.plus.ui.components.GlassAlertDialog as AlertDialog
+import school.greenwood.plus.ui.components.GlassButton as Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.OutlinedButton
+import school.greenwood.plus.ui.components.GlassTextButton as OutlinedButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import school.greenwood.plus.ui.components.GlassTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import school.greenwood.plus.ui.CommunauteViewModel
 import school.greenwood.plus.ui.DialogueCommunautaire
 import school.greenwood.plus.ui.components.ErrorInline
+import school.greenwood.plus.ui.components.GwsLoadingIndicator
 import school.greenwood.plus.ui.theme.ControlShape
 import school.greenwood.plus.ui.theme.RegistreTheme
 
@@ -98,6 +98,39 @@ fun VueDialogue(
                         TextButton(onClick = { vm.retirerFichierDevoir(fichier) }, enabled = !envoi) { Text("Retirer") }
                     }
                 }
+            },
+        )
+        is DialogueCommunautaire.CréerExamen -> FormulaireDialogue(
+            titre = "Annoncer un examen",
+            explanation = "Partagé avec les élèves dans la rubrique Examens — ni l'école ni les professeurs ne le reçoivent.",
+            envoi = envoi,
+            erreur = dialogue.erreur,
+            annuler = vm::fermerDialogue,
+            envoyer = vm::envoyer,
+            champs = {
+                ChampTexte(
+                    label = "Matière",
+                    valeur = dialogue.matière,
+                    surChangement = { vm.saisirExamen(it, dialogue.leçons, dialogue.date) },
+                    placeholder = "Ex. Mathématiques",
+                    max = LIMITE_MATIÈRE,
+                    monoLigne = true,
+                )
+                ChampTexte(
+                    label = "Date de l'examen",
+                    valeur = dialogue.date,
+                    surChangement = { vm.saisirExamen(dialogue.matière, dialogue.leçons, it) },
+                    placeholder = "JJ/MM/AAAA ou AAAA-MM-JJ",
+                    max = 10,
+                    monoLigne = true,
+                )
+                ChampTexte(
+                    label = "Leçons concernées",
+                    valeur = dialogue.leçons,
+                    surChangement = { vm.saisirExamen(dialogue.matière, it, dialogue.date) },
+                    placeholder = "Ex. Chapitre 3 : exercices 12 à 18",
+                    max = 900,
+                )
             },
         )
         is DialogueCommunautaire.CréerProblème -> FormulaireDialogue(
@@ -313,9 +346,8 @@ fun DialogueNoticeEnChargement() {
         },
         text = {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                CircularProgressIndicator(
+                GwsLoadingIndicator(
                     modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp,
                     color = RegistreTheme.colors.chalk,
                 )
             }

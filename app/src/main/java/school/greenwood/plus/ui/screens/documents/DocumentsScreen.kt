@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
@@ -22,13 +23,12 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material3.Button
+import school.greenwood.plus.ui.components.GlassButton as Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import school.greenwood.plus.ui.components.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import school.greenwood.plus.ui.components.GlassSurface as Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import school.greenwood.plus.AppContainer
+import school.greenwood.plus.R
 import school.greenwood.plus.model.FicheBibliotheque
 import school.greenwood.plus.model.Ressource
 import school.greenwood.plus.ui.DocumentsViewModel
@@ -56,6 +57,10 @@ import school.greenwood.plus.ui.components.BandeauErreur
 import school.greenwood.plus.ui.components.EmptyState
 import school.greenwood.plus.ui.components.ErrorInline
 import school.greenwood.plus.ui.components.GwsCard
+import school.greenwood.plus.ui.components.GwsLoadingIndicator
+import school.greenwood.plus.ui.components.EcranBanniere
+import school.greenwood.plus.ui.components.DispositionAdaptative
+import school.greenwood.plus.ui.components.cartesEnColonnes
 import school.greenwood.plus.ui.components.Puce
 import school.greenwood.plus.ui.components.SectionLabel
 import school.greenwood.plus.ui.components.SqueletteDocuments
@@ -86,14 +91,19 @@ fun DocumentsScreen(
 ) {
     val vm: DocumentsViewModel = viewModel { DocumentsViewModel(container) }
     val état by vm.état.collectAsStateWithLifecycle()
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(RegistreTheme.colors.paper)
-            .padding(padding),
-    ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+    val bannièreActivée by container.session.bannièreDocumentsActivée.collectAsStateWithLifecycle(initialValue = true)
+    val liste = rememberLazyListState()
+    val context = LocalContext.current
+<<<<<<< HEAD
+    DispositionAdaptative { largeur ->
+    val colonnes = (largeur.value / 440f).toInt().coerceIn(1, 3)
+    EcranBanniere(R.drawable.documents_banner, bannièreActivée, padding, liste) {
+        item(key = "entete") {
+        Column {
+=======
+    EcranBanniere(R.drawable.documents_banner, bannièreActivée, padding, liste, fixedHeader = {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+>>>>>>> origin/main
             Text(
                 text = "Documents",
                 style = MaterialTheme.typography.displayLarge,
@@ -118,10 +128,10 @@ fun DocumentsScreen(
                 onChange = vm::choisirFiltre,
             )
         }
-
+    }) {
         when {
-            état.chargement -> SqueletteDocuments()
-            état.erreur != null && état.ressources.isEmpty() && état.bibliotheque.isEmpty() -> Column(
+            état.chargement -> item(key = "chargement") { SqueletteDocuments(défilable = false) }
+            état.erreur != null && état.ressources.isEmpty() && état.bibliotheque.isEmpty() -> item(key = "erreur-initiale") { Column(
                 Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
@@ -139,25 +149,24 @@ fun DocumentsScreen(
                     Text("Réessayer")
                 }
             }
+            }
             else -> {
                 // Bandeau discret sous la recherche et les filtres quand un
                 // échec réseau laisse le contenu connu affiché (issue #21).
                 val filtrées = filtrerRessources(état.ressources, état.recherche, état.filtre)
                 val fiches = filtrerFiches(état.bibliotheque, état.recherche, état.filtre)
-                val context = LocalContext.current
-                Column(Modifier.fillMaxSize()) {
                     état.erreur?.let { message ->
+                        item(key = "erreur") {
                         BandeauErreur(
                             message = message,
                             réessayer = { vm.charger(force = true) },
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(vertical = 8.dp),
                         )
+                        }
                     }
                     if (état.ressources.isEmpty() && état.bibliotheque.isEmpty()) {
-                        Box(
-                            Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
+                        item(key = "vide") { Box(
+                            Modifier.fillMaxWidth().padding(vertical = 40.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             EmptyState(
@@ -166,11 +175,10 @@ fun DocumentsScreen(
                                 icone = Icons.Rounded.Folder,
                             )
                         }
+                        }
                     } else if (filtrées.isEmpty() && fiches.isEmpty()) {
-                        Box(
-                            Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
+                        item(key = "aucun-resultat") { Box(
+                            Modifier.fillMaxWidth().padding(vertical = 40.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             EmptyState(
@@ -183,6 +191,7 @@ fun DocumentsScreen(
                                 icone = Icons.Rounded.SearchOff,
                             )
                         }
+                        }
                     } else {
                         // Groupement par matière, ordre du serveur préservé.
                         // Les fiches de la Bibliothèque passent d'abord dans
@@ -192,19 +201,14 @@ fun DocumentsScreen(
                         val groupesRessources = filtrées.groupBy { it.matiere.ifBlank { "Général" } }
                         val matières = groupesFiches.keys.toList() +
                             groupesRessources.keys.filter { it !in groupesFiches }
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
                             matières.forEach { matiere ->
                                 item(key = "section-$matiere") {
                                     SectionLabel(matiere)
                                 }
-                                groupesFiches[matiere].orEmpty().forEach { fiche ->
-                                    item(key = "fiche-$matiere-${fiche.id}") {
+                                cartesEnColonnes(
+                                    groupesFiches[matiere].orEmpty(), colonnes,
+                                    clé = { "fiche-$matiere-${it.id}" },
+                                ) { fiche ->
                                         LigneFiche(
                                             fiche,
                                             enCours = état.téléchargementsFiche[fiche.id] == true,
@@ -221,24 +225,21 @@ fun DocumentsScreen(
                                                 }
                                             },
                                         )
-                                    }
                                 }
-                                val items = groupesRessources[matiere].orEmpty()
-                                items(
-                                    items.size,
-                                    key = { i -> "$matiere-${items[i].id}-$i" },
-                                ) { i ->
+                                cartesEnColonnes(
+                                    groupesRessources[matiere].orEmpty().withIndex().toList(), colonnes,
+                                    clé = { "ressource-$matiere-${it.value.id}-${it.index}" },
+                                ) { (_, ressource) ->
                                     LigneRessource(
-                                        items[i],
+                                        ressource,
                                         ouvrirQuiz = onOuvrirQuiz,
                                     )
                                 }
                             }
-                        }
                     }
-                }
             }
         }
+    }
     }
 }
 
@@ -271,10 +272,11 @@ private fun PuceFiltre(
 ) {
     val accent = RegistreTheme.accent
     Surface(
+        floating = true,
         shape = ControlShape,
         color = if (sélectionné) accent.conteneur else RegistreTheme.colors.page,
         border = if (sélectionné) null else BorderStroke(1.dp, RegistreTheme.colors.sage),
-        modifier = Modifier.clickable(onClick = onClick),
+        onClick = onClick,
     ) {
         Text(
             text = label,
@@ -292,6 +294,7 @@ private fun ChampRecherche(
     onChange: (String) -> Unit,
 ) {
     Surface(
+        floating = true,
         shape = ControlShape,
         color = RegistreTheme.colors.page,
         border = BorderStroke(1.dp, RegistreTheme.colors.sage),
@@ -459,9 +462,8 @@ private fun LigneFiche(
                 }
                 Puce("Bibliothèque")
                 if (enCours) {
-                    CircularProgressIndicator(
+                    GwsLoadingIndicator(
                         modifier = Modifier.size(24.dp),
-                        strokeWidth = 2.dp,
                         color = RegistreTheme.colors.chalk,
                     )
                 } else {

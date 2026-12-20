@@ -1,6 +1,10 @@
 package school.greenwood.plus.ui.screens
 
 import androidx.compose.foundation.Image
+<<<<<<< HEAD
+=======
+import androidx.compose.foundation.selection.toggleable
+>>>>>>> origin/main
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,24 +23,27 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Error
-import androidx.compose.material3.Button
+import school.greenwood.plus.ui.components.GlassButton as Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import school.greenwood.plus.ui.components.GlassSurface as Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import school.greenwood.plus.ui.components.GlassTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+<<<<<<< HEAD
+=======
+import androidx.compose.ui.layout.ContentScale
+>>>>>>> origin/main
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -44,9 +51,11 @@ import school.greenwood.plus.AppContainer
 import school.greenwood.plus.R
 import school.greenwood.plus.ui.ConnexionViewModel
 import school.greenwood.plus.ui.components.ErrorInline
-import school.greenwood.plus.ui.components.GwsCard
+import school.greenwood.plus.ui.components.GlassSwitch
+import school.greenwood.plus.ui.components.GwsLoadingIndicator
 import school.greenwood.plus.ui.theme.AnnotationShape
 import school.greenwood.plus.ui.theme.ControlShape
+import school.greenwood.plus.ui.theme.PageShape
 import school.greenwood.plus.ui.theme.RegistreTheme
 
 /*
@@ -61,22 +70,30 @@ fun LoginScreen(
 ) {
     val vm: ConnexionViewModel = viewModel { ConnexionViewModel(container) }
     val état by vm.état.collectAsStateWithLifecycle()
+    val fondPanneaux = RegistreTheme.colors.page.copy(alpha = 0.78f)
 
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(RegistreTheme.colors.paper)
-            .imePadding(),
+            .background(RegistreTheme.colors.paper),
     ) {
+        Image(
+            painter = painterResource(R.drawable.login_background),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.matchParentSize(),
+        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
+<<<<<<< HEAD
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -94,22 +111,53 @@ fun LoginScreen(
             }
             // Le surligneur : le trait de l'accueil, sous le titre.
             Box(
+=======
+            Column(
+>>>>>>> origin/main
                 modifier = Modifier
-                    .padding(top = 6.dp)
-                    .size(width = 56.dp, height = 5.dp)
-                    .clip(AnnotationShape)
-                    .background(RegistreTheme.accent.conteneur),
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "Connexion à l'espace famille.",
-                style = MaterialTheme.typography.bodySmall,
-                color = RegistreTheme.colors.chalk,
-            )
+                    .clip(ControlShape)
+                    .background(fondPanneaux)
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Image(
+                        painter = painterResource(R.mipmap.ic_launcher_foreground),
+                        contentDescription = null,
+                        modifier = Modifier.size(80.dp),
+                    )
+                    Text(
+                        text = "GWS+",
+                        style = MaterialTheme.typography.displayLarge,
+                        color = RegistreTheme.colors.ink,
+                    )
+                }
+                // Le surligneur : le trait de l'accueil, sous le titre.
+                Box(
+                    modifier = Modifier
+                        .padding(top = 6.dp)
+                        .size(width = 56.dp, height = 5.dp)
+                        .clip(AnnotationShape)
+                        .background(RegistreTheme.accent.conteneur),
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Connexion à l'espace famille.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RegistreTheme.colors.chalk,
+                )
+            }
 
-            GwsCard(modifier = Modifier
-                .widthIn(max = 420.dp)
-                .padding(top = 24.dp)) {
+            Surface(
+                modifier = Modifier
+                    .widthIn(max = 420.dp)
+                    .padding(top = 24.dp),
+                shape = PageShape,
+                color = fondPanneaux,
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -120,6 +168,7 @@ fun LoginScreen(
                         value = état.téléphone,
                         onValueChange = vm::modifierTéléphone,
                         label = { Text("Numéro de téléphone") },
+                        placeholder = { Text("06 12 34 56 78") },
                         shape = ControlShape,
                         singleLine = true,
                         enabled = !état.chargement,
@@ -138,21 +187,23 @@ fun LoginScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
-                            checked = état.retenir,
-                            onCheckedChange = vm::modifierRetenir,
-                            colors = CheckboxDefaults.colors(
-                                checkedColor = RegistreTheme.colors.ink,
-                                checkmarkColor = RegistreTheme.colors.page,
-                                uncheckedColor = RegistreTheme.colors.chalk,
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .toggleable(
+                                value = état.retenir,
+                                role = Role.Switch,
+                                onValueChange = vm::modifierRetenir,
                             ),
-                        )
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
                         Text(
-                            text = "Retenir ma session",
+                            text = "Rester connecté",
                             style = MaterialTheme.typography.bodySmall,
                             color = RegistreTheme.colors.ink,
                         )
+                        GlassSwitch(checked = état.retenir, onCheckedChange = null)
                     }
 
                     Button(
@@ -168,9 +219,8 @@ fun LoginScreen(
                             .height(48.dp),
                     ) {
                         if (état.chargement) {
-                            CircularProgressIndicator(
+                            GwsLoadingIndicator(
                                 modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
                                 color = RegistreTheme.colors.page,
                             )
                         } else {

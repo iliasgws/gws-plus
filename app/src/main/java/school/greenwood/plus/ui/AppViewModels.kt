@@ -2,7 +2,9 @@ package school.greenwood.plus.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -18,9 +20,13 @@ import school.greenwood.plus.data.api.BotiErreur
 import school.greenwood.plus.data.api.CommunErreur
 import school.greenwood.plus.data.api.DépassementDébit
 import school.greenwood.plus.data.api.JetonRévoqué
+import school.greenwood.plus.data.cache.SnapshotRegistre
 import school.greenwood.plus.data.repo.NoticeRequise
 import school.greenwood.plus.data.repo.SensSemaine
 import school.greenwood.plus.data.repo.RegistreDuJour
+import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.logic.ProchainJourCours
+import school.greenwood.plus.logic.SuggestionFinJournée
 import school.greenwood.plus.data.session.SessionState
 import school.greenwood.plus.model.BilanAbsences
 import school.greenwood.plus.model.CantineJour
@@ -31,7 +37,9 @@ import school.greenwood.plus.model.Conversation
 import school.greenwood.plus.model.CorrectionHoraire
 import school.greenwood.plus.model.Demande
 import school.greenwood.plus.model.Devoir
+import school.greenwood.plus.model.Discipline
 import school.greenwood.plus.model.DevoirSuggéré
+import school.greenwood.plus.logic.NuméroTéléphoneMarocain
 import school.greenwood.plus.model.Eleve
 import school.greenwood.plus.model.FicheBibliotheque
 import school.greenwood.plus.model.FiltreHoraire
@@ -42,6 +50,9 @@ import school.greenwood.plus.model.ProduitDétail
 import school.greenwood.plus.model.RésultatCommande
 import school.greenwood.plus.model.RubriqueBoutique
 import school.greenwood.plus.data.repo.Normalizers
+import school.greenwood.plus.logic.CATÉGORIE_ANNONCE_EXAMEN
+import school.greenwood.plus.logic.descriptionAnnonceExamen
+import school.greenwood.plus.logic.titreAnnonceExamen
 import school.greenwood.plus.ui.screens.messages.refusCatégorieNouveau
 import school.greenwood.plus.ui.screens.messages.refusCatégorieRéponse
 import school.greenwood.plus.ui.screens.messages.themeDeRéponse
@@ -54,6 +65,7 @@ import school.greenwood.plus.model.RéponseJouée
 import school.greenwood.plus.model.SemaineCours
 import school.greenwood.plus.model.SignalementAbus
 import school.greenwood.plus.model.TriDevoirs
+import school.greenwood.plus.model.TravailÉtudiant
 import school.greenwood.plus.util.dateSaisieVersIso
 import java.time.LocalDate
 
@@ -64,7 +76,8 @@ import java.time.LocalDate
 
 /** — Connexion ---------------------------------------------------------- */
 data class ConnexionÉtat(
-    val téléphone: String = "",
+    // Issue #176 : le format local marocain commence par 0, pas par +212.
+    val téléphone: String = NuméroTéléphoneMarocain.PRÉFIXE_LOCAL,
     val motDePasse: String = "",
     val retenir: Boolean = true,
     val chargement: Boolean = false,
@@ -76,21 +89,33 @@ class ConnexionViewModel(private val container: AppContainer) : ViewModel() {
     private val _état = MutableStateFlow(ConnexionÉtat())
     val état: StateFlow<ConnexionÉtat> = _état.asStateFlow()
 
-    fun modifierTéléphone(valeur: String) = _état.update { it.copy(téléphone = valeur) }
+    init {
+        // Le choix « Rester connecté » de la connexion précédente sert de
+        // défaut à la prochaine (issue #140) — il n'est pas un secret.
+        viewModelScope.launch {
+            val retenir = runCatching { container.session.retenir.first() }.getOrDefault(true)
+            _état.update { it.copy(retenir = retenir) }
+        }
+    }
+
+    fun modifierTéléphone(valeur: String) = _état.update {
+        it.copy(téléphone = NuméroTéléphoneMarocain.normaliser(valeur))
+    }
     fun modifierMotDePasse(valeur: String) = _état.update { it.copy(motDePasse = valeur) }
     fun modifierRetenir(valeur: Boolean) = _état.update { it.copy(retenir = valeur) }
 
     fun seConnecter() {
         val e = _état.value
         if (e.chargement) return
-        if (e.téléphone.isBlank() || e.motDePasse.isBlank()) {
+        val numéro = NuméroTéléphoneMarocain.normaliser(e.téléphone)
+        if (!NuméroTéléphoneMarocain.estExploitable(numéro) || e.motDePasse.isBlank()) {
             _état.update { it.copy(erreur = "Numéro et mot de passe requis") }
             return
         }
         _état.update { it.copy(chargement = true, erreur = null) }
         viewModelScope.launch {
             try {
-                container.auth.connexion(e.téléphone, e.motDePasse, e.retenir)
+                container.auth.connexion(numéro, e.motDePasse, e.retenir)
                 // l'état de session bascule l'écran racine
                 _état.update { it.copy(chargement = false) }
             } catch (err: BotiErreur) {
@@ -105,13 +130,14 @@ class ConnexionViewModel(private val container: AppContainer) : ViewModel() {
 
     fun demanderRappel() {
         val e = _état.value
-        if (e.téléphone.isBlank()) {
+        val numéro = NuméroTéléphoneMarocain.normaliser(e.téléphone)
+        if (!NuméroTéléphoneMarocain.estExploitable(numéro)) {
             _état.update { it.copy(erreur = "Indique ton numéro pour le rappel") }
             return
         }
         viewModelScope.launch {
             try {
-                container.auth.motDePasseOublié(e.téléphone)
+                container.auth.motDePasseOublié(numéro)
                 _état.update {
                     it.copy(
                         rappelEnvoyé = true,
@@ -138,8 +164,14 @@ data class RegistreÉtat(
     val posts: List<Post> = emptyList(),
     val bilans: BilanAbsences? = null,
     val derniereActualite: Post? = null,
+    /** Examens issus de la base locale de l'issue #181, pour la brique de l'accueil. */
+    val examens: List<TravailÉtudiant> = emptyList(),
     /** Un rafraîchissement réseau tourne pendant que le contenu connu reste affiché. */
     val rafraîchissement: Boolean = false,
+    /** Contenu relu sur disque au démarrage (issue #145) : affiché dès la
+     *  première image puis remplacé par le réseau — jamais présenté comme
+     *  frais, l'écran l'annonce tant que l'actualisation n'a pas abouti. */
+    val restauréDuDisque: Boolean = false,
     /** Déconnexion en cours (issue #101) : l'action reste désactivée jusqu'à
      *  la purge de session — jamais deux appels de suite. */
     val déconnexionEnCours: Boolean = false,
@@ -148,8 +180,12 @@ data class RegistreÉtat(
 class RegistreViewModel(private val container: AppContainer) : ViewModel() {
     private val _état = MutableStateFlow(RegistreÉtat())
     val état: StateFlow<RegistreÉtat> = _état.asStateFlow()
+    private var examenJob: Job? = null
 
     init {
+        viewModelScope.launch {
+            container.devoirsModifiés.collect { charger(force = true) }
+        }
         viewModelScope.launch {
             appliquerSession(container.session.state.first())
             charger()
@@ -164,6 +200,7 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
                 if (s == null) {
                     if (!purgée) {
                         purgée = true
+                        examenJob?.cancel()
                         _état.value = RegistreÉtat(chargement = true)
                     }
                 } else if (purgée) {
@@ -180,14 +217,14 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /** Adopte la session courante — ou rien du tout si elle a été purgée. */
-    private fun appliquerSession(s: SessionState?) {
+    private fun appliquerSession(s: SessionState?, eleveChoisi: String? = s?.eleveId) {
         if (s == null) {
             _état.value = RegistreÉtat(chargement = true)
             return
         }
         _état.update { st ->
             st.copy(
-                eleve = s.eleves.firstOrNull { it.id == s.eleveId } ?: s.eleves.firstOrNull(),
+                eleve = s.eleves.firstOrNull { it.id == eleveChoisi } ?: s.eleves.firstOrNull(),
                 eleves = s.eleves,
             )
         }
@@ -198,6 +235,16 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
             // Hors session (issue #101) : rien à charger, pas d'erreur à
             // projeter sur un écran qui n'est plus le sien.
             if (container.session.state.first() == null) return@launch
+            // Brique « Examens » (issue #180) : les examens déjà en base
+            // s'affichent tout de suite, puis la base est rafraîchie depuis
+            // les sources de l'issue #181 en parallèle du registre.
+            if (!force) {
+                val connus = runCatching { container.etudiant.lireExamens() }.getOrDefault(emptyList())
+                if (connus.isNotEmpty()) {
+                    _état.update { it.copy(examens = connus) }
+                }
+            }
+            rafraichirExamens()
             // issue #21 : préremplissage depuis le cache (lecture silencieuse,
             // jamais d'erreur projetée dans l'UI) — le squelette cède la place
             // aux dernières données connues, puis le réseau rafraîchit en fond.
@@ -209,7 +256,28 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
                         st.copy(
                             registre = st.registre ?: enCache,
                             derniereActualite = st.derniereActualite ?: derniereCache,
+                            // Mémoire = déjà affiché cette session : rien à signaler.
+                            restauréDuDisque = false,
                         )
+                    }
+                }
+                // Mémoire vide (redémarrage du processus) : l'instantané disque
+                // (issue #145) ouvre l'accueil sans attendre le réseau. La clé de
+                // session y est portée — un autre compte ou un autre enfant le
+                // rend introuvable, comme le cache mémoire (issue #21).
+                if (_état.value.registre == null) {
+                    val instantané = runCatching { container.caches.clé() }.getOrNull()
+                        ?.let { clé -> runCatching { container.snapshots.lire(clé) }.getOrNull() }
+                    val jour = instantané?.let { runCatching { it.versRegistre() }.getOrNull() }
+                    if (jour != null) {
+                        _état.update { st ->
+                            st.copy(
+                                registre = st.registre ?: jour,
+                                derniereActualite =
+                                    st.derniereActualite ?: instantané?.versDerniereActualite(),
+                                restauréDuDisque = st.registre == null,
+                            )
+                        }
                     }
                 }
             }
@@ -222,16 +290,57 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
                 )
             }
             try {
-                val registre = container.registre.charger()
+                // Les photos de profil stockées à la connexion sont signées
+                // et expirent. Renouveler les liens sans masquer le contenu
+                // connu ; hors réseau, garder la session et ses caches.
+                container.auth.validerSession()?.let { s ->
+                    appliquerSession(s, _état.value.eleve?.id ?: s.eleveId)
+                }
+                if (container.session.state.first() == null) return@launch
+                // Une section hors ligne garde son contenu connu (le registre
+                // le signale) : l'écran doit le dire plutôt que laisser croire
+                // que tout est à jour.
+                var sectionsEnÉchec: List<String> = emptyList()
+                val registre = container.registre.charger(
+                    connu = _état.value.registre,
+                    surÉchecs = { sectionsEnÉchec = it },
+                )
                 val derniere = runCatching { container.nouveautes.dernière() }.getOrNull()
+                val àMontrer = derniere ?: _état.value.derniereActualite
                 _état.update {
                     it.copy(
                         chargement = false,
                         rafraîchissement = false,
                         registre = registre,
-                        derniereActualite = derniere ?: it.derniereActualite,
-                        erreur = null,
+                        derniereActualite = àMontrer,
+                        // Réseau à jour : ce qui s'affiche est frais.
+                        restauréDuDisque = false,
+                        erreur = if (sectionsEnÉchec.isEmpty()) {
+                            null
+                        } else {
+                            "Actualisation incomplète — sections non actualisées : " +
+                                sectionsEnÉchec.joinToString(", ")
+                        },
                     )
+                }
+                // Toutes les sections se rafraîchissent en arrière-plan :
+                // ouvrir l'application (ou tirer vers le bas) remplit les
+                // caches de tous les onglets, réglage des Paramètres.
+                container.chauffage.chauffer()
+
+                // Instantané du résultat frais (issue #145) — jamais quand
+                // « Rester connecté » est décoché : la session ne touche alors
+                // rien du disque (issue #140). Échec = silencieux, le cache
+                // mémoire et la prochaine ouverture suffiront.
+                val retenir = runCatching { container.session.retenir.first() }.getOrDefault(true)
+                if (retenir) {
+                    runCatching {
+                        container.caches.clé()?.let { clé ->
+                            container.snapshots.écrire(
+                                SnapshotRegistre.de(registre, clé, àMontrer),
+                            )
+                        }
+                    }
                 }
             } catch (err: BotiErreur) {
                 // Échec : le contenu connu reste affiché, l'erreur est toujours
@@ -244,10 +353,23 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
                     it.copy(
                         chargement = false,
                         rafraîchissement = false,
-                        erreur = "Le registre n'a pas pu être chargé",
+                        erreur = "L'actualité du jour n'a pas pu être chargée",
                     )
                 }
             }
+        }
+    }
+
+    /** Rafraîchit la base locale de l'issue #181 puis relit les examens. */
+    private fun rafraichirExamens() {
+        examenJob?.cancel()
+        examenJob = viewModelScope.launch {
+            runCatching { container.etudiant.rafraichir() }
+            if (!isActive) return@launch
+            if (container.session.state.first() == null) return@launch
+            val examens = runCatching { container.etudiant.lireExamens() }.getOrDefault(emptyList())
+            if (!isActive) return@launch
+            _état.update { it.copy(examens = examens) }
         }
     }
 
@@ -299,6 +421,8 @@ data class DevoirsÉtat(
     val jourChoisi: LocalDate = LocalDate.now(),
     /** Un rafraîchissement réseau tourne pendant que le contenu connu reste affiché. */
     val rafraîchissement: Boolean = false,
+    /** Un devoir vient d'être ajouté avec une date déjà passée (issue #188). */
+    val alerteDatePassee: Boolean = false,
 )
 
 class DevoirsViewModel(private val container: AppContainer) : ViewModel() {
@@ -307,6 +431,11 @@ class DevoirsViewModel(private val container: AppContainer) : ViewModel() {
 
     init {
         charger()
+        viewModelScope.launch {
+            container.caches.alerteDevoirsDatesPassees.collect { alerte ->
+                _état.update { it.copy(alerteDatePassee = alerte.isNotEmpty()) }
+            }
+        }
         // Retour après une absence longue : rafraîchir en silence (data/session/Veille.kt).
         viewModelScope.launch {
             container.veille.retoursPérimés.collect { charger(force = true) }
@@ -386,6 +515,8 @@ class DevoirsViewModel(private val container: AppContainer) : ViewModel() {
     fun choisirJour(date: LocalDate) {
         _état.update { it.copy(jourChoisi = date) }
     }
+
+    fun fermerAlerteDatePassee() = container.caches.fermerAlerteDevoirsDatesPassees()
 
     /** Marquage « fait pour moi » (issue #82) : purement local — jamais envoyé
      *  à l'école, réversible d'un clic. La liste affichée suit aussitôt. */
@@ -524,7 +655,9 @@ class DocumentsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             _état.update { it.copy(téléchargementsFiche = it.téléchargementsFiche + (fiche.id to true)) }
             val fichier = try {
-                val détail = container.documents.détailFiche(fiche.id)
+                // Hors connexion : le détail déjà vu porte encore l'URL signée.
+                val détail = runCatching { container.documents.détailFiche(fiche.id) }.getOrNull()
+                    ?: container.documents.détailFicheEnCache(fiche.id)
                 val pièce = détail?.fichiers?.firstOrNull() ?: error("aucune pièce jointe signée")
                 school.greenwood.plus.util.Fichiers.télécharger(context, pièce.url, pièce.name)
             } catch (err: Exception) {
@@ -802,6 +935,11 @@ class MessagesViewModel(private val container: AppContainer) : ViewModel() {
                             conversations = if (st.conversations.isEmpty()) enCache.conversations else st.conversations,
                             themes = st.themes.ifEmpty { enCache.themes },
                         )
+                    }
+                }
+                if (_état.value.contact == null) {
+                    runCatching { container.messages.contactEnCache() }.getOrNull()?.let { contact ->
+                        _état.update { it.copy(contact = contact) }
                     }
                 }
             }
@@ -1315,6 +1453,75 @@ class DemandesViewModel(private val container: AppContainer) : ViewModel() {
 
 }
 
+/** — Discipline ---------------------------------------------------------- */
+data class DisciplineÉtat(
+    val chargement: Boolean = true,
+    val erreur: String? = null,
+    val disciplines: List<Discipline> = emptyList(),
+    /** Un rafraîchissement réseau tourne pendant que le contenu connu reste affiché. */
+    val rafraîchissement: Boolean = false,
+)
+
+class DisciplineViewModel(private val container: AppContainer) : ViewModel() {
+    private val _état = MutableStateFlow(DisciplineÉtat())
+    val état: StateFlow<DisciplineÉtat> = _état.asStateFlow()
+
+    init {
+        charger()
+        // Retour après une absence longue : rafraîchir en silence (data/session/Veille.kt).
+        viewModelScope.launch {
+            container.veille.retoursPérimés.collect { charger(force = true) }
+        }
+    }
+
+    fun charger(force: Boolean = false) {
+        viewModelScope.launch {
+            // issue #21 : préremplissage depuis le cache (lecture silencieuse),
+            // puis rafraîchissement réseau en fond — le contenu connu reste
+            // affiché et la liste n'est jamais vidée entre deux états.
+            if (!force) {
+                val enCache = runCatching { container.discipline.listeEnCache() }.getOrNull()
+                if (enCache != null) {
+                    _état.update { st ->
+                        if (st.disciplines.isEmpty()) st.copy(disciplines = enCache) else st
+                    }
+                }
+            }
+            _état.update {
+                it.copy(
+                    chargement = it.disciplines.isEmpty(),
+                    rafraîchissement = it.disciplines.isNotEmpty(),
+                )
+            }
+            try {
+                val disciplines = container.discipline.liste()
+                _état.update {
+                    it.copy(
+                        chargement = false,
+                        rafraîchissement = false,
+                        disciplines = disciplines,
+                        erreur = null,
+                    )
+                }
+            } catch (err: BotiErreur) {
+                // Échec : le contenu connu reste affiché, l'erreur est toujours
+                // signalée (bannière non bloquante, issue #21).
+                _état.update {
+                    it.copy(chargement = false, rafraîchissement = false, erreur = err.messageUtilisateur)
+                }
+            } catch (err: Exception) {
+                _état.update {
+                    it.copy(
+                        chargement = false,
+                        rafraîchissement = false,
+                        erreur = "Discipline indisponible pour le moment",
+                    )
+                }
+            }
+        }
+    }
+}
+
 /** — Actualités -------------------------------------------------------- */
 data class ActualitesÉtat(
     val chargement: Boolean = true,
@@ -1421,6 +1628,7 @@ class ActualitesViewModel(private val container: AppContainer) : ViewModel() {
                         erreur = null,
                     )
                 }
+                container.chauffage.chauffer()
             } catch (err: BotiErreur) {
                 _état.update { it.copy(rafraîchissement = false, erreur = err.messageUtilisateur) }
             } catch (err: Exception) {
@@ -1468,6 +1676,12 @@ class PostDetailViewModel(
 
     fun charger() {
         viewModelScope.launch {
+            // Article déjà vu : il réapparaît tout de suite, même hors connexion.
+            if (_état.value.detail == null) {
+                runCatching { container.nouveautes.détailEnCache(postId) }.getOrNull()?.let { détail ->
+                    _état.update { it.copy(detail = détail) }
+                }
+            }
             _état.update { it.copy(chargement = it.detail == null, rafraîchissement = it.detail != null) }
             try {
                 val detail = container.nouveautes.détail(postId)
@@ -1663,10 +1877,23 @@ class CoursViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun rafraîchir() = charger(force = true)
+    fun rafraîchir() {
+        container.chauffage.chauffer()
+        charger(force = true)
+    }
 
     fun choisirJour(jour: Int) {
         _état.update { it.copy(jourChoisi = jour) }
+    }
+
+    /** Action du bandeau de fin de journée (issue #144) : ne change jamais de jour seule. */
+    fun choisirProchainJour(cible: ProchainJourCours) {
+        when (cible) {
+            is ProchainJourCours.SemaineCourante -> choisirJour(cible.jour)
+            is ProchainJourCours.SemaineSuivante ->
+                naviguer(SensSemaine.Suivante, cible.lundi, choisirPremierCours = true)
+            ProchainJourCours.Aucun -> Unit
+        }
     }
 
     fun semainePrécédente() = naviguer(SensSemaine.Précédente, _état.value.semaine?.semainePrécédente)
@@ -1678,7 +1905,7 @@ class CoursViewModel(private val container: AppContainer) : ViewModel() {
      * `?next_week=<ISO lundi>` — le serveur attend son propre champ de
      * navigation (sonde 2026-09-22) ; un `date=` générique est ignoré.
      */
-    private fun naviguer(sens: SensSemaine, vers: LocalDate?) {
+    private fun naviguer(sens: SensSemaine, vers: LocalDate?, choisirPremierCours: Boolean = false) {
         if (vers == null) return
         val courante = _état.value
         if (courante.navigation || courante.chargement) return
@@ -1688,11 +1915,19 @@ class CoursViewModel(private val container: AppContainer) : ViewModel() {
             try {
                 val semaine = container.cours.semaine(sens, vers)
                 _état.update { st ->
+                    val premierCours = if (choisirPremierCours) {
+                        semaine?.let(SuggestionFinJournée::premierJourAvecCours)?.jour
+                    } else {
+                        null
+                    }
                     st.copy(
                         navigation = false,
                         erreur = null,
                         semaine = semaine,
-                        jourChoisi = st.jourChoisi ?: semaine?.jourSélectionné ?: jourParDéfaut(semaine),
+                        jourChoisi = premierCours
+                            ?: st.jourChoisi
+                            ?: semaine?.jourSélectionné
+                            ?: jourParDéfaut(semaine),
                     )
                 }
             } catch (err: BotiErreur) {
@@ -1712,6 +1947,13 @@ class CoursViewModel(private val container: AppContainer) : ViewModel() {
 
 /** — Paramètres --------------------------------------------------------- */
 data class ParamètresÉtat(
+    /** Parent (vue complète) ou élève (7 onglets). */
+    val modeCompte: ModeCompte = ModeCompte.Parent,
+    val bannièreRegistreActivée: Boolean = true,
+    val bannièreCoursActivée: Boolean = true,
+    val bannièreDevoirsActivée: Boolean = true,
+    val bannièreDocumentsActivée: Boolean = true,
+    val bannièreActualitésActivée: Boolean = true,
     /** Minutes d'absence déclenchant l'actualisation au retour ; 0 = « jamais ». */
     val minutesRetour: Int = 5,
 
@@ -1724,6 +1966,9 @@ data class ParamètresÉtat(
     val testRéussi: Boolean? = null,
     val révocationEnCours: Boolean = false,
 
+    /** Chauffage global des caches : toutes les sections en arrière-plan. */
+    val chauffageToutActivé: Boolean = true,
+
     /** Déconnexion (issue #101) : second accès, depuis les Paramètres. */
     val déconnexionEnCours: Boolean = false,
 )
@@ -1733,6 +1978,41 @@ class ParametresViewModel(private val container: AppContainer) : ViewModel() {
     val état: StateFlow<ParamètresÉtat> = _état.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            container.session.modeCompte.collect { mode ->
+                _état.update { it.copy(modeCompte = mode) }
+            }
+        }
+        viewModelScope.launch {
+            container.session.chauffageToutActivé.collect { actif ->
+                _état.update { it.copy(chauffageToutActivé = actif) }
+            }
+        }
+        viewModelScope.launch {
+            container.session.bannièreRegistreActivée.collect { actif ->
+                _état.update { it.copy(bannièreRegistreActivée = actif) }
+            }
+        }
+        viewModelScope.launch {
+            container.session.bannièreCoursActivée.collect { actif ->
+                _état.update { it.copy(bannièreCoursActivée = actif) }
+            }
+        }
+        viewModelScope.launch {
+            container.session.bannièreDevoirsActivée.collect { actif ->
+                _état.update { it.copy(bannièreDevoirsActivée = actif) }
+            }
+        }
+        viewModelScope.launch {
+            container.session.bannièreDocumentsActivée.collect { actif ->
+                _état.update { it.copy(bannièreDocumentsActivée = actif) }
+            }
+        }
+        viewModelScope.launch {
+            container.session.bannièreActualitésActivée.collect { actif ->
+                _état.update { it.copy(bannièreActualitésActivée = actif) }
+            }
+        }
         viewModelScope.launch {
             container.session.actualisationRetour.collect { minutes ->
                 _état.update { it.copy(minutesRetour = minutes) }
@@ -1754,6 +2034,38 @@ class ParametresViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.session.définirActualisationRetour(minutes)
         }
+    }
+
+    fun choisirMode(mode: ModeCompte) {
+        viewModelScope.launch { container.session.définirModeCompte(mode) }
+    }
+
+    fun définirChauffageTout(actif: Boolean) {
+        viewModelScope.launch {
+            container.session.définirChauffageTout(actif)
+            // Coupé en cours de route : le chauffage s'arrête net.
+            if (!actif) container.chauffage.annuler()
+        }
+    }
+
+    fun définirBannièreRegistre(actif: Boolean) {
+        viewModelScope.launch { container.session.définirBannièreRegistre(actif) }
+    }
+
+    fun définirBannièreCours(actif: Boolean) {
+        viewModelScope.launch { container.session.définirBannièreCours(actif) }
+    }
+
+    fun définirBannièreDevoirs(actif: Boolean) {
+        viewModelScope.launch { container.session.définirBannièreDevoirs(actif) }
+    }
+
+    fun définirBannièreDocuments(actif: Boolean) {
+        viewModelScope.launch { container.session.définirBannièreDocuments(actif) }
+    }
+
+    fun définirBannièreActualités(actif: Boolean) {
+        viewModelScope.launch { container.session.définirBannièreActualités(actif) }
     }
 
     /** Normalisée à l'écriture (schéma ajouté, « /» de fin retirés). */
@@ -1888,6 +2200,19 @@ class BoutiqueViewModel(private val container: AppContainer) : ViewModel() {
 
     fun charger(force: Boolean = false) {
         viewModelScope.launch {
+            // Catalogue déjà vu : la boutique s'ouvre remplie hors connexion.
+            if (_état.value.produits.isEmpty()) {
+                runCatching { container.boutique.catalogueEnCache(_état.value.rubriqueActive) }
+                    .getOrNull()?.let { page ->
+                        _état.update {
+                            it.copy(
+                                produits = page.produits,
+                                rubriques = page.rubriques,
+                                cantines = page.cantines,
+                            )
+                        }
+                    }
+            }
             _état.update {
                 it.copy(
                     chargement = it.produits.isEmpty(),
@@ -2010,6 +2335,12 @@ class ProduitViewModel(
 
     fun charger() {
         viewModelScope.launch {
+            // Détail déjà vu : il réapparaît tout de suite, même hors connexion.
+            if (_état.value.produit == null) {
+                runCatching { container.boutique.détailEnCache(produitId) }.getOrNull()?.let { produit ->
+                    _état.update { it.copy(produit = produit) }
+                }
+            }
             _état.update { it.copy(chargement = it.produit == null, erreur = null) }
             try {
                 val produit = container.boutique.détail(produitId, commandeId)
@@ -2121,6 +2452,12 @@ class HistoriqueViewModel(private val container: AppContainer) : ViewModel() {
                     erreur = if (force) it.erreur else null,
                 )
             }
+            // Historique déjà vu : il s'ouvre rempli hors connexion.
+            if (_état.value.commandes.isEmpty()) {
+                runCatching { container.boutique.historiqueEnCache() }.getOrNull()?.let { commandes ->
+                    _état.update { it.copy(commandes = commandes) }
+                }
+            }
             try {
                 val commandes = container.boutique.historique()
                 _état.update {
@@ -2183,6 +2520,12 @@ class RepasViewModel(private val container: AppContainer) : ViewModel() {
     fun charger(force: Boolean = false) {
         viewModelScope.launch {
             _état.update { it.copy(chargement = it.jours.isEmpty()) }
+            // Planning déjà vu : il s'ouvre rempli hors connexion.
+            if (_état.value.jours.isEmpty()) {
+                runCatching { container.boutique.catalogueEnCache("2") }.getOrNull()?.let { page ->
+                    _état.update { it.copy(jours = page.cantines) }
+                }
+            }
             try {
                 val page = container.boutique.catalogue(rubrique = "2", recherche = "")
                 _état.update {
@@ -2249,6 +2592,13 @@ sealed interface DialogueCommunautaire {
         val erreur: String? = null,
     ) : DialogueCommunautaire
 
+    data class CréerExamen(
+        val matière: String = "",
+        val leçons: String = "",
+        val date: String = "",
+        val erreur: String? = null,
+    ) : DialogueCommunautaire
+
     data class CréerProblème(
         val description: String = "",
         val date: String = "",
@@ -2280,6 +2630,7 @@ sealed interface DialogueCommunautaire {
     fun avecErreur(message: String): DialogueCommunautaire = when (this) {
         is Notice -> this
         is CréerDevoir -> copy(erreur = message)
+        is CréerExamen -> copy(erreur = message)
         is CréerProblème -> copy(erreur = message)
         is CréerCorrection -> copy(erreur = message)
         is Signaler -> copy(erreur = message)
@@ -2355,6 +2706,8 @@ class CommunauteViewModel(private val container: AppContainer) : ViewModel() {
     /** Rafraîchissement complet de l'onglet courant (première page). */
     fun charger(force: Boolean = false) {
         viewModelScope.launch {
+            // Listes déjà vues : l'onglet s'ouvre rempli hors connexion.
+            if (!force) préremplirDepuisDisque()
             _état.update { st ->
                 st.copy(
                     chargement = !force && st.vide(st.onglet),
@@ -2401,6 +2754,47 @@ class CommunauteViewModel(private val container: AppContainer) : ViewModel() {
                     it.copy(chargement = false, rafraîchissement = false, erreur = messageDe(err))
                 }
             }
+        }
+    }
+
+        /** Onglet courant rempli depuis le disque — lecture silencieuse, jamais
+     *  un faux succès : le rafraîchissement réseau suit et l'échec reste
+     *  signalé (bandeau « Réessayer », issue #21). */
+    private suspend fun préremplirDepuisDisque() {
+        when (_état.value.onglet) {
+            OngletCommunautaire.Devoirs ->
+                if (_état.value.devoirs.isEmpty()) {
+                    runCatching { container.communaute.devoirsEnCache(_état.value.tri) }
+                        .getOrNull()?.let { page ->
+                            _état.update { it.copy(devoirs = page.éléments, totalDevoirs = page.total) }
+                        }
+                }
+            OngletCommunautaire.EmploiDuTemps -> {
+                if (_état.value.problèmes.isEmpty()) {
+                    runCatching { container.communaute.problèmesEnCache(_état.value.filtre) }
+                        .getOrNull()?.let { page ->
+                            _état.update { it.copy(problèmes = page.éléments, totalProblèmes = page.total) }
+                        }
+                }
+                if (_état.value.corrections.isEmpty()) {
+                    runCatching { container.communaute.correctionsEnCache() }
+                        .getOrNull()?.let { page ->
+                            _état.update { it.copy(corrections = page.éléments, totalCorrections = page.total) }
+                        }
+                }
+            }
+            OngletCommunautaire.Abus ->
+                if (_état.value.abus.isEmpty()) {
+                    runCatching { container.communaute.signalementsEnCache() }
+                        .getOrNull()?.let { abus ->
+                            _état.update { st ->
+                                st.copy(
+                                    abus = abus,
+                                    signalés = st.signalés + abus.map { s -> "${s.cible}:${s.cibleId}" },
+                                )
+                            }
+                        }
+                }
         }
     }
 
@@ -2481,6 +2875,17 @@ class CommunauteViewModel(private val container: AppContainer) : ViewModel() {
 
     fun ouvrirCréationDevoir() {
         _état.update { it.copy(dialogue = DialogueCommunautaire.CréerDevoir()) }
+    }
+
+    fun ouvrirCréationExamen() {
+        _état.update { it.copy(dialogue = DialogueCommunautaire.CréerExamen()) }
+    }
+
+    fun saisirExamen(matière: String, leçons: String, date: String) {
+        _état.update { st ->
+            val d = st.dialogue as? DialogueCommunautaire.CréerExamen ?: return@update st
+            st.copy(dialogue = d.copy(matière = matière, leçons = leçons, date = date, erreur = null))
+        }
     }
 
     fun ouvrirCréationProblème() {
@@ -2583,6 +2988,29 @@ class CommunauteViewModel(private val container: AppContainer) : ViewModel() {
                             message = "Devoir proposé aux familles",
                         )
                     }
+                }
+            }
+            is DialogueCommunautaire.CréerExamen -> {
+                if (d.matière.isBlank() || d.leçons.isBlank() || d.date.isBlank()) {
+                    marquerErreurDialogue("Renseigne la matière, les leçons concernées et la date.")
+                    return
+                }
+                val date = dateSaisieVersIso(d.date) ?: run {
+                    marquerErreurDialogue("Date invalide — JJ/MM/AAAA ou AAAA-MM-JJ.")
+                    return
+                }
+                val créateur = container.communaute
+                val matière = d.matière.trim().take(LIMITE_MATIÈRE_UI)
+                val leçons = d.leçons.trim().take(LIMITE_LEÇONS_UI)
+                lancer {
+                    créateur.créerÉvénement(
+                        titre = titreAnnonceExamen(matière),
+                        description = descriptionAnnonceExamen(leçons),
+                        catégorie = CATÉGORIE_ANNONCE_EXAMEN,
+                        date = date,
+                    )
+                    container.examensCommunautairesModifiés.tryEmit(Unit)
+                    _état.update { it.copy(message = "Annonce d'examen publiée") }
                 }
             }
             is DialogueCommunautaire.CréerProblème -> {
@@ -2800,6 +3228,9 @@ class CommunauteViewModel(private val container: AppContainer) : ViewModel() {
         else -> "Le serveur communautaire ne répond pas"
     }
 }
+
+private const val LIMITE_MATIÈRE_UI = 60
+private const val LIMITE_LEÇONS_UI = 900
 
 private fun CommunauteÉtat.vide(onglet: OngletCommunautaire): Boolean = when (onglet) {
     OngletCommunautaire.Devoirs -> devoirs.isEmpty()

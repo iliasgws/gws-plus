@@ -1,9 +1,14 @@
 package school.greenwood.plus.ui.screens.parametres
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,22 +16,25 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Logout
-import androidx.compose.material3.Surface
-import androidx.compose.material3.CircularProgressIndicator
+import school.greenwood.plus.ui.components.GlassSurface as Surface
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import school.greenwood.plus.ui.components.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import school.greenwood.plus.ui.components.GlassSwitch as Switch
+import school.greenwood.plus.ui.components.GlassButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,28 +42,37 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import school.greenwood.plus.AppContainer
 import school.greenwood.plus.data.ai.PresetsFournisseurs
 import school.greenwood.plus.data.ai.TonIA
 import school.greenwood.plus.data.repo.UpdatesRepository
+import school.greenwood.plus.data.session.ModeCompte
 import school.greenwood.plus.BuildConfig
 import school.greenwood.plus.ui.MiseÀJourViewModel
 import school.greenwood.plus.ui.ParametresViewModel
 import school.greenwood.plus.ui.RéglagesIAViewModel
 import school.greenwood.plus.ui.components.CarteMiseÀJour
 import school.greenwood.plus.ui.components.DialogueDéconnexion
+import school.greenwood.plus.ui.components.DialogueOublierCompte
 import school.greenwood.plus.ui.components.ErrorInline
 import school.greenwood.plus.ui.components.GwsCard
+import school.greenwood.plus.ui.components.GlassPicker
+import androidx.compose.foundation.selection.selectable
+import school.greenwood.plus.ui.components.GwsLoadingIndicator
 import school.greenwood.plus.ui.components.SectionLabel
 import school.greenwood.plus.ui.theme.AnnotationShape
 import school.greenwood.plus.ui.theme.ControlShape
+import school.greenwood.plus.ui.theme.PageShape
 import school.greenwood.plus.ui.theme.RegistreTheme
 
 /*
@@ -76,6 +93,122 @@ private val OptionsActualisation = listOf(
     OptionActualisation(10, "10 minutes"),
 )
 
+/** Carte MCP distincte, teintée et légère, avec une bordure spéculaire. */
+@Composable
+private fun SectionMcp(urlPublique: String) {
+    val contexte = LocalContext.current
+    val pressePapiers = contexte.getSystemService(ClipboardManager::class.java)
+    var adresseCopiée by remember { mutableStateOf(false) }
+    val url = urlPublique.trimEnd('/')
+    val accent = RegistreTheme.colors.accents["plus"] ?: RegistreTheme.accent
+    val bordure = Brush.linearGradient(
+        listOf(
+            Color.White.copy(alpha = 0.78f),
+            accent.teinte.copy(alpha = 0.44f),
+            RegistreTheme.colors.sage.copy(alpha = 0.68f),
+        ),
+    )
+
+    SectionLabel("Assistants IA et MCP")
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = PageShape,
+        color = RegistreTheme.colors.page.copy(alpha = 0.88f),
+        border = BorderStroke(1.dp, bordure),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color.Transparent, Color.White.copy(alpha = 0.72f), Color.Transparent),
+                        ),
+                    ),
+            )
+            Text(
+                text = "Connecter un assistant IA",
+                style = MaterialTheme.typography.titleLarge,
+                color = RegistreTheme.colors.ink,
+            )
+            Text(
+                text = "Connecte ChatGPT ou Claude au serveur MCP de Greenwood School +. " +
+                    "Le service est gratuit et chiffre les accès ; tu gardes le contrôle " +
+                    "et peux révoquer les autorisations à tout moment.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = RegistreTheme.colors.ink,
+            )
+            Text(
+                text = "MCP est un protocole ouvert. La compatibilité dépend des capacités " +
+                    "OAuth et MCP de chaque assistant.",
+                style = MaterialTheme.typography.bodySmall,
+                color = RegistreTheme.colors.chalk,
+            )
+            GlassButton(
+                onClick = {
+                    contexte.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$url/account")))
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                shape = ControlShape,
+            ) {
+                Text("Gérer les accès MCP")
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(ControlShape)
+                    .clickable(role = Role.Button) {
+                        pressePapiers?.setPrimaryClip(ClipData.newPlainText("Adresse MCP", "$url/mcp"))
+                        adresseCopiée = true
+                    }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (adresseCopiée) "Adresse MCP copiée" else "Copier l'adresse MCP",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = accent.teinte,
+                )
+            }
+            Text(
+                text = "Greenwood School + est une application non officielle. " +
+                    "ChatGPT, Claude et MCP appartiennent à leurs propriétaires respectifs " +
+                    "et ne sont pas affiliés à Greenwood School +.",
+                style = MaterialTheme.typography.bodySmall,
+                color = RegistreTheme.colors.chalk,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RéglageBannière(titre: String, actif: Boolean, surChangement: (Boolean) -> Unit) {
+    GwsCard(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .toggleable(value = actif, role = Role.Switch, onValueChange = surChangement)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = titre,
+                style = MaterialTheme.typography.bodyMedium,
+                color = RegistreTheme.colors.ink,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(checked = actif, onCheckedChange = null)
+        }
+    }
+}
+
 @Composable
 fun ParametresScreen(
     container: AppContainer,
@@ -91,10 +224,16 @@ fun ParametresScreen(
     val majÉtat by container.misesÀJour.état.collectAsStateWithLifecycle()
     val canalBêta by majVm.canalBêta.collectAsStateWithLifecycle()
     val contexte = LocalContext.current
+    var wordcraftActif by remember {
+        mutableStateOf(school.greenwood.plus.documents.WordcraftSettings.enabled(contexte))
+    }
     var notificationsAccordées by remember { mutableStateOf(container.misesÀJour.notificationsAccordées()) }
     // Déconnexion (issue #101) : second accès, pour la découvrabilité — le
     // chemin principal reste la pilule profil.
     var déconnexionDemandée by remember { mutableStateOf(false) }
+    // Oubli du compte communautaire (issue #139) : confirmation obligatoire
+    // avant toute destruction d'identité irréversible.
+    var oubliCompteDemandé by remember { mutableStateOf(false) }
     val demandeurNotification = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { accordé -> notificationsAccordées = accordé }
@@ -138,16 +277,157 @@ fun ParametresScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
         ) {
+            SectionLabel("Fonctionnalités expérimentales")
+            GwsCard(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().toggleable(
+                        value = wordcraftActif, role = Role.Switch,
+                        onValueChange = {
+                            wordcraftActif = it
+                            school.greenwood.plus.documents.WordcraftSettings.setEnabled(contexte, it)
+                        },
+                    ).padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Lecteur WordCraft — bêta", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            "Ouvrir Word, ODT, RTF et les textes dans l’app, hors ligne. " +
+                                "Expérimental : présentation variable, 10 Mo maximum, " +
+                                "modifications non enregistrées. PDF, Excel et PowerPoint restent externes.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = RegistreTheme.colors.chalk,
+                        )
+                    }
+                    Switch(checked = wordcraftActif, onCheckedChange = null)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            SectionLabel("Type de compte")
+            GwsCard(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                    ModeCompte.entries.forEach { mode ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(ControlShape)
+                                .clickable { vm.choisirMode(mode) }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = mode.libellé,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = RegistreTheme.colors.ink,
+                                )
+                                Text(
+                                    text = mode.sousTitre,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = RegistreTheme.colors.chalk,
+                                )
+                            }
+                            if (état.modeCompte == mode) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CheckCircle,
+                                    contentDescription = "Choisi",
+                                    tint = RegistreTheme.accent.teinte,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            Text(
+                text = "Le mode élève garde sept onglets — Aperçu, Devoirs, Documents, Examens, " +
+                    "Notes, Actualités, Événements — et masque les demandes administratives. Le " +
+                    "mode parent garde la vue complète à six onglets. Ce réglage reste sur " +
+                    "l'appareil et survit à la déconnexion.",
+                style = MaterialTheme.typography.bodySmall,
+                color = RegistreTheme.colors.chalk,
+                modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),
+            )
+
+            SectionLabel("Apparence")
+            GwsCard(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = état.bannièreRegistreActivée,
+                            role = Role.Switch,
+                            onValueChange = vm::définirBannièreRegistre,
+                        )
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = "Bannière de l'actualité du jour",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = RegistreTheme.colors.ink,
+                        )
+                        Text(
+                            text = "Afficher l'illustration de l'école en haut de l'accueil.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = RegistreTheme.colors.chalk,
+                        )
+                    }
+                    Switch(checked = état.bannièreRegistreActivée, onCheckedChange = null)
+                }
+            }
+            GwsCard(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .toggleable(
+                            value = état.bannièreCoursActivée,
+                            role = Role.Switch,
+                            onValueChange = vm::définirBannièreCours,
+                        )
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = "Bannière des Cours",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = RegistreTheme.colors.ink,
+                        )
+                        Text(
+                            text = "Afficher l'illustration en haut de l'emploi du temps.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = RegistreTheme.colors.chalk,
+                        )
+                    }
+                    Switch(checked = état.bannièreCoursActivée, onCheckedChange = null)
+                }
+            }
+            RéglageBannière("Bannière des Devoirs", état.bannièreDevoirsActivée, vm::définirBannièreDevoirs)
+            RéglageBannière("Bannière des Documents", état.bannièreDocumentsActivée, vm::définirBannièreDocuments)
+            RéglageBannière("Bannière des Actualités", état.bannièreActualitésActivée, vm::définirBannièreActualités)
             SectionLabel("Actualisation des données")
 
-            GwsCard(modifier = Modifier.fillMaxWidth()) {
+            GlassPicker(
+                title = "Actualiser au retour · " + (OptionsActualisation.firstOrNull { it.minutes == état.minutesRetour }?.libellé
+                    ?: "${état.minutesRetour} minutes"),
+                modifier = Modifier.fillMaxWidth(),
+            ) { fermer ->
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
                     OptionsActualisation.forEach { option ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(ControlShape)
-                                .clickable { vm.choisirDurée(option.minutes) }
+                                .selectable(
+                                    selected = état.minutesRetour == option.minutes,
+                                    role = Role.RadioButton,
+                                    onClick = { vm.choisirDurée(option.minutes); fermer() },
+                                )
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -180,6 +460,26 @@ fun ParametresScreen(
                 modifier = Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp),
             )
 
+            RéglageBannière(
+                "Actualiser toutes les sections en arrière-plan",
+                état.chauffageToutActivé,
+                vm::définirChauffageTout,
+            )
+            Text(
+                text = "Dès que l'application s'ouvre ou qu'un écran est actualisé, les autres " +
+                    "sections (Cours, Devoirs, Documents, Messages, Demandes, Actualités) se " +
+                    "rafraîchissent aussi, et leurs images et pièces jointes entrent dans le " +
+                    "cache. Chaque onglet s'ouvre alors déjà rempli. Désactivé, seul l'écran " +
+                    "que tu consultes se rafraîchit.",
+                style = MaterialTheme.typography.bodySmall,
+                color = RegistreTheme.colors.chalk,
+                modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp),
+            )
+
+            if (BuildConfig.GWS_MCP_PUBLIC_URL.isNotBlank()) {
+                SectionMcp(urlPublique = BuildConfig.GWS_MCP_PUBLIC_URL)
+            }
+
             SectionLabel("Assistant IA")
 
             SectionIA(vmIA = vmIA)
@@ -189,7 +489,11 @@ fun ParametresScreen(
             Text(
                 text = "La section Communauté échange avec un serveur que tu choisis toi-même : " +
                     "les listes publiques y sont ouvertes à tous, les écritures passent par un " +
-                    "compte anonyme créé sur cet appareil. Sans URL, la section reste fermée.",
+                    "compte anonyme créé sur cet appareil. Ce compte communautaire est " +
+                    "INDÉPENDANT du compte de l'école : il lui survit, y compris si un autre " +
+                    "compte scolaire se connecte ensuite sur cet appareil — il appartient à " +
+                    "l'appareil, jamais à une famille en particulier. Sans URL, la section " +
+                    "reste fermée.",
                 style = MaterialTheme.typography.bodySmall,
                 color = RegistreTheme.colors.chalk,
                 modifier = Modifier.padding(top = 2.dp, start = 4.dp, end = 4.dp, bottom = 6.dp),
@@ -219,9 +523,8 @@ fun ParametresScreen(
                             modifier = Modifier.weight(1f),
                         )
                         if (état.testEnCours) {
-                            CircularProgressIndicator(
+                            GwsLoadingIndicator(
                                 modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
                                 color = RegistreTheme.colors.chalk,
                             )
                         } else {
@@ -242,28 +545,28 @@ fun ParametresScreen(
                             }
                         }
                     }
-                    // Révocation : DELETE /compte + oubli local (jamais bloqué
-                    // par le réseau — l'appareil s'en sépare quoi qu'il arrive).
+                    // Oubli du compte (issue #139) : JAMAIS silencieux — un
+                    // dialogue avertit de l'irréversibilité avant tout ; DELETE
+                    // /compte + oubli local, jamais bloqué par le réseau.
                     if (état.compteCommunautaire) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(ControlShape)
-                                .clickable(enabled = !état.révocationEnCours) { vm.révoquerCompteCommunautaire() }
+                                .clickable(enabled = !état.révocationEnCours) { oubliCompteDemandé = true }
                                 .padding(vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Text(
-                                text = if (état.révocationEnCours) "Révocation…" else "Révoquer le compte communautaire",
+                                text = if (état.révocationEnCours) "Suppression…" else "Oublier le compte communautaire",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = RegistreTheme.colors.redPen,
                                 modifier = Modifier.weight(1f),
                             )
                             if (état.révocationEnCours) {
-                                CircularProgressIndicator(
+                                GwsLoadingIndicator(
                                     modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp,
                                     color = RegistreTheme.colors.chalk,
                                 )
                             }
@@ -287,10 +590,12 @@ fun ParametresScreen(
             }
 
             Text(
-                text = "Le jeton du compte reste dans les préférences de l'app et ne sert " +
-                    "qu'à ce serveur ; aucune donnée personnelle n'y est envoyée " +
-                    "(seul un identifiant pseudonyme accompagne tes contenus). " +
-                    "La révocation supprime le compte côté serveur et tout local.",
+                text = "Le jeton du compte communautaire est conservé chiffré dans les " +
+                    "réglages de l'app et ne sert qu'à ce serveur ; aucune donnée " +
+                    "personnelle n'y est envoyée (seul un identifiant pseudonyme " +
+                    "accompagne tes contenus). Il n'est jamais supprimé par la " +
+                    "déconnexion de l'école — seule l'action « Oublier le compte " +
+                    "communautaire » ci-dessus le détruit, après confirmation.",
                 style = MaterialTheme.typography.bodySmall,
                 color = RegistreTheme.colors.chalk,
                 modifier = Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp),
@@ -354,9 +659,8 @@ fun ParametresScreen(
                             modifier = Modifier.weight(1f),
                         )
                         if (majÉtat.contrôle) {
-                            CircularProgressIndicator(
+                            GwsLoadingIndicator(
                                 modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
                                 color = RegistreTheme.colors.chalk,
                             )
                         }
@@ -487,12 +791,26 @@ fun ParametresScreen(
 
             Text(
                 text = "La déconnexion purge la session de l'école et les dernières données " +
-                    "affichées ; les réglages de l'app (actualisation, IA, canal bêta) et le " +
-                    "compte communautaire sont conservés.",
+                    "affichées ; les réglages de l'app (actualisation, IA, canal bêta) sont " +
+                    "conservés. Le compte communautaire est INDÉPENDANT du compte de " +
+                    "l'école : il reste sur cet appareil et n'est jamais présenté comme " +
+                    "appartenant au compte scolaire qui s'y connecte — pour le supprimer, " +
+                    "utilise « Oublier le compte communautaire » plus haut.",
                 style = MaterialTheme.typography.bodySmall,
                 color = RegistreTheme.colors.chalk,
                 modifier = Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp),
             )
+
+            if (oubliCompteDemandé) {
+                DialogueOublierCompte(
+                    enCours = état.révocationEnCours,
+                    onConfirmer = {
+                        oubliCompteDemandé = false
+                        vm.révoquerCompteCommunautaire()
+                    },
+                    onAnnuler = { oubliCompteDemandé = false },
+                )
+            }
 
             if (déconnexionDemandée) {
                 DialogueDéconnexion(
