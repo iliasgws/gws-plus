@@ -160,7 +160,7 @@ fun EnTêteÉtudiant(
     titre: String,
     sousTitre: String,
     vue: VueÉtudiant,
-    onVue: (VueÉtudiant) -> Unit,
+    onVue: ((VueÉtudiant) -> Unit)?,
     ouvrirParametres: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -199,8 +199,10 @@ fun EnTêteÉtudiant(
             style = MaterialTheme.typography.bodySmall,
             color = RegistreTheme.colors.chalk,
         )
-        Spacer(Modifier.height(12.dp))
-        BasculeVue(vue = vue, onChange = onVue)
+        if (onVue != null) {
+            Spacer(Modifier.height(12.dp))
+            BasculeVue(vue = vue, onChange = onVue)
+        }
     }
 }
 

@@ -54,7 +54,8 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /* Les six onglets de l'espace élève. Chacun lit la base locale via le même
- * ÉtudiantViewModel et propose la bascule Liste / Calendrier. */
+ * ÉtudiantViewModel ; tous proposent la bascule Liste / Calendrier sauf les
+ * Notes, qui n'a pas de calendrier dédié. */
 
 @Composable
 private fun CadreÉtudiant(
@@ -64,7 +65,7 @@ private fun CadreÉtudiant(
     sousTitre: String,
     état: ÉtudiantÉtat,
     vue: VueÉtudiant,
-    onVue: (VueÉtudiant) -> Unit,
+    onVue: ((VueÉtudiant) -> Unit)?,
     onRéessayer: () -> Unit,
     ouvrirParametres: () -> Unit,
     contenu: LazyListScope.() -> Unit,
@@ -266,72 +267,58 @@ fun ExamensÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvr
 fun NotesÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
     val vm = vmÉtudiant(container)
     val état by vm.état.collectAsStateWithLifecycle()
-    var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
-    var mois by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
-    var jour by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
-    val m = YearMonth.parse(mois)
-    val j = LocalDate.parse(jour)
 
-    CadreÉtudiant(container, padding, "Notes", "Résultats par matière et moyenne générale", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
-        if (vue == VueÉtudiant.Liste) {
-            if (état.notes.isEmpty()) {
-                item(key = "vide") { EmptyState("Aucune note", "Les notes publiées par l'école apparaîtront ici.", icone = Icons.Rounded.Grade) }
-            }
-            moyenneGénérale(état.notes)?.let { moyenne ->
-                item(key = "moyenne") {
-                    GlassSurface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
-                        Row(
-                            Modifier.padding(16.dp).fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Text(
-                                String.format(Locale.FRENCH, "%.2f", moyenne) + "/20",
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = RegistreTheme.accent.teinte,
-                            )
-                            Text("Moyenne générale", style = MaterialTheme.typography.bodyMedium, color = RegistreTheme.colors.ink)
-                        }
-                    }
-                }
-            }
-            notesParMatière(état.notes).forEach { (matière, notes) ->
-                item(key = "mat-$matière") {
+    CadreÉtudiant(
+        container = container,
+        padding = padding,
+        titre = "Notes",
+        sousTitre = "Résultats par matière et moyenne générale",
+        état = état,
+        vue = VueÉtudiant.Liste,
+        onVue = null,
+        onRéessayer = vm::rafraichir,
+        ouvrirParametres = ouvrirParametres,
+    ) {
+        if (état.notes.isEmpty()) {
+            item(key = "vide") { EmptyState("Aucune note", "Les notes publiées par l'école apparaîtront ici.", icone = Icons.Rounded.Grade) }
+        }
+        moyenneGénérale(état.notes)?.let { moyenne ->
+            item(key = "moyenne") {
+                GlassSurface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
                     Row(
-                        Modifier.fillMaxWidth().padding(top = 6.dp),
+                        Modifier.padding(16.dp).fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Puce(matière, accent = RegistreTheme.accent)
-                        Spacer(Modifier.weight(1f))
-                        moyenneMatière(notes)?.let { moy ->
-                            Text(
-                                text = "moyenne " + String.format(Locale.FRENCH, "%.2f", moy) + "/20",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = RegistreTheme.colors.chalk,
-                            )
-                        }
+                        Text(
+                            String.format(Locale.FRENCH, "%.2f", moyenne) + "/20",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = RegistreTheme.accent.teinte,
+                        )
+                        Text("Moyenne générale", style = MaterialTheme.typography.bodyMedium, color = RegistreTheme.colors.ink)
                     }
                 }
-                items(notes, key = { "n-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }
             }
-        } else {
-            val marques = état.notes.mapNotNull { n -> n.date?.let { it to 1 } }
-                .groupBy({ it.first }, { it.second }).mapValues { (_, v) -> v.sum() }
-            item(key = "cal") {
-                CalendrierMois(m, { mois = it.toString() }, marques, j, { jour = it.toString() })
+        }
+        notesParMatière(état.notes).forEach { (matière, notes) ->
+            item(key = "mat-$matière") {
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Puce(matière, accent = RegistreTheme.accent)
+                    Spacer(Modifier.weight(1f))
+                    moyenneMatière(notes)?.let { moy ->
+                        Text(
+                            text = "moyenne " + String.format(Locale.FRENCH, "%.2f", moy) + "/20",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = RegistreTheme.colors.chalk,
+                        )
+                    }
+                }
             }
-            val duMois = état.notes.filter { it.date != null && YearMonth.from(it.date) == m }
-            val duJour = état.notes.filter { it.date == j }
-            if (duJour.isNotEmpty()) {
-                item(key = "jour") { TitreSectionÉtudiant("Ce jour-là") }
-                items(duJour, key = { "nj-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }
-            } else if (duMois.isNotEmpty()) {
-                item(key = "mois") { TitreSectionÉtudiant("Ce mois-ci") }
-                items(duMois, key = { "nm-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }
-            } else {
-                item(key = "vide") { TexteVide("Aucune note ce mois-là.") }
-            }
+            items(notes, key = { "n-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }
         }
     }
 }

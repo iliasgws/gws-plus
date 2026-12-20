@@ -127,6 +127,43 @@ class FusionÉtudiantTest {
         assertTrue(parserExamens("""{"status":200}""").isEmpty())
     }
 
+    @Test fun `examens_dynamic - les notes du parent viennent des blocs list_examens`() {
+        val notes = parserNotes(
+            """
+            {"status":200,"data":[
+              {"type":"title","value":"Trimestre 1"},
+              {"type":"list_examens","value":[
+                {"id":"ev1","label":"DS 2","enseignant":"M. Alami","subcontent":"Mathématiques","hasNote":true,
+                 "date":{"annee":"2026","mois":"Nov","jour":"12"},
+                 "note":{"note":"14,5","per":"/20","stats":{"label":"Bien"}}},
+                {"label":"Contrôle","subcontent":"Français","hasNote":true,
+                 "date":{"annee":"2026","mois":"Déc","jour":"5"},
+                 "note":{"note":8,"per":"/10"}}
+              ]},
+              {"type":"list_examens","value":[
+                {"label":"Oral","subcontent":"Anglais","hasNote":false,
+                 "date":{"annee":"2026","mois":"Déc","jour":"9"}}
+              ]},
+              {"type":"stats-moyennes","title":"Moyenne","note":{"avg":"16,2","by":"/20"}},
+              {"type":"chart","title":"Évolution","options":{}}
+            ]}
+            """.trimIndent(),
+        )
+        assertEquals(2, notes.size)
+        val ds = notes[0]
+        assertEquals("Mathématiques", ds.matière)
+        assertEquals("DS 2", ds.titre)
+        assertEquals(14.5, ds.valeur!!, 0.001)
+        assertEquals(20.0, ds.barème, 0.001)
+        assertEquals(LocalDate.of(2026, 11, 12), ds.date)
+        val controle = notes[1]
+        assertEquals("Français", controle.matière)
+        assertEquals("Contrôle", controle.titre)
+        assertEquals(8.0, controle.valeur!!, 0.001)
+        assertEquals(10.0, controle.barème, 0.001)
+        assertEquals(LocalDate.of(2026, 12, 5), controle.date)
+    }
+
     @Test fun `actualites du mois et donnees de demonstration coherentes`() {
         val actus = listOf(
             ActualitéÉtudiante(eleveId = "e", source = SourceDonnée.Ecole, sourceId = "1", titre = "Sortie", date = LocalDate.of(2027, 2, 5)),
