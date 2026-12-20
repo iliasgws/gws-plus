@@ -17,6 +17,10 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ### Ajouté
 
+- Calendriers (onglet Devoirs et espace élève) : les jours off au Maroc
+  s'affichent en gris — week-ends, vacances scolaires officielles
+  2025-2026 et 2026-2027, et jours fériés civils à date fixe — avec leur
+  motif annoncé aux lecteurs d'écran et une légende sous la grille.
 - Boutique : « Mes commandes » sépare désormais le suivi des commandes de la
   boutique de celui des repas invités (deux filtres « Boutique » et « Repas
   invités », états vides distincts) ; le classement s'appuie sur les champs
