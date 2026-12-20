@@ -6,6 +6,13 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [Non publié]
 
+### Corrigé
+
+- Le bouton « + » « Proposer un devoir manquant » rouvre toujours le
+  formulaire de proposition après un retour arrière : chaque appui porte une
+  nouvelle demande, sans rouvrir le formulaire après une simple rotation ou un
+  changement d'onglet (issue #196).
+
 ### Ajouté
 
 - Modes élève et parent : un type de compte réglable dans Paramètres →

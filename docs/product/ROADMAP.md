@@ -8,6 +8,16 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Fix « + » propose-homework shortcut (issue #196)
+
+- [x] Each tap on « Proposer un devoir manquant » now carries a fresh request
+      id instead of a saved one-shot Boolean: a new tap after going back
+      always reopens the proposal form, while rotation / tab restoration of the
+      same request still does not reopen it (`DemandeCréationDevoir.kt`,
+      `DemandeCréationDevoirTest`).
+- [ ] On-device check of back gesture + second tap that opens the form again
+      (skipped here: no Android device or emulator allowed).
+
 ## Student and parent modes + merged homework (branch `feat/modes-eleve-parent`)
 
 - [x] Account type `ModeCompte` (Parent default / Élève), stored as an app
@@ -1316,7 +1326,9 @@ configured in Paramètres — empty by default, and the section then shows
       proposal card in the regular Devoirs tab.
 - [x] Treat the shortcut as a one-time navigation request so rotation and
       switching tabs do not reopen the proposal form; add submitted proposals
-      to the Devoirs list in memory without a second network fetch.
+      to the Devoirs list in memory without a second network fetch. (Each tap
+      now carries a fresh request id so going back and tapping again reopens
+      the form — issue #196.)
 - [x] Paramètres: URL field (normalized on save), « Tester la connexion »
       via `GET /health`, « Révoquer le compte communautaire », clear
       explanations of what leaves the phone (only a pseudonymous id)
