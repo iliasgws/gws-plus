@@ -89,6 +89,33 @@ raw probe responses stay out of the repository (personal data).
       cold-launch the signed release on the API 36 emulator. Release notes warn
       prominently about signature incompatibility and local session/cache loss.
 
+## Download timeouts (issue #152, branch `fix/telechargements-delais-152`)
+
+- [x] Symptom: every file download could time out in front of a slow server
+      or link. The private download client (`Fichiers.http` — message
+      attachments, Bibliothèque sheets, APK updates, warm-up prefetch) was a
+      bare `OkHttpClient()` carrying OkHttp's defaults: 10 s of read timeout,
+      no global call timeout. The public client (homework pieces into
+      `Download/gws-plus`) and the voice cache already had explicit delays
+      (20/60/60 s), which is exactly why the devoirs path could succeed
+      where Messages/Bibliothèque/mise à jour failed.
+- [x] One shared recipe — `Fichiers.nouveauClientTéléchargement()`: 20 s
+      connect, 60 s read/write — now builds both clients. The public one
+      keeps its 120 s global call timeout (it holds the MediaStore lock, see
+      the `verrou` doc); the private one deliberately has none: a 250 MiB
+      APK on a slow link takes longer than two minutes, only a 60 s read
+      silence must fail.
+- [x] Guarded by `TéléchargementHttpTest`: both production clients carry the
+      explicit delays (connect 20 s, read/write 60 s — never the 10 s
+      default; `callTimeout` 0 private vs 120 s public), and a server that
+      goes silent after the headers is aborted by the read timeout with a
+      clean failure (`SocketTimeoutException` in bounded time, via the same
+      recipe at test scale).
+- Failure honesty is unchanged and already covered: a failed or timed-out
+  download leaves no `.part` nor half-written MediaStore row
+  (`TéléchargementHttpTest`, `TéléchargementBornéTest`), and every caller
+  turns the failure into its existing UI state (« Réessayer » pattern).
+
 ## Registre startup performance (issue #145)
 
 - [x] Parallel load: the four independent registre sources (devoirs, nouveautes,
@@ -1601,3 +1628,120 @@ so the back-stack contract (`docs/development/NAVIGATION.md`) is untouched.
 - [ ] On-device check: tap → viewer → pinch → swipe → close, long-press
       preview → « Agrandir », 1 image / several images / missing image /
       slow network, and the Android back gesture from the viewer
+
+## Copy a news note (issue #148, branch `feat/copier-actualite-148`)
+
+The detail of an actualité (the school's note d'information) was readable but
+not copyable — the text had to be selected by hand. The homework detail
+already offers this since issue #85.
+
+- [x] `util/TexteActualite.kt`: `postTexteÀCopier(post)` — a pure builder,
+      outside Compose so it stays unit-testable: title (with the « Actualité »
+      fallback), category, date (`frenchFull()`), author, then a blank line and
+      the HTML body flattened by `htmlToPlainMultiline()`. Blank fields are
+      skipped and a blank body leaves no trailing paragraph.
+- [x] `PostDetailScreen`: a copy `IconButton` at the right end of the top row
+      (back button on the left, `Arrangement.SpaceBetween`), disabled while the
+      post is not loaded, writing through `LocalClipboardManager` and confirming
+      with the « Actualité copiée » toast — the same pattern as
+      `DevoirDetailScreen` (issue #85).
+- [x] Tests: `ActualitesTexteÀCopierTest` (4 tests: full post, minimal post,
+      fallback label + blank fields, blank body) — `:app:assembleDebug` +
+      `:app:testDebugUnitTest` green (321 tests)
+- [ ] On-device check: copy from a loaded note, button disabled while the
+      skeleton is showing, paste the result elsewhere, TalkBack announces
+      « Copier l'actualité ».
+
+## Open in ChatGPT (issue #150, branch `feat/ouvrir-chatgpt-150`, stacked on #149)
+
+The Copy button has a neighbour, and the issue was rewritten (v2,
+2026-10-10) into a much larger contract: the share is no longer « whatever
+Copy copies » but a **built prompt** — verified school profile, the selected
+item in full, **complete indexes** of every other accessible homework and of
+every actualité, real attachment streams, and instructions forbidding ChatGPT
+to invent anything from titles. Nothing is ever sent automatically, and Copy
+keeps its exact behaviour.
+
+- [x] `util/TexteChatGPT.kt`: the pure prompt builder (JVM-tested) —
+      `PROFIL_ÉCOLE_CHATGPT` restricted to facts checked on
+      https://greenwoodschool.ma/ (Bouskoura/Casablanca, maternelle → lycée,
+      trilingue arabe/français/anglais, pédagogie de projet + PET®) plus the
+      real role of GWS Plus as the family's Android companion app; the
+      selected item (type, metadata, body, known and actually attached file
+      names); `AUTRES DEVOIRS DISPONIBLES — INDEX COMPLET (métadonnées
+      seulement)` and `ACTUALITÉS DE L'ÉCOLE — INDEX COMPLET (titres
+      seulement)` — bodies never enter an index; then the `INSTRUCTIONS`
+      block (catalogue ≠ contenu, ask the user to open + share the specific
+      item, never infer from titles, use supported rich UI, promise no
+      particular component). Written in French, the app's language.
+- [x] Honest sizing: `[LIMITE_TEXTE_CHATGPT]` (48 k) — indexes lose their
+      tail lines first (never the selected item), every truncation is spelled
+      out in the prompt and flips the index to `PARTIEL`; if that still isn't
+      enough the item body is halved with an explicit « CORPS TRONQUÉ ». A
+      cache-only or page-capped index is labelled PARTIEL too — no silent
+      « complete » claim, no fabricated entry.
+- [x] `data/repo/ChatGPTRepository.kt`: builds the prompt at share time from
+      what the student may actually see — homework list (network, session
+      cache fallback), actualités paginated with the verified 1-based start
+      (`start = taille + 1`), 20 × 10 page ceiling, deduped by id, newest
+      first; up to 4 attachments downloaded through the bounded
+      `Fichiers.télécharger` so they travel as streams, not as names.
+- [x] `util/OuvrirChatGPT.kt`: `ACTION_SEND` + `EXTRA_STREAM` for one file,
+      `ACTION_SEND_MULTIPLE` for several, MIME from the content resolver or
+      the extension, `FLAG_GRANT_READ_URI_PERMISSION`, `EXTRA_TEXT` carrying
+      the prompt; ChatGPT package first (`com.openai.chatgpt`, the ADB-tested
+      integration), system share sheet as fallback, returning `CHATGPT` /
+      `PARTAGE` / `ÉCHEC` to the caller — no toast inside the util.
+- [x] `BoutonOuvrirChatGPT`: builds on tap with the shared morphing loader,
+      disabled while building or while the item is still loading; toasts
+      « Préparation du partage impossible », « ChatGPT n'est pas installé »
+      and « Impossible d'ouvrir ChatGPT ». Both call sites (homework detail
+      #85, news detail #148) group the two buttons and leave Copy untouched.
+- [x] Tests: `ChatGPTTexteTest` (8 tests: section order, full item + attached
+      file names, no-file honesty, PARTIEL labelling, index truncation,
+      explicit body truncation, compact index lines, verified profile) —
+      `:app:assembleDebug` + `:app:testDebugUnitTest` green
+
+A third rewrite of the issue (v3, 2026-10-10) added image discovery and
+stronger UI instructions:
+
+- [x] `util/MediasPartagés.kt` (new): the **union** of an actualité's media —
+      explicit `files` attachments, cover `image`, gallery `images`, and every
+      `<img src>` in the HTML body. URL handling: absolute kept as-is,
+      protocol-relative → https, root/path-relative resolved against the API
+      origin, `data:image/...;base64` kept for local decode;
+      `javascript:`/`about:`/`blob:`/empty dropped. Deduplicated by
+      `IdentiteMedias.clé` (issue #108) so the same photo under two signed
+      tokens is attached once; server names are kept, discovered images are
+      named from the URL path. Scope per the issue: the **selected actualité**
+      only — the all-actualités index stays headings + dates, never media.
+- [x] Honest failures: every media that cannot be joined (download failure,
+      unresolvable URL, data URI over the 4 MiB base64 cap, the 4-file
+      ceiling) is listed in the prompt as « Fichiers NON joints (…) » and a
+      dedicated instruction tells ChatGPT those files were not seen — never
+      silently claimed as sent. Data URIs are decoded into a
+      FileProvider-visible file; no raw `https://` is ever passed as
+      `EXTRA_STREAM`.
+- [x] `ClipData` now carries every `content://` URI next to `EXTRA_STREAM`, so
+      multi-URI read grants actually reach the ChatGPT app.
+- [x] Instructions block upgraded (issue section E): strongly prefer
+      intelligent, interactive, visually organized UI (quizzes, flashcards,
+      guided exercises, progress checklists, timelines, comparisons, tables),
+      prefer an engaging study interface over prose for homework, Markdown
+      structured fallback, and an explicit « jamais une garantie de rendu ».
+      Headers are honest too: a PARTIAL index is titled `INDEX PARTIEL`,
+      never `INDEX COMPLET`.
+- [x] Tests: `MediasPartagésTest` (8 tests covering fixtures a–e: inline-only
+      image with no attachment record, attachment-only, same image inline +
+      attached → one copy, several inline images + a PDF, authenticated
+      remote URL, cover/gallery union, relative resolution, HTML dedupe) plus
+      4 new `ChatGPTTexteTest` cases (fixture f: failed download announced,
+      PARTIEL header, UI instructions) — 340 tests green.
+- [ ] On device (this environment has no logged-in device): ChatGPT opens with
+      the prompt prefilled and nothing sent; one attachment arrives, and
+      several must too (`ACTION_SEND_MULTIPLE`); ChatGPT missing → toast +
+      share sheet keeping text and files; TalkBack announces « Ouvrir dans
+      ChatGPT »; Copy unchanged.
+- [ ] `ACTION_SEND_MULTIPLE` against the ChatGPT app is the one integration
+      the issue asked to test that no ADB sample covers — confirm it before
+      the stable release.

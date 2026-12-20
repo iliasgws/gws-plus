@@ -115,6 +115,68 @@ des bêtas 0.10.1 (Copier, ChatGPT et correctif des délais de téléchargement)
   confirmation de sortie du quiz sont conservées. Validation sur téléphone
   encore requise avant fusion ou publication stable.
 
+### Corrigé
+
+- Tout téléchargement de fichier expirait devant un serveur ou un lien lent
+  (#152) : le chemin privé — pièces jointes de messages, documents de la
+  Bibliothèque, mises à jour et préchargement — utilisait les délais par
+  défaut d'OkHttp (10 s de lecture). Tous les téléchargements portent
+  désormais la même recette que les devoirs : connexion 20 s,
+  lecture/écriture 60 s. Un transfert qui progresse, aussi lent soit-il, a
+  le temps de finir ; seule une pause sans octet reste un échec — net,
+  sans fichier entamé.
+
+## [0.10.1-beta.4] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- ChatGPT : les images d'une actualité partent vraiment (#150) — à côté des
+  pièces jointes déclarées par l'école, les images intégrées au texte
+  (`<img>`), la couverture et la galerie sont téléchargées et jointes au
+  partage, sans jamais envoyer deux fois la même photo. Ce qui n'a pas pu
+  être joint (téléchargement, URL, limite) est annoncé « NON joints » dans
+  le prompt. Le message demande aussi fortement une interface interactive
+  (quiz, cartes mémoire, tableaux) avec repli Markdown, sans en promettre
+  le rendu.
+
+## [0.10.1-beta.3] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- ChatGPT : le partage « Ouvrir dans ChatGPT » devient un vrai prompt (#150) —
+  profil vérifié de l'école, élément ouvert en entier, index complet des autres
+  devoirs (métadonnées seulement) et de toutes les actualités (titres
+  seulement), plus les pièces jointes téléchargées et jointes au partage.
+  L'index tronqué pour la taille est annoncé « PARTIEL » dans le prompt, jamais
+  présenté comme complet ; ChatGPT reçoit pour consigne de demander
+  l'élément complet dans GWS Plus plutôt que d'inventer à partir des titres.
+
+## [0.10.1-beta.2] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Détails de devoir et d'actualité : bouton **« Ouvrir dans ChatGPT »** à côté
+  de « Copier » (#150) — le même texte part en prompt pré-rempli dans l'app
+  ChatGPT Android, jamais envoyé. Sans ChatGPT installé, la feuille de partage
+  système prend le relais avec un message ; « Copier » reste inchangé.
+
+## [0.10.1-beta.1] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Actualités : bouton **Copier** dans le détail d'une note d'information (#148) —
+  titre, catégorie, date, auteur et texte de l'annonce (HTML retiré) partent
+  d'un seul geste dans le presse-papiers, avec la confirmation « Actualité
+  copiée ». Le bouton reste inactif tant que l'annonce n'est pas chargée.
+
 ## [0.10.0] — 2026-10-10
 
 Version stable après les bêtas 0.9.14-beta.1 à 0.9.14-beta.3 et
