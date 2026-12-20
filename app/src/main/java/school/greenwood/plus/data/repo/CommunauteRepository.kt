@@ -303,6 +303,37 @@ class CommunauteRepository(
         écrire { jeton -> api.écriture("DELETE", "devoirs/$id", corps = null, jeton = jeton) }
     }
 
+    /**
+     * Publie un événement public — utilisé pour les annonces d'examens
+     * (catégorie « Examens »). Champs vérifiés sur le serveur communautaire :
+     * `titre`, `description`, `categorie`, `date` (AAAA-MM-JJ).
+     */
+    suspend fun créerÉvénement(
+        titre: String,
+        description: String?,
+        catégorie: String?,
+        date: String,
+    ): ÉvénementCommunautaire =
+        écrire { jeton ->
+            val réponse = api.écriture(
+                méthode = "POST",
+                chemin = "evenements",
+                corps = buildJsonObject {
+                    put("titre", JsonPrimitive(titre.trim().take(120)))
+                    description?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                        put("description", JsonPrimitive(it.take(1000)))
+                    }
+                    catégorie?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                        put("categorie", JsonPrimitive(it.take(40)))
+                    }
+                    put("date", JsonPrimitive(date.trim()))
+                },
+                jeton = jeton,
+            )
+            objetRéponse(réponse).let(CommunNormalizers::événement)
+                ?: throw CommunErreur(500, "Réponse incompréhensible")
+        }
+
     suspend fun créerProblème(description: String, date: String): ProblèmeHoraire =
         écrire { jeton ->
             val réponse = api.écriture(

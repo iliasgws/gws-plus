@@ -3,6 +3,7 @@ package school.greenwood.plus
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.data.session.proposerDevoirManquantVisible
 import school.greenwood.plus.ui.Onglets
 import school.greenwood.plus.ui.OngletsÉlève
 import school.greenwood.plus.ui.ÉcranRacine
@@ -25,7 +26,11 @@ class ModeCompteTest {
 
     @Test fun `premier lancement sans mode enregistre montre le choix de mode`() {
         assertEquals(ÉcranRacine.ChoixMode, écranRacinePour(onboardingVu = false, modeChoisi = null, authentifié = false))
-        assertEquals(ÉcranRacine.ChoixMode, écranRacinePour(onboardingVu = true, modeChoisi = null, authentifié = true))
+    }
+
+    @Test fun `un utilisateur existant sans mode enregistre ne voit jamais le choix de mode`() {
+        assertEquals(ÉcranRacine.Connexion, écranRacinePour(onboardingVu = true, modeChoisi = null, authentifié = false))
+        assertEquals(ÉcranRacine.Registre, écranRacinePour(onboardingVu = true, modeChoisi = null, authentifié = true))
     }
 
     @Test fun `un mode deja enregistre ne montre plus jamais le choix`() {
@@ -38,7 +43,7 @@ class ModeCompteTest {
         assertEquals(ÉcranRacine.Chargement, écranRacinePour(onboardingVu = null, modeChoisi = null, authentifié = false))
     }
 
-    @Test fun `l'ecran de choix - surligner ne confirme rien avant Continuer`() {
+    @Test fun `l'ecran de choix - surligner ne confirme rien avant Se connecter`() {
         val initial = ÉtatChoixMode()
         assertEquals(false, initial.peutConfirmer)
         assertEquals(null, initial.approuver())
@@ -50,7 +55,7 @@ class ModeCompteTest {
         assertEquals("approuver sans demande ne renvoie rien", null, surligne.approuver())
     }
 
-    @Test fun `Continuer ouvre la demande puis Approuver renvoie le mode choisi`() {
+    @Test fun `Se connecter ouvre la demande puis Accepter renvoie le mode choisi`() {
         val demande = ÉtatChoixMode().sélectionner(ModeCompte.Élève).demanderApprobation()
         assertEquals(true, demande.approbationDemandée)
         assertEquals(ModeCompte.Élève, demande.approuver())
@@ -68,7 +73,7 @@ class ModeCompteTest {
         assertEquals(null, refuse.approuver())
     }
 
-    @Test fun `Continuer sans avoir choisi un cote n'ouvre aucune demande`() {
+    @Test fun `Se connecter sans avoir choisi un cote n'ouvre aucune demande`() {
         val rien = ÉtatChoixMode().demanderApprobation()
         assertEquals(false, rien.approbationDemandée)
         assertEquals(null, rien.approuver())
@@ -86,6 +91,11 @@ class ModeCompteTest {
         assertEquals(6, ongletsPour(ModeCompte.Parent).size)
         assertEquals(Onglets, ongletsPour(ModeCompte.Parent))
         assertEquals(7, OngletsÉlève.size)
+    }
+
+    @Test fun `le raccourci proposer un devoir manquant est masque aux parents et garde pour les eleves`() {
+        assertEquals(false, proposerDevoirManquantVisible(ModeCompte.Parent))
+        assertEquals(true, proposerDevoirManquantVisible(ModeCompte.Élève))
     }
 
     @Test fun `une session enregistree avec mode eleve ouvre la racine Registre sans exception`() {

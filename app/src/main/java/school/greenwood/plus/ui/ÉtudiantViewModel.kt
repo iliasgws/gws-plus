@@ -30,6 +30,8 @@ data class ÉtudiantÉtat(
     val événements: List<ÉvénementÉtudiant> = emptyList(),
     val actualités: List<ActualitéÉtudiante> = emptyList(),
     val dernièreSynchroOk: Boolean? = null,
+    /** Un devoir vient d'être ajouté avec une date déjà passée (issue #188). */
+    val alerteDatePassee: Boolean = false,
 )
 
 class ÉtudiantViewModel(private val container: AppContainer) : ViewModel() {
@@ -39,9 +41,19 @@ class ÉtudiantViewModel(private val container: AppContainer) : ViewModel() {
     init {
         rafraichir()
         viewModelScope.launch {
+            container.caches.alerteDevoirsDatesPassees.collect { alerte ->
+                _état.update { it.copy(alerteDatePassee = alerte.isNotEmpty()) }
+            }
+        }
+        viewModelScope.launch {
             container.veille.retoursPérimés.collect { rafraichir() }
         }
+        viewModelScope.launch {
+            container.examensCommunautairesModifiés.collect { rafraichir() }
+        }
     }
+
+    fun fermerAlerteDatePassee() = container.caches.fermerAlerteDevoirsDatesPassees()
 
     fun rafraichir() {
         viewModelScope.launch {

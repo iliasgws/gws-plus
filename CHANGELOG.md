@@ -4,7 +4,18 @@ Toutes les évolutions notables de Greenwood School + sont listées ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/) ; chaque
 version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/releases).
 
-## [Non publié]
+## [0.10.3-beta.1] — 2026-10-20
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Paramètres → Fonctionnalités expérimentales : « Lecteur WordCraft — bêta »,
+  désactivé par défaut. Aperçu local de Word, ODT, RTF et textes dans l’app,
+  sans téléversement ; moteur embarqué, limite de 10 Mo et ouverture externe
+  toujours disponible. PDF, Excel et PowerPoint restent externes.
+- Présentation expérimentale : les modifications dans le lecteur ne sont pas
+  enregistrées ; compatibilité et mise en page variables selon l’appareil.
 
 ### Ajouté
 
@@ -21,12 +32,34 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   recoupe un devoir officiel (même matière, même échéance, accents et casse
   ignorés) le confirme sous sa carte (« Confirmé par la communauté ») ; les
   autres restent affichées comme lignes « Communauté ».
+- Devoirs (vues parent et élève) : un devoir nouvellement ajouté avec une
+  date déjà passée reste affiché, et une alerte rouge non permanente
+  « Un devoir vient d'être ajouté à une date passée » apparaît en haut de
+  l'onglet Devoirs. Elle peut être fermée et ne réapparaît pas pour les
+  devoirs déjà connus (issue #188).
 - Premier lancement : tant qu'aucun type de compte n'est enregistré, un
   écran plein écran en verre liquide propose deux grandes destinations,
   Parent et Élève (barre d'onglets en verre agrandie), avec la note
   « Modifiable plus tard dans Paramètres. ». Un appui enregistre le mode et
   passe directement à la suite ; l'écran ne réapparaît jamais une fois le
   mode enregistré, et le réglage reste disponible dans Paramètres.
+- Accueil (parent) : la section « Accès rapides » comporte une entrée
+  « Notes » qui ouvre les résultats par matière et la moyenne générale
+  (issue #179).
+- Connexion : le champ téléphone propose le préfixe local marocain `0`
+  (format `06 12 34 56 78`) au lieu du format international. Un numéro collé
+  avec `+212`, `00212` ou `212` est ramené au format local `0…` avant
+  l'envoi à l'API (issue #176).
+  « Modifiable plus tard dans Paramètres. ». Le bouton de validation est
+  « Se connecter » et la confirmation « Accepter » (ou « Refuser »). Un appui
+  enregistre le mode et passe directement à la suite ; l'écran ne réapparaît
+  jamais une fois le mode enregistré, et un utilisateur existant ne le voit
+  pas. Le réglage reste disponible dans Paramètres.
+
+### Modifié
+
+- Devoirs : le raccourci « Proposer un devoir manquant » est masqué en mode
+  parent. Il reste disponible dans l'espace élève.
 
 ### Ajouté (espace élève)
 
@@ -48,6 +81,36 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   avec événements communautaires (`GET/POST /evenements`) et proxy
   `POST /ia/decisions`. Trois devoirs et trois événements d'exemple y sont
   publiés.
+- Espace élève : les listes Devoirs, Examens et Actualités sont triées du plus
+  récent au plus ancien ; « Prochains événements » sur l'Aperçu affiche aussi
+  le plus récent en premier.
+- Examens à venir (issue #181) : la rubrique Examens rassemble les examens de
+  l'école (`examens_v2`), les devoirs classés « examen » par l'IA, les
+  actualités classées « Examens » et les annonces d'examens de la communauté
+  (`GET /evenements`, catégorie « Examens »). Les élèves publient une annonce
+  avec la matière, la date et les leçons concernées (`POST /evenements`,
+  champs réels `titre`, `description`, `categorie`, `date`), et les leçons
+  s'affichent sur la carte de l'examen (`etudiant.db` v2).
+
+### Changé
+
+- Accueil, carte « Ce soir » : sans devoir à rendre aujourd'hui, le message
+  devient « Pas de devoir à rendre aujourd'hui » ; la ligne « à rendre
+  pour … » passe en gras, en bas de la carte.
+### Modifié
+
+- Renommage de l'écran « Le registre du jour » en « L'actualité du jour »
+  (premier écran de l'onboarding), avec le libellé de l'onglet parent
+  (« Actualité ») et les textes associés (bannière dans Paramètres, message
+  d'erreur, description du mode parent) (issue #177).
+
+### Corrigé (espace élève)
+
+- **Notes** (issue #185) : les notes enregistrées côté école s'affichent.
+  L'onglet lit désormais l'endpoint parent `examens_dynamic` (blocs
+  `list_examens`, objet `note`) au lieu de `note_matieres`, réservé aux
+  enseignants. Le calendrier dédié aux notes et sa bascule Liste / Calendrier
+  sont retirés ; les autres onglets gardent le leur.
 
 ## [0.10.2-beta.5] — 2026-10-20
 
@@ -157,6 +220,68 @@ des bêtas 0.10.1 (Copier, ChatGPT et correctif des délais de téléchargement)
   nécessite Android 13. Les actions scolaires, les piles de navigation et la
   confirmation de sortie du quiz sont conservées. Validation sur téléphone
   encore requise avant fusion ou publication stable.
+
+### Corrigé
+
+- Tout téléchargement de fichier expirait devant un serveur ou un lien lent
+  (#152) : le chemin privé — pièces jointes de messages, documents de la
+  Bibliothèque, mises à jour et préchargement — utilisait les délais par
+  défaut d'OkHttp (10 s de lecture). Tous les téléchargements portent
+  désormais la même recette que les devoirs : connexion 20 s,
+  lecture/écriture 60 s. Un transfert qui progresse, aussi lent soit-il, a
+  le temps de finir ; seule une pause sans octet reste un échec — net,
+  sans fichier entamé.
+
+## [0.10.1-beta.4] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- ChatGPT : les images d'une actualité partent vraiment (#150) — à côté des
+  pièces jointes déclarées par l'école, les images intégrées au texte
+  (`<img>`), la couverture et la galerie sont téléchargées et jointes au
+  partage, sans jamais envoyer deux fois la même photo. Ce qui n'a pas pu
+  être joint (téléchargement, URL, limite) est annoncé « NON joints » dans
+  le prompt. Le message demande aussi fortement une interface interactive
+  (quiz, cartes mémoire, tableaux) avec repli Markdown, sans en promettre
+  le rendu.
+
+## [0.10.1-beta.3] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- ChatGPT : le partage « Ouvrir dans ChatGPT » devient un vrai prompt (#150) —
+  profil vérifié de l'école, élément ouvert en entier, index complet des autres
+  devoirs (métadonnées seulement) et de toutes les actualités (titres
+  seulement), plus les pièces jointes téléchargées et jointes au partage.
+  L'index tronqué pour la taille est annoncé « PARTIEL » dans le prompt, jamais
+  présenté comme complet ; ChatGPT reçoit pour consigne de demander
+  l'élément complet dans GWS Plus plutôt que d'inventer à partir des titres.
+
+## [0.10.1-beta.2] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Détails de devoir et d'actualité : bouton **« Ouvrir dans ChatGPT »** à côté
+  de « Copier » (#150) — le même texte part en prompt pré-rempli dans l'app
+  ChatGPT Android, jamais envoyé. Sans ChatGPT installé, la feuille de partage
+  système prend le relais avec un message ; « Copier » reste inchangé.
+
+## [0.10.1-beta.1] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Actualités : bouton **Copier** dans le détail d'une note d'information (#148) —
+  titre, catégorie, date, auteur et texte de l'annonce (HTML retiré) partent
+  d'un seul geste dans le presse-papiers, avec la confirmation « Actualité
+  copiée ». Le bouton reste inactif tant que l'annonce n'est pas chargée.
 
 ## [0.10.0] — 2026-10-10
 

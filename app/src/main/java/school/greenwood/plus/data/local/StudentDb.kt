@@ -29,7 +29,7 @@ import java.time.LocalDate
  * source_id sont uniques par (eleve_id, source, source_id) — dédoublonnage
  * garanti par la base en plus de la fusion côté logique.
  */
-class StudentDb(context: Context) : SQLiteOpenHelper(context.applicationContext, NOM_BASE, null, 1) {
+class StudentDb(context: Context) : SQLiteOpenHelper(context.applicationContext, NOM_BASE, null, 2) {
 
     private val contexteApplication = context.applicationContext
 
@@ -79,6 +79,7 @@ class StudentDb(context: Context) : SQLiteOpenHelper(context.applicationContext,
                     origine TEXT NOT NULL DEFAULT 'Heuristique',
                     confirme_communaute INTEGER NOT NULL DEFAULT 0,
                     note_communaute TEXT,
+                    lecons TEXT,
                     UNIQUE(eleve_id, source, source_id)
                 )
                 """.trimIndent(),
@@ -142,7 +143,12 @@ class StudentDb(context: Context) : SQLiteOpenHelper(context.applicationContext,
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // v1 : première version de la base élève.
+        // v2 (issue #181) : leçons concernées par un examen annoncé.
+        if (oldVersion < 2) {
+            listOf("devoirs", "examens").forEach { table ->
+                db.execSQL("ALTER TABLE $table ADD COLUMN lecons TEXT")
+            }
+        }
     }
 
     private fun référencerMatière(db: SQLiteDatabase, eleveId: String, matière: String) {
@@ -184,6 +190,7 @@ class StudentDb(context: Context) : SQLiteOpenHelper(context.applicationContext,
                         put("origine", t.origine)
                         put("confirme_communaute", t.confirmeCommunaute)
                         put("note_communaute", t.noteCommunaute)
+                        put("lecons", t.lecons)
                     },
                     SQLiteDatabase.CONFLICT_REPLACE,
                 )
@@ -308,6 +315,7 @@ class StudentDb(context: Context) : SQLiteOpenHelper(context.applicationContext,
                 origine = c.text("origine"),
                 confirmeCommunaute = c.getInt(c.getColumnIndexOrThrow("confirme_communaute")),
                 noteCommunaute = c.textOrNull("note_communaute"),
+                lecons = c.textOrNull("lecons"),
             )
         }
     }

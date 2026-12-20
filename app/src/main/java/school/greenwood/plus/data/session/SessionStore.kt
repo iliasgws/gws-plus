@@ -62,8 +62,13 @@ sealed interface SessionEvent {
  * existantes.
  */
 enum class ModeCompte(val libellé: String, val sousTitre: String) {
+<<<<<<< HEAD
     Parent("Parent", "Vue complète : registre, cours, devoirs, documents, messages et plus"),
     Élève("Élève", "Vue élève : aperçu, devoirs, documents, examens, notes, actualités et événements");
+=======
+    Parent("Parent", "Vue complète : actualité du jour, cours, devoirs, documents, messages et plus"),
+    Élève("Élève", "Vue simplifiée : aperçu, devoirs, cours et documents");
+>>>>>>> origin/main
 
     companion object {
         /** Valeur stockée inconnue ou absente → mode parent. */
@@ -71,6 +76,9 @@ enum class ModeCompte(val libellé: String, val sousTitre: String) {
             entries.firstOrNull { it.name == valeur } ?: Parent
     }
 }
+
+/** Issue #182 : un parent n'a pas à proposer de devoir manquant. */
+fun proposerDevoirManquantVisible(mode: ModeCompte): Boolean = mode == ModeCompte.Élève
 
 @Serializable
 private data class EleveStocke(

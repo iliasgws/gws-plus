@@ -142,6 +142,7 @@ fun LoginScreen(
                         value = état.téléphone,
                         onValueChange = vm::modifierTéléphone,
                         label = { Text("Numéro de téléphone") },
+                        placeholder = { Text("06 12 34 56 78") },
                         shape = ControlShape,
                         singleLine = true,
                         enabled = !état.chargement,
