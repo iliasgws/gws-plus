@@ -48,6 +48,11 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   jamais une fois le mode enregistré, et un utilisateur existant ne le voit
   pas. Le réglage reste disponible dans Paramètres.
 
+### Modifié
+
+- Devoirs : le raccourci « Proposer un devoir manquant » est masqué en mode
+  parent. Il reste disponible dans l'espace élève.
+
 ### Ajouté (espace élève)
 
 - Mode élève à six onglets : Aperçu, Devoirs, Examens, Notes, Actualités,

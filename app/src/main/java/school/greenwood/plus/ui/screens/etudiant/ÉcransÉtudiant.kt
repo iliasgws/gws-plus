@@ -51,8 +51,12 @@ import school.greenwood.plus.ui.components.EmptyState
 import school.greenwood.plus.ui.components.GlassButton
 import school.greenwood.plus.ui.components.GlassSurface
 import school.greenwood.plus.ui.components.Puce
+<<<<<<< HEAD
+import school.greenwood.plus.ui.screens.devoirs.BoutonProposerDevoirManquant
+=======
 import school.greenwood.plus.ui.screens.communaute.DialogueNoticeEnChargement
 import school.greenwood.plus.ui.screens.communaute.VueDialogue
+>>>>>>> origin/main
 import school.greenwood.plus.ui.theme.RegistreTheme
 import java.time.LocalDate
 import java.time.YearMonth
@@ -201,7 +205,12 @@ fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvri
 /* ── 2. Devoirs ────────────────────────────────────────────────────────── */
 
 @Composable
-fun DevoirsÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
+fun DevoirsÉtudiantScreen(
+    container: AppContainer,
+    padding: PaddingValues,
+    ouvrirParametres: () -> Unit,
+    onProposerDevoirManquant: () -> Unit = {},
+) {
     val vm = vmÉtudiant(container)
     val état by vm.état.collectAsStateWithLifecycle()
     var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
@@ -211,6 +220,9 @@ fun DevoirsÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvr
     val j = LocalDate.parse(jour)
 
     CadreÉtudiant(container, padding, "Devoirs", "École + propositions de la communauté, fusionnés", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
+        item(key = "proposer") {
+            BoutonProposerDevoirManquant(onClick = onProposerDevoirManquant)
+        }
         if (vue == VueÉtudiant.Liste) {
             if (état.devoirs.isEmpty()) {
                 item(key = "vide") { EmptyState("Aucun devoir", "Les devoirs de l'école et de la communauté apparaîtront ici.", icone = Icons.Rounded.FactCheck) }

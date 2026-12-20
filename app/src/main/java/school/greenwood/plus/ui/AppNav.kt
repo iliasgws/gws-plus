@@ -58,6 +58,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import school.greenwood.plus.AppContainer
 import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.data.session.proposerDevoirManquantVisible
 import school.greenwood.plus.ui.components.BarreOnglets
 import school.greenwood.plus.ui.components.GlassScene
 import school.greenwood.plus.ui.components.LocalScreenBackdrop
@@ -434,11 +435,17 @@ fun Shell(container: AppContainer) {
             }
             écran("devoirs") {
                 if (modeCompte == ModeCompte.Élève) {
-                    DevoirsÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") })
+                    DevoirsÉtudiantScreen(
+                        container = container,
+                        padding = padding,
+                        ouvrirParametres = { navController.allerDétail("parametres") },
+                        onProposerDevoirManquant = { navController.allerDétail("communaute/proposer-devoir") },
+                    )
                 } else DevoirsScreen(
                     container = container,
                     padding = padding,
                     onOuvrirDevoir = { id -> navController.navigate("devoir/$id") },
+                    afficherProposerDevoirManquant = proposerDevoirManquantVisible(modeCompte),
                     onProposerDevoirManquant = { navController.allerDétail("communaute/proposer-devoir") },
                 )
             }

@@ -81,6 +81,9 @@ pasted international Moroccan number to the local `0` format.
       entered in Paramètres → « Serveur communautaire », the community side
       of the merge is simply empty (no error), and only official homework
       appears.
+- [x] Issue #182: parent mode hides the « Proposer un devoir manquant »
+      shortcut on the Devoirs tab; student mode keeps it on its own Devoirs
+      screen. The visibility rule is unit-tested in `ModeCompteTest`.
 - [x] First launch: while no account type is stored (`modeCompteChoisi ==
       null`) and onboarding has not been seen (`onboardingVu == false`),
       `AppNav` shows a full-screen `ChoixModeScreen` wrapped in `GlassScene`,

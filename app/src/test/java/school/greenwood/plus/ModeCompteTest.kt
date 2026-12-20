@@ -3,6 +3,7 @@ package school.greenwood.plus
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.data.session.proposerDevoirManquantVisible
 import school.greenwood.plus.ui.Onglets
 import school.greenwood.plus.ui.OngletsÉlève
 import school.greenwood.plus.ui.ÉcranRacine
@@ -86,6 +87,11 @@ class ModeCompteTest {
         assertEquals(6, ongletsPour(ModeCompte.Parent).size)
         assertEquals(Onglets, ongletsPour(ModeCompte.Parent))
         assertEquals(6, OngletsÉlève.size)
+    }
+
+    @Test fun `le raccourci proposer un devoir manquant est masque aux parents et garde pour les eleves`() {
+        assertEquals(false, proposerDevoirManquantVisible(ModeCompte.Parent))
+        assertEquals(true, proposerDevoirManquantVisible(ModeCompte.Élève))
     }
 
     @Test fun `une session enregistree avec mode eleve ouvre la racine Registre sans exception`() {
