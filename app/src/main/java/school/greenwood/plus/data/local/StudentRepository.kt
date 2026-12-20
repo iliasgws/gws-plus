@@ -30,7 +30,8 @@ import java.time.LocalDate
  * Dépôt unique de l'espace élève : rafraîchit les données école (Boti) et
  * communauté (gws-community-server), fait passer les classifications par
  * [AiClassifier], fusionne/dédoublonne puis écrit dans la base SQLite locale
- * ([StudentDb]). Les six onglets élève ne lisent QUE cette base.
+ * ([StudentDb]). Les six onglets de données élève ne lisent QUE cette base ;
+ * l'onglet Documents reprend la vue parent.
  */
 class StudentRepository(
     private val db: StudentDb,

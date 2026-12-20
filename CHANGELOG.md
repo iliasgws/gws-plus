@@ -21,9 +21,12 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 - Modes élève et parent : un type de compte réglable dans Paramètres →
   « Type de compte » (préférence d'appareil, conservée à la déconnexion).
-  Le mode élève n'affiche que quatre onglets — Aperçu, Devoirs, Cours,
-  Documents — et masque les demandes administratives et « Repas invité » ;
-  le mode parent garde la vue complète à six onglets.
+  Le mode élève affiche sept onglets — Aperçu, Devoirs, Documents, Examens,
+  Notes, Actualités, Événements — et masque les demandes administratives et
+  « Repas invité » ; le mode parent garde la vue complète à six onglets.
+- Espace élève : nouvel onglet Documents (issue #189), identique à la vue
+  parent — la Bibliothèque des cours rangée par matière, les ressources et
+  les quiz, avec la recherche et le filtre Tout / Quiz / Documents.
 - Devoirs : l'onglet fusionne les devoirs officiels de l'école et les
   propositions des familles (serveur communautaire). Une proposition qui
   recoupe un devoir officiel (même matière, même échéance, accents et casse
@@ -60,15 +63,16 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ### Ajouté (espace élève)
 
-- Mode élève à six onglets : Aperçu, Devoirs, Examens, Notes, Actualités,
-  Événements. Chaque onglet propose une bascule Liste / Calendrier (grille
-  mensuelle, jours marqués, sélection d'un jour). Le mode parent à six
-  onglets reste inchangé.
+- Mode élève à sept onglets : Aperçu, Devoirs, Documents, Examens, Notes,
+  Actualités, Événements. Chaque onglet propose une bascule Liste / Calendrier
+  (grille mensuelle, jours marqués, sélection d'un jour), sauf Documents qui
+  reprend la vue parent. Le mode parent à six onglets reste inchangé.
 - Base locale SQLite de l'élève (`etudiant.db`) : devoirs, examens, notes,
   événements, actualités et référentiel `matieres`, rattachés par élève,
-  matière, date et source (école / communauté). Les six onglets lisent
-  uniquement cette base ; la fusion école + communauté y dédoublonne les
-  suggestions qui confirment un devoir officiel.
+  matière, date et source (école / communauté). Les six onglets alimentés par
+  la base lisent uniquement cette base ; l'onglet Documents reprend la vue
+  parent. La fusion école + communauté y dédoublonne les suggestions qui
+  confirment un devoir officiel.
 - IA de classement : Jev (`POST /api/v1/decisions/run`) via proxy du serveur
   communautaire (clé `JEV_API_KEY` côté serveur, jamais dans l'APK) pour
   devoir/examen et la catégorie des événements ; repli LLM (réglages IA) sous
