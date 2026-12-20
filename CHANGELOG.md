@@ -49,6 +49,10 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   officiel) et l'affichent directement dans chaque carte de cours, quand la
   semaine renvoyée porte `show_cahier_text` à vrai ; `matiere_intro` est
   affichée sous la matière.
+- Vue élève (issue #191) : un planning de révision est proposé dans l'Aperçu à
+  partir des leçons notées dans l'emploi du temps — 15 min par matière,
+  30 min maximum par matière, 2 h maximum par jour (le surplus passe au jour
+  suivant).
 
 ## [0.10.2-beta.5] — 2026-10-20
 

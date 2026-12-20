@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import school.greenwood.plus.AppContainer
+import school.greenwood.plus.logic.JourRévision
 import school.greenwood.plus.model.ActualitéÉtudiante
 import school.greenwood.plus.model.NoteÉtudiante
 import school.greenwood.plus.model.SourceDonnée
@@ -65,6 +66,7 @@ import school.greenwood.plus.ui.theme.AnnotationShape
 import school.greenwood.plus.ui.theme.ControlShape
 import school.greenwood.plus.ui.theme.PiluleShape
 import school.greenwood.plus.ui.theme.RegistreTheme
+import school.greenwood.plus.util.frenchLongDay
 import school.greenwood.plus.util.frenchShort
 import java.time.LocalDate
 import java.time.YearMonth
@@ -499,6 +501,53 @@ fun CarteActualitéÉtudiante(actualité: ActualitéÉtudiante, modifier: Modifi
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+        }
+    }
+}
+
+/** Une journée du planning de révision de l'espace élève (issue #191). */
+@Composable
+fun CarteJourRévision(jour: JourRévision, modifier: Modifier = Modifier) {
+    GlassSurface(modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = jour.date?.frenchLongDay()?.replaceFirstChar { it.titlecase(Locale.FRENCH) }
+                        ?: "Jour de révision",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = RegistreTheme.colors.ink,
+                    modifier = Modifier.weight(1f),
+                )
+                Puce("${jour.minutesTotales} min", accent = RegistreTheme.accent)
+            }
+            jour.séances.forEach { séance ->
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Puce(séance.matière, accent = RegistreTheme.accent)
+                        Text(
+                            text = "${séance.minutes} min",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = RegistreTheme.colors.chalk,
+                        )
+                    }
+                    if (séance.leçons.isNotEmpty()) {
+                        Text(
+                            text = séance.leçons.joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = RegistreTheme.colors.chalk,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
         }
     }

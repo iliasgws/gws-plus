@@ -1678,4 +1678,22 @@ Première étape de la chaîne Révision (débloque #191).
 - [ ] On-device check: real account with non-empty `cahier_text`, long
       description layout, Android back gesture unchanged (emulator forbidden
       in this task)
-- [ ] Next: #191 quick revision plan from these descriptions
+- [x] Next: #191 quick revision plan from these descriptions (see below)
+
+## Vue élève : planning de révision (issue #191, remarques 2026-12-20)
+
+Deuxième et dernière étape de la chaîne Révision, basée sur #190.
+
+- [x] Pure logic (`PlanningRévision.kt`): build a revision plan from the
+      `cahier_text` lessons of the timetable when `show_cahier_text` is true;
+      15 min per subject, 30 min maximum per subject and day, 120 min
+      maximum per day, overflow moved to the next day, HTML flattened
+- [x] Vue élève: `ÉtudiantViewModel` loads the timetable (warm cache then
+      network, keeps known data on failure); the Aperçu shows the revision
+      plan cards with day total, subject minutes and lesson excerpts
+- [x] Tests: `PlanningRévisionTest` covers flag off/null, 15 min base,
+      30 min subject cap, 120 min daily cap with overflow/splitting, days
+      without notes, dates and HTML flattening
+- [ ] On-device check: real account with non-empty `cahier_text`, planning
+      layout, Android back gesture unchanged (emulator forbidden in this task)
+- [ ] Live check: no real non-empty `cahier_text` payload observed yet
