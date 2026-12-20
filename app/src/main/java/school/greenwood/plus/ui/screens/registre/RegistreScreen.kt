@@ -128,6 +128,7 @@ fun RegistreScreen(
     ouvrirRepas: () -> Unit,
     ouvrirPost: (String) -> Unit,
     ouvrirEmploi: () -> Unit,
+    ouvrirNotes: () -> Unit,
     ouvrirDevoirs: () -> Unit,
     ouvrirActualités: () -> Unit,
     ouvrirDevoir: (String) -> Unit,
@@ -401,6 +402,7 @@ fun RegistreScreen(
                 item(key = "acces-rapides") {
                     SectionAccèsRapides(
                         ouvrirEmploi = ouvrirEmploi,
+                        ouvrirNotes = ouvrirNotes,
                         ouvrirRepas = ouvrirRepas,
                         montrerRepas = !modeÉlève,
                     )

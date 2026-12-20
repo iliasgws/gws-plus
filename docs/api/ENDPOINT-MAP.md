@@ -1005,19 +1005,29 @@ Top-level keys: `all_objects`, `types`, `empty`, `empty_icon`, `empty_text`,
 
 - `seances[]` = one entry per day (Monday–Saturday):
   `{ "label": "L", "day": 1, "date": "Le 14 Sep 2026", "seances": [] }`.
-  The inner `seances[]` (actual slots) was empty in the probe — inner slot
-  shape UNVERIFIED — do not rely.
+  The inner `seances[]` (actual slots) was empty in the probe — no live
+  non-empty slot response has been observed yet.
+- Inner slot field names come from the official app bundle (`6109.js` /
+  `6946.js`, static read 2026-12-20): `matiere`, `matiere_intro`,
+  `enseignant`, `salle`, `start`, `end`, `retard`, `absent`, `holiday`,
+  `examen`, `links`, `files`, `cahier_text`, `cahier_text_file`
+  (`{ name, link }`), `html`. The app reads `cahier_text` as HTML (a
+  teacher's description of the lesson done in class) and only shows it when
+  the week-level `show_cahier_text` is true; `translation.cahie_de_texte`
+  (sic) labels it « Cahier de texte ».
 - `selected_day` is a 1-based day index; `next_week` / `last_week` are ISO
   Mondays for week navigation.
 - `translation` key `cahie_de_texte` (sic).
 
 **Client implementation (2026-09-20, Greenwood+)**: `NouveautesRepository`
 sibling `CoursRepository` reads this endpoint read-only.
-- Slot parsing is defensive over plausible field names (matiere/matière/
-  title/label/name/cours; heure_debut/start/hdebut; heure_fin/end/hfin;
-  salle/room; prof/professeur/enseignant/nom); an unrecognizable object
-  degrades to its first string field, a bare string becomes the label —
-  never trusted as verified.
+- Slot parsing prefers the official bundle names (`matiere`, `matiere_intro`,
+  `start`, `end`, `enseignant`, `salle`, `cahier_text`) and keeps earlier
+  plausible fallbacks (title/label/name/cours; heure_debut/hdebut;
+  heure_fin/hfin; room; prof/professeur/nom); an unrecognizable object
+  degrades to its first string field, a bare string becomes the label. The
+  school's `cahier_text` description is flattened and shown inline in each
+  course card when `show_cahier_text` is true (issue #190).
 - Week navigation VERIFIED live 2026-09-22: the server expects its own field
   name echoed back — `prev(e)` → GET `cours_v2?last_week=<its last_week value>`,
   `next(e)` → GET `cours_v2?next_week=<its next_week value>` (official app
@@ -1048,7 +1058,7 @@ sibling `CoursRepository` reads this endpoint read-only.
 - `pinned_posts`: non-empty item shape (probe returned `data: []`)
 - `nouvelle-demande`: POST submission response; GET with a specific `id`
 - `devoirs_date_v2`: real submission multipart fields
-- `cours_v2`: inner `seances[]` slots
+- `cours_v2`: live non-empty inner `seances[]` slots (field names are known from the official bundle, see §cours_v2)
 - `acces_check`: behaviour on an invalid/expired session
 - `nouveau-message`: live text send validated 2026-09-19 — non-empty `files[]`/`audio` parts and the new-thread response remain unproven
 - `pick_enfants`, `device_token`: POST fields

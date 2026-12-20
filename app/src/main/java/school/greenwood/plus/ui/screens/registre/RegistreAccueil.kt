@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Grade
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Restaurant
@@ -53,6 +54,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -124,6 +126,9 @@ internal fun piluleAccueil(date: LocalDate): String? =
 
 /** Échéance complète de la carte « Ce soir », issue de l'horizon réel. */
 internal fun échéanceCeSoir(horizon: LocalDate): String = "à rendre pour ${horizon.frenchLongDay()}"
+
+/** Message de la carte « Ce soir » quand aucun devoir n'est à rendre aujourd'hui. */
+internal const val AUCUN_DEVOIR_AUJOURDHUI = "Pas de devoir à rendre aujourd'hui"
 
 /**
  * L'en-tête : la barre de commandes (menu, pilule profil) puis la date
@@ -317,13 +322,6 @@ internal fun CarteCeSoir(registre: RegistreDuJour, ouvrirDevoirs: () -> Unit) {
                                 color = accent.surConteneur,
                             )
                         }
-                        Text(
-                            text = if (soir) {
-                                "${CeSoir.compteur(restants)} · ${échéanceCeSoir(registre.horizonCeSoir)}"
-                            } else échéanceCeSoir(registre.horizonCeSoir),
-                            style = MaterialTheme.typography.labelMedium.tabulaire(),
-                            color = RegistreTheme.colors.chalk,
-                        )
                     }
                     Icon(
                         imageVector = Icons.Rounded.ChevronRight,
@@ -336,14 +334,9 @@ internal fun CarteCeSoir(registre: RegistreDuJour, ouvrirDevoirs: () -> Unit) {
                 if (registre.ceSoir.isEmpty()) {
                     // Le vide est une bonne nouvelle, pas un manque.
                     Text(
-                        text = "Aucun devoir pour la prochaine rentrée",
+                        text = AUCUN_DEVOIR_AUJOURDHUI,
                         style = MaterialTheme.typography.titleLarge,
                         color = accent.surConteneur,
-                    )
-                    Text(
-                        text = "La rentrée prochaine est tranquille.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = RegistreTheme.colors.chalk,
                     )
                 } else {
                     if (restants == 0) {
@@ -365,6 +358,16 @@ internal fun CarteCeSoir(registre: RegistreDuJour, ouvrirDevoirs: () -> Unit) {
                         LigneDevoir(devoir = devoir, vertical = vertical)
                     }
                 }
+
+                Text(
+                    text = if (soir) {
+                        "${CeSoir.compteur(restants)} · ${échéanceCeSoir(registre.horizonCeSoir)}"
+                    } else échéanceCeSoir(registre.horizonCeSoir),
+                    style = MaterialTheme.typography.labelMedium.tabulaire().copy(
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    color = RegistreTheme.colors.chalk,
+                )
             }
         }
     }
@@ -837,6 +840,7 @@ private fun Vignette(url: String?, modifier: Modifier = Modifier) {
 @Composable
 internal fun SectionAccèsRapides(
     ouvrirEmploi: () -> Unit,
+    ouvrirNotes: () -> Unit,
     ouvrirRepas: () -> Unit,
     montrerRepas: Boolean = true,
 ) {
@@ -849,6 +853,13 @@ internal fun SectionAccèsRapides(
                 icone = Icons.Rounded.CalendarMonth,
                 accent = RegistreTheme.colors.accents["cours"],
                 onClick = ouvrirEmploi,
+            )
+            CarteAccès(
+                intitulé = "Notes",
+                sousTitre = "Les résultats par matière et la moyenne générale",
+                icone = Icons.Rounded.Grade,
+                accent = RegistreTheme.colors.accents["notes"],
+                onClick = ouvrirNotes,
             )
             if (montrerRepas) {
                 CarteAccès(
