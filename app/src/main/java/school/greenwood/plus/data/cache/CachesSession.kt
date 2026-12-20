@@ -1,12 +1,17 @@
 package school.greenwood.plus.data.cache
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.JsonElement
 import school.greenwood.plus.data.repo.MessagesPage
 import school.greenwood.plus.data.repo.RegistreDuJour
 import school.greenwood.plus.data.session.SessionStore
 import school.greenwood.plus.model.Demande
 import school.greenwood.plus.model.Devoir
+import school.greenwood.plus.model.Discipline
 import school.greenwood.plus.model.FicheBibliotheque
 import school.greenwood.plus.model.Post
 import school.greenwood.plus.model.Ressource
@@ -27,9 +32,27 @@ class CachesSession(
     val documents = MemoireSession<List<Ressource>>()
     val bibliotheque = MemoireSession<List<FicheBibliotheque>>()
     val demandes = MemoireSession<List<Demande>>()
+    val disciplines = MemoireSession<List<Discipline>>()
     val messages = MemoireSession<MessagesPage>()
     val posts = MemoireSession<List<Post>>()
     val cours = MemoireSession<SemaineCours>()
+
+    /** Alerte rouge (issue #188) : devoirs nouvellement ajoutés avec une date
+     *  déjà passée. Partagée entre les vues parent et élève tant que
+     *  l'utilisateur ne l'a pas fermée, puis effacée avec la session. */
+    private val _alerteDevoirsDatesPassees = MutableStateFlow<List<Devoir>>(emptyList())
+    val alerteDevoirsDatesPassees: StateFlow<List<Devoir>> = _alerteDevoirsDatesPassees.asStateFlow()
+
+    fun signalerDevoirsDatesPassees(devoirs: List<Devoir>) {
+        if (devoirs.isEmpty()) return
+        _alerteDevoirsDatesPassees.update { actuels ->
+            (actuels + devoirs).distinctBy { it.id }
+        }
+    }
+
+    fun fermerAlerteDevoirsDatesPassees() {
+        _alerteDevoirsDatesPassees.value = emptyList()
+    }
 
     /** Clé d'isolation courante ; null (jamais "") hors session. */
     suspend fun clé(): String? {
@@ -65,8 +88,10 @@ class CachesSession(
         documents.vider()
         bibliotheque.vider()
         demandes.vider()
+        disciplines.vider()
         messages.vider()
         posts.vider()
         cours.vider()
+        fermerAlerteDevoirsDatesPassees()
     }
 }

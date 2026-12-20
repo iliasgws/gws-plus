@@ -128,10 +128,13 @@ fun RegistreScreen(
     ouvrirRepas: () -> Unit,
     ouvrirPost: (String) -> Unit,
     ouvrirEmploi: () -> Unit,
+    ouvrirNotes: () -> Unit,
     ouvrirDevoirs: () -> Unit,
     ouvrirActualités: () -> Unit,
     ouvrirDevoir: (String) -> Unit,
     ouvrirConversation: (String) -> Unit,
+    /** Mode élève : pas de demandes administratives ni de repas invité (réservés au parent). */
+    modeÉlève: Boolean = false,
 ) {
     // Une seule instance de VM partagée entre le registre et le détail d'un
     // post (portée activité) : le détail hérite du registre déjà chargé.
@@ -202,13 +205,15 @@ fun RegistreScreen(
                     color = RegistreTheme.colors.ink,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 )
-                LigneTiroir(
-                    label = "Mes demandes",
-                    sousTitre = "Suivre et relancer",
-                    icone = Icons.Rounded.Description,
-                    accent = RegistreTheme.colors.accents["messages"],
-                    onClick = { actionDepuisTiroir(ouvrirDemandes) },
-                )
+                if (!modeÉlève) {
+                    LigneTiroir(
+                        label = "Mes demandes",
+                        sousTitre = "Suivre et relancer",
+                        icone = Icons.Rounded.Description,
+                        accent = RegistreTheme.colors.accents["messages"],
+                        onClick = { actionDepuisTiroir(ouvrirDemandes) },
+                    )
+                }
                 LigneTiroir(
                     label = "Paramètres",
                     sousTitre = "Actualisation au retour",
@@ -368,6 +373,22 @@ fun RegistreScreen(
                     )
                 }
 
+<<<<<<< HEAD
+                item(key = "examens") {
+                    CarteExamens(
+                        examens = état.examens,
+                        aujourdhui = LocalDate.now(),
+                    )
+=======
+                if (!modeÉlève) {
+                    registre.bilanAbsences?.let { bilan ->
+                        item(key = "absences-retards") {
+                            SectionAbsencesRetards(bilan)
+                        }
+                    }
+>>>>>>> origin/main
+                }
+
                 if (derniereActu != null) {
                     item(key = "derniere-actu") {
                         SectionActualitéUne(
@@ -387,7 +408,12 @@ fun RegistreScreen(
                 }
 
                 item(key = "acces-rapides") {
-                    SectionAccèsRapides(ouvrirEmploi = ouvrirEmploi, ouvrirRepas = ouvrirRepas)
+                    SectionAccèsRapides(
+                        ouvrirEmploi = ouvrirEmploi,
+                        ouvrirNotes = ouvrirNotes,
+                        ouvrirRepas = ouvrirRepas,
+                        montrerRepas = !modeÉlève,
+                    )
                 }
 
                 item(key = "label-jour") { SectionLabel(text = "Aujourd'hui") }
@@ -626,10 +652,7 @@ private fun CarteAbsence(absence: Absence, onLongPress: (() -> Unit)? = null) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = RegistreTheme.colors.ink,
                 )
-                val dates = buildList {
-                    absence.du?.let { add(it.frenchNumeric()) }
-                    absence.au?.takeIf { it != absence.du }?.let { add(it.frenchNumeric()) }
-                }.joinToString(" → ")
+                val dates = dateAbsence(absence).orEmpty()
                 if (dates.isNotBlank()) {
                     Text(
                         text = dates,

@@ -4,6 +4,9 @@ import android.app.Application
 import android.content.Context
 import coil3.SingletonImageLoader
 import kotlinx.coroutines.flow.first
+import school.greenwood.plus.data.ai.ClassifieurIA
+import school.greenwood.plus.data.ai.OpenAiCompatibleLlm
+import school.greenwood.plus.data.ai.ProxyJev
 import school.greenwood.plus.data.api.BotiClient
 import school.greenwood.plus.data.api.BotiHttp
 import school.greenwood.plus.data.api.CommunApi
@@ -12,13 +15,17 @@ import school.greenwood.plus.data.cache.CachesSession
 import school.greenwood.plus.data.cache.PurgeMedias
 import school.greenwood.plus.data.cache.SnapshotsRegistre
 import school.greenwood.plus.data.cache.fabriquerChargeur
+import school.greenwood.plus.data.local.StudentDb
+import school.greenwood.plus.data.local.StudentRepository
 import school.greenwood.plus.data.repo.AuthRepository
 import school.greenwood.plus.data.repo.BoutiqueRepository
 import school.greenwood.plus.data.repo.ChauffageTout
+import school.greenwood.plus.data.repo.ChatGPTRepository
 import school.greenwood.plus.data.repo.CommunauteRepository
 import school.greenwood.plus.data.repo.CoursRepository
 import school.greenwood.plus.data.repo.DevoirsRepository
 import school.greenwood.plus.data.repo.DemandesRepository
+import school.greenwood.plus.data.repo.DisciplineRepository
 import school.greenwood.plus.data.repo.DocumentsRepository
 import school.greenwood.plus.data.repo.MessagesRepository
 import school.greenwood.plus.data.repo.NouveautesRepository
@@ -52,6 +59,7 @@ class AppContainer(context: Context) {
     // rafraîchir la liste — le marquage « fait » se voit au retour.
     val devoirsModifiés = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val devoirsCommunautairesModifiés = MutableSharedFlow<school.greenwood.plus.model.DevoirSuggéré>(extraBufferCapacity = 1)
+    val examensCommunautairesModifiés = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     // Veille de l'app : au retour au premier plan après une absence plus
     // longue que la durée réglée dans les Paramètres, chaque écran chargé
@@ -72,6 +80,7 @@ class AppContainer(context: Context) {
     val nouveautes = NouveautesRepository(client, session, caches)
     val messages = MessagesRepository(client, session, caches)
     val demandes = DemandesRepository(client, caches)
+    val discipline = DisciplineRepository(client, caches)
     val documents = DocumentsRepository(client, session, caches)
     val boutique = BoutiqueRepository(client, session, caches)
 
@@ -86,10 +95,33 @@ class AppContainer(context: Context) {
         caches,
     )
 
+    // Espace élève : classifieur Jev (via le proxy du serveur communautaire,
+    // clé côté serveur) → LLM de repli (réglages IA) → heuristique locale ;
+    // toutes les données passent par la base SQLite locale.
+    private val classifieurIA = ClassifieurIA(
+        jev = ProxyJev(base = { session.urlCommunautaire.first() }),
+        llm = OpenAiCompatibleLlm(réglages = { session.réglagesIA.first() }),
+    )
+
+    val etudiant = StudentRepository(
+        db = StudentDb(context),
+        session = session,
+        boti = client,
+        devoirs = devoirs,
+        nouveautes = nouveautes,
+        communaute = communaute,
+        classifieur = classifieurIA,
+    )
+
     val chauffage = ChauffageTout(
         context, session, cours, devoirs, documents, demandes, messages, nouveautes,
-        boutique = boutique, communaute = communaute,
+        boutique = boutique, communaute = communaute, discipline = discipline,
     )
+
+    // Partage vers ChatGPT (issue #150) : prompt bâti à la volée (élément
+    // complet + index complets) et pièces jointes téléchargées pour partir
+    // en flux Android.
+    val chatgpt = ChatGPTRepository(context.applicationContext, devoirs, nouveautes)
 
     // Mises à jour de l'app — GitHub Releases, sans serveur (issue #46).
     val misesÀJour = UpdatesRepository(context, session)

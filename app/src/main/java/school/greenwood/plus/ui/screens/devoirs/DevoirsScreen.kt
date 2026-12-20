@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Attachment
 import androidx.compose.material.icons.rounded.Add
@@ -44,7 +44,10 @@ import school.greenwood.plus.AppContainer
 import school.greenwood.plus.R
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.DevoirSuggéré
+import school.greenwood.plus.logic.LigneDevoir
+import school.greenwood.plus.logic.fusionnerDevoirs
 import school.greenwood.plus.ui.DevoirsViewModel
+import school.greenwood.plus.ui.components.BandeauAlerte
 import school.greenwood.plus.ui.components.BandeauErreur
 import school.greenwood.plus.ui.components.EmptyState
 import school.greenwood.plus.ui.components.ErrorInline
@@ -82,6 +85,7 @@ fun DevoirsScreen(
     container: AppContainer,
     padding: PaddingValues,
     onOuvrirDevoir: (String) -> Unit = {},
+    afficherProposerDevoirManquant: Boolean = false,
     onProposerDevoirManquant: () -> Unit = {},
 ) {
     val vm: DevoirsViewModel = viewModel { DevoirsViewModel(container) }
@@ -107,6 +111,10 @@ fun DevoirsScreen(
     val propositions = état.propositionsCommunautaires.filter {
         it.dateRemise == état.jourChoisi || (it.dateRemise == null && état.jourChoisi == aujourdhui)
     }
+    // Fusion : devoirs officiels + propositions des familles, une seule liste
+    // pour la journée — les propositions qui recoupent un devoir officiel le
+    // confirment sous sa carte, les autres restent des lignes communauté.
+    val fusion = remember(duJour, propositions) { fusionnerDevoirs(duJour, propositions) }
 
     EcranBanniere(R.drawable.devoirs_banner, bannièreActivée, padding, liste) {
         item(key = "titre") {
@@ -132,6 +140,13 @@ fun DevoirsScreen(
                 )
             }
         }
+        if (état.alerteDatePassee) item(key = "alerte-date-passee") {
+            BandeauAlerte(
+                message = "Un devoir vient d'être ajouté à une date passée",
+                fermer = vm::fermerAlerteDatePassee,
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
+        }
         item(key = "calendrier") {
             CalendrierDevoirs(
                 jourChoisi = état.jourChoisi,
@@ -140,21 +155,9 @@ fun DevoirsScreen(
                 onChoisirJour = vm::choisirJour,
             )
         }
-        item(key = "proposer") {
-            Button(
-                onClick = onProposerDevoirManquant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = RegistreTheme.colors.ink,
-                    contentColor = RegistreTheme.colors.page,
-                ),
-                shape = ControlShape,
-            ) {
-                Icon(imageVector = Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(6.dp))
-                Text("Proposer un devoir manquant")
+        if (afficherProposerDevoirManquant) {
+            item(key = "proposer") {
+                BoutonProposerDevoirManquant(onClick = onProposerDevoirManquant)
             }
         }
         item(key = "jour") {
@@ -203,7 +206,7 @@ fun DevoirsScreen(
                         )
                     }
                 }
-                if (duJour.isEmpty() && propositions.isEmpty()) {
+                if (fusion.isEmpty()) {
                     item(key = "vide") {
                         Box(
                             Modifier
@@ -218,29 +221,47 @@ fun DevoirsScreen(
                         }
                     }
                 } else {
-                    if (propositions.isNotEmpty()) {
-                        item(key = "familles") {
-                            Text(
-                                "Propositions des familles",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = RegistreTheme.colors.ink,
-                            )
-                        }
-                        items(propositions, key = { "communaute-${it.id}" }) { proposition ->
-                            CarteProposition(proposition)
-                        }
-                    }
-                    items(duJour, key = { "devoir-${it.id}" }) { devoir ->
-                            CarteDevoir(
-                                devoir = devoir,
+                    itemsIndexed(fusion, key = { _, ligne -> when (ligne) {
+                        is LigneDevoir.Officiel -> "devoir-${ligne.devoir.id}"
+                        is LigneDevoir.Communauté -> "communaute-${ligne.proposition.id}"
+                    } }) { _, ligne ->
+                        when (ligne) {
+                            is LigneDevoir.Officiel -> CarteDevoir(
+                                devoir = ligne.devoir,
                                 aujourdhui = aujourdhui,
-                                onOuvrir = { onOuvrirDevoir(devoir.id) },
-                                onBasculerFaitLocal = { vm.basculerFaitLocal(devoir) },
+                                onOuvrir = { onOuvrirDevoir(ligne.devoir.id) },
+                                onBasculerFaitLocal = { vm.basculerFaitLocal(ligne.devoir) },
+                                confirmations = ligne.confirmations,
                             )
+                            is LigneDevoir.Communauté -> CarteProposition(ligne.proposition)
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+/** Raccourci partagé avec l'espace élève (issue #182). */
+@Composable
+fun BoutonProposerDevoirManquant(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = RegistreTheme.colors.ink,
+            contentColor = RegistreTheme.colors.page,
+        ),
+        shape = ControlShape,
+    ) {
+        Icon(imageVector = Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.size(6.dp))
+        Text("Proposer un devoir manquant")
     }
 }
 
@@ -272,6 +293,7 @@ private fun CarteDevoir(
     aujourdhui: LocalDate,
     onOuvrir: () -> Unit,
     onBasculerFaitLocal: () -> Unit,
+    confirmations: List<DevoirSuggéré> = emptyList(),
 ) {
     GwsCard(
         modifier = Modifier
@@ -367,6 +389,32 @@ private fun CarteDevoir(
                         style = MaterialTheme.typography.labelSmall,
                         color = RegistreTheme.colors.chalk,
                     )
+                }
+            }
+            // Fusion avec la communauté : les propositions qui recoupent ce
+            // devoir (même matière, même échéance) sont affichées dessous.
+            if (confirmations.isNotEmpty()) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Puce("Confirmé par la communauté")
+                    Text(
+                        text = "${confirmations.size} proposition(s)",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = RegistreTheme.colors.chalk,
+                    )
+                }
+                confirmations.forEach { proposition ->
+                    if (proposition.contenu.isNotBlank()) {
+                        Text(
+                            text = proposition.contenu,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = RegistreTheme.colors.chalk,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }
