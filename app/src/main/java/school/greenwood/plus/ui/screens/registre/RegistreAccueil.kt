@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Grade
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Restaurant
@@ -668,6 +669,7 @@ private fun Vignette(url: String?, modifier: Modifier = Modifier) {
 @Composable
 internal fun SectionAccèsRapides(
     ouvrirEmploi: () -> Unit,
+    ouvrirNotes: () -> Unit,
     ouvrirRepas: () -> Unit,
     montrerRepas: Boolean = true,
 ) {
@@ -680,6 +682,13 @@ internal fun SectionAccèsRapides(
                 icone = Icons.Rounded.CalendarMonth,
                 accent = RegistreTheme.colors.accents["cours"],
                 onClick = ouvrirEmploi,
+            )
+            CarteAccès(
+                intitulé = "Notes",
+                sousTitre = "Les résultats par matière et la moyenne générale",
+                icone = Icons.Rounded.Grade,
+                accent = RegistreTheme.colors.accents["notes"],
+                onClick = ouvrirNotes,
             )
             if (montrerRepas) {
                 CarteAccès(

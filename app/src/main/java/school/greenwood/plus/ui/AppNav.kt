@@ -218,7 +218,7 @@ private fun accentDe(route: String?, couleurs: school.greenwood.plus.ui.theme.Gw
         "cours" -> couleurs.accents.getValue("cours")
         "devoirs" -> couleurs.accents.getValue("devoirs")
         "examens" -> couleurs.accents.getValue("examens")
-        "notes" -> couleurs.accents.getValue("notes")
+        "notes", "notes-parent" -> couleurs.accents.getValue("notes")
         "evenements" -> couleurs.accents.getValue("evenements")
         "documents" -> couleurs.accents.getValue("documents")
         "messages", "demandes" -> couleurs.accents.getValue("messages")
@@ -350,6 +350,10 @@ fun Shell(container: AppContainer) {
                     ouvrirRepas = { navController.allerDétail("repas-invite") },
                     ouvrirPost = { id -> navController.allerDétail("post/$id") },
                     ouvrirEmploi = { navController.allerÀLOnglet("cours") },
+                    // « Notes » ouvre l'écran des notes en détail : le parent
+                    // y accède depuis l'accueil sans onglet dédié, et le retour
+                    // Android revient sur le Registre.
+                    ouvrirNotes = { navController.allerDétail("notes-parent") },
                     ouvrirDevoirs = { navController.allerÀLOnglet("devoirs") },
                     // « Voir tout » ouvre le flux des actualités en détail :
                     // retour Android = de retour sur le Registre (pile inchangée).
@@ -369,6 +373,7 @@ fun Shell(container: AppContainer) {
             }
             écran("examens") { ExamensÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
             écran("notes") { NotesÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
+            écran("notes-parent") { NotesÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
             écran("evenements") { EvenementsÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
             écran("plus") {
                 PlusScreen(
