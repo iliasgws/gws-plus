@@ -8,6 +8,11 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ### Ajouté
 
+- Cours : après 17 h, quand la journée d'aujourd'hui est affichée, un bandeau
+  ambre discret propose « Voir le prochain jour ». Le bouton sélectionne le
+  prochain jour ouvré portant réellement des cours, ou charge la semaine
+  suivante et y choisit ce jour ; rien ne change tant que l'utilisateur n'a
+  pas appuyé. Le bandeau disparaît pour toute autre date et avant 17 h.
 - Modes élève et parent : un type de compte réglable dans Paramètres →
   « Type de compte » (préférence d'appareil, conservée à la déconnexion).
   Le mode élève n'affiche que quatre onglets — Aperçu, Devoirs, Cours,
