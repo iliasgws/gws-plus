@@ -33,7 +33,9 @@ import school.greenwood.plus.model.Conversation
 import school.greenwood.plus.model.CorrectionHoraire
 import school.greenwood.plus.model.Demande
 import school.greenwood.plus.model.Devoir
+import school.greenwood.plus.model.Discipline
 import school.greenwood.plus.model.DevoirSuggéré
+import school.greenwood.plus.logic.NuméroTéléphoneMarocain
 import school.greenwood.plus.model.Eleve
 import school.greenwood.plus.model.FicheBibliotheque
 import school.greenwood.plus.model.FiltreHoraire
@@ -44,6 +46,9 @@ import school.greenwood.plus.model.ProduitDétail
 import school.greenwood.plus.model.RésultatCommande
 import school.greenwood.plus.model.RubriqueBoutique
 import school.greenwood.plus.data.repo.Normalizers
+import school.greenwood.plus.logic.CATÉGORIE_ANNONCE_EXAMEN
+import school.greenwood.plus.logic.descriptionAnnonceExamen
+import school.greenwood.plus.logic.titreAnnonceExamen
 import school.greenwood.plus.ui.screens.messages.refusCatégorieNouveau
 import school.greenwood.plus.ui.screens.messages.refusCatégorieRéponse
 import school.greenwood.plus.ui.screens.messages.themeDeRéponse
@@ -66,7 +71,8 @@ import java.time.LocalDate
 
 /** — Connexion ---------------------------------------------------------- */
 data class ConnexionÉtat(
-    val téléphone: String = "",
+    // Issue #176 : le format local marocain commence par 0, pas par +212.
+    val téléphone: String = NuméroTéléphoneMarocain.PRÉFIXE_LOCAL,
     val motDePasse: String = "",
     val retenir: Boolean = true,
     val chargement: Boolean = false,
@@ -87,21 +93,24 @@ class ConnexionViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun modifierTéléphone(valeur: String) = _état.update { it.copy(téléphone = valeur) }
+    fun modifierTéléphone(valeur: String) = _état.update {
+        it.copy(téléphone = NuméroTéléphoneMarocain.normaliser(valeur))
+    }
     fun modifierMotDePasse(valeur: String) = _état.update { it.copy(motDePasse = valeur) }
     fun modifierRetenir(valeur: Boolean) = _état.update { it.copy(retenir = valeur) }
 
     fun seConnecter() {
         val e = _état.value
         if (e.chargement) return
-        if (e.téléphone.isBlank() || e.motDePasse.isBlank()) {
+        val numéro = NuméroTéléphoneMarocain.normaliser(e.téléphone)
+        if (!NuméroTéléphoneMarocain.estExploitable(numéro) || e.motDePasse.isBlank()) {
             _état.update { it.copy(erreur = "Numéro et mot de passe requis") }
             return
         }
         _état.update { it.copy(chargement = true, erreur = null) }
         viewModelScope.launch {
             try {
-                container.auth.connexion(e.téléphone, e.motDePasse, e.retenir)
+                container.auth.connexion(numéro, e.motDePasse, e.retenir)
                 // l'état de session bascule l'écran racine
                 _état.update { it.copy(chargement = false) }
             } catch (err: BotiErreur) {
@@ -116,13 +125,14 @@ class ConnexionViewModel(private val container: AppContainer) : ViewModel() {
 
     fun demanderRappel() {
         val e = _état.value
-        if (e.téléphone.isBlank()) {
+        val numéro = NuméroTéléphoneMarocain.normaliser(e.téléphone)
+        if (!NuméroTéléphoneMarocain.estExploitable(numéro)) {
             _état.update { it.copy(erreur = "Indique ton numéro pour le rappel") }
             return
         }
         viewModelScope.launch {
             try {
-                container.auth.motDePasseOublié(e.téléphone)
+                container.auth.motDePasseOublié(numéro)
                 _état.update {
                     it.copy(
                         rappelEnvoyé = true,
@@ -324,7 +334,7 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
                     it.copy(
                         chargement = false,
                         rafraîchissement = false,
-                        erreur = "Le registre n'a pas pu être chargé",
+                        erreur = "L'actualité du jour n'a pas pu être chargée",
                     )
                 }
             }
@@ -379,6 +389,8 @@ data class DevoirsÉtat(
     val jourChoisi: LocalDate = LocalDate.now(),
     /** Un rafraîchissement réseau tourne pendant que le contenu connu reste affiché. */
     val rafraîchissement: Boolean = false,
+    /** Un devoir vient d'être ajouté avec une date déjà passée (issue #188). */
+    val alerteDatePassee: Boolean = false,
 )
 
 class DevoirsViewModel(private val container: AppContainer) : ViewModel() {
@@ -387,6 +399,11 @@ class DevoirsViewModel(private val container: AppContainer) : ViewModel() {
 
     init {
         charger()
+        viewModelScope.launch {
+            container.caches.alerteDevoirsDatesPassees.collect { alerte ->
+                _état.update { it.copy(alerteDatePassee = alerte.isNotEmpty()) }
+            }
+        }
         // Retour après une absence longue : rafraîchir en silence (data/session/Veille.kt).
         viewModelScope.launch {
             container.veille.retoursPérimés.collect { charger(force = true) }
@@ -466,6 +483,8 @@ class DevoirsViewModel(private val container: AppContainer) : ViewModel() {
     fun choisirJour(date: LocalDate) {
         _état.update { it.copy(jourChoisi = date) }
     }
+
+    fun fermerAlerteDatePassee() = container.caches.fermerAlerteDevoirsDatesPassees()
 
     /** Marquage « fait pour moi » (issue #82) : purement local — jamais envoyé
      *  à l'école, réversible d'un clic. La liste affichée suit aussitôt. */
@@ -1402,6 +1421,75 @@ class DemandesViewModel(private val container: AppContainer) : ViewModel() {
 
 }
 
+/** — Discipline ---------------------------------------------------------- */
+data class DisciplineÉtat(
+    val chargement: Boolean = true,
+    val erreur: String? = null,
+    val disciplines: List<Discipline> = emptyList(),
+    /** Un rafraîchissement réseau tourne pendant que le contenu connu reste affiché. */
+    val rafraîchissement: Boolean = false,
+)
+
+class DisciplineViewModel(private val container: AppContainer) : ViewModel() {
+    private val _état = MutableStateFlow(DisciplineÉtat())
+    val état: StateFlow<DisciplineÉtat> = _état.asStateFlow()
+
+    init {
+        charger()
+        // Retour après une absence longue : rafraîchir en silence (data/session/Veille.kt).
+        viewModelScope.launch {
+            container.veille.retoursPérimés.collect { charger(force = true) }
+        }
+    }
+
+    fun charger(force: Boolean = false) {
+        viewModelScope.launch {
+            // issue #21 : préremplissage depuis le cache (lecture silencieuse),
+            // puis rafraîchissement réseau en fond — le contenu connu reste
+            // affiché et la liste n'est jamais vidée entre deux états.
+            if (!force) {
+                val enCache = runCatching { container.discipline.listeEnCache() }.getOrNull()
+                if (enCache != null) {
+                    _état.update { st ->
+                        if (st.disciplines.isEmpty()) st.copy(disciplines = enCache) else st
+                    }
+                }
+            }
+            _état.update {
+                it.copy(
+                    chargement = it.disciplines.isEmpty(),
+                    rafraîchissement = it.disciplines.isNotEmpty(),
+                )
+            }
+            try {
+                val disciplines = container.discipline.liste()
+                _état.update {
+                    it.copy(
+                        chargement = false,
+                        rafraîchissement = false,
+                        disciplines = disciplines,
+                        erreur = null,
+                    )
+                }
+            } catch (err: BotiErreur) {
+                // Échec : le contenu connu reste affiché, l'erreur est toujours
+                // signalée (bannière non bloquante, issue #21).
+                _état.update {
+                    it.copy(chargement = false, rafraîchissement = false, erreur = err.messageUtilisateur)
+                }
+            } catch (err: Exception) {
+                _état.update {
+                    it.copy(
+                        chargement = false,
+                        rafraîchissement = false,
+                        erreur = "Discipline indisponible pour le moment",
+                    )
+                }
+            }
+        }
+    }
+}
+
 /** — Actualités -------------------------------------------------------- */
 data class ActualitesÉtat(
     val chargement: Boolean = true,
@@ -1809,7 +1897,7 @@ class CoursViewModel(private val container: AppContainer) : ViewModel() {
 
 /** — Paramètres --------------------------------------------------------- */
 data class ParamètresÉtat(
-    /** Parent (vue complète) ou élève (4 onglets). */
+    /** Parent (vue complète) ou élève (7 onglets). */
     val modeCompte: ModeCompte = ModeCompte.Parent,
     val bannièreRegistreActivée: Boolean = true,
     val bannièreCoursActivée: Boolean = true,
@@ -2454,6 +2542,13 @@ sealed interface DialogueCommunautaire {
         val erreur: String? = null,
     ) : DialogueCommunautaire
 
+    data class CréerExamen(
+        val matière: String = "",
+        val leçons: String = "",
+        val date: String = "",
+        val erreur: String? = null,
+    ) : DialogueCommunautaire
+
     data class CréerProblème(
         val description: String = "",
         val date: String = "",
@@ -2485,6 +2580,7 @@ sealed interface DialogueCommunautaire {
     fun avecErreur(message: String): DialogueCommunautaire = when (this) {
         is Notice -> this
         is CréerDevoir -> copy(erreur = message)
+        is CréerExamen -> copy(erreur = message)
         is CréerProblème -> copy(erreur = message)
         is CréerCorrection -> copy(erreur = message)
         is Signaler -> copy(erreur = message)
@@ -2731,6 +2827,17 @@ class CommunauteViewModel(private val container: AppContainer) : ViewModel() {
         _état.update { it.copy(dialogue = DialogueCommunautaire.CréerDevoir()) }
     }
 
+    fun ouvrirCréationExamen() {
+        _état.update { it.copy(dialogue = DialogueCommunautaire.CréerExamen()) }
+    }
+
+    fun saisirExamen(matière: String, leçons: String, date: String) {
+        _état.update { st ->
+            val d = st.dialogue as? DialogueCommunautaire.CréerExamen ?: return@update st
+            st.copy(dialogue = d.copy(matière = matière, leçons = leçons, date = date, erreur = null))
+        }
+    }
+
     fun ouvrirCréationProblème() {
         _état.update { it.copy(dialogue = DialogueCommunautaire.CréerProblème()) }
     }
@@ -2831,6 +2938,29 @@ class CommunauteViewModel(private val container: AppContainer) : ViewModel() {
                             message = "Devoir proposé aux familles",
                         )
                     }
+                }
+            }
+            is DialogueCommunautaire.CréerExamen -> {
+                if (d.matière.isBlank() || d.leçons.isBlank() || d.date.isBlank()) {
+                    marquerErreurDialogue("Renseigne la matière, les leçons concernées et la date.")
+                    return
+                }
+                val date = dateSaisieVersIso(d.date) ?: run {
+                    marquerErreurDialogue("Date invalide — JJ/MM/AAAA ou AAAA-MM-JJ.")
+                    return
+                }
+                val créateur = container.communaute
+                val matière = d.matière.trim().take(LIMITE_MATIÈRE_UI)
+                val leçons = d.leçons.trim().take(LIMITE_LEÇONS_UI)
+                lancer {
+                    créateur.créerÉvénement(
+                        titre = titreAnnonceExamen(matière),
+                        description = descriptionAnnonceExamen(leçons),
+                        catégorie = CATÉGORIE_ANNONCE_EXAMEN,
+                        date = date,
+                    )
+                    container.examensCommunautairesModifiés.tryEmit(Unit)
+                    _état.update { it.copy(message = "Annonce d'examen publiée") }
                 }
             }
             is DialogueCommunautaire.CréerProblème -> {
@@ -3048,6 +3178,9 @@ class CommunauteViewModel(private val container: AppContainer) : ViewModel() {
         else -> "Le serveur communautaire ne répond pas"
     }
 }
+
+private const val LIMITE_MATIÈRE_UI = 60
+private const val LIMITE_LEÇONS_UI = 900
 
 private fun CommunauteÉtat.vide(onglet: OngletCommunautaire): Boolean = when (onglet) {
     OngletCommunautaire.Devoirs -> devoirs.isEmpty()
