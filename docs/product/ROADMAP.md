@@ -10,28 +10,27 @@ raw probe responses stay out of the repository (personal data).
 
 ## Accueil (parent) : absences et retards (issue #194)
 
-The parent mode shows an « Absences et retards » card on the home screen,
-driven only by the verified fields of `GET absences`: `stats_absences`
-(`total`, `justifie`, `nonjustifie`) and `stats_retards` (`total`, `justifie`,
-`nonjustifie`).
+The parent mode shows an « Absences et retards » section on the home screen,
+driven only by the verified fields of `GET absences` (live probe 2026-12-20,
+see `docs/api/ENDPOINT-MAP.md`): `data.justifiees[]`,
+`data.non_justifiees[]`, `data.actions[]` where `retard` is true, and
+`stats_absences` / `stats_retards`.
 
-- [x] `BilanAbsences` carries the justified / unjustified counts;
-      `Normalizers.bilanAbsences` normalizes the string
-      `stats_retards.total` to an integer (`AbsencesBilanTest`).
+- [x] `BilanAbsences` carries the counts and item lists; `Normalizers.bilanAbsences`
+      parses only verified fields (date, nombreseances, justifie, id,
+      justificationmotif, seances, and retard for actions), normalizes string
+      counts to integers (`AbsencesBilanTest`).
 - [x] `RegistreDuJour.bilanAbsences` is filled by `chargerRegistre`, inherited
       from the last registre when the absences source fails alone, and `null`
       when it fails with no known content. The disk snapshot keeps the counts
-      (`SnapshotRegistreTest`, `RegistreParallèleTest`).
-- [x] Parent-only card (hidden in student mode): total absences with
-      justified / unjustified counts, total retards with justified /
-      unjustified counts.
+      and lists (`SnapshotRegistreTest`, `RegistreParallèleTest`).
+- [x] Parent-only section (hidden in student mode): totals card, then
+      « Absences justifiées », « Absences non justifiées » and « Retards »
+      lists with date, justification motif, séance count, séances
+      (matière, enseignant, séance) and status.
 - [x] `:app:assembleDebug` + `:app:testDebugUnitTest` green.
-- [ ] Blocked — details and list: `docs/api/ENDPOINT-MAP.md` marks the item
-      shape of `data.justifiees[]` / `data.non_justifiees[]` as **UNVERIFIED**
-      (no absence on the probed account), and no retards list is documented.
-      Do not invent those fields.
-- [ ] On-device check: the card appears in parent mode, stays hidden in
-      student mode, and the counts match the server.
+- [ ] On-device check: the section appears in parent mode, stays hidden in
+      student mode, and the counts/lists match the server.
 
 ## Student and parent modes + merged homework (branch `feat/modes-eleve-parent`)
 

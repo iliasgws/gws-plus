@@ -24,12 +24,13 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   « Modifiable plus tard dans Paramètres. ». Un appui enregistre le mode et
   passe directement à la suite ; l'écran ne réapparaît jamais une fois le
   mode enregistré, et le réglage reste disponible dans Paramètres.
-- Accueil (mode parent) : une carte « Absences et retards » affiche les
-  décomptes vérifiés de `GET absences` — total des absences avec justifiées
-  et non justifiées, total des retards avec justifiés et non justifiés
-  (issue #194). Le détail nominatif des absences et des retards n'est pas
-  affiché : la forme de ses lignes n'est pas vérifiée dans la documentation
-  de l'API.
+- Accueil (mode parent) : une section « Absences et retards » affiche les
+  décomptes vérifiés de `GET absences` (total des absences avec justifiées
+  et non justifiées, total des retards avec justifiés et non justifiés) puis
+  les listes individuelles : absences justifiées, absences non justifiées et
+  retards (`actions` où `retard` est vrai), avec date, motif de
+  justification, nombre de séances et séances (matière, enseignant, séance).
+  Les seuls champs vérifiés sont affichés (issue #194).
 
 ### Ajouté (espace élève)
 

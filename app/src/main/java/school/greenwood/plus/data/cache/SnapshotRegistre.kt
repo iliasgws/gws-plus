@@ -12,6 +12,7 @@ import school.greenwood.plus.data.session.SessionSecrets
 import school.greenwood.plus.model.Absence
 import school.greenwood.plus.model.Attachment
 import school.greenwood.plus.model.BilanAbsences
+import school.greenwood.plus.model.SeanceAbsence
 import school.greenwood.plus.model.Conversation
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.Message
@@ -163,7 +164,7 @@ internal data class PostSnapshot(
     }
 }
 
-/** Décomptes absences/retards affichés en mode parent. */
+/** Décomptes et listes absences/retards affichés en mode parent. */
 @Serializable
 internal data class BilanAbsencesSnapshot(
     val total: Int = 0,
@@ -172,6 +173,9 @@ internal data class BilanAbsencesSnapshot(
     val absencesNonJustifiees: Int = 0,
     val retardsJustifies: Int = 0,
     val retardsNonJustifies: Int = 0,
+    val justifiees: List<AbsenceSnapshot> = emptyList(),
+    val nonJustifiees: List<AbsenceSnapshot> = emptyList(),
+    val listeRetards: List<AbsenceSnapshot> = emptyList(),
 ) {
     fun versModèle() = BilanAbsences(
         total = total,
@@ -180,6 +184,9 @@ internal data class BilanAbsencesSnapshot(
         absencesNonJustifiees = absencesNonJustifiees,
         retardsJustifies = retardsJustifies,
         retardsNonJustifies = retardsNonJustifies,
+        justifiees = justifiees.map { it.versModèle() },
+        nonJustifiees = nonJustifiees.map { it.versModèle() },
+        listeRetards = listeRetards.map { it.versModèle() },
     )
 
     companion object {
@@ -190,6 +197,26 @@ internal data class BilanAbsencesSnapshot(
             absencesNonJustifiees = b.absencesNonJustifiees,
             retardsJustifies = b.retardsJustifies,
             retardsNonJustifies = b.retardsNonJustifies,
+            justifiees = b.justifiees.map { AbsenceSnapshot.de(it) },
+            nonJustifiees = b.nonJustifiees.map { AbsenceSnapshot.de(it) },
+            listeRetards = b.listeRetards.map { AbsenceSnapshot.de(it) },
+        )
+    }
+}
+
+@Serializable
+internal data class SeanceAbsenceSnapshot(
+    val matiere: String? = null,
+    val enseignant: String? = null,
+    val seance: String? = null,
+) {
+    fun versModèle() = SeanceAbsence(matiere = matiere, enseignant = enseignant, seance = seance)
+
+    companion object {
+        fun de(s: SeanceAbsence) = SeanceAbsenceSnapshot(
+            matiere = s.matiere,
+            enseignant = s.enseignant,
+            seance = s.seance,
         )
     }
 }
@@ -201,6 +228,10 @@ internal data class AbsenceSnapshot(
     val du: String? = null,
     val au: String? = null,
     val justifiee: Boolean = false,
+    val nombreSeances: Int = 0,
+    val seances: List<SeanceAbsenceSnapshot> = emptyList(),
+    val retard: Boolean = false,
+    val dateServeur: String? = null,
 ) {
     fun versModèle() = Absence(
         id = id,
@@ -208,6 +239,10 @@ internal data class AbsenceSnapshot(
         du = du?.let(::extractDate),
         au = au?.let(::extractDate),
         justifiee = justifiee,
+        nombreSeances = nombreSeances,
+        seances = seances.map { it.versModèle() },
+        retard = retard,
+        dateServeur = dateServeur,
     )
 
     companion object {
@@ -217,6 +252,10 @@ internal data class AbsenceSnapshot(
             du = a.du?.toString(),
             au = a.au?.toString(),
             justifiee = a.justifiee,
+            nombreSeances = a.nombreSeances,
+            seances = a.seances.map { SeanceAbsenceSnapshot.de(it) },
+            retard = a.retard,
+            dateServeur = a.dateServeur,
         )
     }
 }
