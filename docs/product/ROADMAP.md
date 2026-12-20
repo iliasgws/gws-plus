@@ -84,6 +84,15 @@ raw probe responses stay out of the repository (personal data).
       la lecture publique `GET /evenements` et le refus 401 sans jeton ont
       été vérifiés en direct.
 
+### Brique « Examens » sur l'accueil parent (issue #180)
+
+- [x] L'accueil parent (Registre) affiche une brique « Examens à venir »
+      alimentée par la base locale de l'issue #181, avec les examens datés
+      d'abord et la mention « prévu pour l'année prochaine » quand la date
+      exacte n'est pas connue (`logic/ExamensÀVenir.kt`, testé dans
+      `ExamensAccueilTest`).
+- [ ] Non testé sur appareil (règle de la tâche : aucun émulateur).
+
 ## Liquid Glass interface (issue #155)
 
 - [x] Publish [0.10.2-beta.5](https://github.com/iliasgws/gws-plus/releases/tag/v0.10.2-beta.5)

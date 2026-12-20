@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.Icon
 import school.greenwood.plus.ui.components.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,11 +63,15 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import school.greenwood.plus.data.repo.RegistreDuJour
 import school.greenwood.plus.logic.CeSoir
+import school.greenwood.plus.logic.LIMITE_EXAMENS_ACCUEIL
 import school.greenwood.plus.logic.TitresDuJour
 import school.greenwood.plus.logic.TitresDuSoir
+import school.greenwood.plus.logic.dateExamenAccueil
+import school.greenwood.plus.logic.examensÀVenir
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.Eleve
 import school.greenwood.plus.model.Post
+import school.greenwood.plus.model.TravailÉtudiant
 import school.greenwood.plus.ui.components.GwsAvatar
 import school.greenwood.plus.ui.components.GwsCard
 import school.greenwood.plus.ui.components.Puce
@@ -474,6 +479,119 @@ private fun LigneStatut(devoir: Devoir) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Puce(label = "À faire", tintRed = true)
+        }
+    }
+}
+
+/**
+ * La brique « Examens » de l'accueil parent (issue #180) : les examens à
+ * venir viennent de la base de l'issue #181. Un examen sans date exacte porte
+ * la mention « prévu pour l'année prochaine », jamais une date inventée.
+ */
+@Composable
+internal fun CarteExamens(
+    examens: List<TravailÉtudiant>,
+    aujourdhui: LocalDate,
+) {
+    val tousProchains = examensÀVenir(examens, aujourdhui)
+    val prochains = tousProchains.take(LIMITE_EXAMENS_ACCUEIL)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SectionLabel(text = "Examens à venir")
+        GwsCard(
+            modifier = Modifier.fillMaxWidth(),
+            relief = 1.dp,
+        ) {
+            if (prochains.isEmpty()) {
+                Text(
+                    text = "Aucun examen annoncé.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RegistreTheme.colors.chalk,
+                    modifier = Modifier.padding(16.dp),
+                )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    prochains.forEachIndexed { index, examen ->
+                        if (index > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(1.dp)
+                                    .background(RegistreTheme.colors.sage),
+                            )
+                        }
+                        LigneExamenAccueil(examen = examen)
+                    }
+                    val restants = tousProchains.size - prochains.size
+                    if (restants > 0) {
+                        Text(
+                            text = if (restants == 1) "+ 1 autre examen" else "+ $restants autres examens",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = RegistreTheme.colors.chalk,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LigneExamenAccueil(examen: TravailÉtudiant) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(RegistreTheme.colors.accents["examens"]?.conteneur ?: RegistreTheme.colors.sage),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.School,
+                contentDescription = null,
+                tint = RegistreTheme.colors.accents["examens"]?.teinte ?: RegistreTheme.colors.ink,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                examen.matière.takeIf { it.isNotBlank() }?.let { matière ->
+                    Puce(label = matière)
+                }
+                Text(
+                    text = dateExamenAccueil(examen.date),
+                    style = MaterialTheme.typography.labelMedium.tabulaire(),
+                    color = if (examen.date != null) RegistreTheme.colors.ink else RegistreTheme.colors.chalk,
+                )
+            }
+            Text(
+                text = examen.titre,
+                style = MaterialTheme.typography.titleMedium,
+                color = RegistreTheme.colors.ink,
+            )
+            examen.lecons?.takeIf { it.isNotBlank() }?.let { lecons ->
+                Text(
+                    text = "Leçons concernées : $lecons",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RegistreTheme.colors.chalk,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

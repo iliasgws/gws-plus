@@ -51,6 +51,9 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   avec la matière, la date et les leçons concernées (`POST /evenements`,
   champs réels `titre`, `description`, `categorie`, `date`), et les leçons
   s'affichent sur la carte de l'examen (`etudiant.db` v2).
+- Accueil parent (issue #180) : une brique « Examens à venir » affiche les
+  examens issus de l'issue #181, avec leur date ou la mention « prévu pour
+  l'année prochaine » quand la date exacte n'est pas connue.
 
 ## [0.10.2-beta.5] — 2026-10-20
 

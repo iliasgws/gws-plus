@@ -372,6 +372,13 @@ fun RegistreScreen(
                     )
                 }
 
+                item(key = "examens") {
+                    CarteExamens(
+                        examens = état.examens,
+                        aujourdhui = LocalDate.now(),
+                    )
+                }
+
                 if (derniereActu != null) {
                     item(key = "derniere-actu") {
                         SectionActualitéUne(
