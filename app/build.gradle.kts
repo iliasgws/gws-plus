@@ -25,6 +25,10 @@ android {
         minSdk = 26
         targetSdk = 36
 <<<<<<< HEAD
+        versionCode = 78
+        versionName = "0.9.5-beta.1"
+=======
+<<<<<<< HEAD
         versionCode = 112
         versionName = "0.9.13-beta.1"
 =======
@@ -48,6 +52,7 @@ android {
         buildConfigField("boolean", "DEMO_ELEVE", "false")
 <<<<<<< HEAD
 =======
+>>>>>>> origin/main
 >>>>>>> origin/main
 >>>>>>> origin/main
     }
