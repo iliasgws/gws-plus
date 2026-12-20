@@ -10,6 +10,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import school.greenwood.plus.data.api.MediaUrls
 import school.greenwood.plus.model.Absence
 import school.greenwood.plus.model.ArticleCommande
+import school.greenwood.plus.model.BilanAbsences
+import school.greenwood.plus.model.SeanceAbsence
 import school.greenwood.plus.model.CantineJour
 import school.greenwood.plus.model.CommandeBoutique
 import school.greenwood.plus.model.PrérempliCommande
@@ -20,6 +22,7 @@ import school.greenwood.plus.model.Demande
 import school.greenwood.plus.model.DemandeReponse
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.DevoirDétail
+import school.greenwood.plus.model.Discipline
 import school.greenwood.plus.model.SoumissionDétail
 import school.greenwood.plus.model.FicheBibliotheque
 import school.greenwood.plus.model.FicheBibliothequeDetail
@@ -335,9 +338,11 @@ object Normalizers {
 
     /**
      * Semaine d'emploi du temps (GET `cours_v2`). La forme de tête est vérifiée
-     * (2026-09-20, ENDPOINT-MAP) ; la forme des créneaux intérieurs NE l'est PAS
-     * (sondage : `seances[]` vide — « do not rely »). Extraction défensive sur
-     * des noms de champs plausibles ; une réponse méconnaissable rend null.
+     * (2026-09-20, ENDPOINT-MAP) et les champs des créneaux viennent du bundle
+     * officiel (`matiere`, `matiere_intro`, `enseignant`, `salle`, `start`,
+     * `end`, `cahier_text`), sans relevé live non vide à ce jour. Le parsing
+     * reste défensif avec des noms de repli ; une réponse méconnaissable rend
+     * null.
      */
     fun semaineCours(rep: JsonObject): SemaineCours? {
         val data = (rep["data"] as? JsonObject) ?: rep
@@ -363,6 +368,7 @@ object Normalizers {
             semaineSuivante = str(data, "next_week")?.let(::extractDate),
             semainePrécédente = str(data, "last_week")?.let(::extractDate),
             aucunCours = str(translation, "aucun_cours"),
+            montrerCahierTexte = bool(data, "show_cahier_text") == true,
             restreint = restricted?.let { bool(it, "restricted") } == true,
             // HTML brut — aplati à l'écran (le normaliseur reste JVM-testable).
             messageRestriction = str(restricted ?: JsonObject(emptyMap()), "label")
@@ -390,26 +396,31 @@ object Normalizers {
     }
 
     /**
-     * Créneau intérieur — forme INCONNUE (ENDPOINT-MAP « do not rely ») :
-     * on tente des noms de champs plausibles, matière/heure/salle/prof ; à
-     * défaut le premier champ texte disponible devient le libellé affiché.
+     * Créneau intérieur : noms du bundle officiel d'abord (`matiere`,
+     * `matiere_intro`, `enseignant`, `salle`, `start`, `end`, `cahier_text`),
+     * puis anciens noms plausibles en repli ; à défaut le premier champ texte
+     * disponible devient le libellé affiché.
      */
     private fun créneau(raw: JsonObject): Créneau? {
         val matière = str(raw, "matiere") ?: str(raw, "matière") ?: str(raw, "title")
             ?: str(raw, "label") ?: str(raw, "name") ?: str(raw, "cours")
+        val matièreIntro = str(raw, "matiere_intro")
         val début = extractHeure(
-            str(raw, "heure_debut") ?: str(raw, "heureDebut") ?: str(raw, "hdebut")
-                ?: str(raw, "start") ?: str(raw, "debut"),
+            str(raw, "start") ?: str(raw, "heure_debut") ?: str(raw, "heureDebut")
+                ?: str(raw, "hdebut") ?: str(raw, "debut"),
         )
         val fin = extractHeure(
-            str(raw, "heure_fin") ?: str(raw, "heureFin") ?: str(raw, "hfin")
-                ?: str(raw, "end") ?: str(raw, "fin"),
+            str(raw, "end") ?: str(raw, "heure_fin") ?: str(raw, "heureFin")
+                ?: str(raw, "hfin") ?: str(raw, "fin"),
         )
         val salle = str(raw, "salle") ?: str(raw, "room") ?: str(raw, "classroom")
-        val enseignant = str(raw, "prof") ?: str(raw, "professeur") ?: str(raw, "enseignant")
+        val enseignant = str(raw, "enseignant") ?: str(raw, "prof") ?: str(raw, "professeur")
             ?: str(raw, "nom") ?: (raw["user"] as? JsonObject)?.let { str(it, "nom") ?: str(it, "nomcomplet") }
+        val cahierTexte = str(raw, "cahier_text")
 
-        if (matière == null && début == null && fin == null && salle == null && enseignant == null) {
+        if (matière == null && matièreIntro == null && début == null && fin == null
+            && salle == null && enseignant == null && cahierTexte == null
+        ) {
             // Forme totalement méconnaissable : d'abord un vrai texte (jamais
             // un identifiant numérique), à défaut n'importe quelle valeur.
             val primitives = raw.values.filterIsInstance<kotlinx.serialization.json.JsonPrimitive>()
@@ -418,7 +429,15 @@ object Normalizers {
                 ?: return null
             return Créneau(matière = texte)
         }
-        return Créneau(matière = matière, début = début, fin = fin, salle = salle, enseignant = enseignant)
+        return Créneau(
+            matière = matière,
+            matièreIntro = matièreIntro,
+            début = début,
+            fin = fin,
+            salle = salle,
+            enseignant = enseignant,
+            cahierTexte = cahierTexte,
+        )
     }
 
     // — Messages -----------------------------------------------------------
@@ -539,20 +558,94 @@ object Normalizers {
         }.getOrNull()
     }
 
+    // — Discipline ---------------------------------------------------------
+
+    /** GET `discipline?page=1` : tableau JSON nu d'entrées (forme vérifiée
+     *  2026-12-20, docs/api/ENDPOINT-MAP.md). Les éléments de `details.dis`
+     *  et `details.comp` n'ont jamais été observés — seuls leurs compteurs
+     *  sont lus, aucun sous-champ n'est inventé. */
+    fun disciplines(tableau: JsonArray): List<Discipline> =
+        tableau.mapNotNull { (it as? JsonObject)?.let(::discipline) }
+
+    fun discipline(raw: JsonObject): Discipline {
+        val details = raw["details"] as? JsonObject
+        val traduction = raw["translation"] as? JsonObject
+        return Discipline(
+            label = str(raw, "label") ?: "",
+            description = str(raw, "description") ?: "",
+            score = str(raw, "score"),
+            icone = str(raw, "icone"),
+            couleur = str(raw, "color"),
+            compensation = str(raw, "compensation"),
+            nombreDiscipline = int(raw, "disciplineNbr"),
+            scoreReel = int(raw, "real_score"),
+            titreTraduit = traduction?.let { str(it, "title") },
+            libelleScoreDiscipline = traduction?.let { str(it, "label_score_discipline") },
+            detailsDiscipline = (details?.get("dis") as? JsonArray)?.size ?: 0,
+            detailsCompensation = (details?.get("comp") as? JsonArray)?.size ?: 0,
+        )
+    }
+
     // — Absences -----------------------------------------------------------
 
-    /** Item non observé en production (aucune absence sur le compte sondé) —
-     *  normalisation défensive sur les noms de champs plausibles. */
+    /** Réponse de GET `absences`, forme vérifiée le 2026-12-20 (voir
+     *  docs/api/ENDPOINT-MAP.md) : `data.justifiees[]`,
+     *  `data.non_justifiees[]`, `data.actions[]` (`retard` vrai = retard), et
+     *  les décomptes `stats_absences` / `stats_retards`. Tolérant sur
+     *  l'emplacement des stats/actions (dans `data` ou à la racine). */
+    fun bilanAbsences(rep: JsonObject): BilanAbsences {
+        val data = (rep["data"] as? JsonObject) ?: rep
+        fun valeur(clef: String) = data[clef] ?: rep[clef]
+        fun items(clef: String) = arr(data, clef).mapNotNull { e ->
+            (e as? JsonObject)?.let(::absence)
+        }
+        val actions = (valeur("actions") as? JsonArray) ?: JsonArray(emptyList())
+        val statsAbsences = valeur("stats_absences") as? JsonObject
+        val statsRetards = valeur("stats_retards") as? JsonObject
+        return BilanAbsences(
+            justifiees = items("justifiees"),
+            nonJustifiees = items("non_justifiees"),
+            total = statsAbsences?.let { int(it, "total") } ?: 0,
+            retards = statsRetards?.let { int(it, "total") } ?: 0,
+            absencesJustifiees = statsAbsences?.let { int(it, "justifie") } ?: 0,
+            absencesNonJustifiees = statsAbsences?.let { int(it, "nonjustifie") } ?: 0,
+            retardsJustifies = statsRetards?.let { int(it, "justifie") } ?: 0,
+            retardsNonJustifies = statsRetards?.let { int(it, "nonjustifie") } ?: 0,
+            listeRetards = actions
+                .mapNotNull { it as? JsonObject }
+                .filter { bool(it, "retard") == true }
+                .mapNotNull { absence(it)?.copy(retard = true) },
+        )
+    }
+
+    private fun seanceAbsence(raw: JsonObject): SeanceAbsence? {
+        val matiere = str(raw, "matiere")
+        val enseignant = str(raw, "enseignant")
+        val seance = str(raw, "seance")
+        if (matiere == null && enseignant == null && seance == null) return null
+        return SeanceAbsence(matiere = matiere, enseignant = enseignant, seance = seance)
+    }
+
+    /** Item d'absence vérifié (champs date, nombreseances, justifie, id,
+     *  justificationmotif, seances[{matiere, enseignant, seance}]) et item
+     *  d'`actions` (mêmes champs utiles + `retard`). */
     fun absence(raw: JsonObject): Absence? {
         val id = str(raw, "id") ?: return null
-        val justifiee = bool(raw, "justifie")
-            ?: (str(raw, "justifie")?.equals("1", true) == true)
+        val dateServeur = str(raw, "date")
+        val date = extractDate(dateServeur)
+        val seances = arr(raw, "seances").mapNotNull { e ->
+            (e as? JsonObject)?.let(::seanceAbsence)
+        }
         return Absence(
             id = id,
-            motif = str(raw, "motif") ?: str(raw, "description"),
-            du = extractDate(str(raw, "date_debut") ?: str(raw, "date")),
-            au = extractDate(str(raw, "date_fin") ?: str(raw, "date")),
-            justifiee = justifiee,
+            motif = str(raw, "justificationmotif"),
+            du = date,
+            au = date,
+            justifiee = bool(raw, "justifie") ?: false,
+            nombreSeances = int(raw, "nombreseances") ?: 0,
+            seances = seances,
+            retard = bool(raw, "retard") ?: false,
+            dateServeur = dateServeur,
         )
     }
 

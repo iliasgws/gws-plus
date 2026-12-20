@@ -55,14 +55,20 @@ sealed interface SessionEvent {
 
 /**
  * Type de compte choisi pour l'interface : le parent garde la vue complète
- * (six onglets, registre, demandes…), l'élève reste sur quatre onglets
- * (Aperçu, Devoirs, Cours, Documents). Préférence d'appareil, conservée à la
- * déconnexion et au changement de compte scolaire ; le mode parent est le
- * défaut pour ne rien changer aux installations existantes.
+ * (six onglets, registre, demandes…), l'élève a sept onglets (Aperçu,
+ * Devoirs, Documents, Examens, Notes, Actualités, Événements). Préférence
+ * d'appareil, conservée à la déconnexion et au changement de compte scolaire ;
+ * le mode parent est le défaut pour ne rien changer aux installations
+ * existantes.
  */
 enum class ModeCompte(val libellé: String, val sousTitre: String) {
+<<<<<<< HEAD
     Parent("Parent", "Vue complète : registre, cours, devoirs, documents, messages et plus"),
+    Élève("Élève", "Vue élève : aperçu, devoirs, documents, examens, notes, actualités et événements");
+=======
+    Parent("Parent", "Vue complète : actualité du jour, cours, devoirs, documents, messages et plus"),
     Élève("Élève", "Vue simplifiée : aperçu, devoirs, cours et documents");
+>>>>>>> origin/main
 
     companion object {
         /** Valeur stockée inconnue ou absente → mode parent. */
@@ -70,6 +76,9 @@ enum class ModeCompte(val libellé: String, val sousTitre: String) {
             entries.firstOrNull { it.name == valeur } ?: Parent
     }
 }
+
+/** Issue #182 : un parent n'a pas à proposer de devoir manquant. */
+fun proposerDevoirManquantVisible(mode: ModeCompte): Boolean = mode == ModeCompte.Élève
 
 @Serializable
 private data class EleveStocke(
@@ -273,7 +282,7 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
         p[Clefs.modeCompte]?.let(ModeCompte::depuis)
     }.catch { emit(null) }
 
-    /** Mode d'interface effectif (parent = vue complète, élève = 4 onglets). */
+    /** Mode d'interface effectif (parent = vue complète, élève = 7 onglets). */
     val modeCompte: Flow<ModeCompte> = modeCompteChoisi.map { it ?: ModeCompte.Parent }
 
     suspend fun définirModeCompte(mode: ModeCompte) {

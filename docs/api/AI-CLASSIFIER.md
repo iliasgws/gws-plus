@@ -91,6 +91,10 @@ l'heuristique locale (origine `Heuristique` visible sur les cartes).
   `date` = AAAA-MM-JJ ; aucune clé serveur n'est inventée et les leçons sont
   relues depuis `description`.
 - Tout est fusionné puis stocké dans la base SQLite locale de l'élève
+  (`etudiant.db` : tables `devoirs`, `examens`, `notes`, `evenements`,
+  `actualites`, référentiel `matieres`). Les six onglets élève alimentés par
+  la base (Aperçu, Devoirs, Examens, Notes, Actualités, Événements) lisent
+  uniquement cette base ; l'onglet Documents reprend la vue parent.
   (`etudiant.db` v2 : tables `devoirs`, `examens`, `notes`, `evenements`,
   `actualites`, référentiel `matieres`, colonne `lecons` sur `devoirs` et
   `examens`). Les six onglets élève lisent uniquement cette base.
