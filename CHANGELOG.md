@@ -44,6 +44,9 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   avec événements communautaires (`GET/POST /evenements`) et proxy
   `POST /ia/decisions`. Trois devoirs et trois événements d'exemple y sont
   publiés.
+- Espace élève : les listes Devoirs, Examens et Actualités sont triées du plus
+  récent au plus ancien ; « Prochains événements » sur l'Aperçu affiche aussi
+  le plus récent en premier.
 
 ## [0.10.2-beta.5] — 2026-10-20
 

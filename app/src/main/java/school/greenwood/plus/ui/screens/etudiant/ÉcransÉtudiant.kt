@@ -41,7 +41,10 @@ import school.greenwood.plus.logic.filtrerÉvénements
 import school.greenwood.plus.logic.moyenneGénérale
 import school.greenwood.plus.logic.moyenneMatière
 import school.greenwood.plus.logic.notesParMatière
+import school.greenwood.plus.logic.prochainsÉvénementsAffichés
 import school.greenwood.plus.logic.travauxDuMois
+import school.greenwood.plus.logic.trierActualitésRécentes
+import school.greenwood.plus.logic.trierTravauxRécents
 import school.greenwood.plus.ui.ÉtudiantÉtat
 import school.greenwood.plus.ui.components.BandeauErreur
 import school.greenwood.plus.ui.components.EmptyState
@@ -162,7 +165,7 @@ fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvri
         } else {
             val prochainsDevoirs = état.devoirs.filter { it.date == null || it.date >= aujourdhui }.take(4)
             val prochainsExamens = état.examens.filter { it.date == null || it.date >= aujourdhui }.take(3)
-            val prochainsÉvénements = filtrerÉvénements(état.événements, du = aujourdhui).take(3)
+            val prochainsÉvénements = prochainsÉvénementsAffichés(état.événements, du = aujourdhui)
             val moyenne = moyenneGénérale(état.notes)
 
             item(key = "stats") {
@@ -209,7 +212,7 @@ fun DevoirsÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvr
             if (état.devoirs.isEmpty()) {
                 item(key = "vide") { EmptyState("Aucun devoir", "Les devoirs de l'école et de la communauté apparaîtront ici.", icone = Icons.Rounded.FactCheck) }
             }
-            items(état.devoirs, key = { "d-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
+            items(trierTravauxRécents(état.devoirs), key = { "d-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
         } else {
             item(key = "cal") {
                 CalendrierMois(m, { mois = it.toString() }, compteParJour(état.devoirs), j, { jour = it.toString() })
@@ -243,7 +246,7 @@ fun ExamensÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvr
             if (état.examens.isEmpty()) {
                 item(key = "vide") { EmptyState("Aucun examen", "Les contrôles et examens annoncés apparaîtront ici.", icone = Icons.Rounded.School) }
             }
-            items(état.examens, key = { "e-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
+            items(trierTravauxRécents(état.examens), key = { "e-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
         } else {
             item(key = "cal") {
                 CalendrierMois(m, { mois = it.toString() }, compteParJour(état.examens), j, { jour = it.toString() })
@@ -353,7 +356,7 @@ fun ActualitesÉtudiantScreen(container: AppContainer, padding: PaddingValues, o
             if (état.actualités.isEmpty()) {
                 item(key = "vide") { EmptyState("Aucune actualité", "L'école n'a pas encore publié d'actualités.", icone = Icons.Rounded.Newspaper) }
             }
-            items(état.actualités, key = { "a-${it.sourceId}" }) { CarteActualitéÉtudiante(it) }
+            items(trierActualitésRécentes(état.actualités), key = { "a-${it.sourceId}" }) { CarteActualitéÉtudiante(it) }
         } else {
             val marques = état.actualités.mapNotNull { a -> a.date?.let { it to 1 } }
                 .groupBy({ it.first }, { it.second }).mapValues { (_, v) -> v.sum() }

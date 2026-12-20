@@ -14,6 +14,9 @@ import school.greenwood.plus.logic.notesParMatière
 import school.greenwood.plus.logic.travauxDuMois
 import school.greenwood.plus.logic.parserExamens
 import school.greenwood.plus.logic.parserNotes
+import school.greenwood.plus.logic.prochainsÉvénementsAffichés
+import school.greenwood.plus.logic.trierActualitésRécentes
+import school.greenwood.plus.logic.trierTravauxRécents
 import school.greenwood.plus.model.ActualitéÉtudiante
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.DevoirSuggéré
@@ -134,6 +137,42 @@ class FusionÉtudiantTest {
         )
         assertEquals(1, school.greenwood.plus.logic.actualitésDuMois(actus, YearMonth.of(2027, 1)).size)
         assertEquals("Réunion", school.greenwood.plus.logic.actualitésDuMois(actus, YearMonth.of(2027, 1)).single().titre)
+    }
+
+    @Test fun `tri des listes - travaux, actualites et prochains evenements du plus recent au plus ancien`() {
+        val travaux = listOf(
+            TravailÉtudiant(eleveId = "e", source = SourceDonnée.Ecole, sourceId = "1", matière = "Français", titre = "Ancien", date = LocalDate.of(2026, 9, 28)),
+            TravailÉtudiant(eleveId = "e", source = SourceDonnée.Ecole, sourceId = "2", matière = "SVT", titre = "Sans date", date = null),
+            TravailÉtudiant(eleveId = "e", source = SourceDonnée.Ecole, sourceId = "3", matière = "Maths", titre = "Récent", date = LocalDate.of(2026, 10, 12)),
+            TravailÉtudiant(eleveId = "e", source = SourceDonnée.Communaute, sourceId = "4", matière = "Anglais", titre = "Même jour", date = LocalDate.of(2026, 10, 12)),
+        )
+        assertEquals(
+            listOf("Même jour", "Récent", "Ancien", "Sans date"),
+            trierTravauxRécents(travaux).map { it.titre },
+        )
+
+        val actualités = listOf(
+            ActualitéÉtudiante(eleveId = "e", source = SourceDonnée.Ecole, sourceId = "1", titre = "Ancienne", date = LocalDate.of(2026, 9, 28)),
+            ActualitéÉtudiante(eleveId = "e", source = SourceDonnée.Ecole, sourceId = "2", titre = "Sans date", date = null),
+            ActualitéÉtudiante(eleveId = "e", source = SourceDonnée.Ecole, sourceId = "3", titre = "Récente", date = LocalDate.of(2026, 10, 12)),
+        )
+        assertEquals(
+            listOf("Récente", "Ancienne", "Sans date"),
+            trierActualitésRécentes(actualités).map { it.titre },
+        )
+
+        val événements = listOf(
+            ÉvénementÉtudiant(eleveId = "e", source = SourceDonnée.Ecole, sourceId = "1", titre = "Passé", date = LocalDate.of(2026, 12, 19), catégorie = CatégorieÉvénement.Réunion),
+            ÉvénementÉtudiant(eleveId = "e", source = SourceDonnée.Ecole, sourceId = "2", titre = "Proche", date = LocalDate.of(2026, 12, 21), catégorie = CatégorieÉvénement.Réunion),
+            ÉvénementÉtudiant(eleveId = "e", source = SourceDonnée.Ecole, sourceId = "3", titre = "Moyen", date = LocalDate.of(2027, 1, 10), catégorie = CatégorieÉvénement.Sortie),
+            ÉvénementÉtudiant(eleveId = "e", source = SourceDonnée.Ecole, sourceId = "4", titre = "Lointain", date = LocalDate.of(2027, 2, 5), catégorie = CatégorieÉvénement.Sortie),
+            ÉvénementÉtudiant(eleveId = "e", source = SourceDonnée.Ecole, sourceId = "5", titre = "Plus lointain", date = LocalDate.of(2027, 3, 1), catégorie = CatégorieÉvénement.Sortie),
+        )
+        // Les trois plus proches restent sélectionnés, affichés du plus récent au plus ancien.
+        assertEquals(
+            listOf("Lointain", "Moyen", "Proche"),
+            prochainsÉvénementsAffichés(événements, du = LocalDate.of(2026, 12, 20)).map { it.titre },
+        )
     }
 
     @Test fun `la bascule Liste Calendrier expose exactement deux options dans l'ordre`() {

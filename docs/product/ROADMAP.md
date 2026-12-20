@@ -60,6 +60,12 @@ raw probe responses stay out of the repository (personal data).
       classification reste sur l'heuristique locale. `note_matieres` et
       `examens_v2` sont parsés de façon tolérante mais jamais testés contre
       le vrai serveur (connexion école refusée — mot de passe erroné).
+- [x] Tri des listes de l'espace élève (issue #183) : Devoirs, Examens et
+      Actualités du plus récent au plus ancien (sans date en dernier,
+      `trierTravauxRécents` / `trierActualitésRécentes`), « Prochains
+      événements » de l'Aperçu en ordre inverse (le plus récent des trois
+      premiers affiché en premier, `prochainsÉvénementsAffichés`), couverts
+      par `FusionÉtudiantTest`.
 
 ## Liquid Glass interface (issue #155)
 
