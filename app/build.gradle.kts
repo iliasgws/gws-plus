@@ -1,7 +1,19 @@
+import java.net.URI
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
+}
+
+val gwsMcpPublicUrl = providers.gradleProperty("gwsMcpPublicUrl").orElse("").get().trimEnd('/')
+if (gwsMcpPublicUrl.isNotBlank()) {
+    val mcpUri = URI(gwsMcpPublicUrl)
+    require(mcpUri.scheme == "https" && mcpUri.host != null && mcpUri.userInfo == null &&
+        mcpUri.query == null && mcpUri.fragment == null &&
+        (mcpUri.path.isNullOrEmpty() || mcpUri.path == "/")) {
+        "gwsMcpPublicUrl must be an HTTPS origin without path, query, or credentials"
+    }
 }
 
 android {
@@ -12,8 +24,14 @@ android {
         applicationId = "school.greenwood.plus"
         minSdk = 26
         targetSdk = 36
+<<<<<<< HEAD
+        versionCode = 120
+        versionName = "0.10.0"
+        buildConfigField("String", "GWS_MCP_PUBLIC_URL", "\"$gwsMcpPublicUrl\"")
+=======
         versionCode = 131
         versionName = "0.10.3-beta.1"
+>>>>>>> origin/main
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
