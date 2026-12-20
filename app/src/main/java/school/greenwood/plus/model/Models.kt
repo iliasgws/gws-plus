@@ -337,13 +337,29 @@ data class QuizRésultat(
     val peutRejouer: Boolean? = null,
 )
 
-/** Une absence notée. */
+/** Une séance rattachée à une absence ou un retard (GET `absences`). */
+data class SeanceAbsence(
+    val matiere: String? = null,
+    val enseignant: String? = null,
+    val seance: String? = null,
+)
+
+/** Une absence ou un retard noté (formes vérifiées de GET `absences`). */
 data class Absence(
     val id: String,
-    val motif: String?,
-    val du: LocalDate?,
-    val au: LocalDate?,
-    val justifiee: Boolean,
+    /** `justificationmotif` du serveur, null si absent. */
+    val motif: String? = null,
+    /** Date de l'item (champ `date`), parsée quand son format le permet. */
+    val du: LocalDate? = null,
+    val au: LocalDate? = null,
+    val justifiee: Boolean = false,
+    /** `nombreseances` du serveur. */
+    val nombreSeances: Int = 0,
+    val seances: List<SeanceAbsence> = emptyList(),
+    /** Vrai pour un item d'`actions` dont `retard` vaut vrai. */
+    val retard: Boolean = false,
+    /** Champ `date` brut, conservé si le format n'est pas parsé. */
+    val dateServeur: String? = null,
 )
 
 /** Bilan d'absences (statut du compte parent). */
@@ -352,6 +368,13 @@ data class BilanAbsences(
     val nonJustifiees: List<Absence> = emptyList(),
     val total: Int = 0,
     val retards: Int = 0,
+    /** Décomptes `stats_absences` / `stats_retards` (formes vérifiées). */
+    val absencesJustifiees: Int = 0,
+    val absencesNonJustifiees: Int = 0,
+    val retardsJustifies: Int = 0,
+    val retardsNonJustifies: Int = 0,
+    /** Items de `data.actions[]` dont `retard` vaut vrai. */
+    val listeRetards: List<Absence> = emptyList(),
 )
 
 /** Coordonnées de contact de l'administration (GET contact). */

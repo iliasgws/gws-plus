@@ -10,6 +10,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import school.greenwood.plus.data.api.MediaUrls
 import school.greenwood.plus.model.Absence
 import school.greenwood.plus.model.ArticleCommande
+import school.greenwood.plus.model.BilanAbsences
+import school.greenwood.plus.model.SeanceAbsence
 import school.greenwood.plus.model.CantineJour
 import school.greenwood.plus.model.CommandeBoutique
 import school.greenwood.plus.model.PrérempliCommande
@@ -557,18 +559,64 @@ object Normalizers {
 
     // — Absences -----------------------------------------------------------
 
-    /** Item non observé en production (aucune absence sur le compte sondé) —
-     *  normalisation défensive sur les noms de champs plausibles. */
+    /** Réponse de GET `absences`, forme vérifiée le 2026-12-20 (voir
+     *  docs/api/ENDPOINT-MAP.md) : `data.justifiees[]`,
+     *  `data.non_justifiees[]`, `data.actions[]` (`retard` vrai = retard), et
+     *  les décomptes `stats_absences` / `stats_retards`. Tolérant sur
+     *  l'emplacement des stats/actions (dans `data` ou à la racine). */
+    fun bilanAbsences(rep: JsonObject): BilanAbsences {
+        val data = (rep["data"] as? JsonObject) ?: rep
+        fun valeur(clef: String) = data[clef] ?: rep[clef]
+        fun items(clef: String) = arr(data, clef).mapNotNull { e ->
+            (e as? JsonObject)?.let(::absence)
+        }
+        val actions = (valeur("actions") as? JsonArray) ?: JsonArray(emptyList())
+        val statsAbsences = valeur("stats_absences") as? JsonObject
+        val statsRetards = valeur("stats_retards") as? JsonObject
+        return BilanAbsences(
+            justifiees = items("justifiees"),
+            nonJustifiees = items("non_justifiees"),
+            total = statsAbsences?.let { int(it, "total") } ?: 0,
+            retards = statsRetards?.let { int(it, "total") } ?: 0,
+            absencesJustifiees = statsAbsences?.let { int(it, "justifie") } ?: 0,
+            absencesNonJustifiees = statsAbsences?.let { int(it, "nonjustifie") } ?: 0,
+            retardsJustifies = statsRetards?.let { int(it, "justifie") } ?: 0,
+            retardsNonJustifies = statsRetards?.let { int(it, "nonjustifie") } ?: 0,
+            listeRetards = actions
+                .mapNotNull { it as? JsonObject }
+                .filter { bool(it, "retard") == true }
+                .mapNotNull { absence(it)?.copy(retard = true) },
+        )
+    }
+
+    private fun seanceAbsence(raw: JsonObject): SeanceAbsence? {
+        val matiere = str(raw, "matiere")
+        val enseignant = str(raw, "enseignant")
+        val seance = str(raw, "seance")
+        if (matiere == null && enseignant == null && seance == null) return null
+        return SeanceAbsence(matiere = matiere, enseignant = enseignant, seance = seance)
+    }
+
+    /** Item d'absence vérifié (champs date, nombreseances, justifie, id,
+     *  justificationmotif, seances[{matiere, enseignant, seance}]) et item
+     *  d'`actions` (mêmes champs utiles + `retard`). */
     fun absence(raw: JsonObject): Absence? {
         val id = str(raw, "id") ?: return null
-        val justifiee = bool(raw, "justifie")
-            ?: (str(raw, "justifie")?.equals("1", true) == true)
+        val dateServeur = str(raw, "date")
+        val date = extractDate(dateServeur)
+        val seances = arr(raw, "seances").mapNotNull { e ->
+            (e as? JsonObject)?.let(::seanceAbsence)
+        }
         return Absence(
             id = id,
-            motif = str(raw, "motif") ?: str(raw, "description"),
-            du = extractDate(str(raw, "date_debut") ?: str(raw, "date")),
-            au = extractDate(str(raw, "date_fin") ?: str(raw, "date")),
-            justifiee = justifiee,
+            motif = str(raw, "justificationmotif"),
+            du = date,
+            au = date,
+            justifiee = bool(raw, "justifie") ?: false,
+            nombreSeances = int(raw, "nombreseances") ?: 0,
+            seances = seances,
+            retard = bool(raw, "retard") ?: false,
+            dateServeur = dateServeur,
         )
     }
 

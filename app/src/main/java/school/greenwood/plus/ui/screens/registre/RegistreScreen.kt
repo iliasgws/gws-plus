@@ -373,6 +373,14 @@ fun RegistreScreen(
                     )
                 }
 
+                if (!modeÉlève) {
+                    registre.bilanAbsences?.let { bilan ->
+                        item(key = "absences-retards") {
+                            SectionAbsencesRetards(bilan)
+                        }
+                    }
+                }
+
                 if (derniereActu != null) {
                     item(key = "derniere-actu") {
                         SectionActualitéUne(
@@ -636,10 +644,7 @@ private fun CarteAbsence(absence: Absence, onLongPress: (() -> Unit)? = null) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = RegistreTheme.colors.ink,
                 )
-                val dates = buildList {
-                    absence.du?.let { add(it.frenchNumeric()) }
-                    absence.au?.takeIf { it != absence.du }?.let { add(it.frenchNumeric()) }
-                }.joinToString(" → ")
+                val dates = dateAbsence(absence).orEmpty()
                 if (dates.isNotBlank()) {
                     Text(
                         text = dates,

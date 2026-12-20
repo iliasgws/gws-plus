@@ -8,6 +8,30 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Accueil (parent) : absences et retards (issue #194)
+
+The parent mode shows an « Absences et retards » section on the home screen,
+driven only by the verified fields of `GET absences` (live probe 2026-12-20,
+see `docs/api/ENDPOINT-MAP.md`): `data.justifiees[]`,
+`data.non_justifiees[]`, `data.actions[]` where `retard` is true, and
+`stats_absences` / `stats_retards`.
+
+- [x] `BilanAbsences` carries the counts and item lists; `Normalizers.bilanAbsences`
+      parses only verified fields (date, nombreseances, justifie, id,
+      justificationmotif, seances, and retard for actions), normalizes string
+      counts to integers (`AbsencesBilanTest`).
+- [x] `RegistreDuJour.bilanAbsences` is filled by `chargerRegistre`, inherited
+      from the last registre when the absences source fails alone, and `null`
+      when it fails with no known content. The disk snapshot keeps the counts
+      and lists (`SnapshotRegistreTest`, `RegistreParallèleTest`).
+- [x] Parent-only section (hidden in student mode): totals card, then
+      « Absences justifiées », « Absences non justifiées » and « Retards »
+      lists with date, justification motif, séance count, séances
+      (matière, enseignant, séance) and status.
+- [x] `:app:assembleDebug` + `:app:testDebugUnitTest` green.
+- [ ] On-device check: the section appears in parent mode, stays hidden in
+      student mode, and the counts/lists match the server.
+
 ## Communauté — parents en lecture seule (issue #193)
 
 - [x] In parent mode, the community screen stays readable and the
