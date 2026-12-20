@@ -432,7 +432,11 @@ fun Shell(container: AppContainer) {
                 )
             }
             écran("cours") {
-                CoursScreen(container = container, padding = padding)
+                CoursScreen(
+                    container = container,
+                    padding = padding,
+                    onOuvrirRessources = { navController.allerÀLOnglet("documents") },
+                )
             }
             écran("devoirs") {
                 if (modeCompte == ModeCompte.Élève) {

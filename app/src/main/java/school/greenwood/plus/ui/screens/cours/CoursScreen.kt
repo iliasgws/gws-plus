@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import school.greenwood.plus.ui.components.GlassIconButton as IconButton
@@ -85,6 +88,7 @@ import school.greenwood.plus.util.htmlToPlainMultiline
 fun CoursScreen(
     container: AppContainer,
     padding: PaddingValues,
+    onOuvrirRessources: () -> Unit,
 ) {
     val vm: CoursViewModel = viewModel { CoursViewModel(container) }
     val état by vm.état.collectAsStateWithLifecycle()
@@ -302,7 +306,75 @@ fun CoursScreen(
                         }
                 }
             }
+
+            // Raccourci vers la page Documents : les cours et ressources
+            // partagés par les enseignants, sans nouvelle vue par jour.
+            item(key = "ressources") {
+                CarteRessources(
+                    onClick = onOuvrirRessources,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
         }
+        }
+    }
+}
+
+/** Raccourci en bas de l'emploi du temps vers les cours partagés par les profs. */
+@Composable
+private fun CarteRessources(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val accent = RegistreTheme.accent
+    GwsCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        relief = 1.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(accent.conteneur),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.FolderOpen,
+                    contentDescription = null,
+                    tint = accent.teinte,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = "Cours partagés par les profs",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = RegistreTheme.colors.ink,
+                )
+                Text(
+                    text = "Ressources et documents publiés par les enseignants",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RegistreTheme.colors.chalk,
+                )
+            }
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = RegistreTheme.colors.chalk,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }

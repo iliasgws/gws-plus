@@ -8,6 +8,20 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Emploi du temps : accès aux cours partagés par les profs (issue #192)
+
+A shortcut card at the bottom of the Cours tab (Emploi du temps) opens the
+existing Documents page where teachers share resources and documents.
+
+- [x] `CoursScreen` takes an `onOuvrirRessources` callback and renders a
+      clickable « Cours partagés par les profs » card after the timetable
+      content (including the empty and restricted states).
+- [x] `AppNav` wires it to the existing `documents` tab via `allerÀLOnglet`
+      — no new route and no per-day view.
+- [x] `:app:assembleDebug` + `:app:testDebugUnitTest` green.
+- [ ] On-device check: the card scrolls into view at the bottom of Emploi du
+      temps and opens Documents; Android back returns to Emploi du temps.
+
 ## Accueil : « Notes » dans Accès rapides (issue #179)
 
 The parent home now offers the student's notes directly from the
