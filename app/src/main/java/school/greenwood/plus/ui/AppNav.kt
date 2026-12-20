@@ -62,6 +62,7 @@ import school.greenwood.plus.data.session.proposerDevoirManquantVisible
 import school.greenwood.plus.ui.components.BarreOnglets
 import school.greenwood.plus.ui.components.GlassScene
 import school.greenwood.plus.ui.components.LocalScreenBackdrop
+import school.greenwood.plus.ui.components.backdropSiActif
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import school.greenwood.plus.ui.screens.etudiant.ActualitesÉtudiantScreen
@@ -329,7 +330,7 @@ fun Shell(container: AppContainer) {
             startDestination = RouteDépart,
             modifier = Modifier
                 .fillMaxSize()
-                .layerBackdrop(screenBackdrop)
+                .backdropSiActif(screenBackdrop)
                 .background(RegistreTheme.colors.paper),
             enterTransition = { fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 24 } },
             exitTransition = { fadeOut(tween(140)) },

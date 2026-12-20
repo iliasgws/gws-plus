@@ -42,7 +42,7 @@ fun GlassFloatingScaffold(
     val start = if (direction == androidx.compose.ui.unit.LayoutDirection.Ltr) left else right
     val end = if (direction == androidx.compose.ui.unit.LayoutDirection.Ltr) right else left
     Box(modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
+        Box(Modifier.fillMaxSize().backdropSiActif(backdrop)) {
             content(PaddingValues(
                 start = start,
                 end = end,
