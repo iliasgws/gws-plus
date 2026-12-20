@@ -34,6 +34,7 @@ import school.greenwood.plus.model.CorrectionHoraire
 import school.greenwood.plus.model.Demande
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.DevoirSuggéré
+import school.greenwood.plus.logic.NuméroTéléphoneMarocain
 import school.greenwood.plus.model.Eleve
 import school.greenwood.plus.model.FicheBibliotheque
 import school.greenwood.plus.model.FiltreHoraire
@@ -66,7 +67,8 @@ import java.time.LocalDate
 
 /** — Connexion ---------------------------------------------------------- */
 data class ConnexionÉtat(
-    val téléphone: String = "",
+    // Issue #176 : le format local marocain commence par 0, pas par +212.
+    val téléphone: String = NuméroTéléphoneMarocain.PRÉFIXE_LOCAL,
     val motDePasse: String = "",
     val retenir: Boolean = true,
     val chargement: Boolean = false,
@@ -87,21 +89,24 @@ class ConnexionViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun modifierTéléphone(valeur: String) = _état.update { it.copy(téléphone = valeur) }
+    fun modifierTéléphone(valeur: String) = _état.update {
+        it.copy(téléphone = NuméroTéléphoneMarocain.normaliser(valeur))
+    }
     fun modifierMotDePasse(valeur: String) = _état.update { it.copy(motDePasse = valeur) }
     fun modifierRetenir(valeur: Boolean) = _état.update { it.copy(retenir = valeur) }
 
     fun seConnecter() {
         val e = _état.value
         if (e.chargement) return
-        if (e.téléphone.isBlank() || e.motDePasse.isBlank()) {
+        val numéro = NuméroTéléphoneMarocain.normaliser(e.téléphone)
+        if (!NuméroTéléphoneMarocain.estExploitable(numéro) || e.motDePasse.isBlank()) {
             _état.update { it.copy(erreur = "Numéro et mot de passe requis") }
             return
         }
         _état.update { it.copy(chargement = true, erreur = null) }
         viewModelScope.launch {
             try {
-                container.auth.connexion(e.téléphone, e.motDePasse, e.retenir)
+                container.auth.connexion(numéro, e.motDePasse, e.retenir)
                 // l'état de session bascule l'écran racine
                 _état.update { it.copy(chargement = false) }
             } catch (err: BotiErreur) {
@@ -116,13 +121,14 @@ class ConnexionViewModel(private val container: AppContainer) : ViewModel() {
 
     fun demanderRappel() {
         val e = _état.value
-        if (e.téléphone.isBlank()) {
+        val numéro = NuméroTéléphoneMarocain.normaliser(e.téléphone)
+        if (!NuméroTéléphoneMarocain.estExploitable(numéro)) {
             _état.update { it.copy(erreur = "Indique ton numéro pour le rappel") }
             return
         }
         viewModelScope.launch {
             try {
-                container.auth.motDePasseOublié(e.téléphone)
+                container.auth.motDePasseOublié(numéro)
                 _état.update {
                     it.copy(
                         rappelEnvoyé = true,
