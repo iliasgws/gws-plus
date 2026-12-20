@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import school.greenwood.plus.data.api.BotiClient
 import school.greenwood.plus.data.cache.CachesSession
 import school.greenwood.plus.data.session.SessionStore
+import school.greenwood.plus.logic.devoirsAjoutesDatePassee
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.DevoirDétail
 import school.greenwood.plus.model.SoumissionDétail
@@ -40,7 +41,19 @@ class DevoirsRepository(
         val rep = client.get("devoirs", mapOf("start" to "0", "limit" to "60"))
         val avecLocal = avecFaitLocal(parserListe(rep), session.devoirsFaitLocal.first())
         // Dernière liste connue (issue #21) — une liste vide est un état valide.
-        caches.clé()?.let { clé -> caches.devoirs.écrire(clé, avecLocal) }
+        // Avant de l'écraser, on compare les identifiants pour repérer un
+        // devoir nouvellement ajouté avec une date déjà passée (issue #188) ;
+        // sans liste précédente (premier lancement), on n'alerte pas.
+        caches.clé()?.let { clé ->
+            val connus = (caches.devoirs.lire(clé)
+                ?: (caches.lireDisque("devoirs") as? JsonObject)?.let { parserListe(it) })
+                ?.map { it.id }?.toSet()
+            if (connus != null) {
+                val nouveauxPassés = devoirsAjoutesDatePassee(avecLocal, connus, LocalDate.now())
+                if (nouveauxPassés.isNotEmpty()) caches.signalerDevoirsDatesPassees(nouveauxPassés)
+            }
+            caches.devoirs.écrire(clé, avecLocal)
+        }
         caches.écrireDisque("devoirs", rep)
         return avecLocal
     }

@@ -8,6 +8,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import school.greenwood.plus.ui.AppNav
+import school.greenwood.plus.demo.AppÉlèveDémo
 import school.greenwood.plus.ui.theme.GwsPlusTheme
 
 class MainActivity : ComponentActivity() {
@@ -16,14 +17,20 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GwsPlusTheme {
-                val container = (application as GwsApplication).container
-                AppNav(container = container)
+                if (BuildConfig.DEMO_ELEVE) {
+                    // Démonstration hors ligne : aucun conteneur, aucun réseau.
+                    AppÉlèveDémo()
+                } else {
+                    val container = (application as GwsApplication).container
+                    AppNav(container = container)
+                }
             }
         }
     }
 
     override fun onStart() {
         super.onStart()
+        if (BuildConfig.DEMO_ELEVE) return
         val container = (application as GwsApplication).container
         // Retour au premier plan : la durée d'absence est comparée au réglage
         // (lisible seulement en suspension) — au-delà, les écrans chargés
@@ -36,6 +43,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        if (BuildConfig.DEMO_ELEVE) return
         (application as GwsApplication).container.veille.enregistrerArrêt()
     }
 }

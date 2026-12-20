@@ -13,6 +13,7 @@ import school.greenwood.plus.data.session.CompteCommunautaire
 import school.greenwood.plus.model.CibleSignalement
 import school.greenwood.plus.model.CorrectionHoraire
 import school.greenwood.plus.model.DevoirSuggéré
+import school.greenwood.plus.model.ÉvénementCommunautaire
 import school.greenwood.plus.model.PièceJointeCommunautaire
 import java.io.File
 import school.greenwood.plus.model.FiltreHoraire
@@ -149,6 +150,20 @@ class CommunauteRepository(
     /** Première page déjà vue, relu hors connexion. */
     suspend fun devoirsEnCache(tri: TriDevoirs = TriDevoirs.Votes): PageCommunautaire<DevoirSuggéré>? =
         deEnvelope("commu-devoirs-$tri")?.let { (corps, total) -> pageDevoirs(corps, total) }
+
+    /** Événements publics du serveur communautaire (GET `/evenements`). */
+    suspend fun événements(limite: Int = 100): List<ÉvénementCommunautaire> {
+        val réponse = api.lecture(
+            "evenements",
+            mapOf("limite" to limite.coerceIn(1, CommunParams.LIMITE_MAXIMALE).toString()),
+        )
+        return CommunNormalizers.liste(réponse.corps, CommunNormalizers::événement)
+    }
+
+    suspend fun événementsEnCache(): List<ÉvénementCommunautaire>? =
+        deEnvelope("commu-evenements")?.let { (corps, _) ->
+            CommunNormalizers.liste(corps, CommunNormalizers::événement)
+        }
 
     suspend fun problèmes(
         filtre: FiltreHoraire = FiltreHoraire.Tous,
@@ -287,6 +302,37 @@ class CommunauteRepository(
     suspend fun supprimerDevoir(id: Long) {
         écrire { jeton -> api.écriture("DELETE", "devoirs/$id", corps = null, jeton = jeton) }
     }
+
+    /**
+     * Publie un événement public — utilisé pour les annonces d'examens
+     * (catégorie « Examens »). Champs vérifiés sur le serveur communautaire :
+     * `titre`, `description`, `categorie`, `date` (AAAA-MM-JJ).
+     */
+    suspend fun créerÉvénement(
+        titre: String,
+        description: String?,
+        catégorie: String?,
+        date: String,
+    ): ÉvénementCommunautaire =
+        écrire { jeton ->
+            val réponse = api.écriture(
+                méthode = "POST",
+                chemin = "evenements",
+                corps = buildJsonObject {
+                    put("titre", JsonPrimitive(titre.trim().take(120)))
+                    description?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                        put("description", JsonPrimitive(it.take(1000)))
+                    }
+                    catégorie?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                        put("categorie", JsonPrimitive(it.take(40)))
+                    }
+                    put("date", JsonPrimitive(date.trim()))
+                },
+                jeton = jeton,
+            )
+            objetRéponse(réponse).let(CommunNormalizers::événement)
+                ?: throw CommunErreur(500, "Réponse incompréhensible")
+        }
 
     suspend fun créerProblème(description: String, date: String): ProblèmeHoraire =
         écrire { jeton ->

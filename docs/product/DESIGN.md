@@ -19,6 +19,13 @@ publicitaires via `showSLides`) — GWS+ gagne en enlevant.
 
 ## 2. Direction visuelle : « École vivante »
 
+Depuis l’issue #155, les surfaces partagées adoptent un rendu Liquid Glass
+Android avec Kyant Backdrop : fonds réellement échantillonnés, contours
+continus et interactions à ressort. Les couleurs, la hiérarchie de lecture et
+les contrats de navigation ci-dessous restent la base ; voir
+[`../development/LIQUID-GLASS.md`](../development/LIQUID-GLASS.md) pour les
+couches de rendu, les limites selon Android et les vérifications requises.
+
 L'école est un lieu vivant : la cour, les affiches, les cahiers de matières
 couvertes de couleurs. GWS+ reprend cette énergie — un crème chaud comme
 papier de base, une famille d'accent par onglet (comme les couvertures de
@@ -214,7 +221,10 @@ serveur ne compte que les commandes validées.
 Catalogue par rubrique (puces filtre + recherche locale), détail produit
 (variantes = tailles avec stock et prix propres, quantité sous le doigt,
 commentaire facultatif), historique des commandes (état serveur, articles
-modifiables/supprimables tant que « en-cours »). Faits de sonde qui décident
+modifiables/supprimables tant que « en-cours »), séparé en deux suivis
+« Boutique » et « Repas invités » (issue #197) à partir des champs réels
+`product_id` et `label` des articles — l'historique serveur ne porte pas de
+rubrique. Faits de sonde qui décident
 du périmètre : le POST d'un produit **crée la commande immédiatement** (alerte
 « Commande passée avec succès », état « en-cours ») — le panier serveur
 (`cart=true`) reste vide dans ce déploiement, il n'est pas exposé. La

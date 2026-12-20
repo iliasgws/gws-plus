@@ -1,6 +1,7 @@
 package school.greenwood.plus.ui.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,15 +20,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Error
-import androidx.compose.material3.Button
+import school.greenwood.plus.ui.components.GlassButton as Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import school.greenwood.plus.ui.components.GlassSurface as Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import school.greenwood.plus.ui.components.GlassTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -38,6 +37,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -45,6 +45,7 @@ import school.greenwood.plus.AppContainer
 import school.greenwood.plus.R
 import school.greenwood.plus.ui.ConnexionViewModel
 import school.greenwood.plus.ui.components.ErrorInline
+import school.greenwood.plus.ui.components.GlassSwitch
 import school.greenwood.plus.ui.components.GwsLoadingIndicator
 import school.greenwood.plus.ui.theme.AnnotationShape
 import school.greenwood.plus.ui.theme.ControlShape
@@ -141,6 +142,7 @@ fun LoginScreen(
                         value = état.téléphone,
                         onValueChange = vm::modifierTéléphone,
                         label = { Text("Numéro de téléphone") },
+                        placeholder = { Text("06 12 34 56 78") },
                         shape = ControlShape,
                         singleLine = true,
                         enabled = !état.chargement,
@@ -159,30 +161,24 @@ fun LoginScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
-                            checked = état.retenir,
-                            onCheckedChange = vm::modifierRetenir,
-                            colors = CheckboxDefaults.colors(
-                                checkedColor = RegistreTheme.colors.ink,
-                                checkmarkColor = RegistreTheme.colors.page,
-                                uncheckedColor = RegistreTheme.colors.chalk,
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .toggleable(
+                                value = état.retenir,
+                                role = Role.Switch,
+                                onValueChange = vm::modifierRetenir,
                             ),
-                        )
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
                         Text(
                             text = "Rester connecté",
                             style = MaterialTheme.typography.bodySmall,
                             color = RegistreTheme.colors.ink,
                         )
+                        GlassSwitch(checked = état.retenir, onCheckedChange = null)
                     }
-
-                    Text(
-                        text = "Sans cela, la session vit jusqu'à la fermeture de " +
-                            "l'application : une prochaine ouverture redemandera une connexion.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = RegistreTheme.colors.chalk,
-                        modifier = Modifier.padding(start = 12.dp),
-                    )
 
                     Button(
                         onClick = vm::seConnecter,
