@@ -32,14 +32,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import school.greenwood.plus.AppContainer
 import school.greenwood.plus.data.ai.CatégorieÉvénement
+import school.greenwood.plus.logic.ÉlémentCalendrierÉtudiant
+import school.greenwood.plus.logic.VueCalendrierÉtudiant
 import school.greenwood.plus.logic.actualitésDuMois
 import school.greenwood.plus.logic.compteParJour
+import school.greenwood.plus.logic.élémentsDuJourCalendrier
 import school.greenwood.plus.logic.filtrerÉvénements
+import school.greenwood.plus.logic.marquesCalendrierÉtudiant
 import school.greenwood.plus.logic.moyenneGénérale
 import school.greenwood.plus.logic.moyenneMatière
 import school.greenwood.plus.logic.notesParMatière
@@ -54,6 +59,7 @@ import school.greenwood.plus.ui.components.Puce
 import school.greenwood.plus.ui.screens.communaute.DialogueNoticeEnChargement
 import school.greenwood.plus.ui.screens.communaute.VueDialogue
 import school.greenwood.plus.ui.theme.RegistreTheme
+import school.greenwood.plus.util.frenchLongDay
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -131,6 +137,30 @@ private fun TexteVide(texte: String) {
     )
 }
 
+/** Sélecteur des trois vues du calendrier : Examens, Devoirs, Actualités / Événements. */
+@Composable
+private fun SélecteurVueCalendrier(
+    vue: VueCalendrierÉtudiant,
+    onVue: (VueCalendrierÉtudiant) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        VueCalendrierÉtudiant.entries.forEach { option ->
+            val actif = option == vue
+            Box(
+                modifier = Modifier
+                    .clip(MaterialTheme.shapes.large)
+                    .clickable(role = Role.Tab) { onVue(option) },
+            ) {
+                Puce(option.libellé, accent = if (actif) RegistreTheme.accent else null)
+            }
+        }
+    }
+}
+
 /* ── 1. Aperçu ─────────────────────────────────────────────────────────── */
 
 @Composable
@@ -140,31 +170,55 @@ fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvri
     var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
     var mois by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     var jour by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
+    var vueCalendrier by rememberSaveable { mutableStateOf(VueCalendrierÉtudiant.Examens.name) }
     val aujourdhui = LocalDate.now()
     val m = YearMonth.parse(mois)
     val j = LocalDate.parse(jour)
+    val vueCal = VueCalendrierÉtudiant.valueOf(vueCalendrier)
 
     CadreÉtudiant(container, padding, "Aperçu", "Ton école en un coup d'œil · école + communauté", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
         if (vue == VueÉtudiant.Calendrier) {
-            val marques = compteParJour(état.devoirs + état.examens) +
-                filtrerÉvénements(état.événements).mapNotNull { e -> e.date?.let { it to 1 } }
-                    .groupBy({ it.first }, { it.second }).mapValues { (_, v) -> v.sum() } +
-                état.actualités.mapNotNull { a -> a.date?.let { it to 1 } }
-                    .groupBy({ it.first }, { it.second }).mapValues { (_, v) -> v.sum() }
+            item(key = "vues-calendrier") {
+                SélecteurVueCalendrier(vue = vueCal, onVue = { vueCalendrier = it.name })
+            }
+            val marques = marquesCalendrierÉtudiant(
+                vue = vueCal,
+                devoirs = état.devoirs,
+                examens = état.examens,
+                actualités = état.actualités,
+                événements = état.événements,
+            )
             item(key = "cal") {
                 CalendrierMois(m, { mois = it.toString() }, marques, j, { jour = it.toString() })
             }
-            val devoirsJour = état.devoirs.filter { it.date == j }
-            val examensJour = état.examens.filter { it.date == j }
-            val événementsJour = filtrerÉvénements(état.événements, du = j, au = j)
-            val actusJour = état.actualités.filter { it.date == j }
-            if (devoirsJour.isEmpty() && examensJour.isEmpty() && événementsJour.isEmpty() && actusJour.isEmpty()) {
-                item(key = "vide") { EmptyState("Rien ce jour-là", "Aucun devoir, examen, événement ni actualité à cette date.") }
+            item(key = "jour-titre") { TitreSectionÉtudiant("Détail du ${j.frenchLongDay()}") }
+            val éléments = élémentsDuJourCalendrier(
+                vue = vueCal,
+                jour = j,
+                devoirs = état.devoirs,
+                examens = état.examens,
+                actualités = état.actualités,
+                événements = état.événements,
+            )
+            if (éléments.isEmpty()) {
+                item(key = "vide") { TexteVide(vueCal.messageVide) }
             }
-            items(devoirsJour, key = { "d-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
-            items(examensJour, key = { "e-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
-            items(événementsJour, key = { "ev-${it.source.name}-${it.sourceId}" }) { CarteÉvénementÉtudiant(it) }
-            items(actusJour, key = { "a-${it.sourceId}" }) { CarteActualitéÉtudiante(it) }
+            items(
+                éléments,
+                key = { élément ->
+                    when (élément) {
+                        is ÉlémentCalendrierÉtudiant.Travail -> "t-${élément.travail.source.name}-${élément.travail.sourceId}"
+                        is ÉlémentCalendrierÉtudiant.Événement -> "ev-${élément.événement.source.name}-${élément.événement.sourceId}"
+                        is ÉlémentCalendrierÉtudiant.Actualité -> "a-${élément.actualité.sourceId}"
+                    }
+                },
+            ) { élément ->
+                when (élément) {
+                    is ÉlémentCalendrierÉtudiant.Travail -> CarteTravailÉtudiant(élément.travail)
+                    is ÉlémentCalendrierÉtudiant.Événement -> CarteÉvénementÉtudiant(élément.événement)
+                    is ÉlémentCalendrierÉtudiant.Actualité -> CarteActualitéÉtudiante(élément.actualité)
+                }
+            }
         } else {
             val prochainsDevoirs = état.devoirs.filter { it.date == null || it.date >= aujourdhui }.take(4)
             val prochainsExamens = état.examens.filter { it.date == null || it.date >= aujourdhui }.take(3)

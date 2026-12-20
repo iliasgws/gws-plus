@@ -93,6 +93,17 @@ raw probe responses stay out of the repository (personal data).
       `ExamensAccueilTest`).
 - [ ] Non testé sur appareil (règle de la tâche : aucun émulateur).
 
+### Calendrier élève à trois vues (issue #187)
+
+- [x] Le calendrier de l'aperçu élève propose trois vues sélectionnables —
+      Examens, Devoirs et Actualités / Événements — chacune avec ses propres
+      jours marqués (`logic/CalendrierÉtudiant.kt`, testé dans
+      `CalendrierÉtudiantTest`).
+- [x] Un clic sur un jour affiche le détail des éléments de ce jour pour la
+      vue active ; un jour vide indique qu'aucun élément de cette catégorie
+      n'est prévu.
+- [ ] Non testé sur appareil (règle de la tâche : aucun émulateur).
+
 ## Liquid Glass interface (issue #155)
 
 - [x] Publish [0.10.2-beta.5](https://github.com/iliasgws/gws-plus/releases/tag/v0.10.2-beta.5)
