@@ -24,6 +24,9 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   « Modifiable plus tard dans Paramètres. ». Un appui enregistre le mode et
   passe directement à la suite ; l'écran ne réapparaît jamais une fois le
   mode enregistré, et le réglage reste disponible dans Paramètres.
+- Emploi du temps : une carte « Cours partagés par les profs » tout en bas
+  de l'écran ouvre l'onglet Documents (ressources et documents publiés par
+  les enseignants), sans nouvelle vue par jour (issue #192).
 
 ### Ajouté (espace élève)
 
