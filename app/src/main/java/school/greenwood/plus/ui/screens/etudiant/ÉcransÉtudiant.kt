@@ -43,6 +43,7 @@ import school.greenwood.plus.logic.moyenneMatière
 import school.greenwood.plus.logic.notesParMatière
 import school.greenwood.plus.logic.travauxDuMois
 import school.greenwood.plus.ui.ÉtudiantÉtat
+import school.greenwood.plus.ui.components.BandeauAlerte
 import school.greenwood.plus.ui.components.BandeauErreur
 import school.greenwood.plus.ui.components.EmptyState
 import school.greenwood.plus.ui.components.GlassSurface
@@ -205,6 +206,12 @@ fun DevoirsÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvr
     val j = LocalDate.parse(jour)
 
     CadreÉtudiant(container, padding, "Devoirs", "École + propositions de la communauté, fusionnés", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
+        if (état.alerteDatePassee) item(key = "alerte-date-passee") {
+            BandeauAlerte(
+                message = "Un devoir vient d'être ajouté à une date passée",
+                fermer = vm::fermerAlerteDatePassee,
+            )
+        }
         if (vue == VueÉtudiant.Liste) {
             if (état.devoirs.isEmpty()) {
                 item(key = "vide") { EmptyState("Aucun devoir", "Les devoirs de l'école et de la communauté apparaîtront ici.", icone = Icons.Rounded.FactCheck) }

@@ -18,6 +18,11 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   recoupe un devoir officiel (même matière, même échéance, accents et casse
   ignorés) le confirme sous sa carte (« Confirmé par la communauté ») ; les
   autres restent affichées comme lignes « Communauté ».
+- Devoirs (vues parent et élève) : un devoir nouvellement ajouté avec une
+  date déjà passée reste affiché, et une alerte rouge non permanente
+  « Un devoir vient d'être ajouté à une date passée » apparaît en haut de
+  l'onglet Devoirs. Elle peut être fermée et ne réapparaît pas pour les
+  devoirs déjà connus (issue #188).
 - Premier lancement : tant qu'aucun type de compte n'est enregistré, un
   écran plein écran en verre liquide propose deux grandes destinations,
   Parent et Élève (barre d'onglets en verre agrandie), avec la note
