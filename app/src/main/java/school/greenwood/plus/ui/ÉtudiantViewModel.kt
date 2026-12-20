@@ -1,0 +1,75 @@
+package school.greenwood.plus.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import school.greenwood.plus.AppContainer
+import school.greenwood.plus.model.ActualitéÉtudiante
+import school.greenwood.plus.model.NoteÉtudiante
+import school.greenwood.plus.model.TravailÉtudiant
+import school.greenwood.plus.model.TypeTravail
+import school.greenwood.plus.model.ÉvénementÉtudiant
+
+/**
+ * État des six onglets de l'espace élève. Toutes les listes viennent de la
+ * base SQLite locale ([school.greenwood.plus.data.local.StudentDb]) — jamais
+ * directement du réseau : [rafraichir] met la base à jour puis relit.
+ */
+data class ÉtudiantÉtat(
+    val chargement: Boolean = true,
+    val rafraichissement: Boolean = false,
+    val erreur: String? = null,
+    val devoirs: List<TravailÉtudiant> = emptyList(),
+    val examens: List<TravailÉtudiant> = emptyList(),
+    val notes: List<NoteÉtudiante> = emptyList(),
+    val événements: List<ÉvénementÉtudiant> = emptyList(),
+    val actualités: List<ActualitéÉtudiante> = emptyList(),
+    val dernièreSynchroOk: Boolean? = null,
+)
+
+class ÉtudiantViewModel(private val container: AppContainer) : ViewModel() {
+    private val _état = MutableStateFlow(ÉtudiantÉtat())
+    val état: StateFlow<ÉtudiantÉtat> = _état.asStateFlow()
+
+    init {
+        rafraichir()
+        viewModelScope.launch {
+            container.veille.retoursPérimés.collect { rafraichir() }
+        }
+    }
+
+    fun rafraichir() {
+        viewModelScope.launch {
+            _état.update { it.copy(rafraichissement = it.devoirs.isNotEmpty() || it.examens.isNotEmpty(), erreur = null) }
+            val résultat = runCatching { container.etudiant.rafraichir() }.getOrElse { Result.failure(it) }
+            relire()
+            _état.update {
+                it.copy(
+                    chargement = false,
+                    rafraichissement = false,
+                    dernièreSynchroOk = résultat.isSuccess,
+                    erreur = résultat.exceptionOrNull()?.let { err ->
+                        "Certaines données n'ont pas pu être actualisées (${err.message ?: "hors ligne"})"
+                    },
+                )
+            }
+        }
+    }
+
+    private suspend fun relire() {
+        val tous = runCatching { container.etudiant.lireTousTravaux() }.getOrDefault(emptyList())
+        _état.update {
+            it.copy(
+                devoirs = tous.filter { t -> t.type == TypeTravail.Devoir }.sortedWith(compareBy({ it.date ?: java.time.LocalDate.MAX }, { it.matière })),
+                examens = tous.filter { t -> t.type == TypeTravail.Examen }.sortedWith(compareBy({ it.date ?: java.time.LocalDate.MAX }, { it.matière })),
+                notes = runCatching { container.etudiant.lireNotes() }.getOrDefault(emptyList()),
+                événements = runCatching { container.etudiant.lireÉvénements() }.getOrDefault(emptyList()),
+                actualités = runCatching { container.etudiant.lireActualités() }.getOrDefault(emptyList()),
+            )
+        }
+    }
+}

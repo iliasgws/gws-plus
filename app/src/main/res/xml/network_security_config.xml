@@ -16,5 +16,7 @@
         <domain includeSubdomains="false">localhost</domain>
         <domain includeSubdomains="false">127.0.0.1</domain>
         <domain includeSubdomains="false">[::1]</domain>
+        <!-- Serveur communautaire par défaut : LXC 195 (LAN, HTTP). -->
+        <domain includeSubdomains="false">192.168.1.136</domain>
     </domain-config>
 </network-security-config>

@@ -17,6 +17,45 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 - Présentation expérimentale : les modifications dans le lecteur ne sont pas
   enregistrées ; compatibilité et mise en page variables selon l’appareil.
 
+### Ajouté
+
+- Modes élève et parent : un type de compte réglable dans Paramètres →
+  « Type de compte » (préférence d'appareil, conservée à la déconnexion).
+  Le mode élève n'affiche que quatre onglets — Aperçu, Devoirs, Cours,
+  Documents — et masque les demandes administratives et « Repas invité » ;
+  le mode parent garde la vue complète à six onglets.
+- Devoirs : l'onglet fusionne les devoirs officiels de l'école et les
+  propositions des familles (serveur communautaire). Une proposition qui
+  recoupe un devoir officiel (même matière, même échéance, accents et casse
+  ignorés) le confirme sous sa carte (« Confirmé par la communauté ») ; les
+  autres restent affichées comme lignes « Communauté ».
+- Premier lancement : tant qu'aucun type de compte n'est enregistré, un
+  écran plein écran en verre liquide propose deux grandes destinations,
+  Parent et Élève (barre d'onglets en verre agrandie), avec la note
+  « Modifiable plus tard dans Paramètres. ». Un appui enregistre le mode et
+  passe directement à la suite ; l'écran ne réapparaît jamais une fois le
+  mode enregistré, et le réglage reste disponible dans Paramètres.
+
+### Ajouté (espace élève)
+
+- Mode élève à six onglets : Aperçu, Devoirs, Examens, Notes, Actualités,
+  Événements. Chaque onglet propose une bascule Liste / Calendrier (grille
+  mensuelle, jours marqués, sélection d'un jour). Le mode parent à six
+  onglets reste inchangé.
+- Base locale SQLite de l'élève (`etudiant.db`) : devoirs, examens, notes,
+  événements, actualités et référentiel `matieres`, rattachés par élève,
+  matière, date et source (école / communauté). Les six onglets lisent
+  uniquement cette base ; la fusion école + communauté y dédoublonne les
+  suggestions qui confirment un devoir officiel.
+- IA de classement : Jev (`POST /api/v1/decisions/run`) via proxy du serveur
+  communautaire (clé `JEV_API_KEY` côté serveur, jamais dans l'APK) pour
+  devoir/examen et la catégorie des événements ; repli LLM (réglages IA) sous
+  0,75 de confiance ou pour une date illisible ; heuristique locale sans clé.
+- Serveur communautaire par défaut : `http://192.168.1.136:8090` (LXC 195),
+  avec événements communautaires (`GET/POST /evenements`) et proxy
+  `POST /ia/decisions`. Trois devoirs et trois événements d'exemple y sont
+  publiés.
+
 ## [0.10.2-beta.5] — 2026-10-20
 
 ### Préversion (bêta)
@@ -125,6 +164,68 @@ des bêtas 0.10.1 (Copier, ChatGPT et correctif des délais de téléchargement)
   nécessite Android 13. Les actions scolaires, les piles de navigation et la
   confirmation de sortie du quiz sont conservées. Validation sur téléphone
   encore requise avant fusion ou publication stable.
+
+### Corrigé
+
+- Tout téléchargement de fichier expirait devant un serveur ou un lien lent
+  (#152) : le chemin privé — pièces jointes de messages, documents de la
+  Bibliothèque, mises à jour et préchargement — utilisait les délais par
+  défaut d'OkHttp (10 s de lecture). Tous les téléchargements portent
+  désormais la même recette que les devoirs : connexion 20 s,
+  lecture/écriture 60 s. Un transfert qui progresse, aussi lent soit-il, a
+  le temps de finir ; seule une pause sans octet reste un échec — net,
+  sans fichier entamé.
+
+## [0.10.1-beta.4] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- ChatGPT : les images d'une actualité partent vraiment (#150) — à côté des
+  pièces jointes déclarées par l'école, les images intégrées au texte
+  (`<img>`), la couverture et la galerie sont téléchargées et jointes au
+  partage, sans jamais envoyer deux fois la même photo. Ce qui n'a pas pu
+  être joint (téléchargement, URL, limite) est annoncé « NON joints » dans
+  le prompt. Le message demande aussi fortement une interface interactive
+  (quiz, cartes mémoire, tableaux) avec repli Markdown, sans en promettre
+  le rendu.
+
+## [0.10.1-beta.3] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- ChatGPT : le partage « Ouvrir dans ChatGPT » devient un vrai prompt (#150) —
+  profil vérifié de l'école, élément ouvert en entier, index complet des autres
+  devoirs (métadonnées seulement) et de toutes les actualités (titres
+  seulement), plus les pièces jointes téléchargées et jointes au partage.
+  L'index tronqué pour la taille est annoncé « PARTIEL » dans le prompt, jamais
+  présenté comme complet ; ChatGPT reçoit pour consigne de demander
+  l'élément complet dans GWS Plus plutôt que d'inventer à partir des titres.
+
+## [0.10.1-beta.2] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Détails de devoir et d'actualité : bouton **« Ouvrir dans ChatGPT »** à côté
+  de « Copier » (#150) — le même texte part en prompt pré-rempli dans l'app
+  ChatGPT Android, jamais envoyé. Sans ChatGPT installé, la feuille de partage
+  système prend le relais avec un message ; « Copier » reste inchangé.
+
+## [0.10.1-beta.1] — 2026-10-10
+
+### Préversion (bêta)
+
+### Ajouté
+
+- Actualités : bouton **Copier** dans le détail d'une note d'information (#148) —
+  titre, catégorie, date, auteur et texte de l'annonce (HTML retiré) partent
+  d'un seul geste dans le presse-papiers, avec la confirmation « Actualité
+  copiée ». Le bouton reste inactif tant que l'annonce n'est pas chargée.
 
 ## [0.10.0] — 2026-10-10
 
