@@ -24,6 +24,10 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   « Modifiable plus tard dans Paramètres. ». Un appui enregistre le mode et
   passe directement à la suite ; l'écran ne réapparaît jamais une fois le
   mode enregistré, et le réglage reste disponible dans Paramètres.
+- Connexion : le champ téléphone propose le préfixe local marocain `0`
+  (format `06 12 34 56 78`) au lieu du format international. Un numéro collé
+  avec `+212`, `00212` ou `212` est ramené au format local `0…` avant
+  l'envoi à l'API (issue #176).
 
 ### Ajouté (espace élève)
 
