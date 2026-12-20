@@ -88,6 +88,25 @@ class CommunauteNormalizersTest {
     }
 
     @Test
+    fun `événement public - champs réels du serveur et creeA`() {
+        val événement = CommunNormalizers.événement(
+            json(
+                """
+                {"id":4,"auteurId":"50d1967c942dc6d2","titre":"Examen de maths",
+                 "description":"Leçons concernées : Chapitre 3","categorie":"Examens",
+                 "date":"2027-01-18","creeA":1759000000000}
+                """,
+            ) as JsonObject,
+        )!!
+        assertEquals(4L, événement.id)
+        assertEquals("Examen de maths", événement.titre)
+        assertEquals("Examens", événement.catégorie)
+        assertEquals(LocalDate.of(2027, 1, 18), événement.date)
+        assertEquals(1_759_000_000_000L, événement.crééÀ)
+        assertNull(CommunNormalizers.événement(json("""{"id":1}""") as JsonObject))
+    }
+
+    @Test
     fun `lignes sans id écartées, les autres conservées`() {
         val liste = CommunNormalizers.liste(
             json("""[{"matière":"sans id"},{"id":1,"auteurId":"a","matière":"M","contenu":"c","votes":1,"crééÀ":0}]"""),

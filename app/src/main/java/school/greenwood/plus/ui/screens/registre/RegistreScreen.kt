@@ -32,7 +32,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Logout
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.Button
+import school.greenwood.plus.ui.components.GlassButton as Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,7 +43,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Text
-import androidx.compose.material3.Surface
+import school.greenwood.plus.ui.components.GlassSurface as Surface
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -58,6 +58,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -127,10 +128,13 @@ fun RegistreScreen(
     ouvrirRepas: () -> Unit,
     ouvrirPost: (String) -> Unit,
     ouvrirEmploi: () -> Unit,
+    ouvrirNotes: () -> Unit,
     ouvrirDevoirs: () -> Unit,
     ouvrirActualités: () -> Unit,
     ouvrirDevoir: (String) -> Unit,
     ouvrirConversation: (String) -> Unit,
+    /** Mode élève : pas de demandes administratives ni de repas invité (réservés au parent). */
+    modeÉlève: Boolean = false,
 ) {
     // Une seule instance de VM partagée entre le registre et le détail d'un
     // post (portée activité) : le détail hérite du registre déjà chargé.
@@ -187,6 +191,7 @@ fun RegistreScreen(
 
     ModalNavigationDrawer(
         drawerState = tiroir,
+        gesturesEnabled = false,
         drawerContent = {
             ModalDrawerSheet(drawerContainerColor = RegistreTheme.colors.page) {
             Column(
@@ -200,13 +205,15 @@ fun RegistreScreen(
                     color = RegistreTheme.colors.ink,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 )
-                LigneTiroir(
-                    label = "Mes demandes",
-                    sousTitre = "Suivre et relancer",
-                    icone = Icons.Rounded.Description,
-                    accent = RegistreTheme.colors.accents["messages"],
-                    onClick = { actionDepuisTiroir(ouvrirDemandes) },
-                )
+                if (!modeÉlève) {
+                    LigneTiroir(
+                        label = "Mes demandes",
+                        sousTitre = "Suivre et relancer",
+                        icone = Icons.Rounded.Description,
+                        accent = RegistreTheme.colors.accents["messages"],
+                        onClick = { actionDepuisTiroir(ouvrirDemandes) },
+                    )
+                }
                 LigneTiroir(
                     label = "Paramètres",
                     sousTitre = "Actualisation au retour",
@@ -366,6 +373,22 @@ fun RegistreScreen(
                     )
                 }
 
+<<<<<<< HEAD
+                item(key = "examens") {
+                    CarteExamens(
+                        examens = état.examens,
+                        aujourdhui = LocalDate.now(),
+                    )
+=======
+                if (!modeÉlève) {
+                    registre.bilanAbsences?.let { bilan ->
+                        item(key = "absences-retards") {
+                            SectionAbsencesRetards(bilan)
+                        }
+                    }
+>>>>>>> origin/main
+                }
+
                 if (derniereActu != null) {
                     item(key = "derniere-actu") {
                         SectionActualitéUne(
@@ -385,7 +408,12 @@ fun RegistreScreen(
                 }
 
                 item(key = "acces-rapides") {
-                    SectionAccèsRapides(ouvrirEmploi = ouvrirEmploi, ouvrirRepas = ouvrirRepas)
+                    SectionAccèsRapides(
+                        ouvrirEmploi = ouvrirEmploi,
+                        ouvrirNotes = ouvrirNotes,
+                        ouvrirRepas = ouvrirRepas,
+                        montrerRepas = !modeÉlève,
+                    )
                 }
 
                 item(key = "label-jour") { SectionLabel(text = "Aujourd'hui") }
@@ -624,10 +652,7 @@ private fun CarteAbsence(absence: Absence, onLongPress: (() -> Unit)? = null) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = RegistreTheme.colors.ink,
                 )
-                val dates = buildList {
-                    absence.du?.let { add(it.frenchNumeric()) }
-                    absence.au?.takeIf { it != absence.du }?.let { add(it.frenchNumeric()) }
-                }.joinToString(" → ")
+                val dates = dateAbsence(absence).orEmpty()
                 if (dates.isNotBlank()) {
                     Text(
                         text = dates,
@@ -748,15 +773,29 @@ private fun FeuilleCompte(
     surOuvrirParamètres: () -> Unit,
     surDemanderDéconnexion: () -> Unit,
     surFermer: () -> Unit,
-) {
+) = school.greenwood.plus.ui.components.MessagingGlass {
     val feuille = rememberModalBottomSheetState()
     val portée = rememberCoroutineScope()
+    val fusion by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (feuille.targetValue == androidx.compose.material3.SheetValue.Hidden) 0f else 1f,
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 300f),
+        label = "fusionCompte",
+    )
+    val forme = com.kyant.capsule.ContinuousRoundedRectangle((64f - 40f * fusion).dp)
     ModalBottomSheet(
         onDismissRequest = surFermer,
         sheetState = feuille,
-        containerColor = RegistreTheme.colors.page,
-        shape = PageShape,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        dragHandle = null,
+        shape = forme,
+        modifier = Modifier.graphicsLayer {
+            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)
+            scaleX = 0.88f + 0.12f * fusion
+            scaleY = 0.94f + 0.06f * fusion
+        },
     ) {
+        school.greenwood.plus.ui.components.GlassScene(shape = forme) {
+        school.greenwood.plus.ui.components.GlassSurface(shape = forme, floating = true) {
         // Défilable : sur petit écran ou à grosse police, « Se déconnecter »
         // reste atteignable sous le bas de la feuille (jamais masqué).
         Column(
@@ -765,6 +804,9 @@ private fun FeuilleCompte(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp),
         ) {
+            androidx.compose.material3.BottomSheetDefaults.DragHandle(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
             Text(
                 text = "Mon compte",
                 style = MaterialTheme.typography.titleMedium,
@@ -867,6 +909,8 @@ private fun FeuilleCompte(
                 activé = !déconnexionEnCours,
                 onClick = surDemanderDéconnexion,
             )
+        }
+        }
         }
     }
 }

@@ -1,6 +1,7 @@
 package school.greenwood.plus.data.api
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -42,6 +43,23 @@ object BotiEnvelope {
         return traiter(element, endpoint)
     }
 
+    /** Réponse d'un endpoint qui renvoie un tableau JSON nu (`discipline`) —
+     *  même gestion disconnect/error/illisible que l'enveloppe objet. */
+    sealed interface RésultatTableau {
+        data class Données(val tableau: JsonArray) : RésultatTableau
+        data class Erreur(val message: String, val illisible: Boolean = false) : RésultatTableau
+        data object Déconnecté : RésultatTableau
+    }
+
+    fun analyserTableau(texte: String, endpoint: String): RésultatTableau {
+        val element = runCatching { json.parseToJsonElement(texte) }.getOrElse {
+            val sauvé = jsonTableauEmbarqué(texte)
+                ?: return RésultatTableau.Erreur(messageIllisible(texte, endpoint), illisible = true)
+            return traiterTableau(sauvé, endpoint)
+        }
+        return traiterTableau(element, endpoint)
+    }
+
     /** disconnect / error / données — la logique commune au corps net et au
      *  JSON récupéré d'un corps pollué. */
     private fun traiter(element: JsonElement, endpoint: String): Résultat {
@@ -57,6 +75,18 @@ object BotiEnvelope {
         return Résultat.Données(obj)
     }
 
+    private fun traiterTableau(element: JsonElement, endpoint: String): RésultatTableau {
+        if (element is JsonArray) return RésultatTableau.Données(element)
+        val obj = element as? JsonObject
+            ?: return RésultatTableau.Erreur("Réponse inattendue ($endpoint)")
+        fun champ(clef: String): JsonPrimitive? = obj[clef] as? JsonPrimitive
+        if (champ("disconnect")?.booleanOrNull == true) return RésultatTableau.Déconnecté
+        if (champ("error")?.booleanOrNull == true) {
+            return RésultatTableau.Erreur(champ("msg")?.content ?: "Erreur du serveur")
+        }
+        return RésultatTableau.Erreur("Réponse inattendue ($endpoint)")
+    }
+
     /** Le JSON noyé dans un corps pollué : de la première « { » à la dernière
      *  « } ». `print_r` n'émet jamais d'accolades (tableaux et objets PHP
      *  s'impriment entre parenthèses) — l'encadrement tombe donc juste pour
@@ -67,6 +97,16 @@ object BotiEnvelope {
         if (début < 0 || fin <= début) return null
         return runCatching {
             json.parseToJsonElement(texte.substring(début, fin + 1)) as? JsonObject
+        }.getOrNull()
+    }
+
+    /** Même récupération best-effort pour un tableau nu égaré dans du texte. */
+    private fun jsonTableauEmbarqué(texte: String): JsonArray? {
+        val début = texte.indexOf('[')
+        val fin = texte.lastIndexOf(']')
+        if (début < 0 || fin <= début) return null
+        return runCatching {
+            json.parseToJsonElement(texte.substring(début, fin + 1)) as? JsonArray
         }.getOrNull()
     }
 
