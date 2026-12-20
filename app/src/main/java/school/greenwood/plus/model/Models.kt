@@ -124,17 +124,22 @@ data class PostDetail(
 }
 
 /**
- * Un créneau de cours (GET `cours_v2`, `seances[].seances[]`). La forme
- * intérieure n'a JAMAIS été observée (sondage 2026-09-20 : `seances[]` vide,
- * ENDPOINT-MAP « do not rely ») — parsing défensif sur des noms de champs
- * plausibles, tout est facultatif.
+ * Un créneau de cours (GET `cours_v2`, `seances[].seances[]`). Forme lue dans
+ * le bundle officiel (6109.js / 6946.js) : `matiere`, `matiere_intro`,
+ * `enseignant`, `salle`, `start`, `end`, `cahier_text` ; un relevé live avec
+ * créneaux non vides reste à confirmer, le parsing reste tolérant.
  */
 data class Créneau(
     val matière: String? = null,
+    /** Précision courte de matière (`matiere_intro`). */
+    val matièreIntro: String? = null,
     val début: String? = null,
     val fin: String? = null,
     val salle: String? = null,
     val enseignant: String? = null,
+    /** `cahier_text` — ce que le professeur a fait en classe (HTML brut,
+     *  aplati à l'affichage), soumis à `show_cahier_text`. */
+    val cahierTexte: String? = null,
 )
 
 /** Un jour de la semaine d'emploi du temps (`seances[]` externe, lundi = 1). */
@@ -164,6 +169,8 @@ data class SemaineCours(
     val semainePrécédente: LocalDate? = null,
     /** Textes serveur (translation) avec repli côté app. */
     val aucunCours: String? = null,
+    /** `show_cahier_text` — le serveur autorise l'affichage du cahier de texte. */
+    val montrerCahierTexte: Boolean = false,
     val restreint: Boolean = false,
     /** `restricted.label` (HTML brut, conservé tel quel — aplati à l'écran). */
     val messageRestriction: String? = null,

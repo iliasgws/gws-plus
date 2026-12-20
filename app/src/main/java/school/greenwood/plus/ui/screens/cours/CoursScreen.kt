@@ -293,7 +293,11 @@ fun CoursScreen(
                                 }
                             }
                             itemsIndexed(journée.créneaux) { _, créneau ->
-                                CarteCréneau(créneau = créneau, modifier = Modifier.padding(horizontal = 16.dp))
+                                CarteCréneau(
+                                    créneau = créneau,
+                                    afficherCahierTexte = semaine.montrerCahierTexte,
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                )
                             }
                         }
                 }
@@ -346,10 +350,11 @@ private fun PuceJourCours(
     }
 }
 
-/** Un créneau : horaire à gauche, matière, salle et enseignant. */
+/** Un créneau : horaire à gauche, matière, salle, enseignant et cahier de texte. */
 @Composable
 private fun CarteCréneau(
     créneau: Créneau,
+    afficherCahierTexte: Boolean,
     modifier: Modifier = Modifier,
 ) {
     GwsCard(modifier = modifier.fillMaxWidth()) {
@@ -386,6 +391,13 @@ private fun CarteCréneau(
                     style = MaterialTheme.typography.titleMedium,
                     color = RegistreTheme.colors.ink,
                 )
+                créneau.matièreIntro?.let { intro ->
+                    Text(
+                        text = intro,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = RegistreTheme.colors.chalk,
+                    )
+                }
                 créneau.salle?.let { salle ->
                     Text(
                         text = "Salle $salle",
@@ -398,6 +410,25 @@ private fun CarteCréneau(
                         text = enseignant,
                         style = MaterialTheme.typography.labelSmall,
                         color = RegistreTheme.colors.chalk,
+                    )
+                }
+                val enClasse = if (afficherCahierTexte) {
+                    créneau.cahierTexte?.htmlToPlainMultiline()?.takeIf { it.isNotBlank() }
+                } else {
+                    null
+                }
+                if (enClasse != null) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "Ce qui a été fait en classe",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight(600),
+                        color = RegistreTheme.accent.teinte,
+                    )
+                    Text(
+                        text = enClasse,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = RegistreTheme.colors.ink,
                     )
                 }
             }

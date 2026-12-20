@@ -1792,6 +1792,30 @@ so the back-stack contract (`docs/development/NAVIGATION.md`) is untouched.
       preview → « Agrandir », 1 image / several images / missing image /
       slow network, and the Android back gesture from the viewer
 
+## Emploi du temps : descriptions des professeurs (issue #190, remarques 2026-12-20)
+
+Première étape de la chaîne Révision (débloque #191).
+
+- [x] Field check: official bundle `6109.js` / `6946.js` reads slot fields
+      `matiere`, `matiere_intro`, `enseignant`, `salle`, `start`, `end`,
+      `cahier_text` (HTML lesson description), `cahier_text_file`, gated by
+      week-level `show_cahier_text`; `translation.cahie_de_texte` labels it
+      « Cahier de texte ». No live non-empty slot payload observed yet (probe
+      `seances[]` was empty).
+- [x] Models: `Créneau.matièreIntro` and `Créneau.cahierTexte`,
+      `SemaineCours.montrerCahierTexte`
+- [x] Normalizers: parse the official field names first, keep earlier
+      plausible fallbacks, tolerate missing/blank values
+- [x] UI: `CoursScreen` shows `matiere_intro` under the subject and the
+      flattened `cahier_text` under « Ce qui a été fait en classe » in each
+      course card when `show_cahier_text` is true (parent and student modes
+      share the screen)
+- [x] Tests: `NormalizersCoursTest` covers official slot fields,
+      `show_cahier_text` true/false and the default off
+- [ ] On-device check: real account with non-empty `cahier_text`, long
+      description layout, Android back gesture unchanged (emulator forbidden
+      in this task)
+- [ ] Next: #191 quick revision plan from these descriptions
 ## Accueil : message vide et échéance en bas de carte (issue #178)
 
 - [x] Carte « Ce soir » : sans devoir à rendre aujourd'hui, le message unique
