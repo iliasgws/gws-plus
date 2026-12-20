@@ -1654,3 +1654,12 @@ so the back-stack contract (`docs/development/NAVIGATION.md`) is untouched.
 - [ ] On-device check: tap → viewer → pinch → swipe → close, long-press
       preview → « Agrandir », 1 image / several images / missing image /
       slow network, and the Android back gesture from the viewer
+
+## Accueil : message vide et échéance en bas de carte (issue #178)
+
+- [x] Carte « Ce soir » : sans devoir à rendre aujourd'hui, le message unique
+      est « Pas de devoir à rendre aujourd'hui » (les deux textes précédents
+      disparaissent)
+- [x] La ligne d'échéance « à rendre pour … » (avec le compteur le soir)
+      passe en gras et se place en bas de la carte, après les devoirs
+- [x] Test unitaire `RegistreAccueilTest` sur le libellé vide accentué

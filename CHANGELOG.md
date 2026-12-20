@@ -45,6 +45,12 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   `POST /ia/decisions`. Trois devoirs et trois événements d'exemple y sont
   publiés.
 
+### Changé
+
+- Accueil, carte « Ce soir » : sans devoir à rendre aujourd'hui, le message
+  devient « Pas de devoir à rendre aujourd'hui » ; la ligne « à rendre
+  pour … » passe en gras, en bas de la carte.
+
 ## [0.10.2-beta.5] — 2026-10-20
 
 ### Préversion (bêta)
