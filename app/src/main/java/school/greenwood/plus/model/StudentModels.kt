@@ -25,6 +25,8 @@ data class TravailÉtudiant(
     val origine: String = "Heuristique",
     val confirmeCommunaute: Int = 0,
     val noteCommunaute: String? = null,
+    /** Leçons concernées par un examen annoncé (école ou communauté). */
+    val lecons: String? = null,
 )
 
 enum class TypeTravail { Devoir, Examen }

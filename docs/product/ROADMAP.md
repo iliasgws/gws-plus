@@ -117,6 +117,29 @@ pasted international Moroccan number to the local `0` format.
       `examens_v2` sont parsés de façon tolérante mais jamais testés contre
       le vrai serveur (connexion école refusée — mot de passe erroné).
 
+### Examens à venir — annonces IA + communauté (issue #181)
+
+- [x] La rubrique Examens rassemble les examens de l'école (`examens_v2`),
+      les devoirs de l'école et de la communauté classés « examen » par
+      l'IA, les actualités classées `CatégorieÉvénement.Examens` et les
+      événements communautaires de catégorie « Examens »
+      (`logic/AnnoncesExamens.kt`, testé dans `AnnoncesExamensTest`).
+- [x] Une actualité classée « Examens » sans date exploitable garde une date
+      nulle ; l'onglet Aperçu et la rubrique Examens l'affichent.
+- [x] Publication d'une annonce d'examen depuis la rubrique Examens : matière,
+      date et leçons concernées. Le serveur communautaire ne porte que
+      `titre`, `description`, `categorie`, `date` (vérifié sur
+      `POST /evenements` : 401 sans jeton, champs documentés dans README du
+      dépôt `gws-community-server`) ; la matière est préfixée dans `titre`
+      (« Examen de … »), les leçons dans `description`
+      (« Leçons concernées : … »), la catégorie vaut « Examens ».
+- [x] Base locale v2 : colonne `lecons` sur `devoirs` et `examens`, migration
+      par `ALTER TABLE` ; leçons affichées sur la carte de l'examen.
+- [ ] Non testé sur appareil (règle de la tâche : aucun émulateur) et la
+      publication réelle d'un événement n'a pas été faite (écriture) — seule
+      la lecture publique `GET /evenements` et le refus 401 sans jeton ont
+      été vérifiés en direct.
+
 ## Liquid Glass interface (issue #155)
 
 - [x] Publish [0.10.2-beta.5](https://github.com/iliasgws/gws-plus/releases/tag/v0.10.2-beta.5)
