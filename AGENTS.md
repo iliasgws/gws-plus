@@ -39,6 +39,7 @@ Current contents (update this section whenever files are added or removed):
 | `docs/api/` | `BOTI-API.md` (protocol), `ENDPOINT-MAP.md` (observed shapes), `ENDPOINTS.md` (100-endpoint inventory) |
 | `docs/security/` | `SECURITY-NOTES.md` |
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradlew`, `gradle/wrapper/` | Gradle 9.6 build (AGP 9.4.1, Kotlin 2.4.20, built-in Kotlin — no `kotlin.android` plugin) |
+| `web/` | Compose/Wasm Liquid Glass playground, Yarn dependency lock, and reusable agent skill under `web/skills/gws-web-liquid-glass/`; start with `web/README.md` |
 | `app/` | The Android application (`:app` module), namespace `school.greenwood.plus` |
 | `app/src/eleve/` | Demo-only source set: manifest without network/audio/install/notification permissions, and the « GWS+ Élève » app name; built as the debug-only `eleve` variant (`school.greenwood.plus.eleve`), own version in `androidComponents` |
 | `…/demo/` | Offline student demo on the Liquid Glass base (`AppÉlèveDémo.kt`, `ÉcransDémo.kt`, `DétailsDémo.kt`, `MenuLiquideDémo.kt`, `DonneesDemo.kt`): five kid-safe tabs, spring navigation, glass cards and floating bars, specular rim, a finger-following liquid menu, in-app readers for fictional attachments and corrected exam copies, deterministic mock data, no server and no disk I/O |

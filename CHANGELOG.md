@@ -6,6 +6,13 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [Non publié]
 
+### Ajouté
+
+- Prototype Web Compose/Wasm dans `web/` (#165), avec le vrai moteur KMPLiquidGlass,
+  le fond fourni, un bouton ancré à déformation élastique et une barre de navigation
+  tactile à lentille mobile, réfraction chromatique et flou arrière léger.
+- Composants réutilisables, documentation et compétence d’agent dédiée ; clics et
+  glissements partagent la compression et le rebond du sélecteur.
 ### Changé
 
 - La barre des six onglets adopte une surface arrondie translucide à reflet
