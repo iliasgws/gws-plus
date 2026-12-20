@@ -264,7 +264,7 @@ fun ParametresScreen(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = "Bannière du Registre",
+                            text = "Bannière de l'actualité du jour",
                             style = MaterialTheme.typography.bodyMedium,
                             color = RegistreTheme.colors.ink,
                         )

@@ -65,6 +65,13 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   `POST /ia/decisions`. Trois devoirs et trois événements d'exemple y sont
   publiés.
 
+### Modifié
+
+- Renommage de l'écran « Le registre du jour » en « L'actualité du jour »
+  (premier écran de l'onboarding), avec le libellé de l'onglet parent
+  (« Actualité ») et les textes associés (bannière dans Paramètres, message
+  d'erreur, description du mode parent) (issue #177).
+
 ## [0.10.2-beta.5] — 2026-10-20
 
 ### Préversion (bêta)
