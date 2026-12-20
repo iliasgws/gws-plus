@@ -56,17 +56,18 @@ import school.greenwood.plus.ui.theme.RegistreTheme
  * prend tout l'espace et propose deux grandes destinations dans le même
  * composant de barre en verre liquide que les onglets (LiquidBottomTabs /
  * LiquidBottomTab, version haute). Un appui ne fait que surligner le choix :
- * rien n'est enregistré tant que le bouton en verre « Continuer » n'est pas
- * actionné — quitter ou redémarrer l'app avant cela réaffiche l'écran. Une
+ * rien n'est enregistré tant que le bouton en verre « Se connecter » n'est
+ * pas actionné — quitter ou redémarrer l'app avant cela réaffiche l'écran. Une
  * fois confirmé, le mode est enregistré et la suite (onboarding, connexion ou
  * registre) s'ouvre. Pas de bouton « Passer » ; modifiable ensuite dans les
- * Paramètres et jamais redemandé une fois enregistré.
+ * Paramètres et jamais redemandé une fois enregistré. Un utilisateur existant
+ * (onboarding déjà vu) ne voit jamais cet écran.
  */
 
 /**
- * État pur de l'écran : surligner ≠ demander confirmation ≠ approuver.
- * Testé sur JVM. « Continuer » ouvre la demande d'approbation ; seul
- * « Approuver » renvoie le mode à enregistrer. « Refuser » referme la
+ * État pur de l'écran : surligner ≠ demander confirmation ≠ accepter.
+ * Testé sur JVM. « Se connecter » ouvre la demande de confirmation ; seul
+ * « Accepter » renvoie le mode à enregistrer. « Refuser » referme la
  * demande sans rien enregistrer, en gardant le choix surligné.
  */
 data class ÉtatChoixMode(
@@ -77,11 +78,11 @@ data class ÉtatChoixMode(
 
     fun sélectionner(mode: ModeCompte): ÉtatChoixMode = copy(choix = mode)
 
-    /** « Continuer » : ouvre la demande d'approbation si un côté est choisi. */
+    /** « Se connecter » : ouvre la demande de confirmation si un côté est choisi. */
     fun demanderApprobation(): ÉtatChoixMode =
         if (choix == null) this else copy(approbationDemandée = true)
 
-    /** « Approuver » : le mode à enregistrer, seulement depuis la demande. */
+    /** « Accepter » : le mode à enregistrer, seulement depuis la demande. */
     fun approuver(): ModeCompte? =
         if (approbationDemandée) choix else null
 
@@ -92,7 +93,7 @@ data class ÉtatChoixMode(
 @Composable
 fun ChoixModeScreen(onChoisir: (ModeCompte) -> Unit) {
     val backdrop = LocalScreenBackdrop.current ?: LocalGlassScene.current!!.backdrop
-    // Sélection purement locale : tant que « Continuer » n'est pas pressé,
+    // Sélection purement locale : tant que « Se connecter » n'est pas pressé,
     // aucun appel à onChoisir, donc rien n'est écrit sur le disque.
     var état by remember { mutableStateOf(ÉtatChoixMode()) }
     val choix = état.choix
@@ -227,7 +228,7 @@ fun ChoixModeScreen(onChoisir: (ModeCompte) -> Unit) {
                 ),
             ) {
                 Text(
-                    text = "Continuer",
+                    text = "Se connecter",
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                 )
@@ -244,7 +245,7 @@ fun ChoixModeScreen(onChoisir: (ModeCompte) -> Unit) {
     }
 
     // Demande d'approbation en verre liquide (GlassAlertDialog existant) :
-    // « Approuver » enregistre le mode et poursuit, « Refuser » referme.
+    // « Accepter » enregistre le mode et poursuit, « Refuser » referme.
     if (état.approbationDemandée) {
         val mode = état.choix
         GlassAlertDialog(
@@ -275,7 +276,7 @@ fun ChoixModeScreen(onChoisir: (ModeCompte) -> Unit) {
                         contentColor = RegistreTheme.colors.page,
                     ),
                 ) {
-                    Text("Approuver")
+                    Text("Accepter")
                 }
             },
         )
