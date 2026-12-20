@@ -47,6 +47,9 @@ class ÉtudiantViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.veille.retoursPérimés.collect { rafraichir() }
         }
+        viewModelScope.launch {
+            container.examensCommunautairesModifiés.collect { rafraichir() }
+        }
     }
 
     fun fermerAlerteDatePassee() = container.caches.fermerAlerteDevoirsDatesPassees()
