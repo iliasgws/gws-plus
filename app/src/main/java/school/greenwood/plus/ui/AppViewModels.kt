@@ -324,7 +324,7 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
                     it.copy(
                         chargement = false,
                         rafraîchissement = false,
-                        erreur = "Le registre n'a pas pu être chargé",
+                        erreur = "L'actualité du jour n'a pas pu être chargée",
                     )
                 }
             }

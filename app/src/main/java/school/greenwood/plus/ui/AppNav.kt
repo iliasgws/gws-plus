@@ -117,7 +117,7 @@ data class Onglet(
 )
 
 val Onglets = listOf(
-    Onglet("registre", "Registre", Icons.Rounded.Home),
+    Onglet("registre", "Actualité", Icons.Rounded.Home),
     Onglet("cours", "Cours", Icons.Rounded.CalendarMonth),
     Onglet("devoirs", "Devoirs", Icons.AutoMirrored.Rounded.MenuBook),
     Onglet("documents", "Documents", Icons.Rounded.Folder),

@@ -8,6 +8,13 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Renommage « L'actualité du jour » (issue #177)
+
+- [x] Onboarding page 1, parent bottom-tab label (« Actualité »), Paramètres
+      banner label, Registre load-error message and parent-mode description
+      now use « L'actualité du jour » instead of « Le registre du jour ».
+      Internal route and class names stay unchanged.
+
 ## Student and parent modes + merged homework (branch `feat/modes-eleve-parent`)
 
 - [x] Account type `ModeCompte` (Parent default / Élève), stored as an app
