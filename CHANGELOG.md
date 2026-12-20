@@ -44,6 +44,13 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   avec événements communautaires (`GET/POST /evenements`) et proxy
   `POST /ia/decisions`. Trois devoirs et trois événements d'exemple y sont
   publiés.
+- Examens à venir (issue #181) : la rubrique Examens rassemble les examens de
+  l'école (`examens_v2`), les devoirs classés « examen » par l'IA, les
+  actualités classées « Examens » et les annonces d'examens de la communauté
+  (`GET /evenements`, catégorie « Examens »). Les élèves publient une annonce
+  avec la matière, la date et les leçons concernées (`POST /evenements`,
+  champs réels `titre`, `description`, `categorie`, `date`), et les leçons
+  s'affichent sur la carte de l'examen (`etudiant.db` v2).
 
 ## [0.10.2-beta.5] — 2026-10-20
 

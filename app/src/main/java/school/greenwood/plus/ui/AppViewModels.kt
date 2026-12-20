@@ -44,6 +44,9 @@ import school.greenwood.plus.model.ProduitDétail
 import school.greenwood.plus.model.RésultatCommande
 import school.greenwood.plus.model.RubriqueBoutique
 import school.greenwood.plus.data.repo.Normalizers
+import school.greenwood.plus.logic.CATÉGORIE_ANNONCE_EXAMEN
+import school.greenwood.plus.logic.descriptionAnnonceExamen
+import school.greenwood.plus.logic.titreAnnonceExamen
 import school.greenwood.plus.ui.screens.messages.refusCatégorieNouveau
 import school.greenwood.plus.ui.screens.messages.refusCatégorieRéponse
 import school.greenwood.plus.ui.screens.messages.themeDeRéponse
@@ -2454,6 +2457,13 @@ sealed interface DialogueCommunautaire {
         val erreur: String? = null,
     ) : DialogueCommunautaire
 
+    data class CréerExamen(
+        val matière: String = "",
+        val leçons: String = "",
+        val date: String = "",
+        val erreur: String? = null,
+    ) : DialogueCommunautaire
+
     data class CréerProblème(
         val description: String = "",
         val date: String = "",
@@ -2485,6 +2495,7 @@ sealed interface DialogueCommunautaire {
     fun avecErreur(message: String): DialogueCommunautaire = when (this) {
         is Notice -> this
         is CréerDevoir -> copy(erreur = message)
+        is CréerExamen -> copy(erreur = message)
         is CréerProblème -> copy(erreur = message)
         is CréerCorrection -> copy(erreur = message)
         is Signaler -> copy(erreur = message)
@@ -2731,6 +2742,17 @@ class CommunauteViewModel(private val container: AppContainer) : ViewModel() {
         _état.update { it.copy(dialogue = DialogueCommunautaire.CréerDevoir()) }
     }
 
+    fun ouvrirCréationExamen() {
+        _état.update { it.copy(dialogue = DialogueCommunautaire.CréerExamen()) }
+    }
+
+    fun saisirExamen(matière: String, leçons: String, date: String) {
+        _état.update { st ->
+            val d = st.dialogue as? DialogueCommunautaire.CréerExamen ?: return@update st
+            st.copy(dialogue = d.copy(matière = matière, leçons = leçons, date = date, erreur = null))
+        }
+    }
+
     fun ouvrirCréationProblème() {
         _état.update { it.copy(dialogue = DialogueCommunautaire.CréerProblème()) }
     }
@@ -2831,6 +2853,29 @@ class CommunauteViewModel(private val container: AppContainer) : ViewModel() {
                             message = "Devoir proposé aux familles",
                         )
                     }
+                }
+            }
+            is DialogueCommunautaire.CréerExamen -> {
+                if (d.matière.isBlank() || d.leçons.isBlank() || d.date.isBlank()) {
+                    marquerErreurDialogue("Renseigne la matière, les leçons concernées et la date.")
+                    return
+                }
+                val date = dateSaisieVersIso(d.date) ?: run {
+                    marquerErreurDialogue("Date invalide — JJ/MM/AAAA ou AAAA-MM-JJ.")
+                    return
+                }
+                val créateur = container.communaute
+                val matière = d.matière.trim().take(LIMITE_MATIÈRE_UI)
+                val leçons = d.leçons.trim().take(LIMITE_LEÇONS_UI)
+                lancer {
+                    créateur.créerÉvénement(
+                        titre = titreAnnonceExamen(matière),
+                        description = descriptionAnnonceExamen(leçons),
+                        catégorie = CATÉGORIE_ANNONCE_EXAMEN,
+                        date = date,
+                    )
+                    container.examensCommunautairesModifiés.tryEmit(Unit)
+                    _état.update { it.copy(message = "Annonce d'examen publiée") }
                 }
             }
             is DialogueCommunautaire.CréerProblème -> {
@@ -3048,6 +3093,9 @@ class CommunauteViewModel(private val container: AppContainer) : ViewModel() {
         else -> "Le serveur communautaire ne répond pas"
     }
 }
+
+private const val LIMITE_MATIÈRE_UI = 60
+private const val LIMITE_LEÇONS_UI = 900
 
 private fun CommunauteÉtat.vide(onglet: OngletCommunautaire): Boolean = when (onglet) {
     OngletCommunautaire.Devoirs -> devoirs.isEmpty()

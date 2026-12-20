@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.Grade
 import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import school.greenwood.plus.AppContainer
 import school.greenwood.plus.data.ai.CatégorieÉvénement
 import school.greenwood.plus.logic.actualitésDuMois
@@ -42,11 +44,15 @@ import school.greenwood.plus.logic.moyenneGénérale
 import school.greenwood.plus.logic.moyenneMatière
 import school.greenwood.plus.logic.notesParMatière
 import school.greenwood.plus.logic.travauxDuMois
+import school.greenwood.plus.ui.CommunauteViewModel
 import school.greenwood.plus.ui.ÉtudiantÉtat
 import school.greenwood.plus.ui.components.BandeauErreur
 import school.greenwood.plus.ui.components.EmptyState
+import school.greenwood.plus.ui.components.GlassButton
 import school.greenwood.plus.ui.components.GlassSurface
 import school.greenwood.plus.ui.components.Puce
+import school.greenwood.plus.ui.screens.communaute.DialogueNoticeEnChargement
+import school.greenwood.plus.ui.screens.communaute.VueDialogue
 import school.greenwood.plus.ui.theme.RegistreTheme
 import java.time.LocalDate
 import java.time.YearMonth
@@ -232,13 +238,25 @@ fun DevoirsÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvr
 fun ExamensÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
     val vm = vmÉtudiant(container)
     val état by vm.état.collectAsStateWithLifecycle()
+    val vmCommunaute: CommunauteViewModel = viewModel { CommunauteViewModel(container) }
+    val étatCommunaute by vmCommunaute.état.collectAsStateWithLifecycle()
     var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
     var mois by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     var jour by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
     val m = YearMonth.parse(mois)
     val j = LocalDate.parse(jour)
 
-    CadreÉtudiant(container, padding, "Examens", "Travaux classés « examen » (Jev) et examens de l'école", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
+    CadreÉtudiant(container, padding, "Examens", "Travaux classés « examen » (Jev), annonces de l'école et de la communauté", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
+        item(key = "action-examen") {
+            GlassButton(
+                onClick = { vmCommunaute.ouvrirCréationExamen() },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = RegistreTheme.colors.ink,
+                    contentColor = RegistreTheme.colors.page,
+                ),
+            ) { Text("Annoncer un examen") }
+        }
         if (vue == VueÉtudiant.Liste) {
             if (état.examens.isEmpty()) {
                 item(key = "vide") { EmptyState("Aucun examen", "Les contrôles et examens annoncés apparaîtront ici.", icone = Icons.Rounded.School) }
@@ -257,6 +275,12 @@ fun ExamensÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvr
                 items(duMois, key = { "em-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
             }
         }
+    }
+    étatCommunaute.dialogue?.let { dialogue ->
+        VueDialogue(dialogue = dialogue, vm = vmCommunaute, envoi = étatCommunaute.envoi)
+    }
+    if (étatCommunaute.noticeChargement && étatCommunaute.dialogue == null) {
+        DialogueNoticeEnChargement()
     }
 }
 
