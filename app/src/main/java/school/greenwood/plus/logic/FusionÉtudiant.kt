@@ -97,6 +97,32 @@ fun filtrerÉvénements(
         (au == null || (e.date != null && !e.date.isAfter(au)))
 }.sortedWith(compareBy({ it.date ?: LocalDate.MAX }, { it.titre }))
 
+/** Travaux (devoirs ou examens) du plus récent au plus ancien, sans date en dernier. */
+fun trierTravauxRécents(travaux: List<TravailÉtudiant>): List<TravailÉtudiant> =
+    travaux.sortedWith(
+        compareByDescending<TravailÉtudiant> { it.date ?: LocalDate.MIN }
+            .thenBy { it.matière },
+    )
+
+/** Actualités de la plus récente à la plus ancienne, sans date en dernier. */
+fun trierActualitésRécentes(actualités: List<ActualitéÉtudiante>): List<ActualitéÉtudiante> =
+    actualités.sortedWith(
+        compareByDescending<ActualitéÉtudiante> { it.date ?: LocalDate.MIN }
+            .thenBy { it.titre },
+    )
+
+/**
+ * Les prochains événements à venir, dans l'ordre d'affichage de l'accueil :
+ * la sélection garde les plus proches, puis l'ordre est inversé (le plus
+ * récent en premier).
+ */
+fun prochainsÉvénementsAffichés(
+    événements: List<ÉvénementÉtudiant>,
+    du: LocalDate,
+    limite: Int = 3,
+): List<ÉvénementÉtudiant> =
+    filtrerÉvénements(événements, du = du).take(limite).reversed()
+
 /** Travaux (devoirs ou examens) d'un mois donné, triés par date puis matière. */
 fun travauxDuMois(travaux: List<TravailÉtudiant>, mois: YearMonth): List<TravailÉtudiant> =
     travaux.filter { it.date != null && YearMonth.from(it.date) == mois }

@@ -348,6 +348,15 @@ fun CarteTravailÉtudiant(travail: TravailÉtudiant, modifier: Modifier = Modifi
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            travail.lecons?.takeIf { it.isNotBlank() }?.let {
+                Text(
+                    text = "Leçons concernées : $it",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RegistreTheme.colors.chalk,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (travail.confirmeCommunaute > 0) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
