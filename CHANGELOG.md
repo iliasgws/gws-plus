@@ -17,6 +17,13 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 - Présentation expérimentale : les modifications dans le lecteur ne sont pas
   enregistrées ; compatibilité et mise en page variables selon l’appareil.
 
+### Changé
+
+- Communauté : en mode parent, l'écran Communauté est en lecture seule —
+  les listes restent consultables et le menu « Signaler » reste disponible,
+  mais les propositions (devoir, problème d'emploi du temps, correction),
+  les votes et la suppression sont masqués (issue #193).
+
 ### Ajouté
 
 - Modes élève et parent : un type de compte réglable dans Paramètres →
