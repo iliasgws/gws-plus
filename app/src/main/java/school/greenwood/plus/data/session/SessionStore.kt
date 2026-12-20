@@ -71,6 +71,9 @@ enum class ModeCompte(val libellé: String, val sousTitre: String) {
     }
 }
 
+/** Issue #182 : un parent n'a pas à proposer de devoir manquant. */
+fun proposerDevoirManquantVisible(mode: ModeCompte): Boolean = mode == ModeCompte.Élève
+
 @Serializable
 private data class EleveStocke(
     val id: String,
