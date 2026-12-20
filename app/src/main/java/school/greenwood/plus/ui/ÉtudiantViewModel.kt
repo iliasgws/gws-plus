@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import school.greenwood.plus.AppContainer
 import school.greenwood.plus.model.ActualitéÉtudiante
 import school.greenwood.plus.model.NoteÉtudiante
+import school.greenwood.plus.model.SemaineCours
 import school.greenwood.plus.model.TravailÉtudiant
 import school.greenwood.plus.model.TypeTravail
 import school.greenwood.plus.model.ÉvénementÉtudiant
@@ -29,6 +30,8 @@ data class ÉtudiantÉtat(
     val notes: List<NoteÉtudiante> = emptyList(),
     val événements: List<ÉvénementÉtudiant> = emptyList(),
     val actualités: List<ActualitéÉtudiante> = emptyList(),
+    /** Emploi du temps courant, source du planning de révision (#191). */
+    val semaineCours: SemaineCours? = null,
     val dernièreSynchroOk: Boolean? = null,
     /** Un devoir vient d'être ajouté avec une date déjà passée (issue #188). */
     val alerteDatePassee: Boolean = false,
@@ -58,12 +61,19 @@ class ÉtudiantViewModel(private val container: AppContainer) : ViewModel() {
     fun rafraichir() {
         viewModelScope.launch {
             _état.update { it.copy(rafraichissement = it.devoirs.isNotEmpty() || it.examens.isNotEmpty(), erreur = null) }
+            // Ouverture à chaud : l'emploi du temps en cache alimente le
+            // planning de révision sans attendre le réseau.
+            runCatching { container.cours.semaineEnCache() }.getOrNull()?.let { semaine ->
+                _état.update { it.copy(semaineCours = semaine) }
+            }
             val résultat = runCatching { container.etudiant.rafraichir() }.getOrElse { Result.failure(it) }
+            val semaine = runCatching { container.cours.semaine() }.getOrNull()
             relire()
             _état.update {
                 it.copy(
                     chargement = false,
                     rafraichissement = false,
+                    semaineCours = semaine ?: it.semaineCours,
                     dernièreSynchroOk = résultat.isSuccess,
                     erreur = résultat.exceptionOrNull()?.let { err ->
                         "Certaines données n'ont pas pu être actualisées (${err.message ?: "hors ligne"})"

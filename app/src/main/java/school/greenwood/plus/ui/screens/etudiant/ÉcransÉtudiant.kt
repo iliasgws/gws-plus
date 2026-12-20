@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Event
@@ -45,7 +46,11 @@ import school.greenwood.plus.logic.filtrerÉvénements
 import school.greenwood.plus.logic.moyenneGénérale
 import school.greenwood.plus.logic.moyenneMatière
 import school.greenwood.plus.logic.notesParMatière
+<<<<<<< HEAD
+import school.greenwood.plus.logic.planifierRévisions
+=======
 import school.greenwood.plus.logic.prochainsÉvénementsAffichés
+>>>>>>> origin/main
 import school.greenwood.plus.logic.travauxDuMois
 <<<<<<< HEAD
 import school.greenwood.plus.logic.trierActualitésRécentes
@@ -192,6 +197,19 @@ fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvri
                     CarteStat("Moyenne estimée", moyenne?.let { String.format(Locale.FRENCH, "%.1f", it) } ?: "—", Modifier.weight(1f))
                 }
             }
+            item(key = "titre-revision") { TitreSectionÉtudiant("Planning de révision") }
+            val planning = planifierRévisions(état.semaineCours)
+            if (planning.isEmpty()) {
+                item(key = "vide-r") { TexteVide("Aucune leçon notée dans l'emploi du temps pour l'instant.") }
+            } else {
+                item(key = "regles-revision") {
+                    TexteVide("15 min par matière, 30 min maximum · 2 h maximum par jour.")
+                }
+                itemsIndexed(planning, key = { index, jour -> "rev-${jour.date ?: index}" }) { _, jour ->
+                    CarteJourRévision(jour)
+                }
+            }
+
             item(key = "titre-devoirs") { TitreSectionÉtudiant("Devoirs à venir") }
             if (prochainsDevoirs.isEmpty()) item(key = "vide-d") { TexteVide("Aucun devoir à venir.") }
             items(prochainsDevoirs, key = { "d-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
