@@ -1,0 +1,99 @@
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.6.0-bin.zip
+.............10%.............20%..............30%.............40%..............50%.............60%.............70%..............80%.............90%..............100%
+
+Welcome to Gradle 9.6.0!
+
+Here are the highlights of this release:
+ - Improved Configuration Cache hit rates
+ - Additional CLI rendering options
+ - Important project hierarchy lookup deprecations
+
+For more details see https://docs.gradle.org/9.6.0/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugAarMetadata
+> Task :app:generateDebugRFile
+> Task :app:compileDebugNavigationResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:processDebugManifestForPackage
+> Task :app:compressDebugAssets
+> Task :app:mergeDebugResources
+> Task :app:generateDebugGlobalSynthetics
+> Task :app:processDebugResources
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugJniLibFolders
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugNativeLibs
+> Task :app:compileDebugKotlin
+> Task :app:mergeExtDexDebug
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/ai/ComposeurIA.kt:153:35 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/repo/DevoirsRepository.kt:97:51 Elvis operator (?:) always returns the left operand of non-nullable type 'DevoirDétail'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/repo/DevoirsRepository.kt:105:52 Elvis operator (?:) always returns the left operand of non-nullable type 'DevoirDétail'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/repo/NouveautesRepository.kt:75:22 Unnecessary safe call on a non-null receiver of type 'JsonObject'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/repo/UpdatesRepository.kt:287:32 Condition is always 'true'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/AppNav.kt:185:39 Unnecessary safe call on a non-null receiver of type 'NavDestination'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt:247:71 Unnecessary safe call on a non-null receiver of type 'SnapshotRegistre'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt:397:21 Condition is always 'true'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/boutique/BoutiqueHistoriqueScreen.kt:146:43 'val Icons.Rounded.ReceiptLong: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ReceiptLong.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/demandes/DemandesScreen.kt:218:53 'val Icons.Rounded.InsertDriveFile: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.InsertDriveFile.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/devoirs/DevoirDetailScreen.kt:149:37 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/documents/QuizScreen.kt:312:44 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/messages/PanneauIA.kt:79:57 'val Icons.Rounded.FormatAlignLeft: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.FormatAlignLeft.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/parametres/ParametresScreen.kt:573:53 'val Icons.Rounded.Logout: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.Logout.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/registre/Apercu.kt:171:19 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/registre/PostDetailScreen.kt:151:37 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreScreen.kt:752:19 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreScreen.kt:866:39 'val Icons.Rounded.Logout: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.Logout.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/util/Fichiers.kt:113:65 The corresponding parameter in the supertype 'Callback' is named 'response'. This may cause problems when calling this function with named arguments.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeDebugJavaResource
+> Task :app:mergeLibDexDebug
+> Task :app:dexBuilderDebug
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :app:mergeProjectDexDebug
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/test/java/school/greenwood/plus/CompteCommunautaireTest.kt:144:42 Unchecked cast of 'Throwable' to 'T (of fun <T : Throwable> échecAttendu)'.
+
+> Task :app:validateSigningDebug
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+
+[Incubating] Problems report is available at: file:///home/runner/work/gws-plus/gws-plus/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m 40s
+44 actionable tasks: 43 executed, 1 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
