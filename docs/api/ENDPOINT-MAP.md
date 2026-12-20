@@ -54,9 +54,11 @@ https://boti.education/p/greenwood/botiapi/<endpoint>
    French strings. Render empty states and labels from `translation`
    instead of hardcoding.
 7. **Sloppy keys and mixed types.** Raw devoirs items carry the due date
-   under the key `"de "` — with a **trailing space**. `stats_retards.total`
-   is a string while `stats_absences.total` is an int. June is abbreviated
-   `Jui` (not `Juin`). duplicated consecutive messages exist server-side.
+   under the key `"de "` — with a **trailing space**. In `absences`,
+   `stats_absences.total`/`justifie`/`nonjustifie` and `stats_retards.total`
+   are strings while `stats_retards.justifie`/`nonjustifie` are ints. June is
+   abbreviated `Jui` (not `Juin`). duplicated consecutive messages exist
+   server-side.
 8. **Pagination/echo fields.** Lists echo context back: `p_count`,
    `im_here`, `eleve` (display name of the selected élève), `start`/`limit`
    or `page`.
@@ -349,41 +351,158 @@ Top-level `quiz[]`: detail page's answer-state container (bundle).
 
 **GET** `absences` — probe params: `page=1` (`absences.json`).
 
-Top-level keys: `data`, `empty`, `empty_icon`, `certif_icon`, `empty_text`,
-`translation`, `actions`, `stats_absences`, `stats_retards`, `hide_tabs`,
-`can_justify`, `number_absences`, `show_number_absences`,
-`color_number_absences`, `show_number_retards`, `justifiees`,
-`non_justifiees`.
+Shape verified live on 2026-12-20 with the parent test account:
+
+- Envelope: `data` (object) carries `justifiees[]`, `non_justifiees[]`,
+  `actions[]`, `stats_absences`, `stats_retards`, `empty`, `empty_icon`,
+  `certif_icon`, `empty_text`, `translation`, `hide_tabs`, `can_justify`,
+  `number_absences`, `show_number_absences`, `color_number_absences`,
+  `show_number_retards`.
+- `data.justifiees[]` and `data.non_justifiees[]` are **lists**.
+- `data.actions[]` lists absences **and** retards; an item is a retard when
+  its `retard` field is `true`.
+- Top-level `justifiees` / `non_justifiees` twins, when present, are
+  `{empty: bool}` flags, not lists.
+
+Observed shape (values may be strings for numbers; do not invent extra fields):
 
 ```json
 {
-  "data": { "justifiees": [], "non_justifiees": [] },
-  "stats_absences": { "total": 0, "justifie": 0, "nonjustifie": 0 },
-  "stats_retards": { "total": "0", "justifie": 0, "nonjustifie": 0 },
-  "number_absences": 0,
-  "show_number_absences": false,
-  "color_number_absences": "red",
-  "show_number_retards": true,
-  "hide_tabs": true,
-  "can_justify": true,
-  "actions": [],
-  "justifiees": { "empty": true },
-  "non_justifiees": { "empty": true },
-  "certif_icon": "<URL .svg>"
+  "data": {
+    "justifiees": [
+      {
+        "date": "07/10/2026",
+        "nombreseances": 2,
+        "justifie": true,
+        "id": "123",
+        "justificationmotif": null,
+        "button": false,
+        "image": null,
+        "seances": [
+          { "matiere": "Mathématiques", "enseignant": "M. Dupont", "seance": "08:00 - 09:00" }
+        ]
+      }
+    ],
+    "non_justifiees": [
+      {
+        "date": "08/10/2026",
+        "nombreseances": 1,
+        "justifie": false,
+        "id": "124",
+        "justificationmotif": null,
+        "button": true,
+        "image": null,
+        "seances": [
+          { "matiere": "Français", "enseignant": "Mme Martin", "seance": "09:00 - 10:00" }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "date": "09/10/2026",
+        "year": "2026",
+        "month": 10,
+        "day": "09",
+        "nombreseances": 1,
+        "justifie": false,
+        "retard": true,
+        "id": "125",
+        "justificationmotif": null,
+        "justificationfile": null,
+        "button": false,
+        "image": null,
+        "seances": [
+          { "matiere": "Anglais", "enseignant": "M. Smith", "seance": "10:00 - 11:00" }
+        ]
+      }
+    ],
+    "stats_absences": { "total": "5", "justifie": "3", "nonjustifie": "2" },
+    "stats_retards": { "total": "4", "justifie": 1, "nonjustifie": 3 },
+    "empty": false,
+    "empty_icon": null,
+    "certif_icon": "<URL .svg>",
+    "empty_text": "Aucune absence enregistrée",
+    "translation": {},
+    "hide_tabs": true,
+    "can_justify": true,
+    "number_absences": "2",
+    "show_number_absences": true,
+    "color_number_absences": "red",
+    "show_number_retards": true
+  },
+  "justifiees": { "empty": false },
+  "non_justifiees": { "empty": false }
 }
 ```
 
-- This account had zero absences: `data.justifiees` and
-  `data.non_justifiees` were both `[]` — the **list item shape is
-  UNVERIFIED — do not rely**.
-- The top-level `justifiees` / `non_justifiees` twins are
-  `{empty: bool}` flags, not lists.
-- `stats_retards.total` is a **string** while `stats_absences.total` is an
-  int — normalize client-side.
+- Both absence lists share the same item fields:
+  `date`, `nombreseances`, `justifie`, `id`, `justificationmotif`
+  (`null` or string), `button`, `image`, `seances[]` where each séance has
+  `matiere`, `enseignant`, `seance`.
+- `actions[]` items add `year`, `month`, `day`, `retard`,
+  `justificationfile` to the same core fields. Only `retard: true` items are
+  retards; `retard: false` items are not displayed as retards.
+- `stats_absences.total`/`justifie`/`nonjustifie` arrive as strings;
+  `stats_retards.total` arrives as a string while its `justifie` /
+  `nonjustifie` are ints — normalize client-side.
 - `translation` is rich (card titles, justification form labels:
-  `ajout_file`, `btn_envoyer`, `motif_absence`, `envoyer_justif`,
-  `calendar_title`, `sceance_justifier` (sic), …) — reuse for UI strings.
+  `ajout_file`, `motif_absence`, `btn_envoyer`, `envoyer_justif`,
+  `calendar_title`, `sceance_justifier` (sic), …).
 - `empty_text`: « Aucune absence enregistrée ».
+
+## discipline — parent discipline view
+
+**GET** `discipline` — probe params: `page=1` (`discipline.json`).
+
+> **Probed 2026-12-20** (read-only, real parent account). The response is a
+> **bare JSON array** — there is no `data`/`translation` wrapper at the top
+> level, so the generic object envelope does not apply; read it as a list.
+
+Each entry has these verified keys:
+
+```json
+[
+  {
+    "label": "<libellé>",
+    "description": "<description>",
+    "score": null,
+    "icone": "<icône>",
+    "color": "<couleur>",
+    "actions": {
+      "data": [],
+      "empty": true,
+      "empty_icon": "<url>",
+      "empty_text": "<texte>",
+      "title": "<titre>"
+    },
+    "details": { "dis": [], "comp": [] },
+    "compensation": null,
+    "disciplineNbr": 0,
+    "real_score": 0,
+    "translation": {
+      "title": "<titre>",
+      "label_score_discipline": "<libellé du score>"
+    },
+    "initVAL": [],
+    "KSORTVAL": []
+  }
+]
+```
+
+- `score` is `null` or a string; `compensation` is `null` or a string.
+- `disciplineNbr` and `real_score` are integers.
+- `translation` is per-entry (not a screen-level dictionary): `title` and
+  `label_score_discipline`.
+- `actions` carries the usual empty-state block (`data[]`, `empty`,
+  `empty_icon`, `empty_text`, `title`).
+- The probed account had one summary entry with empty `details.dis` and
+  `details.comp` arrays. The **item shape inside `details` is UNVERIFIED — do
+  not rely on sub-item fields**; show an honest empty state while they are
+  empty.
+
+`admin_discipline_eleve` (GET) was probed too and returned
+`{ "disciplines": [], "translation": {…}, "disabled": <bool> }` — it is not
+needed for the parent read view and stays unwired.
 
 ## messages — conversations with the administration
 
@@ -940,19 +1059,29 @@ Top-level keys: `all_objects`, `types`, `empty`, `empty_icon`, `empty_text`,
 
 - `seances[]` = one entry per day (Monday–Saturday):
   `{ "label": "L", "day": 1, "date": "Le 14 Sep 2026", "seances": [] }`.
-  The inner `seances[]` (actual slots) was empty in the probe — inner slot
-  shape UNVERIFIED — do not rely.
+  The inner `seances[]` (actual slots) was empty in the probe — no live
+  non-empty slot response has been observed yet.
+- Inner slot field names come from the official app bundle (`6109.js` /
+  `6946.js`, static read 2026-12-20): `matiere`, `matiere_intro`,
+  `enseignant`, `salle`, `start`, `end`, `retard`, `absent`, `holiday`,
+  `examen`, `links`, `files`, `cahier_text`, `cahier_text_file`
+  (`{ name, link }`), `html`. The app reads `cahier_text` as HTML (a
+  teacher's description of the lesson done in class) and only shows it when
+  the week-level `show_cahier_text` is true; `translation.cahie_de_texte`
+  (sic) labels it « Cahier de texte ».
 - `selected_day` is a 1-based day index; `next_week` / `last_week` are ISO
   Mondays for week navigation.
 - `translation` key `cahie_de_texte` (sic).
 
 **Client implementation (2026-09-20, Greenwood+)**: `NouveautesRepository`
 sibling `CoursRepository` reads this endpoint read-only.
-- Slot parsing is defensive over plausible field names (matiere/matière/
-  title/label/name/cours; heure_debut/start/hdebut; heure_fin/end/hfin;
-  salle/room; prof/professeur/enseignant/nom); an unrecognizable object
-  degrades to its first string field, a bare string becomes the label —
-  never trusted as verified.
+- Slot parsing prefers the official bundle names (`matiere`, `matiere_intro`,
+  `start`, `end`, `enseignant`, `salle`, `cahier_text`) and keeps earlier
+  plausible fallbacks (title/label/name/cours; heure_debut/hdebut;
+  heure_fin/hfin; room; prof/professeur/nom); an unrecognizable object
+  degrades to its first string field, a bare string becomes the label. The
+  school's `cahier_text` description is flattened and shown inline in each
+  course card when `show_cahier_text` is true (issue #190).
 - Week navigation VERIFIED live 2026-09-22: the server expects its own field
   name echoed back — `prev(e)` → GET `cours_v2?last_week=<its last_week value>`,
   `next(e)` → GET `cours_v2?next_week=<its next_week value>` (official app
@@ -981,10 +1110,11 @@ sibling `CoursRepository` reads this endpoint read-only.
 ## Summary of unverified items in this map
 
 - `absences`: list items of `data.justifiees[]` / `data.non_justifiees[]`
+- `discipline`: item shape inside `details.dis[]` / `details.comp[]`
 - `pinned_posts`: non-empty item shape (probe returned `data: []`)
 - `nouvelle-demande`: POST submission response; GET with a specific `id`
 - `devoirs_date_v2`: real submission multipart fields
-- `cours_v2`: inner `seances[]` slots
+- `cours_v2`: live non-empty inner `seances[]` slots (field names are known from the official bundle, see §cours_v2)
 - `acces_check`: behaviour on an invalid/expired session
 - `nouveau-message`: live text send validated 2026-09-19 — non-empty `files[]`/`audio` parts and the new-thread response remain unproven
 - `pick_enfants`, `device_token`: POST fields

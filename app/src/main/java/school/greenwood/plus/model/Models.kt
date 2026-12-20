@@ -125,17 +125,22 @@ data class PostDetail(
 }
 
 /**
- * Un créneau de cours (GET `cours_v2`, `seances[].seances[]`). La forme
- * intérieure n'a JAMAIS été observée (sondage 2026-09-20 : `seances[]` vide,
- * ENDPOINT-MAP « do not rely ») — parsing défensif sur des noms de champs
- * plausibles, tout est facultatif.
+ * Un créneau de cours (GET `cours_v2`, `seances[].seances[]`). Forme lue dans
+ * le bundle officiel (6109.js / 6946.js) : `matiere`, `matiere_intro`,
+ * `enseignant`, `salle`, `start`, `end`, `cahier_text` ; un relevé live avec
+ * créneaux non vides reste à confirmer, le parsing reste tolérant.
  */
 data class Créneau(
     val matière: String? = null,
+    /** Précision courte de matière (`matiere_intro`). */
+    val matièreIntro: String? = null,
     val début: String? = null,
     val fin: String? = null,
     val salle: String? = null,
     val enseignant: String? = null,
+    /** `cahier_text` — ce que le professeur a fait en classe (HTML brut,
+     *  aplati à l'affichage), soumis à `show_cahier_text`. */
+    val cahierTexte: String? = null,
 )
 
 /** Un jour de la semaine d'emploi du temps (`seances[]` externe, lundi = 1). */
@@ -165,6 +170,8 @@ data class SemaineCours(
     val semainePrécédente: LocalDate? = null,
     /** Textes serveur (translation) avec repli côté app. */
     val aucunCours: String? = null,
+    /** `show_cahier_text` — le serveur autorise l'affichage du cahier de texte. */
+    val montrerCahierTexte: Boolean = false,
     val restreint: Boolean = false,
     /** `restricted.label` (HTML brut, conservé tel quel — aplati à l'écran). */
     val messageRestriction: String? = null,
@@ -331,13 +338,29 @@ data class QuizRésultat(
     val peutRejouer: Boolean? = null,
 )
 
-/** Une absence notée. */
+/** Une séance rattachée à une absence ou un retard (GET `absences`). */
+data class SeanceAbsence(
+    val matiere: String? = null,
+    val enseignant: String? = null,
+    val seance: String? = null,
+)
+
+/** Une absence ou un retard noté (formes vérifiées de GET `absences`). */
 data class Absence(
     val id: String,
-    val motif: String?,
-    val du: LocalDate?,
-    val au: LocalDate?,
-    val justifiee: Boolean,
+    /** `justificationmotif` du serveur, null si absent. */
+    val motif: String? = null,
+    /** Date de l'item (champ `date`), parsée quand son format le permet. */
+    val du: LocalDate? = null,
+    val au: LocalDate? = null,
+    val justifiee: Boolean = false,
+    /** `nombreseances` du serveur. */
+    val nombreSeances: Int = 0,
+    val seances: List<SeanceAbsence> = emptyList(),
+    /** Vrai pour un item d'`actions` dont `retard` vaut vrai. */
+    val retard: Boolean = false,
+    /** Champ `date` brut, conservé si le format n'est pas parsé. */
+    val dateServeur: String? = null,
 )
 
 /** Bilan d'absences (statut du compte parent). */
@@ -346,7 +369,38 @@ data class BilanAbsences(
     val nonJustifiees: List<Absence> = emptyList(),
     val total: Int = 0,
     val retards: Int = 0,
+    /** Décomptes `stats_absences` / `stats_retards` (formes vérifiées). */
+    val absencesJustifiees: Int = 0,
+    val absencesNonJustifiees: Int = 0,
+    val retardsJustifies: Int = 0,
+    val retardsNonJustifies: Int = 0,
+    /** Items de `data.actions[]` dont `retard` vaut vrai. */
+    val listeRetards: List<Absence> = emptyList(),
 )
+
+/** Une entrée de la rubrique Discipline du compte parent (GET `discipline`).
+ *  Seuls les champs vérifiés par la sonde sont portés ; le détail
+ *  `details.dis[]` / `details.comp[]` n'a jamais été observé non vide, donc
+ *  seuls ses compteurs sont retenus — aucun sous-champ inventé. */
+data class Discipline(
+    val label: String = "",
+    val description: String = "",
+    val score: String? = null,
+    val icone: String? = null,
+    val couleur: String? = null,
+    val compensation: String? = null,
+    val nombreDiscipline: Int? = null,
+    val scoreReel: Int? = null,
+    val titreTraduit: String? = null,
+    val libelleScoreDiscipline: String? = null,
+    val detailsDiscipline: Int = 0,
+    val detailsCompensation: Int = 0,
+) {
+    /** Vrai seulement quand les deux tableaux de détail sont vides — leurs
+     *  éléments n'ont pas de forme vérifiée. */
+    val detailsVides: Boolean
+        get() = detailsDiscipline == 0 && detailsCompensation == 0
+}
 
 /** Coordonnées de contact de l'administration (GET contact). */
 data class ContactEcole(

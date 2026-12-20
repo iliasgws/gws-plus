@@ -21,6 +21,8 @@ import school.greenwood.plus.data.repo.RegistreDuJour
 import school.greenwood.plus.data.session.SessionSecrets
 import school.greenwood.plus.model.Absence
 import school.greenwood.plus.model.Attachment
+import school.greenwood.plus.model.BilanAbsences
+import school.greenwood.plus.model.SeanceAbsence
 import school.greenwood.plus.model.Conversation
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.Message
@@ -94,6 +96,17 @@ class SnapshotRegistreTest {
             auteur = "Direction",
         )
         val absence = Absence(id = "a1", motif = "Maladie", du = jour, au = jour, justifiee = true)
+        val retard = Absence(
+            id = "r1",
+            motif = null,
+            du = jour.plusDays(2),
+            au = jour.plusDays(2),
+            justifiee = false,
+            nombreSeances = 1,
+            seances = listOf(SeanceAbsence("Anglais", "M. Smith", "10:00 - 11:00")),
+            retard = true,
+            dateServeur = "09/10/2026",
+        )
         val conversation = Conversation(
             id = "c1",
             sujet = "Cantine",
@@ -113,6 +126,17 @@ class SnapshotRegistreTest {
                 EntreeRegistre.AbsenceNotée(absence),
                 EntreeRegistre.MessageReçu(conversation),
             ),
+            bilanAbsences = BilanAbsences(
+                total = 5,
+                retards = 2,
+                absencesJustifiees = 3,
+                absencesNonJustifiees = 2,
+                retardsJustifies = 1,
+                retardsNonJustifies = 1,
+                justifiees = listOf(absence.copy(nombreSeances = 2, seances = listOf(SeanceAbsence("Mathématiques", "M. Dupont", "08:00 - 09:00")), dateServeur = jour.toString())),
+                nonJustifiees = listOf(absence.copy(id = "a2", justifiee = false)),
+                listeRetards = listOf(retard),
+            ),
         )
         return registre to post
     }
@@ -130,6 +154,7 @@ class SnapshotRegistreTest {
         assertEquals(registre.entrees.filterIsInstance<EntreeRegistre.DevoirDonné>(), relu.entrees.filterIsInstance<EntreeRegistre.DevoirDonné>())
         assertEquals(registre.entrees.filterIsInstance<EntreeRegistre.AbsenceNotée>(), relu.entrees.filterIsInstance<EntreeRegistre.AbsenceNotée>())
         assertEquals(registre.entrees.size, relu.entrees.size)
+        assertEquals(registre.bilanAbsences, relu.bilanAbsences)
         assertEquals(1_700_000_000_000, écrit.époque)
         assertEquals(post, écrit.versDerniereActualite())
         // L'ordre d'affichage (tri chronologique) est conservé tel quel.

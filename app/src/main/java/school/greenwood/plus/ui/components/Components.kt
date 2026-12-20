@@ -291,6 +291,38 @@ fun BandeauErreur(
     }
 }
 
+/** Alerte rouge non permanente (issue #188) : signale une erreur de date sans
+ *  masquer le devoir concerné. L'utilisateur la ferme d'un geste. */
+@Composable
+fun BandeauAlerte(
+    message: String,
+    fermer: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        shape = ControlShape,
+        color = MaterialTheme.colorScheme.errorContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ErrorInline(
+                message = message,
+                icone = Icons.Rounded.ErrorOutline,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = fermer, blurRadius = 8.dp) {
+                Text(
+                    text = "Fermer",
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
+    }
+}
+
 /** Avatar rond de l'élève : image signée si présente, sinon initiales sur sage. */
 @Composable
 fun GwsAvatar(
@@ -681,6 +713,61 @@ fun SqueletteDemandes() {
                     ) {
                         BlocSquelette(modifier = Modifier.width(70.dp).height(22.dp))
                         BlocSquelette(modifier = Modifier.width(110.dp).height(12.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Squelette de la Discipline (issue #195) : badge coloré, titre, description
+ *  et puces de score, même géométrie que les cartes réelles. */
+@Composable
+fun SqueletteDiscipline() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        repeat(2) { index ->
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = PageShape,
+                color = RegistreTheme.colors.page,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        BlocSquelette(modifier = Modifier.size(44.dp), forme = ControlShape)
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            BlocSquelette(
+                                modifier = Modifier
+                                    .fillMaxWidth(if (index == 0) 0.55f else 0.4f)
+                                    .height(16.dp),
+                            )
+                            BlocSquelette(modifier = Modifier.width(90.dp).height(12.dp))
+                        }
+                    }
+                    BlocSquelette(modifier = Modifier.fillMaxWidth().height(14.dp))
+                    BlocSquelette(modifier = Modifier.fillMaxWidth(0.7f).height(14.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        BlocSquelette(modifier = Modifier.width(80.dp).height(22.dp))
+                        BlocSquelette(modifier = Modifier.width(100.dp).height(22.dp))
                     }
                 }
             }
