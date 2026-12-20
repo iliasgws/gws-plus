@@ -345,6 +345,11 @@ data class BilanAbsences(
     val nonJustifiees: List<Absence> = emptyList(),
     val total: Int = 0,
     val retards: Int = 0,
+    /** Décomptes `stats_absences` / `stats_retards` (formes vérifiées). */
+    val absencesJustifiees: Int = 0,
+    val absencesNonJustifiees: Int = 0,
+    val retardsJustifies: Int = 0,
+    val retardsNonJustifies: Int = 0,
 )
 
 /** Coordonnées de contact de l'administration (GET contact). */

@@ -8,6 +8,31 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Accueil (parent) : absences et retards (issue #194)
+
+The parent mode shows an « Absences et retards » card on the home screen,
+driven only by the verified fields of `GET absences`: `stats_absences`
+(`total`, `justifie`, `nonjustifie`) and `stats_retards` (`total`, `justifie`,
+`nonjustifie`).
+
+- [x] `BilanAbsences` carries the justified / unjustified counts;
+      `Normalizers.bilanAbsences` normalizes the string
+      `stats_retards.total` to an integer (`AbsencesBilanTest`).
+- [x] `RegistreDuJour.bilanAbsences` is filled by `chargerRegistre`, inherited
+      from the last registre when the absences source fails alone, and `null`
+      when it fails with no known content. The disk snapshot keeps the counts
+      (`SnapshotRegistreTest`, `RegistreParallèleTest`).
+- [x] Parent-only card (hidden in student mode): total absences with
+      justified / unjustified counts, total retards with justified /
+      unjustified counts.
+- [x] `:app:assembleDebug` + `:app:testDebugUnitTest` green.
+- [ ] Blocked — details and list: `docs/api/ENDPOINT-MAP.md` marks the item
+      shape of `data.justifiees[]` / `data.non_justifiees[]` as **UNVERIFIED**
+      (no absence on the probed account), and no retards list is documented.
+      Do not invent those fields.
+- [ ] On-device check: the card appears in parent mode, stays hidden in
+      student mode, and the counts match the server.
+
 ## Student and parent modes + merged homework (branch `feat/modes-eleve-parent`)
 
 - [x] Account type `ModeCompte` (Parent default / Élève), stored as an app

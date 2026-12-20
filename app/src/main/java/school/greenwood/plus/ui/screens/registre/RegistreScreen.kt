@@ -372,6 +372,14 @@ fun RegistreScreen(
                     )
                 }
 
+                if (!modeÉlève) {
+                    registre.bilanAbsences?.let { bilan ->
+                        item(key = "absences-retards") {
+                            SectionAbsencesRetards(bilan)
+                        }
+                    }
+                }
+
                 if (derniereActu != null) {
                     item(key = "derniere-actu") {
                         SectionActualitéUne(

@@ -64,6 +64,7 @@ import school.greenwood.plus.data.repo.RegistreDuJour
 import school.greenwood.plus.logic.CeSoir
 import school.greenwood.plus.logic.TitresDuJour
 import school.greenwood.plus.logic.TitresDuSoir
+import school.greenwood.plus.model.BilanAbsences
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.Eleve
 import school.greenwood.plus.model.Post
@@ -475,6 +476,84 @@ private fun LigneStatut(devoir: Devoir) {
         ) {
             Puce(label = "À faire", tintRed = true)
         }
+    }
+}
+
+/**
+ * Les absences et les retards du compte parent (issue #194). Seuls les
+ * décomptes vérifiés de `stats_absences` / `stats_retards` sont affichés :
+ * la forme des items de liste n'est pas vérifiée et n'est jamais devinée.
+ */
+@Composable
+internal fun SectionAbsencesRetards(bilan: BilanAbsences) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SectionLabel(text = "Absences et retards")
+        GwsCard(
+            modifier = Modifier.fillMaxWidth(),
+            relief = 1.dp,
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                BlocBilan(
+                    titre = "Absences",
+                    total = bilan.total,
+                    justifiés = bilan.absencesJustifiees,
+                    nonJustifiés = bilan.absencesNonJustifiees,
+                    accordFéminin = true,
+                    modifier = Modifier.weight(1f),
+                )
+                BlocBilan(
+                    titre = "Retards",
+                    total = bilan.retards,
+                    justifiés = bilan.retardsJustifies,
+                    nonJustifiés = bilan.retardsNonJustifies,
+                    accordFéminin = false,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BlocBilan(
+    titre: String,
+    total: Int,
+    justifiés: Int,
+    nonJustifiés: Int,
+    accordFéminin: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val accordées = if (accordFéminin) "Justifiées" else "Justifiés"
+    val nonAccordées = if (accordFéminin) "Non justifiées" else "Non justifiés"
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = titre,
+            style = MaterialTheme.typography.labelMedium,
+            color = RegistreTheme.colors.chalk,
+        )
+        Text(
+            text = total.toString(),
+            style = MaterialTheme.typography.headlineMedium.tabulaire(),
+            color = RegistreTheme.colors.ink,
+        )
+        Text(
+            text = "$accordées : $justifiés",
+            style = MaterialTheme.typography.bodySmall.tabulaire(),
+            color = RegistreTheme.colors.chalk,
+        )
+        Text(
+            text = "$nonAccordées : $nonJustifiés",
+            style = MaterialTheme.typography.bodySmall.tabulaire(),
+            color = RegistreTheme.colors.chalk,
+        )
     }
 }
 

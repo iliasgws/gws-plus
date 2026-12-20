@@ -21,6 +21,7 @@ import school.greenwood.plus.data.repo.RegistreDuJour
 import school.greenwood.plus.data.session.SessionSecrets
 import school.greenwood.plus.model.Absence
 import school.greenwood.plus.model.Attachment
+import school.greenwood.plus.model.BilanAbsences
 import school.greenwood.plus.model.Conversation
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.Message
@@ -113,6 +114,14 @@ class SnapshotRegistreTest {
                 EntreeRegistre.AbsenceNotée(absence),
                 EntreeRegistre.MessageReçu(conversation),
             ),
+            bilanAbsences = BilanAbsences(
+                total = 5,
+                retards = 2,
+                absencesJustifiees = 3,
+                absencesNonJustifiees = 2,
+                retardsJustifies = 1,
+                retardsNonJustifies = 1,
+            ),
         )
         return registre to post
     }
@@ -130,6 +139,7 @@ class SnapshotRegistreTest {
         assertEquals(registre.entrees.filterIsInstance<EntreeRegistre.DevoirDonné>(), relu.entrees.filterIsInstance<EntreeRegistre.DevoirDonné>())
         assertEquals(registre.entrees.filterIsInstance<EntreeRegistre.AbsenceNotée>(), relu.entrees.filterIsInstance<EntreeRegistre.AbsenceNotée>())
         assertEquals(registre.entrees.size, relu.entrees.size)
+        assertEquals(registre.bilanAbsences, relu.bilanAbsences)
         assertEquals(1_700_000_000_000, écrit.époque)
         assertEquals(post, écrit.versDerniereActualite())
         // L'ordre d'affichage (tri chronologique) est conservé tel quel.

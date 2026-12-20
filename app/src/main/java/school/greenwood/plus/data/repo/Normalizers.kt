@@ -9,6 +9,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import school.greenwood.plus.data.api.MediaUrls
 import school.greenwood.plus.model.Absence
+import school.greenwood.plus.model.BilanAbsences
 import school.greenwood.plus.model.ArticleCommande
 import school.greenwood.plus.model.CantineJour
 import school.greenwood.plus.model.CommandeBoutique
@@ -540,6 +541,29 @@ object Normalizers {
     }
 
     // — Absences -----------------------------------------------------------
+
+    /** Réponse de GET `absences` : `data{justifiees[], non_justifiees[]}` et
+     *  les décomptes `stats_absences` / `stats_retards` (formes vérifiées).
+     *  Les items de liste n'ont jamais été observés — normalisation
+     *  défensive, jamais utilisée pour inventer un décompte. */
+    fun bilanAbsences(rep: JsonObject): BilanAbsences {
+        val data = rep["data"] as? JsonObject
+        fun items(clef: String) = data?.let { bloc ->
+            arr(bloc, clef).mapNotNull { e -> (e as? JsonObject)?.let(::absence) }
+        } ?: emptyList()
+        val statsAbsences = rep["stats_absences"] as? JsonObject
+        val statsRetards = rep["stats_retards"] as? JsonObject
+        return BilanAbsences(
+            justifiees = items("justifiees"),
+            nonJustifiees = items("non_justifiees"),
+            total = statsAbsences?.let { int(it, "total") } ?: 0,
+            retards = statsRetards?.let { int(it, "total") } ?: 0,
+            absencesJustifiees = statsAbsences?.let { int(it, "justifie") } ?: 0,
+            absencesNonJustifiees = statsAbsences?.let { int(it, "nonjustifie") } ?: 0,
+            retardsJustifies = statsRetards?.let { int(it, "justifie") } ?: 0,
+            retardsNonJustifies = statsRetards?.let { int(it, "nonjustifie") } ?: 0,
+        )
+    }
 
     /** Item non observé en production (aucune absence sur le compte sondé) —
      *  normalisation défensive sur les noms de champs plausibles. */

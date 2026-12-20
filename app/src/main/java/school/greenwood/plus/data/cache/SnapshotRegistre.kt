@@ -11,6 +11,7 @@ import school.greenwood.plus.data.repo.RegistreDuJour
 import school.greenwood.plus.data.session.SessionSecrets
 import school.greenwood.plus.model.Absence
 import school.greenwood.plus.model.Attachment
+import school.greenwood.plus.model.BilanAbsences
 import school.greenwood.plus.model.Conversation
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.Message
@@ -162,6 +163,37 @@ internal data class PostSnapshot(
     }
 }
 
+/** Décomptes absences/retards affichés en mode parent. */
+@Serializable
+internal data class BilanAbsencesSnapshot(
+    val total: Int = 0,
+    val retards: Int = 0,
+    val absencesJustifiees: Int = 0,
+    val absencesNonJustifiees: Int = 0,
+    val retardsJustifies: Int = 0,
+    val retardsNonJustifies: Int = 0,
+) {
+    fun versModèle() = BilanAbsences(
+        total = total,
+        retards = retards,
+        absencesJustifiees = absencesJustifiees,
+        absencesNonJustifiees = absencesNonJustifiees,
+        retardsJustifies = retardsJustifies,
+        retardsNonJustifies = retardsNonJustifies,
+    )
+
+    companion object {
+        fun de(b: BilanAbsences) = BilanAbsencesSnapshot(
+            total = b.total,
+            retards = b.retards,
+            absencesJustifiees = b.absencesJustifiees,
+            absencesNonJustifiees = b.absencesNonJustifiees,
+            retardsJustifies = b.retardsJustifies,
+            retardsNonJustifies = b.retardsNonJustifies,
+        )
+    }
+}
+
 @Serializable
 internal data class AbsenceSnapshot(
     val id: String,
@@ -299,12 +331,14 @@ internal data class SnapshotRegistre(
     val ceSoir: List<DevoirSnapshot>,
     val entrees: List<EntréeSnapshot>,
     val derniereActualite: PostSnapshot? = null,
+    val bilanAbsences: BilanAbsencesSnapshot? = null,
 ) {
     fun versRegistre(): RegistreDuJour = RegistreDuJour(
         date = extractDate(date) ?: LocalDate.now(),
         ceSoir = ceSoir.map { it.versModèle() },
         horizonCeSoir = extractDate(horizonCeSoir) ?: LocalDate.now(),
         entrees = entrees.map { it.versEntrée() },
+        bilanAbsences = bilanAbsences?.versModèle(),
     )
 
     fun versDerniereActualite(): Post? = derniereActualite?.versModèle()
@@ -323,6 +357,7 @@ internal data class SnapshotRegistre(
             ceSoir = registre.ceSoir.map { DevoirSnapshot.de(it) },
             entrees = registre.entrees.map { EntréeSnapshot.de(it) },
             derniereActualite = derniereActualite?.let { PostSnapshot.de(it) },
+            bilanAbsences = registre.bilanAbsences?.let { BilanAbsencesSnapshot.de(it) },
         )
     }
 }
