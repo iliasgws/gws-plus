@@ -62,13 +62,8 @@ sealed interface SessionEvent {
  * existantes.
  */
 enum class ModeCompte(val libellé: String, val sousTitre: String) {
-<<<<<<< HEAD
-    Parent("Parent", "Vue complète : registre, cours, devoirs, documents, messages et plus"),
-    Élève("Élève", "Vue élève : aperçu, devoirs, documents, examens, notes, actualités et événements");
-=======
     Parent("Parent", "Vue complète : actualité du jour, cours, devoirs, documents, messages et plus"),
-    Élève("Élève", "Vue simplifiée : aperçu, devoirs, cours et documents");
->>>>>>> origin/main
+    Élève("Élève", "Vue élève : aperçu, devoirs, documents, examens, notes, actualités et événements");
 
     companion object {
         /** Valeur stockée inconnue ou absente → mode parent. */

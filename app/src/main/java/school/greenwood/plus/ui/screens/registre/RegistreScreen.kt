@@ -375,7 +375,7 @@ fun RegistreScreen(
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             CarteCeSoir(registre = registreCeSoir, ouvrirDevoirs = ouvrirDevoirs)
                             if (derniereActu != null) {
-                                SectionAccèsRapides(ouvrirEmploi = ouvrirEmploi, ouvrirRepas = ouvrirRepas)
+                                SectionAccèsRapides(ouvrirEmploi = ouvrirEmploi, ouvrirNotes = ouvrirNotes, ouvrirRepas = ouvrirRepas, montrerRepas = !modeÉlève)
                             }
                         }
                         Column(Modifier.weight(1f)) {
@@ -389,7 +389,7 @@ fun RegistreScreen(
                                         action = ActionComplète("Lire l'actualité") { ouvrirPost(derniereActu.id) },
                                     )
                                 },
-                            ) else SectionAccèsRapides(ouvrirEmploi = ouvrirEmploi, ouvrirRepas = ouvrirRepas)
+                            ) else SectionAccèsRapides(ouvrirEmploi = ouvrirEmploi, ouvrirNotes = ouvrirNotes, ouvrirRepas = ouvrirRepas, montrerRepas = !modeÉlève)
                         }
                     }
                 }
@@ -400,27 +400,22 @@ fun RegistreScreen(
                     )
                 }
 
-<<<<<<< HEAD
-                if (colonnes == 1 && derniereActu != null) {
-=======
-<<<<<<< HEAD
                 item(key = "examens") {
                     CarteExamens(
                         examens = état.examens,
                         aujourdhui = LocalDate.now(),
                     )
-=======
+                }
+
                 if (!modeÉlève) {
                     registre.bilanAbsences?.let { bilan ->
                         item(key = "absences-retards") {
                             SectionAbsencesRetards(bilan)
                         }
                     }
->>>>>>> origin/main
                 }
 
-                if (derniereActu != null) {
->>>>>>> origin/main
+                if (colonnes == 1 && derniereActu != null) {
                     item(key = "derniere-actu") {
                         SectionActualitéUne(
                             post = derniereActu,
@@ -438,18 +433,13 @@ fun RegistreScreen(
                     }
                 }
 
-<<<<<<< HEAD
                 if (colonnes == 1) item(key = "acces-rapides") {
-                    SectionAccèsRapides(ouvrirEmploi = ouvrirEmploi, ouvrirRepas = ouvrirRepas)
-=======
-                item(key = "acces-rapides") {
                     SectionAccèsRapides(
                         ouvrirEmploi = ouvrirEmploi,
                         ouvrirNotes = ouvrirNotes,
                         ouvrirRepas = ouvrirRepas,
                         montrerRepas = !modeÉlève,
                     )
->>>>>>> origin/main
                 }
 
                 item(key = "label-jour") { SectionLabel(text = "Aujourd'hui") }

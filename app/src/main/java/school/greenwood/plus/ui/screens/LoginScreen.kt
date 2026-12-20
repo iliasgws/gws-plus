@@ -1,10 +1,7 @@
 package school.greenwood.plus.ui.screens
 
 import androidx.compose.foundation.Image
-<<<<<<< HEAD
-=======
 import androidx.compose.foundation.selection.toggleable
->>>>>>> origin/main
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,10 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-<<<<<<< HEAD
-=======
 import androidx.compose.ui.layout.ContentScale
->>>>>>> origin/main
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -93,27 +87,7 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-<<<<<<< HEAD
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Image(
-                    painter = painterResource(R.mipmap.ic_launcher_foreground),
-                    contentDescription = null,
-                    modifier = Modifier.size(80.dp),
-                )
-                Text(
-                    text = "GWS+",
-                    style = MaterialTheme.typography.displayLarge,
-                    color = RegistreTheme.colors.ink,
-                )
-            }
-            // Le surligneur : le trait de l'accueil, sous le titre.
-            Box(
-=======
             Column(
->>>>>>> origin/main
                 modifier = Modifier
                     .clip(ControlShape)
                     .background(fondPanneaux)

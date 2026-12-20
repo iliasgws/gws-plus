@@ -13,13 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-<<<<<<< HEAD
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-=======
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
->>>>>>> origin/main
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Attachment
 import androidx.compose.material.icons.rounded.Add
@@ -41,10 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-<<<<<<< HEAD
-=======
 import androidx.compose.foundation.shape.CircleShape
->>>>>>> origin/main
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
@@ -124,19 +116,6 @@ fun DevoirsScreen(
     val propositions = état.propositionsCommunautaires.filter {
         it.dateRemise == état.jourChoisi || (it.dateRemise == null && état.jourChoisi == aujourdhui)
     }
-<<<<<<< HEAD
-
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(RegistreTheme.colors.paper)
-            .padding(padding),
-        contentPadding = PaddingValues(bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item(key = "titre") {
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-=======
     // Fusion : devoirs officiels + propositions des familles, une seule liste
     // pour la journée — les propositions qui recoupent un devoir officiel le
     // confirment sous sa carte, les autres restent des lignes communauté.
@@ -164,7 +143,6 @@ fun DevoirsScreen(
     ) {
         item(key = "titre") {
             Column {
->>>>>>> origin/main
                 Text(
                     text = "Devoirs",
                     style = MaterialTheme.typography.displayLarge,
@@ -186,46 +164,6 @@ fun DevoirsScreen(
                 )
             }
         }
-<<<<<<< HEAD
-        item(key = "calendrier") {
-            CalendrierDevoirs(
-                jourChoisi = état.jourChoisi,
-                aujourdhui = aujourdhui,
-                étatsJours = étatsJours,
-                onChoisirJour = vm::choisirJour,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-        }
-=======
-<<<<<<< HEAD
-        if (!deuxPanneaux) item(key = "calendrier") { calendrier() }
->>>>>>> origin/main
-        item(key = "proposer") {
-            Button(
-                onClick = onProposerDevoirManquant,
-                modifier = Modifier
-                    .fillMaxWidth()
-<<<<<<< HEAD
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-=======
-                    .padding(vertical = 4.dp),
->>>>>>> origin/main
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = RegistreTheme.colors.ink,
-                    contentColor = RegistreTheme.colors.page,
-                ),
-                shape = ControlShape,
-            ) {
-                Icon(imageVector = Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(6.dp))
-                Text("Proposer un devoir manquant")
-<<<<<<< HEAD
-            }
-        }
-        item(key = "jour") {
-            Column(Modifier.padding(horizontal = 16.dp)) {
-=======
-=======
         if (état.alerteDatePassee) item(key = "alerte-date-passee") {
             BandeauAlerte(
                 message = "Un devoir vient d'être ajouté à une date passée",
@@ -233,23 +171,14 @@ fun DevoirsScreen(
                 modifier = Modifier.padding(vertical = 4.dp),
             )
         }
-        item(key = "calendrier") {
-            CalendrierDevoirs(
-                jourChoisi = état.jourChoisi,
-                aujourdhui = aujourdhui,
-                étatsJours = étatsJours,
-                onChoisirJour = vm::choisirJour,
-            )
-        }
+        if (!deuxPanneaux) item(key = "calendrier") { calendrier() }
         if (afficherProposerDevoirManquant) {
             item(key = "proposer") {
                 BoutonProposerDevoirManquant(onClick = onProposerDevoirManquant)
->>>>>>> origin/main
             }
         }
         item(key = "jour") {
             Column {
->>>>>>> origin/main
                 Text(
                     état.jourChoisi.frenchLongDay(),
                     style = MaterialTheme.typography.titleLarge,
@@ -263,11 +192,7 @@ fun DevoirsScreen(
             }
         }
         when {
-<<<<<<< HEAD
-            état.chargement -> item { SqueletteDevoirs() }
-=======
             état.chargement -> item(key = "chargement") { SqueletteDevoirs(défilable = false) }
->>>>>>> origin/main
             état.erreur != null && état.tous.isEmpty() && état.propositionsCommunautaires.isEmpty() -> item {
                 Column(
                     Modifier.fillMaxWidth().padding(16.dp),
@@ -298,11 +223,7 @@ fun DevoirsScreen(
                         )
                     }
                 }
-<<<<<<< HEAD
-                if (duJour.isEmpty() && propositions.isEmpty()) {
-=======
                 if (fusion.isEmpty()) {
->>>>>>> origin/main
                     item(key = "vide") {
                         Box(
                             Modifier
@@ -317,29 +238,6 @@ fun DevoirsScreen(
                         }
                     }
                 } else {
-<<<<<<< HEAD
-                    if (propositions.isNotEmpty()) {
-                        item(key = "familles") {
-                            Text(
-                                "Propositions des familles",
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = RegistreTheme.colors.ink,
-                            )
-                        }
-                        items(propositions, key = { "communaute-${it.id}" }) { proposition ->
-                            Box(Modifier.padding(horizontal = 16.dp)) { CarteProposition(proposition) }
-                        }
-                    }
-                    items(duJour, key = { "devoir-${it.id}" }) { devoir ->
-                        Box(Modifier.padding(horizontal = 16.dp)) {
-                            CarteDevoir(
-                                devoir = devoir,
-                                aujourdhui = aujourdhui,
-                                onOuvrir = { onOuvrirDevoir(devoir.id) },
-                                onBasculerFaitLocal = { vm.basculerFaitLocal(devoir) },
-                            )
-=======
                     itemsIndexed(fusion, key = { _, ligne -> when (ligne) {
                         is LigneDevoir.Officiel -> "devoir-${ligne.devoir.id}"
                         is LigneDevoir.Communauté -> "communaute-${ligne.proposition.id}"
@@ -353,7 +251,6 @@ fun DevoirsScreen(
                                 confirmations = ligne.confirmations,
                             )
                             is LigneDevoir.Communauté -> CarteProposition(ligne.proposition)
->>>>>>> origin/main
                         }
                     }
                 }

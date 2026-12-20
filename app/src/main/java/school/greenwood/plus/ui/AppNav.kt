@@ -64,11 +64,9 @@ import school.greenwood.plus.AppContainer
 import school.greenwood.plus.data.session.ModeCompte
 import school.greenwood.plus.data.session.proposerDevoirManquantVisible
 import school.greenwood.plus.ui.components.BarreOnglets
-<<<<<<< HEAD
 import school.greenwood.plus.ui.components.RailOnglets
 import school.greenwood.plus.ui.components.DispositionAdaptative
 import school.greenwood.plus.ui.components.EmptyState
-=======
 import school.greenwood.plus.ui.components.GlassScene
 import school.greenwood.plus.ui.components.LocalScreenBackdrop
 import school.greenwood.plus.ui.components.backdropSiActif
@@ -81,7 +79,6 @@ import school.greenwood.plus.ui.screens.etudiant.EvenementsÉtudiantScreen
 import school.greenwood.plus.ui.screens.etudiant.ExamensÉtudiantScreen
 import school.greenwood.plus.ui.screens.etudiant.NotesÉtudiantScreen
 import school.greenwood.plus.ui.screens.ChoixModeScreen
->>>>>>> origin/main
 import school.greenwood.plus.ui.screens.LoginScreen
 import school.greenwood.plus.ui.screens.OnboardingScreen
 import school.greenwood.plus.ui.screens.boutique.BoutiqueHistoriqueScreen
@@ -318,29 +315,20 @@ fun Shell(container: AppContainer) {
         }
     }
 
-<<<<<<< HEAD
-    CompositionLocalProvider(LocalGwsAccent provides accentAnimé) {
+    val screenBackdrop = rememberLayerBackdrop()
+    CompositionLocalProvider(LocalGwsAccent provides accentAnimé, LocalScreenBackdrop provides screenBackdrop) {
         DispositionAdaptative { largeur ->
         val rail = largeur >= 840.dp
         val choisirOnglet: (String) -> Unit = { route ->
             if (quizEnJeu) ongletEnAttente = route
             else navController.allerÀLOnglet(route)
         }
-=======
-    val screenBackdrop = rememberLayerBackdrop()
-    CompositionLocalProvider(LocalGwsAccent provides accentAnimé, LocalScreenBackdrop provides screenBackdrop) {
         GlassScene(Modifier.fillMaxSize()) {
->>>>>>> origin/main
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             bottomBar = {
-<<<<<<< HEAD
                 if (!rail) BarreOnglets(
-                    onglets = Onglets,
-=======
-                BarreOnglets(
                     onglets = ongletsActifs,
->>>>>>> origin/main
                     routeSélectionnée = ongletActif,
                     accents = couleurs.accents,
                     onOnglet = choisirOnglet,
@@ -353,12 +341,8 @@ fun Shell(container: AppContainer) {
             navController = navController,
             startDestination = RouteDépart,
             modifier = Modifier
-<<<<<<< HEAD
                 .weight(1f).fillMaxSize()
-=======
-                .fillMaxSize()
                 .backdropSiActif(screenBackdrop)
->>>>>>> origin/main
                 .background(RegistreTheme.colors.paper),
             enterTransition = { fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 24 } },
             exitTransition = { fadeOut(tween(140)) },
@@ -488,14 +472,10 @@ fun Shell(container: AppContainer) {
                     container = container,
                     padding = padding,
                     onOuvrirDevoir = { id -> navController.navigate("devoir/$id") },
-<<<<<<< HEAD
+                    afficherProposerDevoirManquant = proposerDevoirManquantVisible(modeCompte),
                     onProposerDevoirManquant = {
                         navController.allerDétail("communaute/proposer-devoir?demande=${java.util.UUID.randomUUID()}")
                     },
-=======
-                    afficherProposerDevoirManquant = proposerDevoirManquantVisible(modeCompte),
-                    onProposerDevoirManquant = { navController.allerDétail("communaute/proposer-devoir") },
->>>>>>> origin/main
                 )
             }
             écran("devoir/{devoirId}") { entrée ->
@@ -652,6 +632,7 @@ fun Shell(container: AppContainer) {
         }
         }
     }
+    }
 }
 
 /** A paper surface driven by NavHost's seekable transition, including cancellation. */
@@ -677,7 +658,6 @@ private fun NavGraphBuilder.écran(
                         clip = true
                     }
                     .background(RegistreTheme.colors.paper),
-                contentAlignment = Alignment.TopCenter,
             ) {
                 val lecture = route.startsWith("post/") || route.startsWith("devoir/") ||
                     route.startsWith("quiz/") || route == "nouveau-message" || route == "parametres"
