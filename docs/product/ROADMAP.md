@@ -8,6 +8,24 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Calendriers : vacances scolaires du Maroc (issue #199)
+
+- [x] `logic/VacancesScolairesMaroc.kt`: pure `motifJourOff` /
+      `estJourOffScolaire` helpers — weekends, official public-school
+      vacation periods for 2025-2026 and 2026-2027 (including summer), and
+      fixed civil public holidays. Religious holidays are left out because
+      their dates follow an official announcement and are not guessed.
+- [x] `CalendrierDevoirs` and the student `CalendrierMois` render off days
+      in grey with a neutral background, keep the selected-day accent, name
+      the reason in the homework day's accessibility description, and show
+      a legend under the grid.
+- [x] Tests: `VacancesScolairesMarocTest` covers weekends, ordinary school
+      days, both school years, summer and fixed public holidays.
+- [ ] On-device check: verify grey contrast in both themes and confirm the
+      legend fits small screens; no emulator or device was used here.
+- [ ] Future school years (2027-2028 onward) still rely on weekends and
+      fixed civil holidays only until their official calendar is added.
+
 ## Student and parent modes + merged homework (branch `feat/modes-eleve-parent`)
 
 - [x] Account type `ModeCompte` (Parent default / Élève), stored as an app
