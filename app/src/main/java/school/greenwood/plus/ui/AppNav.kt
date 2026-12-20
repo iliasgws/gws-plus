@@ -58,6 +58,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import school.greenwood.plus.AppContainer
 import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.data.session.proposerDevoirManquantVisible
 import school.greenwood.plus.ui.components.BarreOnglets
 import school.greenwood.plus.ui.components.GlassScene
 import school.greenwood.plus.ui.components.LocalScreenBackdrop
@@ -117,7 +118,7 @@ data class Onglet(
 )
 
 val Onglets = listOf(
-    Onglet("registre", "Registre", Icons.Rounded.Home),
+    Onglet("registre", "Actualité", Icons.Rounded.Home),
     Onglet("cours", "Cours", Icons.Rounded.CalendarMonth),
     Onglet("devoirs", "Devoirs", Icons.AutoMirrored.Rounded.MenuBook),
     Onglet("documents", "Documents", Icons.Rounded.Folder),
@@ -126,20 +127,21 @@ val Onglets = listOf(
 )
 
 /**
- * Mode élève : exactement quatre onglets. L'aperçu garde la route « registre »
- * (accueil du jour), les devoirs fusionnent école + communauté, le cours est
- * l'emploi du temps et les documents portent les ressources et quiz.
+ * Mode élève : sept onglets. L'aperçu garde la route « registre » (accueil du
+ * jour), les devoirs fusionnent école + communauté, les documents reprennent
+ * la vue parent (Bibliothèque rangée par matière et ressources/quiz).
  */
 val OngletsÉlève = listOf(
     Onglet("registre", "Aperçu", Icons.Rounded.Home),
     Onglet("devoirs", "Devoirs", Icons.AutoMirrored.Rounded.MenuBook),
+    Onglet("documents", "Documents", Icons.Rounded.Folder),
     Onglet("examens", "Examens", Icons.Rounded.School),
     Onglet("notes", "Notes", Icons.Rounded.Grade),
     Onglet("actualites", "Actualités", Icons.Rounded.Newspaper),
     Onglet("evenements", "Événements", Icons.Rounded.Event),
 )
 
-/** La barre du bas suit le mode : 6 onglets parent, 4 onglets élève. */
+/** La barre du bas suit le mode : 6 onglets parent, 7 onglets élève. */
 fun ongletsPour(mode: ModeCompte): List<Onglet> =
     if (mode == ModeCompte.Élève) OngletsÉlève else Onglets
 
@@ -152,9 +154,11 @@ private const val RouteDépart = "registre"
 internal enum class ÉcranRacine { Chargement, ChoixMode, Onboarding, Connexion, Registre }
 
 /**
- * Écran racine : un mode jamais choisi (premier lancement) mène toujours au
- * choix parent/élève avant tout le reste ; une fois enregistré, l'écran ne
- * revient plus jamais, même après déconnexion ou changement de compte école.
+ * Écran racine : un mode jamais choisi mène au choix parent/élève au premier
+ * lancement seulement (onboarding pas encore vu). Un utilisateur existant
+ * (onboarding déjà vu) ne voit jamais ce choix et garde le mode par défaut,
+ * modifiable dans Paramètres ; une fois enregistré, l'écran ne revient plus
+ * jamais, même après déconnexion ou changement de compte école.
  */
 internal fun écranRacinePour(
     onboardingVu: Boolean?,
@@ -162,7 +166,7 @@ internal fun écranRacinePour(
     authentifié: Boolean,
 ): ÉcranRacine = when {
     onboardingVu == null -> ÉcranRacine.Chargement
-    modeChoisi == null -> ÉcranRacine.ChoixMode
+    modeChoisi == null && !onboardingVu -> ÉcranRacine.ChoixMode
     authentifié -> ÉcranRacine.Registre
     !onboardingVu -> ÉcranRacine.Onboarding
     else -> ÉcranRacine.Connexion
@@ -218,7 +222,7 @@ private fun accentDe(route: String?, couleurs: school.greenwood.plus.ui.theme.Gw
         "cours" -> couleurs.accents.getValue("cours")
         "devoirs" -> couleurs.accents.getValue("devoirs")
         "examens" -> couleurs.accents.getValue("examens")
-        "notes" -> couleurs.accents.getValue("notes")
+        "notes", "notes-parent" -> couleurs.accents.getValue("notes")
         "evenements" -> couleurs.accents.getValue("evenements")
         "documents" -> couleurs.accents.getValue("documents")
         "messages", "demandes" -> couleurs.accents.getValue("messages")
@@ -261,7 +265,7 @@ fun Shell(container: AppContainer) {
     val stack by navController.currentBackStack.collectAsStateWithLifecycle(initialValue = emptyList())
     val ongletActif = ongletActifDe(stack) ?: RouteDépart
 
-    // Mode parent (6 onglets) ou élève (4 onglets) — la barre et les routes
+    // Mode parent (6 onglets) ou élève (7 onglets) — la barre et les routes
     // racines autorisées suivent ce choix, réglable dans Paramètres.
     val modeCompte by container.session.modeCompte.collectAsStateWithLifecycle(initialValue = ModeCompte.Parent)
     val ongletsActifs = ongletsPour(modeCompte)
@@ -350,6 +354,10 @@ fun Shell(container: AppContainer) {
                     ouvrirRepas = { navController.allerDétail("repas-invite") },
                     ouvrirPost = { id -> navController.allerDétail("post/$id") },
                     ouvrirEmploi = { navController.allerÀLOnglet("cours") },
+                    // « Notes » ouvre l'écran des notes en détail : le parent
+                    // y accède depuis l'accueil sans onglet dédié, et le retour
+                    // Android revient sur le Registre.
+                    ouvrirNotes = { navController.allerDétail("notes-parent") },
                     ouvrirDevoirs = { navController.allerÀLOnglet("devoirs") },
                     // « Voir tout » ouvre le flux des actualités en détail :
                     // retour Android = de retour sur le Registre (pile inchangée).
@@ -369,6 +377,7 @@ fun Shell(container: AppContainer) {
             }
             écran("examens") { ExamensÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
             écran("notes") { NotesÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
+            écran("notes-parent") { NotesÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
             écran("evenements") { EvenementsÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
             écran("plus") {
                 PlusScreen(
@@ -427,11 +436,17 @@ fun Shell(container: AppContainer) {
             }
             écran("devoirs") {
                 if (modeCompte == ModeCompte.Élève) {
-                    DevoirsÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") })
+                    DevoirsÉtudiantScreen(
+                        container = container,
+                        padding = padding,
+                        ouvrirParametres = { navController.allerDétail("parametres") },
+                        onProposerDevoirManquant = { navController.allerDétail("communaute/proposer-devoir") },
+                    )
                 } else DevoirsScreen(
                     container = container,
                     padding = padding,
                     onOuvrirDevoir = { id -> navController.navigate("devoir/$id") },
+                    afficherProposerDevoirManquant = proposerDevoirManquantVisible(modeCompte),
                     onProposerDevoirManquant = { navController.allerDétail("communaute/proposer-devoir") },
                 )
             }

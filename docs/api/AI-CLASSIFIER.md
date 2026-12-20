@@ -80,8 +80,21 @@ l'heuristique locale (origine `Heuristique` visible sur les cartes).
 ## Sources et stockage
 
 - École (Boti) : `devoirs`, `note_matieres`, `examens_v2`, `nouveautes`.
-- Communauté : `GET /devoirs`, `GET /evenements`.
+- Communauté : `GET /devoirs`, `GET /evenements`, `POST /evenements`
+  (`titre`, `description`?, `categorie`?, `date` — champs réels vérifiés dans
+  le README du serveur et par un refus 401 sans jeton).
+- Annonces d'examens (issue #181) : un devoir classé `Examen`, une actualité
+  classée `CatégorieÉvénement.Examens` ou un événement communautaire de
+  catégorie `Examens` alimentent la table `examens`. La publication d'une
+  annonce d'examen utilise `POST /evenements` : `titre` = « Examen de … »,
+  `description` = « Leçons concernées : … », `categorie` = « Examens »,
+  `date` = AAAA-MM-JJ ; aucune clé serveur n'est inventée et les leçons sont
+  relues depuis `description`.
 - Tout est fusionné puis stocké dans la base SQLite locale de l'élève
   (`etudiant.db` : tables `devoirs`, `examens`, `notes`, `evenements`,
-  `actualites`, référentiel `matieres`). Les six onglets élève lisent
-  uniquement cette base.
+  `actualites`, référentiel `matieres`). Les six onglets élève alimentés par
+  la base (Aperçu, Devoirs, Examens, Notes, Actualités, Événements) lisent
+  uniquement cette base ; l'onglet Documents reprend la vue parent.
+  (`etudiant.db` v2 : tables `devoirs`, `examens`, `notes`, `evenements`,
+  `actualites`, référentiel `matieres`, colonne `lecons` sur `devoirs` et
+  `examens`). Les six onglets élève lisent uniquement cette base.
