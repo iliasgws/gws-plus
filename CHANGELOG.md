@@ -6,6 +6,13 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [Non publié]
 
+### Changé
+
+- La barre des six onglets adopte une surface arrondie translucide à reflet
+  lumineux, liseré discret et capsule d'accent dégradée. Un appui comprime
+  brièvement le contenu de l'onglet avant le rebond ; les libellés, les
+  accents, les zones tactiles et la navigation Android sont conservés.
+  Cet effet visuel ne réalise pas encore le flou ni la réfraction du fond.
 ### Ajouté
 
 - Une seconde application de démonstration, « GWS+ Élève »
