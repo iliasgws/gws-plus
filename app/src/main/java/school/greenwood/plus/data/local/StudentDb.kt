@@ -17,8 +17,9 @@ import java.time.LocalDate
 
 /*
  * Base locale de l'élève (SQLite via SQLiteOpenHelper — aucune dépendance
- * propriétaire, minSdk 26). Une seule source pour les six onglets de l'espace
- * élève : chaque table porte eleve_id, source (école/communauté), source_id,
+ * propriétaire, minSdk 26). Une seule source pour les six onglets de données
+ * de l'espace élève (l'onglet Documents reprend la vue parent) : chaque table
+ * porte eleve_id, source (école/communauté), source_id,
  * matière et date ; la table `matieres` sert de référentiel par élève et
  * chaque ligne y renvoie par (eleve_id, matière normalisée).
  *

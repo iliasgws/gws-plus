@@ -15,9 +15,10 @@ import school.greenwood.plus.model.TypeTravail
 import school.greenwood.plus.model.ÉvénementÉtudiant
 
 /**
- * État des six onglets de l'espace élève. Toutes les listes viennent de la
- * base SQLite locale ([school.greenwood.plus.data.local.StudentDb]) — jamais
- * directement du réseau : [rafraichir] met la base à jour puis relit.
+ * État des six onglets de données de l'espace élève (l'onglet Documents
+ * reprend la vue parent). Toutes les listes viennent de la base SQLite locale
+ * ([school.greenwood.plus.data.local.StudentDb]) — jamais directement du
+ * réseau : [rafraichir] met la base à jour puis relit.
  */
 data class ÉtudiantÉtat(
     val chargement: Boolean = true,

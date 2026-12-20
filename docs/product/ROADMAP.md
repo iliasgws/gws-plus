@@ -13,9 +13,13 @@ raw probe responses stay out of the repository (personal data).
 - [x] Account type `ModeCompte` (Parent default / Élève), stored as an app
       preference (`mode_compte`) in `SessionStore`, switchable in Paramètres →
       « Type de compte »; survives sign-out and school-account changes.
-- [x] Student mode shows exactly four bottom tabs — Aperçu (route `registre`),
-      Devoirs, Cours, Documents — and closes any parent-only root tab still
-      open when switching; parent mode keeps the full six-tab shell.
+- [x] Student mode shows seven bottom tabs — Aperçu (route `registre`),
+      Devoirs, Documents, Examens, Notes, Actualités, Événements — and closes
+      any parent-only root tab still open when switching; parent mode keeps
+      the full six-tab shell.
+- [x] Student Documents tab (issue #189): reuses the parent `DocumentsScreen`
+      — Bibliothèque courses grouped by matière, resources and quizzes, with
+      search and the Tout / Quiz / Documents filter.
 - [x] Student mode hides parent-only shortcuts: the « Mes demandes » drawer
       entry and « Repas invité » quick access on the Aperçu screen.
 - [x] Homework tab merges the official school homework (`GET devoirs`, Boti)
@@ -40,9 +44,9 @@ raw probe responses stay out of the repository (personal data).
 
 ## Espace élève à six onglets + base locale + IA Jev (PR #174)
 
-- [x] Mode élève : six onglets — Aperçu, Devoirs, Examens, Notes, Actualités,
-      Événements — avec bascule Liste / Calendrier sur chacun. Mode parent
-      inchangé.
+- [x] Mode élève : sept onglets — Aperçu, Devoirs, Documents, Examens, Notes,
+      Actualités, Événements — avec bascule Liste / Calendrier sur chacun sauf
+      Documents, qui reprend la vue parent (issue #189). Mode parent inchangé.
 - [x] Base SQLite locale (`StudentDb`, tables devoirs, examens, notes,
       evenements, actualites, matieres) alimentée par `StudentRepository` :
       école (Boti `devoirs`, `note_matieres`, `examens_v2`, `nouveautes`) +

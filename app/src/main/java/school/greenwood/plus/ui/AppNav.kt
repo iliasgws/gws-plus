@@ -126,20 +126,21 @@ val Onglets = listOf(
 )
 
 /**
- * Mode élève : exactement quatre onglets. L'aperçu garde la route « registre »
- * (accueil du jour), les devoirs fusionnent école + communauté, le cours est
- * l'emploi du temps et les documents portent les ressources et quiz.
+ * Mode élève : sept onglets. L'aperçu garde la route « registre » (accueil du
+ * jour), les devoirs fusionnent école + communauté, les documents reprennent
+ * la vue parent (Bibliothèque rangée par matière et ressources/quiz).
  */
 val OngletsÉlève = listOf(
     Onglet("registre", "Aperçu", Icons.Rounded.Home),
     Onglet("devoirs", "Devoirs", Icons.AutoMirrored.Rounded.MenuBook),
+    Onglet("documents", "Documents", Icons.Rounded.Folder),
     Onglet("examens", "Examens", Icons.Rounded.School),
     Onglet("notes", "Notes", Icons.Rounded.Grade),
     Onglet("actualites", "Actualités", Icons.Rounded.Newspaper),
     Onglet("evenements", "Événements", Icons.Rounded.Event),
 )
 
-/** La barre du bas suit le mode : 6 onglets parent, 4 onglets élève. */
+/** La barre du bas suit le mode : 6 onglets parent, 7 onglets élève. */
 fun ongletsPour(mode: ModeCompte): List<Onglet> =
     if (mode == ModeCompte.Élève) OngletsÉlève else Onglets
 
@@ -261,7 +262,7 @@ fun Shell(container: AppContainer) {
     val stack by navController.currentBackStack.collectAsStateWithLifecycle(initialValue = emptyList())
     val ongletActif = ongletActifDe(stack) ?: RouteDépart
 
-    // Mode parent (6 onglets) ou élève (4 onglets) — la barre et les routes
+    // Mode parent (6 onglets) ou élève (7 onglets) — la barre et les routes
     // racines autorisées suivent ce choix, réglable dans Paramètres.
     val modeCompte by container.session.modeCompte.collectAsStateWithLifecycle(initialValue = ModeCompte.Parent)
     val ongletsActifs = ongletsPour(modeCompte)

@@ -207,10 +207,10 @@ fun ParametresScreen(
                 }
             }
             Text(
-                text = "Le mode élève garde exactement quatre onglets — Aperçu, Devoirs, Cours, " +
-                    "Documents — et masque les demandes administratives. Le mode parent garde la " +
-                    "vue complète à six onglets. Ce réglage reste sur l'appareil et survit à la " +
-                    "déconnexion.",
+                text = "Le mode élève garde sept onglets — Aperçu, Devoirs, Documents, Examens, " +
+                    "Notes, Actualités, Événements — et masque les demandes administratives. Le " +
+                    "mode parent garde la vue complète à six onglets. Ce réglage reste sur " +
+                    "l'appareil et survit à la déconnexion.",
                 style = MaterialTheme.typography.bodySmall,
                 color = RegistreTheme.colors.chalk,
                 modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),

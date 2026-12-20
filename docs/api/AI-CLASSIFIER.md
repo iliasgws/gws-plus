@@ -83,5 +83,6 @@ l'heuristique locale (origine `Heuristique` visible sur les cartes).
 - Communauté : `GET /devoirs`, `GET /evenements`.
 - Tout est fusionné puis stocké dans la base SQLite locale de l'élève
   (`etudiant.db` : tables `devoirs`, `examens`, `notes`, `evenements`,
-  `actualites`, référentiel `matieres`). Les six onglets élève lisent
-  uniquement cette base.
+  `actualites`, référentiel `matieres`). Les six onglets élève alimentés par
+  la base (Aperçu, Devoirs, Examens, Notes, Actualités, Événements) lisent
+  uniquement cette base ; l'onglet Documents reprend la vue parent.

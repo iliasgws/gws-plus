@@ -1809,7 +1809,7 @@ class CoursViewModel(private val container: AppContainer) : ViewModel() {
 
 /** — Paramètres --------------------------------------------------------- */
 data class ParamètresÉtat(
-    /** Parent (vue complète) ou élève (4 onglets). */
+    /** Parent (vue complète) ou élève (7 onglets). */
     val modeCompte: ModeCompte = ModeCompte.Parent,
     val bannièreRegistreActivée: Boolean = true,
     val bannièreCoursActivée: Boolean = true,

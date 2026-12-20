@@ -74,14 +74,18 @@ class ModeCompteTest {
         assertEquals(null, rien.approuver())
     }
 
-    @Test fun `le mode eleve garde six onglets avec Parametres accessible et le parent ses six onglets`() {
+    @Test fun `le mode eleve garde sept onglets dont Documents avec Parametres accessible et le parent ses six onglets`() {
         val eleve = ongletsPour(ModeCompte.Élève)
-        assertEquals(listOf("registre", "devoirs", "examens", "notes", "actualites", "evenements"), eleve.map { it.route })
-        assertEquals(6, eleve.size)
+        assertEquals(
+            listOf("registre", "devoirs", "documents", "examens", "notes", "actualites", "evenements"),
+            eleve.map { it.route },
+        )
+        assertEquals(7, eleve.size)
+        assertEquals("Documents", eleve.first { it.route == "documents" }.label)
         // Paramètres reste une route de détail hors barre dans les deux modes.
         assertEquals(6, ongletsPour(ModeCompte.Parent).size)
         assertEquals(Onglets, ongletsPour(ModeCompte.Parent))
-        assertEquals(6, OngletsÉlève.size)
+        assertEquals(7, OngletsÉlève.size)
     }
 
     @Test fun `une session enregistree avec mode eleve ouvre la racine Registre sans exception`() {
