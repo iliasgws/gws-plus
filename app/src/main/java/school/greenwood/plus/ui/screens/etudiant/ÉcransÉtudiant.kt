@@ -38,7 +38,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import school.greenwood.plus.AppContainer
 import school.greenwood.plus.data.ai.CatégorieÉvénement
 import school.greenwood.plus.logic.actualitésDuMois
+import school.greenwood.plus.logic.coefficientMatière
 import school.greenwood.plus.logic.compteParJour
+import school.greenwood.plus.logic.formatCoefficient
 import school.greenwood.plus.logic.filtrerÉvénements
 import school.greenwood.plus.logic.moyenneGénérale
 import school.greenwood.plus.logic.moyenneMatière
@@ -187,7 +189,7 @@ fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvri
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CarteStat("Devoirs", état.devoirs.count { it.date == null || it.date >= aujourdhui }.toString(), Modifier.weight(1f))
                     CarteStat("Examens", état.examens.count { it.date == null || it.date >= aujourdhui }.toString(), Modifier.weight(1f))
-                    CarteStat("Moyenne", moyenne?.let { String.format(Locale.FRENCH, "%.1f", it) } ?: "—", Modifier.weight(1f))
+                    CarteStat("Moyenne estimée", moyenne?.let { String.format(Locale.FRENCH, "%.1f", it) } ?: "—", Modifier.weight(1f))
                 }
             }
             item(key = "titre-devoirs") { TitreSectionÉtudiant("Devoirs à venir") }
@@ -346,7 +348,14 @@ fun NotesÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrir
                             style = MaterialTheme.typography.headlineSmall,
                             color = RegistreTheme.accent.teinte,
                         )
-                        Text("Moyenne générale", style = MaterialTheme.typography.bodyMedium, color = RegistreTheme.colors.ink)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("Estimation de la moyenne", style = MaterialTheme.typography.bodyMedium, color = RegistreTheme.colors.ink)
+                            Text(
+                                "Moyenne pondérée par les coefficients",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = RegistreTheme.colors.chalk,
+                            )
+                        }
                     }
                 }
             }
@@ -359,6 +368,13 @@ fun NotesÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrir
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Puce(matière, accent = RegistreTheme.accent)
+                    coefficientMatière(notes)?.let { coef ->
+                        Text(
+                            text = "coef " + formatCoefficient(coef),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = RegistreTheme.colors.chalk,
+                        )
+                    }
                     Spacer(Modifier.weight(1f))
                     moyenneMatière(notes)?.let { moy ->
                         Text(
