@@ -25,12 +25,18 @@ android {
         minSdk = 26
         targetSdk = 36
 <<<<<<< HEAD
+        versionCode = 133
+        versionName = "0.10.4-beta.2"
+        buildConfigField("String", "GWS_MCP_PUBLIC_URL", "\"$gwsMcpPublicUrl\"")
+=======
+<<<<<<< HEAD
         versionCode = 120
         versionName = "0.10.0"
         buildConfigField("String", "GWS_MCP_PUBLIC_URL", "\"$gwsMcpPublicUrl\"")
 =======
         versionCode = 131
         versionName = "0.10.3-beta.1"
+>>>>>>> origin/main
 >>>>>>> origin/main
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
