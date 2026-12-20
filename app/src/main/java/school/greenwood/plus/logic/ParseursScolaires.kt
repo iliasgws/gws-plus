@@ -9,16 +9,20 @@ import kotlinx.serialization.json.contentOrNull
 import school.greenwood.plus.model.ExamenScolaire
 import school.greenwood.plus.model.NoteScolaire
 import school.greenwood.plus.util.extractDate
+import java.time.LocalDate
 import java.util.Locale
 
 /*
- * Lecture tolérante des endpoints scolaires `note_matieres` (notes) et
- * `examens_v2` (examens), dont les formes exactes ne sont pas documentées
- * (ENDPOINTS.md : noms d'endpoints seulement, jamais sondés — la connexion
- * école de test a été refusée). On parcourt donc toute la réponse à la
- * recherche d'objets portant une matière et une valeur/date plausible, avec
- * plusieurs orthographes de clés. Une forme inconnue donne une liste vide,
- * jamais un crash ; un test unitaire fixe les formes reconnues.
+ * Lecture tolérante des endpoints scolaires des notes et des examens, dont
+ * les formes exactes ne sont pas documentées (ENDPOINTS.md : noms
+ * d'endpoints seulement). Côté parent, l'app officielle lit les notes dans
+ * `examens_dynamic` (blocs `list_examens` avec un objet `note`) ; les
+ * endpoints `note_matieres` et `examens_v2` sont réservés aux enseignants
+ * (`enseignant_id`) et ne renvoient rien pour un compte parent. On garde le
+ * parseur générique pour les formes imbriquées déjà reconnues, et on parcourt
+ * toute la réponse à la recherche d'objets portant une valeur/date plausible,
+ * avec plusieurs orthographes de clés. Une forme inconnue donne une liste
+ * vide, jamais un crash ; un test unitaire fixe les formes reconnues.
  */
 
 private val json = Json { ignoreUnknownKeys = true; isLenient = true }
@@ -136,7 +140,134 @@ private fun parserExamensJson(élément: JsonElement): List<ExamenScolaire> =
         )
     }.distinctBy { it.id }
 
-fun parserNotes(texte: String): List<NoteScolaire> = runCatching { parserNotesJson(json.parseToJsonElement(texte)) }.getOrDefault(emptyList())
+private val moisFrançais = mapOf(
+    "jan" to 1, "janv" to 1, "janvier" to 1,
+    "fev" to 2, "fevr" to 2, "fevrier" to 2,
+    "mar" to 3, "mars" to 3,
+    "avr" to 4, "avril" to 4,
+    "mai" to 5,
+    "jui" to 6, "juin" to 6,
+    "juil" to 7, "juillet" to 7,
+    "aou" to 8, "aout" to 8,
+    "sep" to 9, "sept" to 9, "septembre" to 9,
+    "oct" to 10, "octobre" to 10,
+    "nov" to 11, "novembre" to 11,
+    "dec" to 12, "decembre" to 12,
+)
+
+private fun numéroMois(brut: String): Int? {
+    brut.trim().toIntOrNull()?.takeIf { it in 1..12 }?.let { return it }
+    val clé = normaliserClé(brut).replace(".", "").trim()
+    return moisFrançais[clé]
+}
+
+/** Date d'un objet `{annee, mois, jour}` de l'app officielle, ou d'une chaîne ISO. */
+private fun dateDepuisJson(valeur: JsonElement?): LocalDate? = when (valeur) {
+    is JsonPrimitive -> extractDate(valeur.contentOrNull)
+    is JsonObject -> {
+        listOf("date", "iso", "date_iso", "date_remise", "date_examen")
+            .firstNotNullOfOrNull { clé -> (valeur[clé] as? JsonPrimitive)?.contentOrNull?.let(::extractDate) }
+            ?: run {
+                val jour = valeur.texte("jour", "day")
+                    ?.let { Regex("""\d{1,2}""").find(it)?.value?.toIntOrNull() }
+                    ?: return@run null
+                val mois = valeur.texte("mois", "month")?.let(::numéroMois) ?: return@run null
+                val annee = valeur.texte("annee", "année", "year")
+                    ?.let { Regex("""\d{4}""").find(it)?.value?.toIntOrNull() }
+                    ?: LocalDate.now().year
+                runCatching { LocalDate.of(annee, mois, jour) }.getOrNull()
+            }
+    }
+    else -> null
+}
+
+/** Blocs `list_examens` de `examens_dynamic` (liste d'évaluations avec note). */
+private fun blocsListeExamens(élément: JsonElement, profondeur: Int = 0): List<JsonArray> {
+    if (profondeur > 6) return emptyList()
+    return when (élément) {
+        is JsonArray -> élément.flatMap { blocsListeExamens(it, profondeur + 1) }
+        is JsonObject -> {
+            val propre = if (élément.texte("type") == "list_examens") {
+                (élément["value"] as? JsonArray)?.let(::listOf).orEmpty()
+            } else {
+                emptyList()
+            }
+            propre + élément.values.flatMap { blocsListeExamens(it, profondeur + 1) }
+        }
+        else -> emptyList()
+    }
+}
+
+/**
+ * `examens_dynamic` → notes. Chaque élément de `list_examens[].value[]` porte
+ * `label`, `subcontent`, `enseignant`, une `date {annee, mois, jour}` et un
+ * objet `note {note, per, stats}`. On ignore les blocs `stats-*`/`chart` et
+ * les évaluations sans note ni appréciation.
+ */
+private fun parserNotesDynamiquesJson(élément: JsonElement): List<NoteScolaire> =
+    blocsListeExamens(élément).flatMap { bloc ->
+        bloc.mapNotNull { item ->
+            val obj = item as? JsonObject ?: return@mapNotNull null
+            val noteObj = obj["note"] as? JsonObject
+            val valeur = noteObj?.nombre(
+                "note", "valeur", "note_eleve", "noteEleve", "moyenne", "note_sur_20", "noteSur20",
+            ) ?: obj.nombre("note", "valeur", "note_eleve", "noteEleve", "moyenne", "note_sur_20", "noteSur20")
+            val appréciation = noteObj?.texte("appreciation", "appréciation", "commentaire", "observation", "remarque")
+                ?: obj.texte("appreciation", "appréciation", "commentaire", "observation", "remarque")
+            if (valeur == null && appréciation == null) return@mapNotNull null
+
+            val matière = obj.texte(*clésMatière)
+                ?: (obj["matiere"] as? JsonObject)?.texte("nom", "libelle", "libellé", "label", "name")
+                ?: (obj["unite"] as? JsonObject)?.texte("nom", "libelle", "libellé", "label", "name", "matiere")
+                ?: obj.texte("unite", "unité")
+                ?: obj.texte("subcontent")
+                ?: obj.texte("label")
+                ?: "Divers"
+            val titre = obj.texte("titre", "title", "libelle", "nom", "evaluation", "évaluation")
+                ?: obj.texte("label")
+                ?: matière
+            val date = dateDepuisJson(obj["date"])
+                ?: extractDate(obj.texte("date_note", "dateNote", "date_evaluation", "created_at", "date_examen"))
+            val barème = noteObj?.nombre("bareme", "barème", "sur", "max", "bareme_note", "per")?.takeIf { it > 0.0 }
+                ?: obj.nombre("bareme", "barème", "sur", "max", "bareme_note")?.takeIf { it > 0.0 }
+                ?: 20.0
+            val coefficient = obj.nombre("coefficient", "coef", "coeff")
+                ?: noteObj?.nombre("coefficient", "coef", "coeff")
+                ?: 1.0
+            val fourni = obj.texte("id", "note_id", "noteId")
+                ?: noteObj?.texte("id", "note_id", "noteId")
+            val id = if (!fourni.isNullOrBlank()) {
+                "note:$fourni"
+            } else {
+                val empreinte = listOf(
+                    matière,
+                    titre,
+                    obj.texte("label", "enseignant", "subcontent").orEmpty(),
+                    date?.toString().orEmpty(),
+                    valeur?.toString().orEmpty(),
+                    noteObj?.texte("per").orEmpty(),
+                ).joinToString("|")
+                "note:${empreinte.hashCode().toUInt().toString(16)}"
+            }
+            NoteScolaire(
+                id = id,
+                matière = matière,
+                titre = titre,
+                valeur = valeur,
+                barème = barème,
+                coefficient = coefficient,
+                date = date,
+                appréciation = appréciation,
+            )
+        }
+    }.distinctBy { it.id }
+
+fun parserNotes(texte: String): List<NoteScolaire> = runCatching {
+    val élément = json.parseToJsonElement(texte)
+    val dynamiques = parserNotesDynamiquesJson(élément)
+    val notes = if (dynamiques.isNotEmpty()) dynamiques else parserNotesJson(élément)
+    notes.distinctBy { it.id }
+}.getOrDefault(emptyList())
 
 fun parserExamens(texte: String): List<ExamenScolaire> = runCatching { parserExamensJson(json.parseToJsonElement(texte)) }.getOrDefault(emptyList())
 

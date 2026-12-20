@@ -54,7 +54,10 @@ class StudentRepository(
             val suggestions = runCatching { communaute.devoirs(limite = 200).éléments }.getOrDefault(emptyList())
             val posts = runCatching { nouveautes.liste(départ = 0, limite = 30) }.getOrDefault(emptyList())
             val événementsComm = runCatching { communaute.événements(limite = 100) }.getOrDefault(emptyList())
-            val notesBrutes = runCatching { boti.get("note_matieres") }.getOrNull()?.let { parserNotes(it.toString()) } ?: emptyList()
+            // Côté parent, les notes sont servies par `examens_dynamic` (blocs
+            // `list_examens` avec objet `note`) ; `note_matieres` est l'endpoint
+            // enseignant et ne renvoie rien avec une session parent.
+            val notesBrutes = runCatching { boti.get("examens_dynamic") }.getOrNull()?.let { parserNotes(it.toString()) } ?: emptyList()
             val examensBruts = runCatching { boti.get("examens_v2") }.getOrNull()?.let { parserExamens(it.toString()) } ?: emptyList()
 
             val décisionsOfficielles = mutableMapOf<String, DécisionDevoir>()

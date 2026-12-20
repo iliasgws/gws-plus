@@ -100,13 +100,19 @@ pasted international Moroccan number to the local `0` format.
 ## Espace élève à six onglets + base locale + IA Jev (PR #174)
 
 - [x] Mode élève : six onglets — Aperçu, Devoirs, Examens, Notes, Actualités,
-      Événements — avec bascule Liste / Calendrier sur chacun. Mode parent
-      inchangé.
+      Événements — avec bascule Liste / Calendrier (sauf Notes, sans calendrier
+      dédié). Mode parent inchangé.
 - [x] Base SQLite locale (`StudentDb`, tables devoirs, examens, notes,
       evenements, actualites, matieres) alimentée par `StudentRepository` :
-      école (Boti `devoirs`, `note_matieres`, `examens_v2`, `nouveautes`) +
-      communauté (`/devoirs`, `/evenements`), fusion et dédoublonnage
-      (`FusionÉtudiant.kt`). Les onglets lisent uniquement la base.
+      école (Boti `devoirs`, `examens_dynamic` pour les notes du parent,
+      `examens_v2`, `nouveautes`) + communauté (`/devoirs`, `/evenements`),
+      fusion et dédoublonnage (`FusionÉtudiant.kt`). Les onglets lisent
+      uniquement la base.
+- [x] Notes (issue #185) : les notes enregistrées côté école s'affichent.
+      `examens_dynamic` (blocs `list_examens` avec objet `note`) remplace
+      `note_matieres`, endpoint enseignant qui ne renvoie rien avec une session
+      parent. Le calendrier dédié aux notes et sa bascule sont retirés ; un
+      test unitaire de `FusionÉtudiantTest` fixe la forme parent.
 - [x] `AiClassifier` : Jev primaire via le proxy du serveur communautaire
       (`POST /ia/decisions`, clé `JEV_API_KEY` côté serveur) → LLM de repli si
       confiance < 0,75 ou date illisible → heuristique locale sans clé
@@ -116,6 +122,10 @@ pasted international Moroccan number to the local `0` format.
       URL par défaut de l'app) avec `/evenements` et `/ia/decisions` ;
       données d'exemple publiées (3 devoirs, 3 événements).
 - [ ] `JEV_API_KEY` pas encore fournie : le proxy répond 503 et la
+      classification reste sur l'heuristique locale. `examens_v2` et le
+      parseur générique restent jamais testés contre le vrai serveur
+      (connexion école refusée — mot de passe erroné). La forme parent
+      `examens_dynamic` vient du bundle officiel, pas d'une sonde live.
       classification reste sur l'heuristique locale. `note_matieres` et
       `examens_v2` sont parsés de façon tolérante mais jamais testés contre
       le vrai serveur (connexion école refusée — mot de passe erroné).

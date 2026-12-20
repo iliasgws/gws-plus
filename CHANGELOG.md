@@ -95,6 +95,14 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   (« Actualité ») et les textes associés (bannière dans Paramètres, message
   d'erreur, description du mode parent) (issue #177).
 
+### Corrigé (espace élève)
+
+- **Notes** (issue #185) : les notes enregistrées côté école s'affichent.
+  L'onglet lit désormais l'endpoint parent `examens_dynamic` (blocs
+  `list_examens`, objet `note`) au lieu de `note_matieres`, réservé aux
+  enseignants. Le calendrier dédié aux notes et sa bascule Liste / Calendrier
+  sont retirés ; les autres onglets gardent le leur.
+
 ## [0.10.2-beta.5] — 2026-10-20
 
 ### Préversion (bêta)
