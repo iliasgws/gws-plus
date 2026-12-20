@@ -46,6 +46,9 @@ android {
         // L'application réelle est la variante par défaut ; la variante
         // « eleve » (voir buildTypes) est une démonstration hors ligne.
         buildConfigField("boolean", "DEMO_ELEVE", "false")
+<<<<<<< HEAD
+=======
+>>>>>>> origin/main
 >>>>>>> origin/main
     }
 
@@ -109,8 +112,13 @@ android {
 androidComponents {
     onVariants(selector().withBuildType("eleve")) { variante ->
         variante.outputs.forEach { sortie ->
+<<<<<<< HEAD
+            sortie.versionCode.set(125)
+            sortie.versionName.set("0.11.0-eleve")
+=======
             sortie.versionCode.set(128)
             sortie.versionName.set("0.14.0-eleve")
+>>>>>>> origin/main
         }
     }
 }
