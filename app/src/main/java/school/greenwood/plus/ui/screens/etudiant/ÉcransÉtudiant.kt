@@ -134,7 +134,14 @@ private fun TexteVide(texte: String) {
 /* ── 1. Aperçu ─────────────────────────────────────────────────────────── */
 
 @Composable
-fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
+fun ApercuÉtudiantScreen(
+    container: AppContainer,
+    padding: PaddingValues,
+    ouvrirParametres: () -> Unit,
+    ouvrirDevoirs: () -> Unit,
+    ouvrirExamens: () -> Unit,
+    ouvrirNotes: () -> Unit,
+) {
     val vm = vmÉtudiant(container)
     val état by vm.état.collectAsStateWithLifecycle()
     var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
@@ -178,11 +185,15 @@ fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvri
                     CarteStat("Moyenne", moyenne?.let { String.format(Locale.FRENCH, "%.1f", it) } ?: "—", Modifier.weight(1f))
                 }
             }
-            item(key = "titre-devoirs") { TitreSectionÉtudiant("Devoirs à venir") }
+            item(key = "titre-devoirs") {
+                TitreSectionÉtudiant("Devoirs à venir", onVoirTout = ouvrirDevoirs)
+            }
             if (prochainsDevoirs.isEmpty()) item(key = "vide-d") { TexteVide("Aucun devoir à venir.") }
             items(prochainsDevoirs, key = { "d-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
 
-            item(key = "titre-examens") { TitreSectionÉtudiant("Examens à venir") }
+            item(key = "titre-examens") {
+                TitreSectionÉtudiant("Examens à venir", onVoirTout = ouvrirExamens)
+            }
             if (prochainsExamens.isEmpty()) item(key = "vide-e") { TexteVide("Aucun examen annoncé.") }
             items(prochainsExamens, key = { "e-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
 
@@ -190,7 +201,9 @@ fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvri
             if (prochainsÉvénements.isEmpty()) item(key = "vide-ev") { TexteVide("Aucun événement à venir.") }
             items(prochainsÉvénements, key = { "ev-${it.source.name}-${it.sourceId}" }) { CarteÉvénementÉtudiant(it) }
 
-            item(key = "titre-notes") { TitreSectionÉtudiant("Dernières notes") }
+            item(key = "titre-notes") {
+                TitreSectionÉtudiant("Dernières notes", onVoirTout = ouvrirNotes)
+            }
             val dernièresNotes = état.notes.sortedByDescending { it.date ?: LocalDate.MIN }.take(3)
             if (dernièresNotes.isEmpty()) item(key = "vide-n") { TexteVide("Aucune note pour l'instant.") }
             items(dernièresNotes, key = { "n-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }

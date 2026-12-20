@@ -340,7 +340,14 @@ fun Shell(container: AppContainer) {
         ) {
             écran("registre") {
                 if (modeCompte == ModeCompte.Élève) {
-                    ApercuÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") })
+                    ApercuÉtudiantScreen(
+                        container = container,
+                        padding = padding,
+                        ouvrirParametres = { navController.allerDétail("parametres") },
+                        ouvrirDevoirs = { navController.allerÀLOnglet("devoirs") },
+                        ouvrirExamens = { navController.allerÀLOnglet("examens") },
+                        ouvrirNotes = { navController.allerÀLOnglet("notes") },
+                    )
                 } else RegistreScreen(
                     container = container,
                     padding = padding,

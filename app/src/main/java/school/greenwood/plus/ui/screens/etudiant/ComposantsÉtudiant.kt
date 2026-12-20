@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -513,13 +514,47 @@ fun CarteActualitéÉtudiante(actualité: ActualitéÉtudiante, modifier: Modifi
     }
 }
 
-/** Titre de section discret utilisé dans les vues calendrier et l'aperçu. */
+/**
+ * Titre de section discret utilisé dans les vues calendrier et l'aperçu.
+ * Quand [onVoirTout] est fourni, la même ligne porte « Voir tout » à droite,
+ * comme l'en-tête « Dernière actualité » de l'accueil parent (issue #184).
+ */
 @Composable
-fun TitreSectionÉtudiant(texte: String, modifier: Modifier = Modifier) {
-    Text(
-        text = texte,
-        style = MaterialTheme.typography.titleMedium,
-        color = RegistreTheme.colors.ink,
-        modifier = modifier.padding(top = 8.dp, bottom = 4.dp),
-    )
+fun TitreSectionÉtudiant(
+    texte: String,
+    modifier: Modifier = Modifier,
+    onVoirTout: (() -> Unit)? = null,
+) {
+    if (onVoirTout == null) {
+        Text(
+            text = texte,
+            style = MaterialTheme.typography.titleMedium,
+            color = RegistreTheme.colors.ink,
+            modifier = modifier.padding(top = 8.dp, bottom = 4.dp),
+        )
+    } else {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = texte,
+                style = MaterialTheme.typography.titleMedium,
+                color = RegistreTheme.colors.ink,
+                modifier = Modifier.weight(1f),
+            )
+            GlassTextButton(
+                onClick = onVoirTout,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(
+                    text = "Voir tout",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = RegistreTheme.accent.teinte,
+                )
+            }
+        }
+    }
 }

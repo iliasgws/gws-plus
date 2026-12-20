@@ -93,6 +93,14 @@ raw probe responses stay out of the repository (personal data).
       `ExamensAccueilTest`).
 - [ ] Non testé sur appareil (règle de la tâche : aucun émulateur).
 
+### Accueil élève : « Voir tout » sur les briques (issue #184)
+
+- [x] L'Aperçu élève porte une commande « Voir tout » sur « Devoirs à
+      venir », « Examens à venir » et « Dernières notes »
+      (`TitreSectionÉtudiant`, option `onVoirTout`) ; chaque commande ouvre
+      l'onglet correspondant de la barre du bas. Aucune brique n'est créée.
+- [ ] Non testé sur appareil (règle de la tâche : aucun émulateur).
+
 ## Liquid Glass interface (issue #155)
 
 - [x] Publish [0.10.2-beta.5](https://github.com/iliasgws/gws-plus/releases/tag/v0.10.2-beta.5)
