@@ -8,6 +8,20 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Shop: separate shop orders and guest meals (issue #197)
+
+- [x] « Mes commandes » offers two separate filters — « Boutique » and
+      « Repas invités » — with distinct empty states and no mixing.
+- [x] Client-side classification uses only the real fields of
+      `shop?new_history=true` (no rubrique field on the server): documented
+      `product_id` `"25"` for « Repas invité », or article `label`
+      « Repas invité » (case and accents ignored). A mixed order stays in the
+      shop list.
+- [x] Unit tests cover the classification (`BoutiqueTest`); build and JVM
+      tests verified without an emulator or device.
+- [ ] Verify on a real parent account with both shop orders and guest meals
+      mixed (no live probe was possible from this machine).
+
 ## Student and parent modes + merged homework (branch `feat/modes-eleve-parent`)
 
 - [x] Account type `ModeCompte` (Parent default / Élève), stored as an app

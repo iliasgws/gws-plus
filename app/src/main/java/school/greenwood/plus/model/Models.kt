@@ -1,5 +1,6 @@
 package school.greenwood.plus.model
 
+import java.text.Normalizer
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -482,6 +483,26 @@ data class CommandeBoutique(
     val articles: List<ArticleCommande> = emptyList(),
     val supprimable: Boolean = false,
 )
+
+/**
+ * Identifiant serveur documenté du produit « Repas invité » (sonde du
+ * 21/09/2026, `cantines[].id` de la rubrique 2). L'historique `new_history`
+ * ne porte aucun champ de rubrique : le produit 25 et son libellé sont les
+ * seuls repères réels pour séparer les commandes (issue #197).
+ */
+const val ID_PRODUIT_REPAS_INVITE = "25"
+
+/** Un article de commande est un repas invité par son id ou son libellé. */
+fun ArticleCommande.estRepasInvite(): Boolean {
+    if (produitId == ID_PRODUIT_REPAS_INVITE) return true
+    val clé = Normalizer.normalize(label.trim().lowercase(), Normalizer.Form.NFD)
+        .replace(Regex("\\p{M}+"), "")
+    return clé == "repas invite" || clé.startsWith("repas invite ")
+}
+
+/** Commande de repas invité : tous ses articles en sont (sinon boutique). */
+fun CommandeBoutique.estRepasInvite(): Boolean =
+    articles.isNotEmpty() && articles.all { it.estRepasInvite() }
 
 /** La réponse du POST de commande : les champs d'alerte du serveur. */
 data class RésultatCommande(

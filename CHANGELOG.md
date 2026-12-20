@@ -8,6 +8,10 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ### Ajouté
 
+- Boutique : « Mes commandes » sépare désormais le suivi des commandes de la
+  boutique de celui des repas invités (deux filtres « Boutique » et « Repas
+  invités », états vides distincts) ; le classement s'appuie sur les champs
+  serveur réels `product_id` et `label` de l'historique (issue #197).
 - Modes élève et parent : un type de compte réglable dans Paramètres →
   « Type de compte » (préférence d'appareil, conservée à la déconnexion).
   Le mode élève n'affiche que quatre onglets — Aperçu, Devoirs, Cours,
