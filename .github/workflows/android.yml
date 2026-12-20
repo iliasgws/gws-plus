@@ -29,7 +29,9 @@ jobs:
           SDKM=$(command -v sdkmanager || ls $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
           echo "sdkmanager: $SDKM"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" --install "platforms;android-37" "build-tools;37.0.0" || "$SDKM" --install "platforms;android-37"
+          "$SDKM" --list | grep -E 'platforms;android-3[5-9]|build-tools;3[6-9]' | head -20 || true
+          "$SDKM" --install "platforms;android-37" || "$SDKM" --channel=3 --install "platforms;android-37" || true
+          "$SDKM" --install "build-tools;37.0.0" || "$SDKM" --channel=3 --install "build-tools;37.0.0" || true
           "$SDKM" --list_installed | head -40
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
