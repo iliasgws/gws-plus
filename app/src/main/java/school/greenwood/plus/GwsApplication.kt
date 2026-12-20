@@ -25,6 +25,7 @@ import school.greenwood.plus.data.repo.CommunauteRepository
 import school.greenwood.plus.data.repo.CoursRepository
 import school.greenwood.plus.data.repo.DevoirsRepository
 import school.greenwood.plus.data.repo.DemandesRepository
+import school.greenwood.plus.data.repo.DisciplineRepository
 import school.greenwood.plus.data.repo.DocumentsRepository
 import school.greenwood.plus.data.repo.MessagesRepository
 import school.greenwood.plus.data.repo.NouveautesRepository
@@ -79,6 +80,7 @@ class AppContainer(context: Context) {
     val nouveautes = NouveautesRepository(client, session, caches)
     val messages = MessagesRepository(client, session, caches)
     val demandes = DemandesRepository(client, caches)
+    val discipline = DisciplineRepository(client, caches)
     val documents = DocumentsRepository(client, session, caches)
     val boutique = BoutiqueRepository(client, session, caches)
 
@@ -113,7 +115,7 @@ class AppContainer(context: Context) {
 
     val chauffage = ChauffageTout(
         context, session, cours, devoirs, documents, demandes, messages, nouveautes,
-        boutique = boutique, communaute = communaute,
+        boutique = boutique, communaute = communaute, discipline = discipline,
     )
 
     // Partage vers ChatGPT (issue #150) : prompt bâti à la volée (élément

@@ -26,6 +26,13 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ### Ajouté
 
+- Parents : la rubrique « Discipline » revient dans l'onglet Plus. Elle lit
+  `GET discipline?page=1` et affiche les entrées résumées de l'école
+  (libellé, description, score, icône et couleur, compteur, score réel,
+  traductions). Un état vide honnête s'affiche quand aucun détail n'est
+  fourni ; les sous-éléments de `details` restent masqués tant que leur forme
+  n'est pas vérifiée. Cache mémoire et disque par session, rafraîchissement
+  au retour et au chauffage des sections.
 - Modes élève et parent : un type de compte réglable dans Paramètres →
   « Type de compte » (préférence d'appareil, conservée à la déconnexion).
   Le mode élève affiche sept onglets — Aperçu, Devoirs, Documents, Examens,

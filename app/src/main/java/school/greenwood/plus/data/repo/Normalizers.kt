@@ -22,6 +22,7 @@ import school.greenwood.plus.model.Demande
 import school.greenwood.plus.model.DemandeReponse
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.DevoirDétail
+import school.greenwood.plus.model.Discipline
 import school.greenwood.plus.model.SoumissionDétail
 import school.greenwood.plus.model.FicheBibliotheque
 import school.greenwood.plus.model.FicheBibliothequeDetail
@@ -555,6 +556,34 @@ object Normalizers {
         return runCatching {
             LocalDateTime.of(2000 + a.toInt(), mo.toInt(), j.toInt(), h.toInt(), mi.toInt())
         }.getOrNull()
+    }
+
+    // — Discipline ---------------------------------------------------------
+
+    /** GET `discipline?page=1` : tableau JSON nu d'entrées (forme vérifiée
+     *  2026-12-20, docs/api/ENDPOINT-MAP.md). Les éléments de `details.dis`
+     *  et `details.comp` n'ont jamais été observés — seuls leurs compteurs
+     *  sont lus, aucun sous-champ n'est inventé. */
+    fun disciplines(tableau: JsonArray): List<Discipline> =
+        tableau.mapNotNull { (it as? JsonObject)?.let(::discipline) }
+
+    fun discipline(raw: JsonObject): Discipline {
+        val details = raw["details"] as? JsonObject
+        val traduction = raw["translation"] as? JsonObject
+        return Discipline(
+            label = str(raw, "label") ?: "",
+            description = str(raw, "description") ?: "",
+            score = str(raw, "score"),
+            icone = str(raw, "icone"),
+            couleur = str(raw, "color"),
+            compensation = str(raw, "compensation"),
+            nombreDiscipline = int(raw, "disciplineNbr"),
+            scoreReel = int(raw, "real_score"),
+            titreTraduit = traduction?.let { str(it, "title") },
+            libelleScoreDiscipline = traduction?.let { str(it, "label_score_discipline") },
+            detailsDiscipline = (details?.get("dis") as? JsonArray)?.size ?: 0,
+            detailsCompensation = (details?.get("comp") as? JsonArray)?.size ?: 0,
+        )
     }
 
     // — Absences -----------------------------------------------------------

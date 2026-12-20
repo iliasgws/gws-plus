@@ -11,6 +11,7 @@ import school.greenwood.plus.data.repo.RegistreDuJour
 import school.greenwood.plus.data.session.SessionStore
 import school.greenwood.plus.model.Demande
 import school.greenwood.plus.model.Devoir
+import school.greenwood.plus.model.Discipline
 import school.greenwood.plus.model.FicheBibliotheque
 import school.greenwood.plus.model.Post
 import school.greenwood.plus.model.Ressource
@@ -31,6 +32,7 @@ class CachesSession(
     val documents = MemoireSession<List<Ressource>>()
     val bibliotheque = MemoireSession<List<FicheBibliotheque>>()
     val demandes = MemoireSession<List<Demande>>()
+    val disciplines = MemoireSession<List<Discipline>>()
     val messages = MemoireSession<MessagesPage>()
     val posts = MemoireSession<List<Post>>()
     val cours = MemoireSession<SemaineCours>()
@@ -86,6 +88,7 @@ class CachesSession(
         documents.vider()
         bibliotheque.vider()
         demandes.vider()
+        disciplines.vider()
         messages.vider()
         posts.vider()
         cours.vider()

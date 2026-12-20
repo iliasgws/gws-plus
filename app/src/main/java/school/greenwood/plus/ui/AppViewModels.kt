@@ -33,6 +33,7 @@ import school.greenwood.plus.model.Conversation
 import school.greenwood.plus.model.CorrectionHoraire
 import school.greenwood.plus.model.Demande
 import school.greenwood.plus.model.Devoir
+import school.greenwood.plus.model.Discipline
 import school.greenwood.plus.model.DevoirSuggéré
 import school.greenwood.plus.logic.NuméroTéléphoneMarocain
 import school.greenwood.plus.model.Eleve
@@ -1418,6 +1419,75 @@ class DemandesViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+}
+
+/** — Discipline ---------------------------------------------------------- */
+data class DisciplineÉtat(
+    val chargement: Boolean = true,
+    val erreur: String? = null,
+    val disciplines: List<Discipline> = emptyList(),
+    /** Un rafraîchissement réseau tourne pendant que le contenu connu reste affiché. */
+    val rafraîchissement: Boolean = false,
+)
+
+class DisciplineViewModel(private val container: AppContainer) : ViewModel() {
+    private val _état = MutableStateFlow(DisciplineÉtat())
+    val état: StateFlow<DisciplineÉtat> = _état.asStateFlow()
+
+    init {
+        charger()
+        // Retour après une absence longue : rafraîchir en silence (data/session/Veille.kt).
+        viewModelScope.launch {
+            container.veille.retoursPérimés.collect { charger(force = true) }
+        }
+    }
+
+    fun charger(force: Boolean = false) {
+        viewModelScope.launch {
+            // issue #21 : préremplissage depuis le cache (lecture silencieuse),
+            // puis rafraîchissement réseau en fond — le contenu connu reste
+            // affiché et la liste n'est jamais vidée entre deux états.
+            if (!force) {
+                val enCache = runCatching { container.discipline.listeEnCache() }.getOrNull()
+                if (enCache != null) {
+                    _état.update { st ->
+                        if (st.disciplines.isEmpty()) st.copy(disciplines = enCache) else st
+                    }
+                }
+            }
+            _état.update {
+                it.copy(
+                    chargement = it.disciplines.isEmpty(),
+                    rafraîchissement = it.disciplines.isNotEmpty(),
+                )
+            }
+            try {
+                val disciplines = container.discipline.liste()
+                _état.update {
+                    it.copy(
+                        chargement = false,
+                        rafraîchissement = false,
+                        disciplines = disciplines,
+                        erreur = null,
+                    )
+                }
+            } catch (err: BotiErreur) {
+                // Échec : le contenu connu reste affiché, l'erreur est toujours
+                // signalée (bannière non bloquante, issue #21).
+                _état.update {
+                    it.copy(chargement = false, rafraîchissement = false, erreur = err.messageUtilisateur)
+                }
+            } catch (err: Exception) {
+                _état.update {
+                    it.copy(
+                        chargement = false,
+                        rafraîchissement = false,
+                        erreur = "Discipline indisponible pour le moment",
+                    )
+                }
+            }
+        }
+    }
 }
 
 /** — Actualités -------------------------------------------------------- */

@@ -450,6 +450,60 @@ Observed shape (values may be strings for numbers; do not invent extra fields):
   `calendar_title`, `sceance_justifier` (sic), …).
 - `empty_text`: « Aucune absence enregistrée ».
 
+## discipline — parent discipline view
+
+**GET** `discipline` — probe params: `page=1` (`discipline.json`).
+
+> **Probed 2026-12-20** (read-only, real parent account). The response is a
+> **bare JSON array** — there is no `data`/`translation` wrapper at the top
+> level, so the generic object envelope does not apply; read it as a list.
+
+Each entry has these verified keys:
+
+```json
+[
+  {
+    "label": "<libellé>",
+    "description": "<description>",
+    "score": null,
+    "icone": "<icône>",
+    "color": "<couleur>",
+    "actions": {
+      "data": [],
+      "empty": true,
+      "empty_icon": "<url>",
+      "empty_text": "<texte>",
+      "title": "<titre>"
+    },
+    "details": { "dis": [], "comp": [] },
+    "compensation": null,
+    "disciplineNbr": 0,
+    "real_score": 0,
+    "translation": {
+      "title": "<titre>",
+      "label_score_discipline": "<libellé du score>"
+    },
+    "initVAL": [],
+    "KSORTVAL": []
+  }
+]
+```
+
+- `score` is `null` or a string; `compensation` is `null` or a string.
+- `disciplineNbr` and `real_score` are integers.
+- `translation` is per-entry (not a screen-level dictionary): `title` and
+  `label_score_discipline`.
+- `actions` carries the usual empty-state block (`data[]`, `empty`,
+  `empty_icon`, `empty_text`, `title`).
+- The probed account had one summary entry with empty `details.dis` and
+  `details.comp` arrays. The **item shape inside `details` is UNVERIFIED — do
+  not rely on sub-item fields**; show an honest empty state while they are
+  empty.
+
+`admin_discipline_eleve` (GET) was probed too and returned
+`{ "disciplines": [], "translation": {…}, "disabled": <bool> }` — it is not
+needed for the parent read view and stays unwired.
+
 ## messages — conversations with the administration
 
 **GET** `messages` — probe params: `page=1` (`messages.json`).
@@ -1055,6 +1109,8 @@ sibling `CoursRepository` reads this endpoint read-only.
 
 ## Summary of unverified items in this map
 
+- `absences`: list items of `data.justifiees[]` / `data.non_justifiees[]`
+- `discipline`: item shape inside `details.dis[]` / `details.comp[]`
 - `pinned_posts`: non-empty item shape (probe returned `data: []`)
 - `nouvelle-demande`: POST submission response; GET with a specific `id`
 - `devoirs_date_v2`: real submission multipart fields
