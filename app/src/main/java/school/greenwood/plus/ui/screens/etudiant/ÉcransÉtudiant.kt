@@ -44,28 +44,19 @@ import school.greenwood.plus.logic.VueCalendrierÉtudiant
 import school.greenwood.plus.logic.actualitésDuMois
 import school.greenwood.plus.logic.coefficientMatière
 import school.greenwood.plus.logic.compteParJour
-<<<<<<< HEAD
 import school.greenwood.plus.logic.élémentsDuJourCalendrier
-=======
 import school.greenwood.plus.logic.formatCoefficient
->>>>>>> origin/main
 import school.greenwood.plus.logic.filtrerÉvénements
 import school.greenwood.plus.logic.marquesCalendrierÉtudiant
 import school.greenwood.plus.logic.moyenneGénérale
 import school.greenwood.plus.logic.moyenneMatière
 import school.greenwood.plus.logic.notesParMatière
-<<<<<<< HEAD
 import school.greenwood.plus.logic.planifierRévisions
-=======
 import school.greenwood.plus.logic.prochainsÉvénementsAffichés
->>>>>>> origin/main
 import school.greenwood.plus.logic.travauxDuMois
-<<<<<<< HEAD
 import school.greenwood.plus.logic.trierActualitésRécentes
 import school.greenwood.plus.logic.trierTravauxRécents
-=======
 import school.greenwood.plus.ui.CommunauteViewModel
->>>>>>> origin/main
 import school.greenwood.plus.ui.ÉtudiantÉtat
 import school.greenwood.plus.ui.components.BandeauAlerte
 import school.greenwood.plus.ui.components.BandeauErreur
@@ -73,12 +64,9 @@ import school.greenwood.plus.ui.components.EmptyState
 import school.greenwood.plus.ui.components.GlassButton
 import school.greenwood.plus.ui.components.GlassSurface
 import school.greenwood.plus.ui.components.Puce
-<<<<<<< HEAD
 import school.greenwood.plus.ui.screens.devoirs.BoutonProposerDevoirManquant
-=======
 import school.greenwood.plus.ui.screens.communaute.DialogueNoticeEnChargement
 import school.greenwood.plus.ui.screens.communaute.VueDialogue
->>>>>>> origin/main
 import school.greenwood.plus.ui.theme.RegistreTheme
 import school.greenwood.plus.util.frenchLongDay
 import java.time.LocalDate
@@ -261,11 +249,6 @@ fun ApercuÉtudiantScreen(
                     CarteStat("Moyenne estimée", moyenne?.let { String.format(Locale.FRENCH, "%.1f", it) } ?: "—", Modifier.weight(1f))
                 }
             }
-<<<<<<< HEAD
-            item(key = "titre-devoirs") {
-                TitreSectionÉtudiant("Devoirs à venir", onVoirTout = ouvrirDevoirs)
-            }
-=======
             item(key = "titre-revision") { TitreSectionÉtudiant("Planning de révision") }
             val planning = planifierRévisions(état.semaineCours)
             if (planning.isEmpty()) {
@@ -279,8 +262,9 @@ fun ApercuÉtudiantScreen(
                 }
             }
 
-            item(key = "titre-devoirs") { TitreSectionÉtudiant("Devoirs à venir") }
->>>>>>> origin/main
+            item(key = "titre-devoirs") {
+                TitreSectionÉtudiant("Devoirs à venir", onVoirTout = ouvrirDevoirs)
+            }
             if (prochainsDevoirs.isEmpty()) item(key = "vide-d") { TexteVide("Aucun devoir à venir.") }
             items(prochainsDevoirs, key = { "d-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
 
@@ -322,16 +306,14 @@ fun DevoirsÉtudiantScreen(
     val j = LocalDate.parse(jour)
 
     CadreÉtudiant(container, padding, "Devoirs", "École + propositions de la communauté, fusionnés", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
-<<<<<<< HEAD
         if (état.alerteDatePassee) item(key = "alerte-date-passee") {
             BandeauAlerte(
                 message = "Un devoir vient d'être ajouté à une date passée",
                 fermer = vm::fermerAlerteDatePassee,
             )
-=======
+        }
         item(key = "proposer") {
             BoutonProposerDevoirManquant(onClick = onProposerDevoirManquant)
->>>>>>> origin/main
         }
         if (vue == VueÉtudiant.Liste) {
             if (état.devoirs.isEmpty()) {

@@ -44,11 +44,8 @@ internal fun EcranBanniere(
     liste: LazyListState,
     rafraîchissement: Boolean = false,
     surActualiser: (() -> Unit)? = null,
-<<<<<<< HEAD
     panneauLatéral: (@Composable () -> Unit)? = null,
-=======
     fixedHeader: (@Composable () -> Unit)? = null,
->>>>>>> origin/main
     content: LazyListScope.() -> Unit,
 ) {
     val activité = LocalContext.current as? ComponentActivity
@@ -111,14 +108,10 @@ internal fun EcranBanniere(
                     onRefresh = surActualiser,
                     modifier = Modifier.fillMaxSize(),
                     indicatorTopInset = if (activée) HauteurBannièreComplète else 0.dp,
-<<<<<<< HEAD
-                ) { flux() }
-            } else flux()
-            }
-=======
                 ) { flux((insets.calculateTopPadding() - padding.calculateTopPadding()).coerceAtLeast(0.dp)) }
             } else flux((insets.calculateTopPadding() - padding.calculateTopPadding()).coerceAtLeast(0.dp))
->>>>>>> origin/main
+            }
+
         }
     }
     }

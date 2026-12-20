@@ -24,37 +24,13 @@ android {
         applicationId = "school.greenwood.plus"
         minSdk = 26
         targetSdk = 36
-<<<<<<< HEAD
-        versionCode = 78
-        versionName = "0.9.5-beta.1"
-=======
-<<<<<<< HEAD
-        versionCode = 112
-        versionName = "0.9.13-beta.1"
-=======
-<<<<<<< HEAD
         versionCode = 133
         versionName = "0.10.4-beta.2"
         buildConfigField("String", "GWS_MCP_PUBLIC_URL", "\"$gwsMcpPublicUrl\"")
-=======
-<<<<<<< HEAD
-        versionCode = 120
-        versionName = "0.10.0"
-        buildConfigField("String", "GWS_MCP_PUBLIC_URL", "\"$gwsMcpPublicUrl\"")
-=======
-        versionCode = 131
-        versionName = "0.10.3-beta.1"
->>>>>>> origin/main
->>>>>>> origin/main
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // L'application réelle est la variante par défaut ; la variante
         // « eleve » (voir buildTypes) est une démonstration hors ligne.
         buildConfigField("boolean", "DEMO_ELEVE", "false")
-<<<<<<< HEAD
-=======
->>>>>>> origin/main
->>>>>>> origin/main
->>>>>>> origin/main
     }
 
     signingConfigs {
@@ -117,13 +93,8 @@ android {
 androidComponents {
     onVariants(selector().withBuildType("eleve")) { variante ->
         variante.outputs.forEach { sortie ->
-<<<<<<< HEAD
-            sortie.versionCode.set(125)
-            sortie.versionName.set("0.11.0-eleve")
-=======
             sortie.versionCode.set(128)
             sortie.versionName.set("0.14.0-eleve")
->>>>>>> origin/main
         }
     }
 }

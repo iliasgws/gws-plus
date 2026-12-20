@@ -1,7 +1,5 @@
 package school.greenwood.plus.demo
 
-<<<<<<< HEAD
-=======
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
@@ -11,7 +9,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
->>>>>>> origin/main
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -110,10 +107,7 @@ internal fun ÉcranDevoirsDémo(
         restants.groupBy { it.échéance }.forEach { (jour, liste) ->
             item(key = "jour-$jour") { ÉchéanceDémo(jour, données.aujourdhui) }
             items(liste, key = { it.id }) { devoir ->
-<<<<<<< HEAD
-=======
                 Box(Modifier.animateItem()) {
->>>>>>> origin/main
                 CarteDevoirDémo(
                     devoir = devoir,
                     aujourdhui = données.aujourdhui,
@@ -122,10 +116,7 @@ internal fun ÉcranDevoirsDémo(
                     onBasculer = { onBasculerFait(devoir.id, true) },
                     onOuvrir = { onOuvrirDevoir(devoir.id) },
                 )
-<<<<<<< HEAD
-=======
                 }
->>>>>>> origin/main
             }
         }
 
@@ -151,10 +142,7 @@ internal fun ÉcranDevoirsDémo(
         if (faits.isNotEmpty()) {
             item { SectionTitreDémo("Déjà fait") }
             items(faits, key = { "fait-${it.id}" }) { devoir ->
-<<<<<<< HEAD
-=======
                 Box(Modifier.animateItem()) {
->>>>>>> origin/main
                 CarteDevoirDémo(
                     devoir = devoir,
                     aujourdhui = données.aujourdhui,
@@ -163,10 +151,7 @@ internal fun ÉcranDevoirsDémo(
                     onBasculer = { onBasculerFait(devoir.id, false) },
                     onOuvrir = { onOuvrirDevoir(devoir.id) },
                 )
-<<<<<<< HEAD
-=======
                 }
->>>>>>> origin/main
             }        }
     }
 }
@@ -182,10 +167,7 @@ private fun SynthèseDevoirs(restants: List<DevoirDémo>, aujourdhui: LocalDate,
         demain > 0 -> "$demain pour demain"
         else -> "Rien d'urgent"
     }
-<<<<<<< HEAD
-=======
     val compte by animateIntAsState(restants.size, tween(480), label = "compteDevoirs")
->>>>>>> origin/main
     CarteDémo {
         Row(
             modifier = Modifier
@@ -197,11 +179,7 @@ private fun SynthèseDevoirs(restants: List<DevoirDémo>, aujourdhui: LocalDate,
         ) {
             Column {
                 ChiffreFort(
-<<<<<<< HEAD
-                    texte = restants.size.toString(),
-=======
                     texte = compte.toString(),
->>>>>>> origin/main
                     couleur = accent.teinte,
                     taille = 34.sp,
                 )
@@ -260,11 +238,7 @@ private fun CarteDevoirDémo(
     onBasculer: () -> Unit,
     onOuvrir: () -> Unit,
 ) {
-<<<<<<< HEAD
-    CarteDémo {
-=======
     CarteDémo(modifier = Modifier.morphDevoir(devoir.id)) {
->>>>>>> origin/main
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 6.dp, end = 14.dp, top = 8.dp, bottom = 12.dp),
             verticalAlignment = Alignment.Top,
@@ -350,25 +324,17 @@ internal fun ÉcranExamensDémo(
         if (àVenir.isNotEmpty()) {
             item { SectionTitreDémo("À venir") }
             items(àVenir, key = { it.id }) { examen ->
-<<<<<<< HEAD
-                CarteExamenDémo(examen, données.aujourdhui, accent) { onOuvrirExamen(examen.id) }
-=======
                 Box(Modifier.animateItem()) {
                     CarteExamenDémo(examen, données.aujourdhui, accent) { onOuvrirExamen(examen.id) }
                 }
->>>>>>> origin/main
             }
         }
         if (passés.isNotEmpty()) {
             item { SectionTitreDémo("Passés") }
             items(passés, key = { it.id }) { examen ->
-<<<<<<< HEAD
-                CarteExamenDémo(examen, données.aujourdhui, accent, passé = true) { onOuvrirExamen(examen.id) }
-=======
                 Box(Modifier.animateItem()) {
                     CarteExamenDémo(examen, données.aujourdhui, accent, passé = true) { onOuvrirExamen(examen.id) }
                 }
->>>>>>> origin/main
             }
         }
     }
@@ -498,23 +464,16 @@ internal fun ÉcranNotesDémo(
         item { MoyenneGénéraleDémo(données.moyenneGénérale, accent) }
         item { SectionTitreDémo("Par matière") }
         items(données.matières, key = { it.matière }) { matière ->
-<<<<<<< HEAD
-            CarteMatièreDémo(matière, accent, onOuvrirCopie)
-=======
             Box(Modifier.animateItem()) {
                 CarteMatièreDémo(matière, accent, onOuvrirCopie)
             }
->>>>>>> origin/main
         }
     }
 }
 
 @Composable
 private fun MoyenneGénéraleDémo(moyenne: Double, accent: GwsAccent) {
-<<<<<<< HEAD
-=======
     val animée by animateFloatAsState(moyenne.toFloat(), tween(750), label = "moyenne")
->>>>>>> origin/main
     CarteDémo {
         Column(
             modifier = Modifier
@@ -529,11 +488,7 @@ private fun MoyenneGénéraleDémo(moyenne: Double, accent: GwsAccent) {
                 color = RegistreTheme.colors.chalk,
             )
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-<<<<<<< HEAD
-                ChiffreFort(formatNote(moyenne), couleur = accent.teinte, taille = 44.sp)
-=======
                 ChiffreFort(formatNote(animée.toDouble()), couleur = accent.teinte, taille = 44.sp)
->>>>>>> origin/main
                 Text(
                     text = "/ 20",
                     style = MaterialTheme.typography.titleMedium,
@@ -542,11 +497,7 @@ private fun MoyenneGénéraleDémo(moyenne: Double, accent: GwsAccent) {
                 )
             }
             LinearProgressIndicator(
-<<<<<<< HEAD
-                progress = { (moyenne / 20.0).toFloat().coerceIn(0f, 1f) },
-=======
                 progress = { (animée / 20f).coerceIn(0f, 1f) },
->>>>>>> origin/main
                 modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
                 color = accent.teinte,
                 trackColor = RegistreTheme.colors.page,
@@ -691,17 +642,6 @@ internal fun ÉcranCalendrierDémo(
             )
         }
         item {
-<<<<<<< HEAD
-            GrilleMois(
-                mois = mois,
-                aujourdhui = données.aujourdhui,
-                sélection = sélection,
-                parJour = parJour,
-                accent = accent,
-                accents = accents,
-                onChoisir = { sélection = it },
-            )
-=======
             AnimatedContent(
                 targetState = mois,
                 transitionSpec = {
@@ -725,7 +665,6 @@ internal fun ÉcranCalendrierDémo(
                     onChoisir = { sélection = it },
                 )
             }
->>>>>>> origin/main
         }
         item { LégendeDémo(accents) }
         item { SectionTitreDémo("${sélection.dateLongue()}") }
@@ -740,10 +679,7 @@ internal fun ÉcranCalendrierDémo(
             }
         } else {
             items(élémentsSélection, key = { cléÉlément(it) }) { élément ->
-<<<<<<< HEAD
-=======
                 Box(Modifier.animateItem()) {
->>>>>>> origin/main
                 LigneÉlémentDémo(
                     élément = élément,
                     accents = accents,
@@ -753,10 +689,7 @@ internal fun ÉcranCalendrierDémo(
                         is ÉlémentCalendrier.Événement -> null
                     },
                 )
-<<<<<<< HEAD
-=======
                 }
->>>>>>> origin/main
             }
         }
     }

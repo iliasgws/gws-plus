@@ -329,7 +329,7 @@ fun CoursScreen(
                                          style = MaterialTheme.typography.bodySmall,
                                          color = RegistreTheme.colors.chalk,
                                      )
-                                     jour.créneaux.forEach { CarteCréneau(it) }
+                                     jour.créneaux.forEach { CarteCréneau(it, afficherCahierTexte = semaine.montrerCahierTexte) }
                                  }
                              }
                          } else if (journée == null || journée.créneaux.isEmpty()) {
@@ -378,7 +378,6 @@ fun CoursScreen(
 }
 }
 
-<<<<<<< HEAD
 /** Bandeau ambre de fin de journée (issue #144), non bloquant. */
 @Composable
 private fun BandeauFinJournée(
@@ -413,7 +412,10 @@ private fun BandeauFinJournée(
                     fontWeight = FontWeight(600),
                 )
             }
-=======
+        }
+    }
+}
+
 /** Raccourci en bas de l'emploi du temps vers les cours partagés par les profs. */
 @Composable
 private fun CarteRessources(
@@ -469,7 +471,6 @@ private fun CarteRessources(
                 tint = RegistreTheme.colors.chalk,
                 modifier = Modifier.size(20.dp),
             )
->>>>>>> origin/main
         }
     }
 }

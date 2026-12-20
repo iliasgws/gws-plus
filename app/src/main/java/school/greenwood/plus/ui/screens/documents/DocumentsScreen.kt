@@ -94,16 +94,10 @@ fun DocumentsScreen(
     val bannièreActivée by container.session.bannièreDocumentsActivée.collectAsStateWithLifecycle(initialValue = true)
     val liste = rememberLazyListState()
     val context = LocalContext.current
-<<<<<<< HEAD
     DispositionAdaptative { largeur ->
     val colonnes = (largeur.value / 440f).toInt().coerceIn(1, 3)
-    EcranBanniere(R.drawable.documents_banner, bannièreActivée, padding, liste) {
-        item(key = "entete") {
-        Column {
-=======
     EcranBanniere(R.drawable.documents_banner, bannièreActivée, padding, liste, fixedHeader = {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
->>>>>>> origin/main
             Text(
                 text = "Documents",
                 style = MaterialTheme.typography.displayLarge,

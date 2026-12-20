@@ -74,12 +74,8 @@ fun MessagesScreen(
     padding: PaddingValues,
     onOuvrirConversation: (String) -> Unit,
     onNouveauMessage: () -> Unit,
-<<<<<<< HEAD
     conversationSélectionnée: String? = null,
-) {
-=======
 ) = school.greenwood.plus.ui.components.MessagingGlass {
->>>>>>> origin/main
     val vm: MessagesViewModel = viewModel { MessagesViewModel(container) }
     val état by vm.état.collectAsStateWithLifecycle()
     val context = LocalContext.current

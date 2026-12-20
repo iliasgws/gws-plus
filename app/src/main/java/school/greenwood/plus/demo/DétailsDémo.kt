@@ -1,10 +1,7 @@
 package school.greenwood.plus.demo
 
-<<<<<<< HEAD
-=======
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
->>>>>>> origin/main
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,27 +43,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-<<<<<<< HEAD
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-=======
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
->>>>>>> origin/main
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-<<<<<<< HEAD
-=======
 import androidx.compose.ui.graphics.graphicsLayer
->>>>>>> origin/main
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -74,17 +62,11 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import school.greenwood.plus.ui.theme.AnnotationShape
-<<<<<<< HEAD
-import school.greenwood.plus.ui.theme.GwsAccent
-import school.greenwood.plus.ui.theme.PageShape
-import school.greenwood.plus.ui.theme.RegistreTheme
-=======
 import school.greenwood.plus.ui.theme.ControlShape
 import school.greenwood.plus.ui.theme.GwsAccent
 import school.greenwood.plus.ui.theme.PageShape
 import school.greenwood.plus.ui.theme.RegistreTheme
 import school.greenwood.plus.ui.components.GlassSurface
->>>>>>> origin/main
 
 /*
  * Les écrans de détail de la démonstration : un devoir ouvert, un examen
@@ -114,27 +96,6 @@ internal sealed interface ÉcranDémo {
 private val Encrage = Color(0xFF23356F)
 private val Papier = Color(0xFFFFFDF6)
 
-<<<<<<< HEAD
-@Composable
-internal fun BarreRetour(titre: String, onRetour: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        IconButton(onClick = onRetour) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Retour",
-                tint = RegistreTheme.colors.ink,
-            )
-        }
-        Text(
-            text = titre,
-            style = MaterialTheme.typography.titleLarge,
-            color = RegistreTheme.colors.ink,
-        )
-=======
 // Le papier garde ses couleurs propres, même en thème sombre : une copie
 // photographiée reste blanche, et l'encre doit y rester lisible.
 private val EncrePage = Color(0xFF1B1B1F)
@@ -170,7 +131,6 @@ internal fun BarreRetour(titre: String, onRetour: () -> Unit, modifier: Modifier
                 color = RegistreTheme.colors.ink,
             )
         }
->>>>>>> origin/main
     }
 }
 
@@ -190,15 +150,6 @@ internal fun ÉcranDétailDevoir(
     val devoir = données.devoirs.firstOrNull { it.id == devoirId } ?: return
     val retard = devoir.échéance.isBefore(données.aujourdhui) && !fait
 
-<<<<<<< HEAD
-    LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        item { BarreRetour("Devoir", onRetour) }
-        item {
-            CarteDémo {
-=======
     Box(Modifier.fillMaxSize()) {
     LazyColumn(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 76.dp, bottom = 28.dp),
@@ -206,7 +157,6 @@ internal fun ÉcranDétailDevoir(
     ) {
         item {
             CarteDémo(modifier = Modifier.morphDevoir(devoir.id)) {
->>>>>>> origin/main
                 Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     PuceDémo(devoir.matière, accent)
                     Text(
@@ -267,11 +217,8 @@ internal fun ÉcranDétailDevoir(
             )
         }
     }
-<<<<<<< HEAD
-=======
     BarreRetour("Devoir", onRetour, Modifier.align(Alignment.TopCenter))
     }
->>>>>>> origin/main
 }
 
 @Composable
@@ -343,19 +290,11 @@ internal fun ÉcranDétailExamen(
     val copie = données.copieDe(examen)
     val passé = examen.date.isBefore(données.aujourdhui)
 
-<<<<<<< HEAD
-    LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        item { BarreRetour("Examen", onRetour) }
-=======
     Box(Modifier.fillMaxSize()) {
     LazyColumn(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 76.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
->>>>>>> origin/main
         item {
             CarteDémo {
                 Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -455,12 +394,6 @@ internal fun ÉcranDétailExamen(
             }
         }
     }
-<<<<<<< HEAD
-}
-
-@Composable
-private fun NoteRonde(note: Double, barème: Double) {
-=======
     BarreRetour("Examen", onRetour, Modifier.align(Alignment.TopCenter))
     }
 }
@@ -471,36 +404,23 @@ private fun NoteRonde(
     barème: Double,
     couleur: Color = RegistreTheme.colors.redPen,
 ) {
->>>>>>> origin/main
     Box(
         modifier = Modifier
             .size(60.dp)
             .clip(CircleShape)
-<<<<<<< HEAD
-            .border(2.dp, RegistreTheme.colors.redPen, CircleShape),
-=======
             .border(2.dp, couleur, CircleShape),
->>>>>>> origin/main
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = formatNote(note),
                 style = MaterialTheme.typography.titleLarge,
-<<<<<<< HEAD
-                color = RegistreTheme.colors.redPen,
-=======
                 color = couleur,
->>>>>>> origin/main
             )
             Text(
                 text = "/ ${barème.toInt()}",
                 style = MaterialTheme.typography.labelSmall,
-<<<<<<< HEAD
-                color = RegistreTheme.colors.redPen,
-=======
                 color = couleur,
->>>>>>> origin/main
             )
         }
     }
@@ -515,89 +435,22 @@ internal fun ÉcranLecture(écran: ÉcranDémo.Lecture, onRetour: () -> Unit) {
     var facteur by remember { mutableFloatStateOf(1f) }
     val densité = LocalDensity.current
     val défilement = rememberScrollState()
-<<<<<<< HEAD
-
-    Column(Modifier.fillMaxSize().background(RegistreTheme.colors.paper)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onRetour) {
-                Icon(
-                    imageVector = Icons.Rounded.Close,
-                    contentDescription = "Fermer",
-                    tint = RegistreTheme.colors.ink,
-                )
-            }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = écran.titre,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = RegistreTheme.colors.ink,
-                )
-                Text(
-                    text = écran.sousTitre,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = RegistreTheme.colors.chalk,
-                )
-            }
-            IconButton(
-                onClick = { facteur = (facteur - 0.25f).coerceAtLeast(1f) },
-                enabled = facteur > 1f,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.TextDecrease,
-                    contentDescription = "Réduire le texte",
-                    tint = if (facteur > 1f) RegistreTheme.colors.ink else RegistreTheme.colors.chalk,
-                )
-            }
-            IconButton(
-                onClick = { facteur = (facteur + 0.25f).coerceAtMost(2f) },
-                enabled = facteur < 2f,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.TextIncrease,
-                    contentDescription = "Agrandir le texte",
-                    tint = if (facteur < 2f) RegistreTheme.colors.ink else RegistreTheme.colors.chalk,
-                )
-            }
-        }
-        Text(
-            text = "A+ agrandit le texte · A− le réduit",
-            style = MaterialTheme.typography.labelSmall,
-            color = RegistreTheme.colors.chalk,
-            modifier = Modifier.padding(start = 20.dp, bottom = 6.dp),
-        )
-
-=======
     var apparu by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { apparu = true }
     val entrée by animateFloatAsState(if (apparu) 1f else 0f, tween(340), label = "page")
 
     Box(Modifier.fillMaxSize().background(RegistreTheme.colors.paper)) {
->>>>>>> origin/main
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(défilement)
-<<<<<<< HEAD
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-=======
                 .padding(start = 16.dp, end = 16.dp, top = 96.dp, bottom = 24.dp),
->>>>>>> origin/main
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             CompositionLocalProvider(
                 LocalDensity provides Density(densité.density * facteur, densité.fontScale),
             ) {
                 Surface(
-<<<<<<< HEAD
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(6.dp),
-                    color = Papier,
-                    shadowElevation = 2.dp,
-                    border = BorderStroke(1.dp, RegistreTheme.colors.sage),
-=======
                     modifier = Modifier
                         .fillMaxWidth()
                         .graphicsLayer {
@@ -609,30 +462,19 @@ internal fun ÉcranLecture(écran: ÉcranDémo.Lecture, onRetour: () -> Unit) {
                     color = Papier,
                     shadowElevation = 2.dp,
                     border = BorderStroke(1.dp, TraitPage),
->>>>>>> origin/main
                 ) {
                     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
                             text = écran.page.entête,
                             style = MaterialTheme.typography.labelSmall,
-<<<<<<< HEAD
-                            color = RegistreTheme.colors.chalk,
-=======
                             color = EncreDouce,
->>>>>>> origin/main
                         )
                         Text(
                             text = écran.page.titre,
                             style = MaterialTheme.typography.titleLarge,
-<<<<<<< HEAD
-                            color = RegistreTheme.colors.ink,
-                        )
-                        HorizontalDivider(color = RegistreTheme.colors.sage)
-=======
                             color = EncrePage,
                         )
                         HorizontalDivider(color = TraitPage)
->>>>>>> origin/main
                         écran.page.blocs.forEach { bloc ->
                             BlocPage(bloc)
                         }
@@ -642,20 +484,12 @@ internal fun ÉcranLecture(écran: ÉcranDémo.Lecture, onRetour: () -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                             ) {
-<<<<<<< HEAD
-                                NoteRonde(note = écran.note, barème = écran.barème)
-=======
                                 NoteRonde(note = écran.note, barème = écran.barème, couleur = RougeProf)
->>>>>>> origin/main
                                 écran.appréciation?.let { texte ->
                                     Text(
                                         text = "Appréciation : $texte",
                                         style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
-<<<<<<< HEAD
-                                        color = RegistreTheme.colors.redPen,
-=======
                                         color = RougeProf,
->>>>>>> origin/main
                                     )
                                 }
                             }
@@ -671,8 +505,6 @@ internal fun ÉcranLecture(écran: ÉcranDémo.Lecture, onRetour: () -> Unit) {
             )
             Spacer(Modifier.height(24.dp))
         }
-<<<<<<< HEAD
-=======
         BarreLecture(écran, facteur, onRetour, onAjuster = { facteur = it })
     }
 }
@@ -731,7 +563,6 @@ private fun BarreLecture(
                 )
             }
         }
->>>>>>> origin/main
     }
 }
 
@@ -741,28 +572,16 @@ private fun BlocPage(bloc: BlocPageDémo) {
         is BlocPageDémo.Texte -> Text(
             text = bloc.texte,
             style = MaterialTheme.typography.bodyMedium,
-<<<<<<< HEAD
-            color = RegistreTheme.colors.ink,
-        )
-        is BlocPageDémo.Encadré -> Surface(
-            shape = AnnotationShape,
-            color = RegistreTheme.colors.sage,
-=======
             color = EncrePage,
         )
         is BlocPageDémo.Encadré -> Surface(
             shape = AnnotationShape,
             color = Color(0xFFF1EBDD),
->>>>>>> origin/main
         ) {
             Text(
                 text = bloc.texte,
                 style = MaterialTheme.typography.bodySmall,
-<<<<<<< HEAD
-                color = RegistreTheme.colors.ink,
-=======
                 color = EncrePage,
->>>>>>> origin/main
                 modifier = Modifier.padding(10.dp),
             )
         }
@@ -770,11 +589,7 @@ private fun BlocPage(bloc: BlocPageDémo) {
             Text(
                 text = "${bloc.numéro} ${bloc.énoncé}",
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-<<<<<<< HEAD
-                color = RegistreTheme.colors.ink,
-=======
                 color = EncrePage,
->>>>>>> origin/main
             )
             bloc.réponse?.let { réponse ->
                 Text(
@@ -787,22 +602,14 @@ private fun BlocPage(bloc: BlocPageDémo) {
                 Text(
                     text = if (juste) "✓ Juste" else "✗ À revoir",
                     style = MaterialTheme.typography.labelSmall,
-<<<<<<< HEAD
-                    color = if (juste) Color(0xFF2E7D32) else RegistreTheme.colors.redPen,
-=======
                     color = if (juste) Color(0xFF2E7D32) else RougeProf,
->>>>>>> origin/main
                 )
             }
             bloc.remarque?.let { remarque ->
                 Text(
                     text = remarque,
                     style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
-<<<<<<< HEAD
-                    color = RegistreTheme.colors.redPen,
-=======
                     color = RougeProf,
->>>>>>> origin/main
                 )
             }
         }

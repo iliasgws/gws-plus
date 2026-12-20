@@ -68,11 +68,8 @@ import school.greenwood.plus.ui.theme.AnnotationShape
 import school.greenwood.plus.ui.theme.ControlShape
 import school.greenwood.plus.ui.theme.PiluleShape
 import school.greenwood.plus.ui.theme.RegistreTheme
-<<<<<<< HEAD
 import school.greenwood.plus.util.frenchLongDay
-=======
 import school.greenwood.plus.logic.motifJourOff
->>>>>>> origin/main
 import school.greenwood.plus.util.frenchShort
 import java.time.LocalDate
 import java.time.YearMonth
@@ -544,13 +541,6 @@ fun CarteActualitéÉtudiante(actualité: ActualitéÉtudiante, modifier: Modifi
     }
 }
 
-<<<<<<< HEAD
-/**
- * Titre de section discret utilisé dans les vues calendrier et l'aperçu.
- * Quand [onVoirTout] est fourni, la même ligne porte « Voir tout » à droite,
- * comme l'en-tête « Dernière actualité » de l'accueil parent (issue #184).
- */
-=======
 /** Une journée du planning de révision de l'espace élève (issue #191). */
 @Composable
 fun CarteJourRévision(jour: JourRévision, modifier: Modifier = Modifier) {
@@ -598,8 +588,11 @@ fun CarteJourRévision(jour: JourRévision, modifier: Modifier = Modifier) {
     }
 }
 
-/** Titre de section discret utilisé dans les vues calendrier et l'aperçu. */
->>>>>>> origin/main
+/**
+ * Titre de section discret utilisé dans les vues calendrier et l'aperçu.
+ * Quand [onVoirTout] est fourni, la même ligne porte « Voir tout » à droite,
+ * comme l'en-tête « Dernière actualité » de l'accueil parent (issue #184).
+ */
 @Composable
 fun TitreSectionÉtudiant(
     texte: String,
