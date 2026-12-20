@@ -51,6 +51,7 @@ import school.greenwood.plus.model.NoteÉtudiante
 import school.greenwood.plus.model.SourceDonnée
 import school.greenwood.plus.model.TravailÉtudiant
 import school.greenwood.plus.model.ÉvénementÉtudiant
+import school.greenwood.plus.logic.formatCoefficient
 import school.greenwood.plus.ui.ÉtudiantViewModel
 import school.greenwood.plus.ui.components.GlassSurface
 import school.greenwood.plus.ui.components.GlassIconButton
@@ -409,20 +410,29 @@ fun CarteNoteÉtudiante(note: NoteÉtudiante, modifier: Modifier = Modifier) {
                 Text(
                     text = listOfNotNull(
                         note.date?.frenchShort(),
-                        "coef ${"%.1f".format(Locale.FRENCH, note.coefficient)}",
                         if (note.source == SourceDonnée.Communaute) "Communauté" else "École",
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.labelSmall,
                     color = RegistreTheme.colors.chalk,
                 )
             }
-            Text(
-                text = note.valeur?.let { v ->
-                    String.format(Locale.FRENCH, "%.1f", v) + "/" + note.barème.toInt()
-                } ?: "—",
-                style = MaterialTheme.typography.titleLarge,
-                color = RegistreTheme.accent.teinte,
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Coef " + formatCoefficient(note.coefficient),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = RegistreTheme.colors.chalk,
+                )
+                Text(
+                    text = note.valeur?.let { v ->
+                        String.format(Locale.FRENCH, "%.1f", v) + "/" + note.barème.toInt()
+                    } ?: "—",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = RegistreTheme.accent.teinte,
+                )
+            }
         }
     }
 }

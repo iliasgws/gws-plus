@@ -52,6 +52,13 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   `list_examens`, objet `note`) au lieu de `note_matieres`, réservé aux
   enseignants. Le calendrier dédié aux notes et sa bascule Liste / Calendrier
   sont retirés ; les autres onglets gardent le leur.
+- **Notes : coefficients et moyenne** (issue #186) : le coefficient de la
+  matière est lu depuis la réponse de l'école (champ de l'examen, de la note
+  ou de la matière, y compris imbriqué, avec repli à 1). Il s'affiche devant
+  chaque note et dans l'en-tête de la matière quand il est commun. La carte
+  de moyenne devient « Estimation de la moyenne » : moyenne pondérée
+  (somme des notes × coefficients divisée par le total des coefficients),
+  chaque examen compté une seule fois même s'il arrive en double.
 
 ## [0.10.2-beta.5] — 2026-10-20
 

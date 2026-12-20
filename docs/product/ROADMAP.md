@@ -54,6 +54,11 @@ raw probe responses stay out of the repository (personal data).
       `note_matieres`, endpoint enseignant qui ne renvoie rien avec une session
       parent. Le calendrier dédié aux notes et sa bascule sont retirés ; un
       test unitaire de `FusionÉtudiantTest` fixe la forme parent.
+- [x] Notes : coefficients et moyenne pondérée (issue #186). Le coefficient
+      est lu dans l'examen, la note ou la matière (y compris imbriqué, repli
+      à 1), affiché devant chaque note et dans l'en-tête de matière quand il
+      est commun. La moyenne affichée est une estimation pondérée par les
+      coefficients, chaque examen compté une seule fois (`FusionÉtudiantTest`).
 - [x] `AiClassifier` : Jev primaire via le proxy du serveur communautaire
       (`POST /ia/decisions`, clé `JEV_API_KEY` côté serveur) → LLM de repli si
       confiance < 0,75 ou date illisible → heuristique locale sans clé
