@@ -147,6 +147,10 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 - Accueil parent (issue #180) : une brique « Examens à venir » affiche les
   examens issus de l'issue #181, avec leur date ou la mention « prévu pour
   l'année prochaine » quand la date exacte n'est pas connue.
+- Accueil élève (issue #184) : les briques « Devoirs à venir », « Examens à
+  venir » et « Dernières notes » de l'Aperçu portent une commande « Voir
+  tout » qui ouvre l'onglet correspondant, comme « Dernière actualité » sur
+  l'accueil parent.
 - Calendrier de l'aperçu élève (issue #187) : trois vues — Examens, Devoirs
   et Actualités / Événements — chacune avec ses propres jours marqués ; un
   clic sur un jour affiche le détail des éléments de cette catégorie.

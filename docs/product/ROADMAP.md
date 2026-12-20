@@ -303,6 +303,12 @@ pasted international Moroccan number to the local `0` format.
       `ExamensAccueilTest`).
 - [ ] Non testé sur appareil (règle de la tâche : aucun émulateur).
 
+### Accueil élève : « Voir tout » sur les briques (issue #184)
+
+- [x] L'Aperçu élève porte une commande « Voir tout » sur « Devoirs à
+      venir », « Examens à venir » et « Dernières notes »
+      (`TitreSectionÉtudiant`, option `onVoirTout`) ; chaque commande ouvre
+      l'onglet correspondant de la barre du bas. Aucune brique n'est créée.
 ### Calendrier élève à trois vues (issue #187)
 
 - [x] Le calendrier de l'aperçu élève propose trois vues sélectionnables —
