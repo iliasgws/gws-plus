@@ -1912,6 +1912,30 @@ so the back-stack contract (`docs/development/NAVIGATION.md`) is untouched.
       preview → « Agrandir », 1 image / several images / missing image /
       slow network, and the Android back gesture from the viewer
 
+## End-of-day timetable suggestion (issue #144, branch `feat/issue-144-cours-apres-17h`)
+
+After 17:00 local time, when today is the selected day in Cours, a discreet
+amber banner offers the next school day that actually has slots. The time
+zone is the device local time, documented and used by the rest of the app
+(`CeSoir`); dates are compared as `LocalDate`, never labels.
+
+- [x] `logic/ProchainJourCours.kt`: pure rule (`SuggestionFinJournée`) with
+      the 17:00 threshold inclusive, today-only guard, empty/weekend day
+      skipping, real-date comparison with weekday fallback, same-week target
+      or next-week navigation target, and no target when no future data exists
+- [x] `CoursViewModel.choisirProchainJour`: selects the next same-week day,
+      or loads the next week through the existing `next_week` navigation and
+      selects its first day with slots after loading; never automatic
+- [x] `CoursScreen.kt`: amber banner (`actualites` accent family, light/dark
+      aware, polite live region) with « Voir le prochain jour », re-evaluated
+      on foreground return and at minute turns while resumed
+- [x] Tests: `ProchainJourCoursTest` — 16:59/17:00/17:01, midnight, Friday →
+      Monday and next week, empty days and weekend, previous week, other
+      selected day, missing dates/data, first day with slots
+- [ ] On-device check: banner contrast and TalkBack announcement in light and
+      dark themes, and crossing 17:00 while Cours stays visible (not run —
+      device/emulator forbidden for this change)
+
 ## Emploi du temps : descriptions des professeurs (issue #190, remarques 2026-12-20)
 
 Première étape de la chaîne Révision (débloque #191).

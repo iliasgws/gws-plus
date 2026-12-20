@@ -23,6 +23,8 @@ import school.greenwood.plus.data.repo.NoticeRequise
 import school.greenwood.plus.data.repo.SensSemaine
 import school.greenwood.plus.data.repo.RegistreDuJour
 import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.logic.ProchainJourCours
+import school.greenwood.plus.logic.SuggestionFinJournée
 import school.greenwood.plus.data.session.SessionState
 import school.greenwood.plus.model.BilanAbsences
 import school.greenwood.plus.model.CantineJour
@@ -1854,6 +1856,16 @@ class CoursViewModel(private val container: AppContainer) : ViewModel() {
         _état.update { it.copy(jourChoisi = jour) }
     }
 
+    /** Action du bandeau de fin de journée (issue #144) : ne change jamais de jour seule. */
+    fun choisirProchainJour(cible: ProchainJourCours) {
+        when (cible) {
+            is ProchainJourCours.SemaineCourante -> choisirJour(cible.jour)
+            is ProchainJourCours.SemaineSuivante ->
+                naviguer(SensSemaine.Suivante, cible.lundi, choisirPremierCours = true)
+            ProchainJourCours.Aucun -> Unit
+        }
+    }
+
     fun semainePrécédente() = naviguer(SensSemaine.Précédente, _état.value.semaine?.semainePrécédente)
 
     fun semaineSuivante() = naviguer(SensSemaine.Suivante, _état.value.semaine?.semaineSuivante)
@@ -1863,7 +1875,7 @@ class CoursViewModel(private val container: AppContainer) : ViewModel() {
      * `?next_week=<ISO lundi>` — le serveur attend son propre champ de
      * navigation (sonde 2026-09-22) ; un `date=` générique est ignoré.
      */
-    private fun naviguer(sens: SensSemaine, vers: LocalDate?) {
+    private fun naviguer(sens: SensSemaine, vers: LocalDate?, choisirPremierCours: Boolean = false) {
         if (vers == null) return
         val courante = _état.value
         if (courante.navigation || courante.chargement) return
@@ -1873,11 +1885,19 @@ class CoursViewModel(private val container: AppContainer) : ViewModel() {
             try {
                 val semaine = container.cours.semaine(sens, vers)
                 _état.update { st ->
+                    val premierCours = if (choisirPremierCours) {
+                        semaine?.let(SuggestionFinJournée::premierJourAvecCours)?.jour
+                    } else {
+                        null
+                    }
                     st.copy(
                         navigation = false,
                         erreur = null,
                         semaine = semaine,
-                        jourChoisi = st.jourChoisi ?: semaine?.jourSélectionné ?: jourParDéfaut(semaine),
+                        jourChoisi = premierCours
+                            ?: st.jourChoisi
+                            ?: semaine?.jourSélectionné
+                            ?: jourParDéfaut(semaine),
                     )
                 }
             } catch (err: BotiErreur) {

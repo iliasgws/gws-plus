@@ -31,12 +31,15 @@ import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import school.greenwood.plus.ui.components.GlassIconButton as IconButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import school.greenwood.plus.ui.components.GlassSurface as Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,15 +47,23 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import school.greenwood.plus.AppContainer
 import school.greenwood.plus.R
+import school.greenwood.plus.logic.ProchainJourCours
+import school.greenwood.plus.logic.SuggestionFinJournée
 import school.greenwood.plus.model.Créneau
 import school.greenwood.plus.model.JournéeCours
 import school.greenwood.plus.ui.CoursViewModel
@@ -73,6 +84,8 @@ import school.greenwood.plus.ui.theme.tabulaire
 import school.greenwood.plus.util.frenchLongDay
 import school.greenwood.plus.util.frenchShort
 import school.greenwood.plus.util.htmlToPlainMultiline
+import kotlinx.coroutines.delay
+import java.time.LocalDateTime
 
 /*
  * L'onglet Emploi du temps (GET `cours_v2`, ENDPOINT-MAP 2026-09-20) :
@@ -100,6 +113,16 @@ fun CoursScreen(
     }
     val activité = LocalContext.current as? ComponentActivity
     val pageClaire = RegistreTheme.colors.page.luminance() > 0.5f
+    // Réévaluer au retour au premier plan et au passage de 17 h (issue #144).
+    val cycle = LocalLifecycleOwner.current.lifecycle
+    val maintenant by produceState(initialValue = LocalDateTime.now(), cycle) {
+        cycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                value = LocalDateTime.now()
+                delay(60_000L - value.second * 1_000L - value.nano / 1_000_000L)
+            }
+        }
+    }
     DisposableEffect(activité, bannièreActivée, pageClaire) {
         val contrôleur = activité?.let { WindowCompat.getInsetsController(it.window, it.window.decorView) }
         val apparencePrécédente = contrôleur?.isAppearanceLightStatusBars
@@ -267,6 +290,21 @@ fun CoursScreen(
                             }
                         }
 
+                        val suggestion = SuggestionFinJournée.suggérer(
+                            semaine = semaine,
+                            jourChoisi = journée?.jour ?: état.jourChoisi,
+                            maintenant = maintenant,
+                        )
+                        if (suggestion != ProchainJourCours.Aucun) {
+                            item(key = "fin-journee") {
+                                BandeauFinJournée(
+                                    chargement = état.navigation,
+                                    onVoir = { vm.choisirProchainJour(suggestion) },
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                )
+                            }
+                        }
+
                         if (semaine.restreint) {
                             item(key = "restriction") {
                                 Box(Modifier.padding(horizontal = 16.dp)) {
@@ -320,6 +358,42 @@ fun CoursScreen(
     }
 }
 
+<<<<<<< HEAD
+/** Bandeau ambre de fin de journée (issue #144), non bloquant. */
+@Composable
+private fun BandeauFinJournée(
+    chargement: Boolean,
+    onVoir: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val ambre = RegistreTheme.colors.accents.getValue("actualites")
+    Surface(
+        shape = ControlShape,
+        color = ambre.conteneur,
+        border = BorderStroke(1.dp, ambre.teinte.copy(alpha = 0.35f)),
+        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = "La journée est terminée. Consulte l'emploi du temps du prochain jour de cours.",
+                style = MaterialTheme.typography.bodySmall,
+                color = ambre.surConteneur,
+            )
+            TextButton(
+                onClick = onVoir,
+                enabled = !chargement,
+                colors = ButtonDefaults.textButtonColors(contentColor = ambre.surConteneur),
+            ) {
+                Text(
+                    text = "Voir le prochain jour",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight(600),
+                )
+            }
+=======
 /** Raccourci en bas de l'emploi du temps vers les cours partagés par les profs. */
 @Composable
 private fun CarteRessources(
@@ -375,6 +449,7 @@ private fun CarteRessources(
                 tint = RegistreTheme.colors.chalk,
                 modifier = Modifier.size(20.dp),
             )
+>>>>>>> origin/main
         }
     }
 }

@@ -17,6 +17,11 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ### Ajouté
 
+- Cours : après 17 h, quand la journée d'aujourd'hui est affichée, un bandeau
+  ambre discret propose « Voir le prochain jour ». Le bouton sélectionne le
+  prochain jour ouvré portant réellement des cours, ou charge la semaine
+  suivante et y choisit ce jour ; rien ne change tant que l'utilisateur n'a
+  pas appuyé. Le bandeau disparaît pour toute autre date et avant 17 h.
 - Calendriers (onglet Devoirs et espace élève) : les jours off au Maroc
   s'affichent en gris — week-ends, vacances scolaires officielles
   2025-2026 et 2026-2027, et jours fériés civils à date fixe — avec leur
