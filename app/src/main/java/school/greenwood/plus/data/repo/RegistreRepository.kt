@@ -54,6 +54,9 @@ data class RegistreDuJour(
     val ceSoir: List<Devoir>,
     val horizonCeSoir: LocalDate,
     val entrees: List<EntreeRegistre>,
+    /** Décomptes absences/retards du compte parent — null si la source a
+     *  échoué sans contenu connu à réutiliser. */
+    val bilanAbsences: BilanAbsences? = null,
 )
 
 class RegistreRepository(
@@ -169,11 +172,18 @@ internal suspend fun chargerRegistre(
         }
     }.sortedByDescending { it.horodatage ?: java.time.LocalDateTime.MAX }
 
+    val bilan = if ("absences" in enÉchec) {
+        héritage?.bilanAbsences
+    } else {
+        bilans
+    }
+
     RegistreDuJour(
         date = aujourdhui,
         ceSoir = ceSoir,
         horizonCeSoir = CeSoir.prochaineRentree(aujourdhui),
         entrees = entrees,
+        bilanAbsences = bilan,
     )
 }
 
@@ -204,23 +214,8 @@ internal suspend fun <T> auSource(bloc: suspend () -> T, défaut: T): Source<T> 
 
 class AbsencesRepository(private val client: BotiClient) {
 
-    /** data{justifiees[], non_justifiees[]} + stats. Items jamais observés :
-     *  normalisation défensive, tolérante aux champs manquants. */
-    suspend fun liste(): BilanAbsences {
-        val rep = client.get("absences", mapOf("page" to "1"))
-        val data = rep["data"] as? kotlinx.serialization.json.JsonObject
-        fun items(clef: String) = data?.let {
-            Normalizers.arr(it, clef).mapNotNull { e ->
-                (e as? kotlinx.serialization.json.JsonObject)?.let(Normalizers::absence)
-            }
-        } ?: emptyList()
-        val stats = rep["stats_absences"] as? kotlinx.serialization.json.JsonObject
-        return BilanAbsences(
-            justifiees = items("justifiees"),
-            nonJustifiees = items("non_justifiees"),
-            total = Normalizers.int(stats ?: kotlinx.serialization.json.JsonObject(emptyMap()), "total") ?: 0,
-            retards = (rep["stats_retards"] as? kotlinx.serialization.json.JsonObject)
-                ?.let { Normalizers.int(it, "total") } ?: 0,
-        )
-    }
+    /** data{justifiees[], non_justifiees[]} + stats vérifiés. Items jamais
+     *  observés : normalisation défensive, tolérante aux champs manquants. */
+    suspend fun liste(): BilanAbsences =
+        Normalizers.bilanAbsences(client.get("absences", mapOf("page" to "1")))
 }

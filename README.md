@@ -5,13 +5,13 @@
 <!-- TODO: capture d'écran d'accueil ici (docs/images/) — sans données personnelles -->
 
 Greenwood School + reconstruit l'expérience de l'app Greenwood School en
-application native **Kotlin + Jetpack Compose** : le registre du jour, les
+application native **Kotlin + Jetpack Compose** : l'actualité du jour, les
 devoirs, les documents, les demandes administratives et la messagerie avec
 l'administration — dans une interface « Le registre » rapide et sobre.
 
 ## Fonctionnalités
 
-- 📔 **Registre** — le fil du jour : dernière actualité, devoirs donnés, absences, messages
+- 📔 **L'actualité du jour** — le fil du jour : dernière actualité, devoirs donnés, absences, messages
 - 📰 **Actualités** — onglet dédié, flux complet d'annonces de l'école (pagination 1-based, rafraîchissement, corps riche, galerie d'images, pièces jointes, quiz et commentaires)
 - 🗓️ **Emploi du temps** — onglet dédié, vue semaine navigable (←/→), résumé par jour et créneaux du jour choisi (horaire, matière, salle, enseignant)
 - 📚 **Devoirs** — par échéance, pièces jointes ouvrables nativement

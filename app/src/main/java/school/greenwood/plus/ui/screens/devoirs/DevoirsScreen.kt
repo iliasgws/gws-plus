@@ -47,6 +47,7 @@ import school.greenwood.plus.model.DevoirSuggéré
 import school.greenwood.plus.logic.LigneDevoir
 import school.greenwood.plus.logic.fusionnerDevoirs
 import school.greenwood.plus.ui.DevoirsViewModel
+import school.greenwood.plus.ui.components.BandeauAlerte
 import school.greenwood.plus.ui.components.BandeauErreur
 import school.greenwood.plus.ui.components.EmptyState
 import school.greenwood.plus.ui.components.ErrorInline
@@ -84,6 +85,7 @@ fun DevoirsScreen(
     container: AppContainer,
     padding: PaddingValues,
     onOuvrirDevoir: (String) -> Unit = {},
+    afficherProposerDevoirManquant: Boolean = false,
     onProposerDevoirManquant: () -> Unit = {},
 ) {
     val vm: DevoirsViewModel = viewModel { DevoirsViewModel(container) }
@@ -138,6 +140,13 @@ fun DevoirsScreen(
                 )
             }
         }
+        if (état.alerteDatePassee) item(key = "alerte-date-passee") {
+            BandeauAlerte(
+                message = "Un devoir vient d'être ajouté à une date passée",
+                fermer = vm::fermerAlerteDatePassee,
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
+        }
         item(key = "calendrier") {
             CalendrierDevoirs(
                 jourChoisi = état.jourChoisi,
@@ -146,21 +155,9 @@ fun DevoirsScreen(
                 onChoisirJour = vm::choisirJour,
             )
         }
-        item(key = "proposer") {
-            Button(
-                onClick = onProposerDevoirManquant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = RegistreTheme.colors.ink,
-                    contentColor = RegistreTheme.colors.page,
-                ),
-                shape = ControlShape,
-            ) {
-                Icon(imageVector = Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(6.dp))
-                Text("Proposer un devoir manquant")
+        if (afficherProposerDevoirManquant) {
+            item(key = "proposer") {
+                BoutonProposerDevoirManquant(onClick = onProposerDevoirManquant)
             }
         }
         item(key = "jour") {
@@ -242,6 +239,29 @@ fun DevoirsScreen(
                 }
             }
         }
+    }
+}
+
+/** Raccourci partagé avec l'espace élève (issue #182). */
+@Composable
+fun BoutonProposerDevoirManquant(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = RegistreTheme.colors.ink,
+            contentColor = RegistreTheme.colors.page,
+        ),
+        shape = ControlShape,
+    ) {
+        Icon(imageVector = Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.size(6.dp))
+        Text("Proposer un devoir manquant")
     }
 }
 
