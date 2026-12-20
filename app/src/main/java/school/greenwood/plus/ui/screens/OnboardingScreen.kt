@@ -46,7 +46,7 @@ import school.greenwood.plus.ui.theme.RegistreTheme
 @Composable
 fun OnboardingScreen(onFini: () -> Unit) {
     val pages = listOf(
-        "Le registre du jour" to
+        "L'actualité du jour" to
             "Actualités, devoirs, absences, messages : tout ce qui s'est passé " +
             "à l'école, lu de haut en bas comme un cahier.",
         "Ce soir" to
