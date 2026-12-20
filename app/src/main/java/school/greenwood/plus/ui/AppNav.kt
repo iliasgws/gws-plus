@@ -79,6 +79,7 @@ import school.greenwood.plus.ui.screens.boutique.RepasInviteScreen
 import school.greenwood.plus.ui.screens.communaute.CommunauteScreen
 import school.greenwood.plus.ui.screens.devoirs.DevoirsScreen
 import school.greenwood.plus.ui.screens.devoirs.DevoirDetailScreen
+import school.greenwood.plus.ui.screens.discipline.DisciplineScreen
 import school.greenwood.plus.ui.screens.demandes.DemandesScreen
 import school.greenwood.plus.ui.screens.documents.DocumentsScreen
 import school.greenwood.plus.ui.screens.documents.QuizScreen
@@ -224,7 +225,7 @@ private fun accentDe(route: String?, couleurs: school.greenwood.plus.ui.theme.Gw
         "messages", "demandes" -> couleurs.accents.getValue("messages")
         "communaute" -> couleurs.accents.getValue("devoirs")
         "parametres" -> couleurs.accents.getValue("registre")
-        "plus", "boutique", "boutique-historique", "repas-invite" -> couleurs.accents.getValue("plus")
+        "plus", "boutique", "boutique-historique", "repas-invite", "discipline" -> couleurs.accents.getValue("plus")
         else -> when {
             route?.startsWith("post/") == true -> couleurs.accents.getValue("actualites")
             route?.startsWith("quiz/") == true -> couleurs.accents.getValue("documents")
@@ -376,6 +377,7 @@ fun Shell(container: AppContainer) {
                     ouvrirActualités = { navController.allerDétail("actualites") },
                     ouvrirBoutique = { navController.allerDétail("boutique") },
                     ouvrirCommunauté = { navController.allerDétail("communaute") },
+                    ouvrirDiscipline = { navController.allerDétail("discipline") },
                 )
             }
             écran("boutique") {
@@ -484,6 +486,13 @@ fun Shell(container: AppContainer) {
             }
             écran("demandes") {
                 DemandesScreen(
+                    container = container,
+                    padding = padding,
+                    retour = { navController.popBackStack() },
+                )
+            }
+            écran("discipline") {
+                DisciplineScreen(
                     container = container,
                     padding = padding,
                     retour = { navController.popBackStack() },

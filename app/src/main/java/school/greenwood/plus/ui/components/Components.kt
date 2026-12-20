@@ -688,6 +688,61 @@ fun SqueletteDemandes() {
     }
 }
 
+/** Squelette de la Discipline (issue #195) : badge coloré, titre, description
+ *  et puces de score, même géométrie que les cartes réelles. */
+@Composable
+fun SqueletteDiscipline() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        repeat(2) { index ->
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = PageShape,
+                color = RegistreTheme.colors.page,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        BlocSquelette(modifier = Modifier.size(44.dp), forme = ControlShape)
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            BlocSquelette(
+                                modifier = Modifier
+                                    .fillMaxWidth(if (index == 0) 0.55f else 0.4f)
+                                    .height(16.dp),
+                            )
+                            BlocSquelette(modifier = Modifier.width(90.dp).height(12.dp))
+                        }
+                    }
+                    BlocSquelette(modifier = Modifier.fillMaxWidth().height(14.dp))
+                    BlocSquelette(modifier = Modifier.fillMaxWidth(0.7f).height(14.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        BlocSquelette(modifier = Modifier.width(80.dp).height(22.dp))
+                        BlocSquelette(modifier = Modifier.width(100.dp).height(22.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** Squelette de la section communautaire (issue #88) : trois cartes de
  *  suggestion — puce de matière, texte, ligne de votes — même géométrie que
  *  les cartes réelles pour que la substitution ne fasse pas de saut. */

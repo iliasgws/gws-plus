@@ -38,6 +38,33 @@ raw probe responses stay out of the repository (personal data).
       never shown again (`écranRacinePour` unit-tested in `ModeCompteTest`).
       Paramètres → « Type de compte » still switches modes later.
 
+## Parent discipline (issue #195)
+
+- [x] `docs/api/ENDPOINT-MAP.md` documents the live read-only probe of
+      `GET discipline?page=1` (2026-12-20): a bare JSON array of summary
+      entries (`label`, `description`, `score`, `icone`, `color`, `actions`,
+      `details{dis,comp}`, `compensation`, `disciplineNbr`, `real_score`,
+      per-entry `translation`). `admin_discipline_eleve` is probed and left
+      unwired.
+- [x] `BotiEnvelope.analyserTableau` + `BotiClient.getTableau` read a bare
+      JSON array while keeping the same `disconnect`, `error`, retry and
+      illisible-body rules as object GETs.
+- [x] `Discipline` model + `Normalizers.disciplines` read only verified
+      fields; `details.dis[]` / `details.comp[]` item shape is UNVERIFIED, so
+      only their empty/non-empty counts are kept (no sub-item fields invented).
+- [x] Parent « Plus » → « Discipline » screen (`DisciplineScreen`,
+      `DisciplineViewModel`, `DisciplineRepository`): renders each summary
+      entry (label/title, description, score, icon/color, disciplineNbr,
+      real_score, per-entry translation), shows an honest empty state for
+      empty details and a neutral notice when details exist; loading
+      skeleton, retry, non-blocking error banner, session-stamped memory and
+      sealed disk cache, foreground-return refresh and background warm-up.
+- [x] Unit tests (`DisciplineTest`): verified shape, string score and
+      compensation, missing keys, non-object entries, bare-array envelope,
+      disconnect/error/illisible handling.
+- [ ] Verify the inner shape of `details.dis[]` / `details.comp[]` on an
+      account with non-empty details before rendering sub-items.
+
 ## Espace élève à six onglets + base locale + IA Jev (PR #174)
 
 - [x] Mode élève : six onglets — Aperçu, Devoirs, Examens, Notes, Actualités,

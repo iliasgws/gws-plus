@@ -347,6 +347,30 @@ data class BilanAbsences(
     val retards: Int = 0,
 )
 
+/** Une entrée de la rubrique Discipline du compte parent (GET `discipline`).
+ *  Seuls les champs vérifiés par la sonde sont portés ; le détail
+ *  `details.dis[]` / `details.comp[]` n'a jamais été observé non vide, donc
+ *  seuls ses compteurs sont retenus — aucun sous-champ inventé. */
+data class Discipline(
+    val label: String = "",
+    val description: String = "",
+    val score: String? = null,
+    val icone: String? = null,
+    val couleur: String? = null,
+    val compensation: String? = null,
+    val nombreDiscipline: Int? = null,
+    val scoreReel: Int? = null,
+    val titreTraduit: String? = null,
+    val libelleScoreDiscipline: String? = null,
+    val detailsDiscipline: Int = 0,
+    val detailsCompensation: Int = 0,
+) {
+    /** Vrai seulement quand les deux tableaux de détail sont vides — leurs
+     *  éléments n'ont pas de forme vérifiée. */
+    val detailsVides: Boolean
+        get() = detailsDiscipline == 0 && detailsCompensation == 0
+}
+
 /** Coordonnées de contact de l'administration (GET contact). */
 data class ContactEcole(
     val titre: String? = null,
