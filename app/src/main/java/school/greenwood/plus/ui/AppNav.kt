@@ -15,6 +15,10 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -60,6 +64,11 @@ import school.greenwood.plus.AppContainer
 import school.greenwood.plus.data.session.ModeCompte
 import school.greenwood.plus.data.session.proposerDevoirManquantVisible
 import school.greenwood.plus.ui.components.BarreOnglets
+<<<<<<< HEAD
+import school.greenwood.plus.ui.components.RailOnglets
+import school.greenwood.plus.ui.components.DispositionAdaptative
+import school.greenwood.plus.ui.components.EmptyState
+=======
 import school.greenwood.plus.ui.components.GlassScene
 import school.greenwood.plus.ui.components.LocalScreenBackdrop
 import school.greenwood.plus.ui.components.backdropSiActif
@@ -72,6 +81,7 @@ import school.greenwood.plus.ui.screens.etudiant.EvenementsÉtudiantScreen
 import school.greenwood.plus.ui.screens.etudiant.ExamensÉtudiantScreen
 import school.greenwood.plus.ui.screens.etudiant.NotesÉtudiantScreen
 import school.greenwood.plus.ui.screens.ChoixModeScreen
+>>>>>>> origin/main
 import school.greenwood.plus.ui.screens.LoginScreen
 import school.greenwood.plus.ui.screens.OnboardingScreen
 import school.greenwood.plus.ui.screens.boutique.BoutiqueHistoriqueScreen
@@ -308,29 +318,47 @@ fun Shell(container: AppContainer) {
         }
     }
 
+<<<<<<< HEAD
+    CompositionLocalProvider(LocalGwsAccent provides accentAnimé) {
+        DispositionAdaptative { largeur ->
+        val rail = largeur >= 840.dp
+        val choisirOnglet: (String) -> Unit = { route ->
+            if (quizEnJeu) ongletEnAttente = route
+            else navController.allerÀLOnglet(route)
+        }
+=======
     val screenBackdrop = rememberLayerBackdrop()
     CompositionLocalProvider(LocalGwsAccent provides accentAnimé, LocalScreenBackdrop provides screenBackdrop) {
         GlassScene(Modifier.fillMaxSize()) {
+>>>>>>> origin/main
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             bottomBar = {
+<<<<<<< HEAD
+                if (!rail) BarreOnglets(
+                    onglets = Onglets,
+=======
                 BarreOnglets(
                     onglets = ongletsActifs,
+>>>>>>> origin/main
                     routeSélectionnée = ongletActif,
                     accents = couleurs.accents,
-                    onOnglet = { route ->
-                        if (quizEnJeu) ongletEnAttente = route
-                        else navController.allerÀLOnglet(route)
-                    },
+                    onOnglet = choisirOnglet,
                 )
             },
         ) { padding ->
+        Row(Modifier.fillMaxSize()) {
+        if (rail) RailOnglets(Onglets, ongletActif, couleurs.accents, choisirOnglet)
         NavHost(
             navController = navController,
             startDestination = RouteDépart,
             modifier = Modifier
+<<<<<<< HEAD
+                .weight(1f).fillMaxSize()
+=======
                 .fillMaxSize()
                 .backdropSiActif(screenBackdrop)
+>>>>>>> origin/main
                 .background(RegistreTheme.colors.paper),
             enterTransition = { fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 24 } },
             exitTransition = { fadeOut(tween(140)) },
@@ -494,20 +522,55 @@ fun Shell(container: AppContainer) {
                 )
             }
             écran("messages") {
+                DispositionAdaptative { largeurMessages ->
+                val deuxPanneaux = largeurMessages >= 760.dp
+                Row(Modifier.fillMaxSize()) {
+                Box(if (deuxPanneaux) Modifier.width(320.dp) else Modifier.weight(1f)) {
                 MessagesScreen(
                     container = container,
                     padding = padding,
                     onOuvrirConversation = { id -> navController.allerDétail("conversation/$id") },
                     onNouveauMessage = { navController.allerDétail("nouveau-message") },
                 )
+                }
+                if (deuxPanneaux) Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
+                    EmptyState(
+                        titre = "Vos échanges avec l'école",
+                        message = "Choisissez une conversation pour la lire ici.",
+                    )
+                }
+                }
+                }
             }
             écran("conversation/{conversationId}") { entrée ->
+                val id = entrée.arguments?.getString("conversationId") ?: ""
+                DispositionAdaptative { largeurConversation ->
+                val deuxPanneaux = largeurConversation >= 760.dp
+                Row(Modifier.fillMaxSize()) {
+                if (deuxPanneaux) Box(Modifier.width(320.dp)) {
+                    MessagesScreen(
+                        container = container,
+                        padding = padding,
+                        onOuvrirConversation = { autreId ->
+                            if (autreId != id) navController.navigate("conversation/$autreId") {
+                                popUpTo(entrée.destination.id) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        },
+                        onNouveauMessage = { navController.allerDétail("nouveau-message") },
+                        conversationSélectionnée = id,
+                    )
+                }
+                Box(Modifier.weight(1f)) {
                 ConversationScreen(
                     container = container,
                     padding = padding,
-                    conversationId = entrée.arguments?.getString("conversationId") ?: "",
+                    conversationId = id,
                     retour = { navController.popBackStack() },
                 )
+                }
+                }
+                }
             }
             écran("nouveau-message") {
                 NouveauMessageScreen(
@@ -587,6 +650,7 @@ fun Shell(container: AppContainer) {
                 },
             )
         }
+        }
     }
 }
 
@@ -613,8 +677,13 @@ private fun NavGraphBuilder.écran(
                         clip = true
                     }
                     .background(RegistreTheme.colors.paper),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                content(entrée)
+                val lecture = route.startsWith("post/") || route.startsWith("devoir/") ||
+                    route.startsWith("quiz/") || route == "nouveau-message" || route == "parametres"
+                Box(if (lecture) Modifier.widthIn(max = 840.dp).fillMaxSize() else Modifier.fillMaxSize()) {
+                    content(entrée)
+                }
             }
         }
     }

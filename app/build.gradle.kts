@@ -25,6 +25,10 @@ android {
         minSdk = 26
         targetSdk = 36
 <<<<<<< HEAD
+        versionCode = 112
+        versionName = "0.9.13-beta.1"
+=======
+<<<<<<< HEAD
         versionCode = 133
         versionName = "0.10.4-beta.2"
         buildConfigField("String", "GWS_MCP_PUBLIC_URL", "\"$gwsMcpPublicUrl\"")
@@ -42,6 +46,7 @@ android {
         // L'application réelle est la variante par défaut ; la variante
         // « eleve » (voir buildTypes) est une démonstration hors ligne.
         buildConfigField("boolean", "DEMO_ELEVE", "false")
+>>>>>>> origin/main
     }
 
     signingConfigs {
