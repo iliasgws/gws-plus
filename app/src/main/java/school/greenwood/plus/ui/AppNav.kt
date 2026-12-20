@@ -452,8 +452,14 @@ fun Shell(container: AppContainer) {
                     container = container,
                     padding = padding,
                     onOuvrirDevoir = { id -> navController.navigate("devoir/$id") },
+<<<<<<< HEAD
+                    onProposerDevoirManquant = {
+                        navController.allerDétail("communaute/proposer-devoir?demande=${java.util.UUID.randomUUID()}")
+                    },
+=======
                     afficherProposerDevoirManquant = proposerDevoirManquantVisible(modeCompte),
                     onProposerDevoirManquant = { navController.allerDétail("communaute/proposer-devoir") },
+>>>>>>> origin/main
                 )
             }
             écran("devoir/{devoirId}") { entrée ->
@@ -524,12 +530,21 @@ fun Shell(container: AppContainer) {
                     retour = { navController.popBackStack() },
                 )
             }
-            écran("communaute/proposer-devoir") {
+            écran(
+                route = "communaute/proposer-devoir?demande={demande}",
+                arguments = listOf(
+                    navArgument("demande") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    },
+                ),
+            ) { entrée ->
                 CommunauteScreen(
                     container = container,
                     padding = padding,
                     retour = { navController.popBackStack() },
-                    ouvrirCréationDevoir = true,
+                    demandeCréationDevoir = entrée.arguments?.getString("demande"),
                 )
             }
             écran("post/{postId}") { entrée ->

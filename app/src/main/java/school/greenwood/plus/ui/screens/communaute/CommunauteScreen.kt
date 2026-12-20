@@ -49,9 +49,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import school.greenwood.plus.AppContainer
+<<<<<<< HEAD
+import school.greenwood.plus.logic.doitOuvrirCréationDevoir
+=======
 import school.greenwood.plus.data.session.ModeCompte
 import school.greenwood.plus.logic.DroitsCommunaute
 import school.greenwood.plus.logic.droitsCommunaute
+>>>>>>> origin/main
 import school.greenwood.plus.model.CibleSignalement
 import school.greenwood.plus.model.CorrectionHoraire
 import school.greenwood.plus.model.DevoirSuggéré
@@ -93,13 +97,24 @@ fun CommunauteScreen(
     container: AppContainer,
     padding: PaddingValues,
     retour: () -> Unit,
-    ouvrirCréationDevoir: Boolean = false,
+    demandeCréationDevoir: String? = null,
 ) {
     val vm: CommunauteViewModel = viewModel { CommunauteViewModel(container) }
     val état by vm.état.collectAsStateWithLifecycle()
     val modeCompte by container.session.modeCompte.collectAsStateWithLifecycle(initialValue = ModeCompte.Parent)
     val droits = remember(modeCompte) { droitsCommunaute(modeCompte) }
 
+<<<<<<< HEAD
+    // Chaque appui sur « Proposer un devoir manquant » porte un identifiant
+    // neuf. La route mémorise le dernier identifiant traité : une rotation ou
+    // un retour d'onglet ne rouvre pas le formulaire, mais un nouvel appui le
+    // rouvre toujours, même après un retour arrière (issue #196).
+    var dernièreDemandeTraitée by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(demandeCréationDevoir) {
+        if (doitOuvrirCréationDevoir(demandeCréationDevoir, dernièreDemandeTraitée)) {
+            vm.ouvrirCréationDevoir()
+            dernièreDemandeTraitée = demandeCréationDevoir.orEmpty()
+=======
     // Cette route est restaurée quand on revient à l'onglet Devoirs et après
     // rotation. Consommer la demande une seule fois empêche de rouvrir le
     // formulaire après sa fermeture ou son envoi.
@@ -110,6 +125,7 @@ fun CommunauteScreen(
         if (demandeCréationÀTraiter) {
             if (droits.peutProposer) vm.ouvrirCréationDevoir()
             demandeCréationÀTraiter = false
+>>>>>>> origin/main
         }
     }
 
