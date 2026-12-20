@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Event
@@ -38,21 +39,38 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import school.greenwood.plus.AppContainer
 import school.greenwood.plus.data.ai.CatégorieÉvénement
 import school.greenwood.plus.logic.actualitésDuMois
+import school.greenwood.plus.logic.coefficientMatière
 import school.greenwood.plus.logic.compteParJour
+import school.greenwood.plus.logic.formatCoefficient
 import school.greenwood.plus.logic.filtrerÉvénements
 import school.greenwood.plus.logic.moyenneGénérale
 import school.greenwood.plus.logic.moyenneMatière
 import school.greenwood.plus.logic.notesParMatière
+<<<<<<< HEAD
+import school.greenwood.plus.logic.planifierRévisions
+=======
+import school.greenwood.plus.logic.prochainsÉvénementsAffichés
+>>>>>>> origin/main
 import school.greenwood.plus.logic.travauxDuMois
+<<<<<<< HEAD
+import school.greenwood.plus.logic.trierActualitésRécentes
+import school.greenwood.plus.logic.trierTravauxRécents
+=======
 import school.greenwood.plus.ui.CommunauteViewModel
+>>>>>>> origin/main
 import school.greenwood.plus.ui.ÉtudiantÉtat
+import school.greenwood.plus.ui.components.BandeauAlerte
 import school.greenwood.plus.ui.components.BandeauErreur
 import school.greenwood.plus.ui.components.EmptyState
 import school.greenwood.plus.ui.components.GlassButton
 import school.greenwood.plus.ui.components.GlassSurface
 import school.greenwood.plus.ui.components.Puce
+<<<<<<< HEAD
+import school.greenwood.plus.ui.screens.devoirs.BoutonProposerDevoirManquant
+=======
 import school.greenwood.plus.ui.screens.communaute.DialogueNoticeEnChargement
 import school.greenwood.plus.ui.screens.communaute.VueDialogue
+>>>>>>> origin/main
 import school.greenwood.plus.ui.theme.RegistreTheme
 import java.time.LocalDate
 import java.time.YearMonth
@@ -60,7 +78,8 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /* Les six onglets de l'espace élève. Chacun lit la base locale via le même
- * ÉtudiantViewModel et propose la bascule Liste / Calendrier. */
+ * ÉtudiantViewModel ; tous proposent la bascule Liste / Calendrier sauf les
+ * Notes, qui n'a pas de calendrier dédié. */
 
 @Composable
 private fun CadreÉtudiant(
@@ -70,7 +89,7 @@ private fun CadreÉtudiant(
     sousTitre: String,
     état: ÉtudiantÉtat,
     vue: VueÉtudiant,
-    onVue: (VueÉtudiant) -> Unit,
+    onVue: ((VueÉtudiant) -> Unit)?,
     onRéessayer: () -> Unit,
     ouvrirParametres: () -> Unit,
     contenu: LazyListScope.() -> Unit,
@@ -168,16 +187,29 @@ fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvri
         } else {
             val prochainsDevoirs = état.devoirs.filter { it.date == null || it.date >= aujourdhui }.take(4)
             val prochainsExamens = état.examens.filter { it.date == null || it.date >= aujourdhui }.take(3)
-            val prochainsÉvénements = filtrerÉvénements(état.événements, du = aujourdhui).take(3)
+            val prochainsÉvénements = prochainsÉvénementsAffichés(état.événements, du = aujourdhui)
             val moyenne = moyenneGénérale(état.notes)
 
             item(key = "stats") {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CarteStat("Devoirs", état.devoirs.count { it.date == null || it.date >= aujourdhui }.toString(), Modifier.weight(1f))
                     CarteStat("Examens", état.examens.count { it.date == null || it.date >= aujourdhui }.toString(), Modifier.weight(1f))
-                    CarteStat("Moyenne", moyenne?.let { String.format(Locale.FRENCH, "%.1f", it) } ?: "—", Modifier.weight(1f))
+                    CarteStat("Moyenne estimée", moyenne?.let { String.format(Locale.FRENCH, "%.1f", it) } ?: "—", Modifier.weight(1f))
                 }
             }
+            item(key = "titre-revision") { TitreSectionÉtudiant("Planning de révision") }
+            val planning = planifierRévisions(état.semaineCours)
+            if (planning.isEmpty()) {
+                item(key = "vide-r") { TexteVide("Aucune leçon notée dans l'emploi du temps pour l'instant.") }
+            } else {
+                item(key = "regles-revision") {
+                    TexteVide("15 min par matière, 30 min maximum · 2 h maximum par jour.")
+                }
+                itemsIndexed(planning, key = { index, jour -> "rev-${jour.date ?: index}" }) { _, jour ->
+                    CarteJourRévision(jour)
+                }
+            }
+
             item(key = "titre-devoirs") { TitreSectionÉtudiant("Devoirs à venir") }
             if (prochainsDevoirs.isEmpty()) item(key = "vide-d") { TexteVide("Aucun devoir à venir.") }
             items(prochainsDevoirs, key = { "d-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
@@ -201,7 +233,12 @@ fun ApercuÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvri
 /* ── 2. Devoirs ────────────────────────────────────────────────────────── */
 
 @Composable
-fun DevoirsÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
+fun DevoirsÉtudiantScreen(
+    container: AppContainer,
+    padding: PaddingValues,
+    ouvrirParametres: () -> Unit,
+    onProposerDevoirManquant: () -> Unit = {},
+) {
     val vm = vmÉtudiant(container)
     val état by vm.état.collectAsStateWithLifecycle()
     var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
@@ -211,11 +248,22 @@ fun DevoirsÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvr
     val j = LocalDate.parse(jour)
 
     CadreÉtudiant(container, padding, "Devoirs", "École + propositions de la communauté, fusionnés", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
+<<<<<<< HEAD
+        if (état.alerteDatePassee) item(key = "alerte-date-passee") {
+            BandeauAlerte(
+                message = "Un devoir vient d'être ajouté à une date passée",
+                fermer = vm::fermerAlerteDatePassee,
+            )
+=======
+        item(key = "proposer") {
+            BoutonProposerDevoirManquant(onClick = onProposerDevoirManquant)
+>>>>>>> origin/main
+        }
         if (vue == VueÉtudiant.Liste) {
             if (état.devoirs.isEmpty()) {
                 item(key = "vide") { EmptyState("Aucun devoir", "Les devoirs de l'école et de la communauté apparaîtront ici.", icone = Icons.Rounded.FactCheck) }
             }
-            items(état.devoirs, key = { "d-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
+            items(trierTravauxRécents(état.devoirs), key = { "d-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
         } else {
             item(key = "cal") {
                 CalendrierMois(m, { mois = it.toString() }, compteParJour(état.devoirs), j, { jour = it.toString() })
@@ -261,7 +309,7 @@ fun ExamensÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvr
             if (état.examens.isEmpty()) {
                 item(key = "vide") { EmptyState("Aucun examen", "Les contrôles et examens annoncés apparaîtront ici.", icone = Icons.Rounded.School) }
             }
-            items(état.examens, key = { "e-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
+            items(trierTravauxRécents(état.examens), key = { "e-${it.source.name}-${it.sourceId}" }) { CarteTravailÉtudiant(it) }
         } else {
             item(key = "cal") {
                 CalendrierMois(m, { mois = it.toString() }, compteParJour(état.examens), j, { jour = it.toString() })
@@ -290,72 +338,72 @@ fun ExamensÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvr
 fun NotesÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrirParametres: () -> Unit) {
     val vm = vmÉtudiant(container)
     val état by vm.état.collectAsStateWithLifecycle()
-    var vue by rememberSaveable { mutableStateOf(VueÉtudiant.Liste) }
-    var mois by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
-    var jour by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
-    val m = YearMonth.parse(mois)
-    val j = LocalDate.parse(jour)
 
-    CadreÉtudiant(container, padding, "Notes", "Résultats par matière et moyenne générale", état, vue, { vue = it }, vm::rafraichir, ouvrirParametres) {
-        if (vue == VueÉtudiant.Liste) {
-            if (état.notes.isEmpty()) {
-                item(key = "vide") { EmptyState("Aucune note", "Les notes publiées par l'école apparaîtront ici.", icone = Icons.Rounded.Grade) }
-            }
-            moyenneGénérale(état.notes)?.let { moyenne ->
-                item(key = "moyenne") {
-                    GlassSurface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
-                        Row(
-                            Modifier.padding(16.dp).fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Text(
-                                String.format(Locale.FRENCH, "%.2f", moyenne) + "/20",
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = RegistreTheme.accent.teinte,
-                            )
-                            Text("Moyenne générale", style = MaterialTheme.typography.bodyMedium, color = RegistreTheme.colors.ink)
-                        }
-                    }
-                }
-            }
-            notesParMatière(état.notes).forEach { (matière, notes) ->
-                item(key = "mat-$matière") {
+    CadreÉtudiant(
+        container = container,
+        padding = padding,
+        titre = "Notes",
+        sousTitre = "Résultats par matière et moyenne générale",
+        état = état,
+        vue = VueÉtudiant.Liste,
+        onVue = null,
+        onRéessayer = vm::rafraichir,
+        ouvrirParametres = ouvrirParametres,
+    ) {
+        if (état.notes.isEmpty()) {
+            item(key = "vide") { EmptyState("Aucune note", "Les notes publiées par l'école apparaîtront ici.", icone = Icons.Rounded.Grade) }
+        }
+        moyenneGénérale(état.notes)?.let { moyenne ->
+            item(key = "moyenne") {
+                GlassSurface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
                     Row(
-                        Modifier.fillMaxWidth().padding(top = 6.dp),
+                        Modifier.padding(16.dp).fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Puce(matière, accent = RegistreTheme.accent)
-                        Spacer(Modifier.weight(1f))
-                        moyenneMatière(notes)?.let { moy ->
+                        Text(
+                            String.format(Locale.FRENCH, "%.2f", moyenne) + "/20",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = RegistreTheme.accent.teinte,
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("Estimation de la moyenne", style = MaterialTheme.typography.bodyMedium, color = RegistreTheme.colors.ink)
                             Text(
-                                text = "moyenne " + String.format(Locale.FRENCH, "%.2f", moy) + "/20",
-                                style = MaterialTheme.typography.labelMedium,
+                                "Moyenne pondérée par les coefficients",
+                                style = MaterialTheme.typography.labelSmall,
                                 color = RegistreTheme.colors.chalk,
                             )
                         }
                     }
                 }
-                items(notes, key = { "n-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }
             }
-        } else {
-            val marques = état.notes.mapNotNull { n -> n.date?.let { it to 1 } }
-                .groupBy({ it.first }, { it.second }).mapValues { (_, v) -> v.sum() }
-            item(key = "cal") {
-                CalendrierMois(m, { mois = it.toString() }, marques, j, { jour = it.toString() })
+        }
+        notesParMatière(état.notes).forEach { (matière, notes) ->
+            item(key = "mat-$matière") {
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Puce(matière, accent = RegistreTheme.accent)
+                    coefficientMatière(notes)?.let { coef ->
+                        Text(
+                            text = "coef " + formatCoefficient(coef),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = RegistreTheme.colors.chalk,
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    moyenneMatière(notes)?.let { moy ->
+                        Text(
+                            text = "moyenne " + String.format(Locale.FRENCH, "%.2f", moy) + "/20",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = RegistreTheme.colors.chalk,
+                        )
+                    }
+                }
             }
-            val duMois = état.notes.filter { it.date != null && YearMonth.from(it.date) == m }
-            val duJour = état.notes.filter { it.date == j }
-            if (duJour.isNotEmpty()) {
-                item(key = "jour") { TitreSectionÉtudiant("Ce jour-là") }
-                items(duJour, key = { "nj-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }
-            } else if (duMois.isNotEmpty()) {
-                item(key = "mois") { TitreSectionÉtudiant("Ce mois-ci") }
-                items(duMois, key = { "nm-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }
-            } else {
-                item(key = "vide") { TexteVide("Aucune note ce mois-là.") }
-            }
+            items(notes, key = { "n-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }
         }
     }
 }
@@ -377,7 +425,7 @@ fun ActualitesÉtudiantScreen(container: AppContainer, padding: PaddingValues, o
             if (état.actualités.isEmpty()) {
                 item(key = "vide") { EmptyState("Aucune actualité", "L'école n'a pas encore publié d'actualités.", icone = Icons.Rounded.Newspaper) }
             }
-            items(état.actualités, key = { "a-${it.sourceId}" }) { CarteActualitéÉtudiante(it) }
+            items(trierActualitésRécentes(état.actualités), key = { "a-${it.sourceId}" }) { CarteActualitéÉtudiante(it) }
         } else {
             val marques = état.actualités.mapNotNull { a -> a.date?.let { it to 1 } }
                 .groupBy({ it.first }, { it.second }).mapValues { (_, v) -> v.sum() }

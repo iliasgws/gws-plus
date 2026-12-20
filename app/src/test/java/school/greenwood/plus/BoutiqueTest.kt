@@ -4,6 +4,10 @@ import school.greenwood.plus.data.repo.Normalizers
 import school.greenwood.plus.model.ProduitDétail
 import school.greenwood.plus.model.ProduitBoutique
 import school.greenwood.plus.model.CantineJour
+import school.greenwood.plus.model.ArticleCommande
+import school.greenwood.plus.model.CommandeBoutique
+import school.greenwood.plus.model.ID_PRODUIT_REPAS_INVITE
+import school.greenwood.plus.model.estRepasInvite
 import school.greenwood.plus.ui.screens.boutique.boutonCommander
 import school.greenwood.plus.ui.screens.boutique.couleurHex
 import school.greenwood.plus.ui.screens.boutique.libelléJourRepas
@@ -107,6 +111,41 @@ class BoutiqueTest {
         assertEquals("12 ANS", article.taille)
         assertEquals(1, article.quantité)
         assertEquals(true, article.modifiable)
+    }
+
+    @Test
+    fun `commande de repas invité - séparée de la boutique par id ou libellé`() {
+        val repasParId = CommandeBoutique(
+            id = "1",
+            articles = listOf(
+                ArticleCommande(id = "a", produitId = ID_PRODUIT_REPAS_INVITE, label = "Plat du jour"),
+            ),
+        )
+        val repasParLibellé = CommandeBoutique(
+            id = "2",
+            articles = listOf(
+                ArticleCommande(id = "b", produitId = "99", label = "Repas invité"),
+            ),
+        )
+        val boutique = CommandeBoutique(
+            id = "3",
+            articles = listOf(
+                ArticleCommande(id = "c", produitId = "7", label = "CHEMISE BLANCHE"),
+            ),
+        )
+        val mélangée = CommandeBoutique(
+            id = "4",
+            articles = listOf(
+                ArticleCommande(id = "d", produitId = ID_PRODUIT_REPAS_INVITE, label = "Repas invité"),
+                ArticleCommande(id = "e", produitId = "7", label = "CHEMISE BLANCHE"),
+            ),
+        )
+        val vide = CommandeBoutique(id = "5")
+        assertEquals(true, repasParId.estRepasInvite())
+        assertEquals(true, repasParLibellé.estRepasInvite())
+        assertEquals(false, boutique.estRepasInvite())
+        assertEquals(false, mélangée.estRepasInvite())
+        assertEquals(false, vide.estRepasInvite())
     }
 
     // — Calculs d'affichage --------------------------------------------------
