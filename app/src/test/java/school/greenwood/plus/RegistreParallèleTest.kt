@@ -269,6 +269,52 @@ class RegistreParallèleTest {
     }
 
     @Test
+    fun `le bilan absences- retards est porté par le registre et hérité en cas de panne`() {
+        val bilan = BilanAbsences(
+            total = 7,
+            retards = 2,
+            absencesJustifiees = 5,
+            absencesNonJustifiees = 2,
+            retardsJustifies = 1,
+            retardsNonJustifies = 1,
+        )
+        val réussi = runBlocking {
+            chargerRegistre(
+                aujourdhui = aujourdhui,
+                devoirs = { emptyList() },
+                posts = { emptyList() },
+                absences = { bilan },
+                messages = { emptyList() },
+            )
+        }
+        assertEquals(bilan, réussi.bilanAbsences)
+
+        val connu = réussi.copy(date = aujourdhui)
+        val enPanne = runBlocking {
+            chargerRegistre(
+                aujourdhui = aujourdhui,
+                devoirs = { emptyList() },
+                posts = { emptyList() },
+                absences = { error("panne absences") },
+                messages = { emptyList() },
+                connu = connu,
+            )
+        }
+        assertEquals("le dernier bilan connu reste affiché", bilan, enPanne.bilanAbsences)
+
+        val sansConnu = runBlocking {
+            chargerRegistre(
+                aujourdhui = aujourdhui,
+                devoirs = { emptyList() },
+                posts = { emptyList() },
+                absences = { error("panne absences") },
+                messages = { emptyList() },
+            )
+        }
+        assertEquals("une panne sans connu n'affiche pas de faux zéros", null, sansConnu.bilanAbsences)
+    }
+
+    @Test
     fun `tout réussit, rien n'est signalé à l'écran`() {
         var appelé = false
         runBlocking {
