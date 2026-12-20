@@ -22,12 +22,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
       - name: Install SDK platform
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-37" "build-tools;37.0.0" > /dev/null || sdkmanager "platforms;android-37"
+          set -x
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM=$(command -v sdkmanager || ls $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          echo "sdkmanager: $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-37" "build-tools;37.0.0" || "$SDKM" --install "platforms;android-37"
+          "$SDKM" --list_installed | head -40
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Unit tests + debug build
