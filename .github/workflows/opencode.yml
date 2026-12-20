@@ -3,34 +3,134 @@ name: opencode
 on:
   issue_comment:
     types: [created]
-  pull_request_review_comment:
-    types: [created]
 
 permissions:
   contents: write
   issues: write
   pull-requests: write
-  id-token: write
+
+concurrency:
+  group: opencode-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
 
 jobs:
   opencode:
     if: |
-      contains(github.event.comment.body, '/oc') || contains(github.event.comment.body, '/opencode')
-
+      github.event.issue.pull_request == null &&
+      contains(github.event.comment.body, '/oc') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
     runs-on: ubuntu-latest
+    timeout-minutes: 90
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v6
         with:
           fetch-depth: 1
-          persist-credentials: true
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install SDK platform
+        run: |
+          SDKM=$(command -v sdkmanager || ls $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-37" || "$SDKM" --channel=3 --install "platforms;android-37" || true
+          "$SDKM" --install "build-tools;37.0.0" || "$SDKM" --channel=3 --install "build-tools;37.0.0" || true
+        continue-on-error: true
+
+      - name: Install OpenCode
+        run: curl -fsSL https://opencode.ai/install | bash
+
+      - name: Build prompt
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          ev = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
+          issue = ev["issue"]; comment = ev["comment"]
+          body = re.sub(r"/oc(?:opencode)?", "", comment["body"]).strip()
+          prompt = (
+              "You are working in the Greenwood School Plus repository (Android app, Kotlin + Jetpack Compose).\n"
+              f"GitHub issue #{issue['number']}: {issue['title']}\n\n"
+              "## Issue description\n" + (issue.get("body") or "(empty)") + "\n\n"
+              "## Request in the comment\n" + body + "\n\n"
+              "Implement the request in this repository. Read AGENTS.md first and follow the repo conventions. "
+              "Keep the diff focused: touch only what the issue needs, and update/add unit tests when the logic changes. "
+              "Do not commit, push or open a PR — the workflow does that after you finish. "
+              "Reply with a short summary of the changes and of anything you could not do."
+          )
+          open("prompt.txt", "w").write(prompt)
+          print(prompt)
+          PY
 
       - name: Run OpenCode
-        uses: dceoy/opencode-action@cda16d479232f0998a3046425dc43747f1c4c66e  # v1.1.0
+        id: oc
+        continue-on-error: true
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export PATH="$HOME/.opencode/bin:$PATH"
+          timeout 3000 opencode run --standalone --auto --archived -m opencode-go/deepseek-v4.1-flash "$(cat prompt.txt)" 2>&1 | tee oc.log | tail -80
+
+      - name: Build and test
+        id: build
+        continue-on-error: true
+        run: |
+          set +e
+          ./gradlew :app:testDebugUnitTest :app:assembleDebug --console=plain > build.log 2>&1
+          code=$?
+          tail -40 build.log
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit $code
+
+      - name: Commit, push and open PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUM: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          BUILD_CODE: ${{ steps.build.outputs.code }}
+        run: |
+          set -e
+          git config user.name "opencode[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "no-changes=1" >> "$GITHUB_OUTPUT"
+            echo "::notice::OpenCode made no file changes"
+            exit 0
+          fi
+          BR="oc/issue-${ISSUE_NUM}"
+          git checkout -B "$BR"
+          git add -A
+          git commit -m "oc(#${ISSUE_NUM}): ${ISSUE_TITLE}"
+          git push --force origin "$BR"
+          if [ "${BUILD_CODE:-0}" = "0" ]; then
+            TESTS="✅ Build + tests unitaires OK sur le runner"
+          else
+            TESTS="⚠️ Build ou tests unitaires en échec sur le runner (voir le job Actions)"
+          fi
+          cat > pr-body.md <<EOF
+          Closes #${ISSUE_NUM}
+
+          Implémenté par OpenCode (\`opencode-go/deepseek-v4.1-flash\`) depuis le commentaire \`/oc\` sur l'issue #${ISSUE_NUM}.
+
+          ${TESTS}
+          EOF
+          gh pr create --base main --head "$BR" --title "Issue #${ISSUE_NUM} : ${ISSUE_TITLE}" --body-file pr-body.md || gh pr edit "$BR" --body-file pr-body.md
+          PR_URL=$(gh pr view "$BR" --json url -q .url)
+          echo "pr-url=$PR_URL" >> "$GITHUB_OUTPUT"
+          gh issue comment "$ISSUE_NUM" --body "PR ouverte : ${PR_URL} — ${TESTS}"
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          model: opencode-go/deepseek-v4.1-flash
-          use-github-token: true
+          name: opencode-logs-${{ github.run_id }}
+          path: |
+            oc.log
+            build.log
+          if-no-files-found: ignore
