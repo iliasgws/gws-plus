@@ -335,9 +335,11 @@ object Normalizers {
 
     /**
      * Semaine d'emploi du temps (GET `cours_v2`). La forme de tête est vérifiée
-     * (2026-09-20, ENDPOINT-MAP) ; la forme des créneaux intérieurs NE l'est PAS
-     * (sondage : `seances[]` vide — « do not rely »). Extraction défensive sur
-     * des noms de champs plausibles ; une réponse méconnaissable rend null.
+     * (2026-09-20, ENDPOINT-MAP) et les champs des créneaux viennent du bundle
+     * officiel (`matiere`, `matiere_intro`, `enseignant`, `salle`, `start`,
+     * `end`, `cahier_text`), sans relevé live non vide à ce jour. Le parsing
+     * reste défensif avec des noms de repli ; une réponse méconnaissable rend
+     * null.
      */
     fun semaineCours(rep: JsonObject): SemaineCours? {
         val data = (rep["data"] as? JsonObject) ?: rep
@@ -363,6 +365,7 @@ object Normalizers {
             semaineSuivante = str(data, "next_week")?.let(::extractDate),
             semainePrécédente = str(data, "last_week")?.let(::extractDate),
             aucunCours = str(translation, "aucun_cours"),
+            montrerCahierTexte = bool(data, "show_cahier_text") == true,
             restreint = restricted?.let { bool(it, "restricted") } == true,
             // HTML brut — aplati à l'écran (le normaliseur reste JVM-testable).
             messageRestriction = str(restricted ?: JsonObject(emptyMap()), "label")
@@ -390,26 +393,31 @@ object Normalizers {
     }
 
     /**
-     * Créneau intérieur — forme INCONNUE (ENDPOINT-MAP « do not rely ») :
-     * on tente des noms de champs plausibles, matière/heure/salle/prof ; à
-     * défaut le premier champ texte disponible devient le libellé affiché.
+     * Créneau intérieur : noms du bundle officiel d'abord (`matiere`,
+     * `matiere_intro`, `enseignant`, `salle`, `start`, `end`, `cahier_text`),
+     * puis anciens noms plausibles en repli ; à défaut le premier champ texte
+     * disponible devient le libellé affiché.
      */
     private fun créneau(raw: JsonObject): Créneau? {
         val matière = str(raw, "matiere") ?: str(raw, "matière") ?: str(raw, "title")
             ?: str(raw, "label") ?: str(raw, "name") ?: str(raw, "cours")
+        val matièreIntro = str(raw, "matiere_intro")
         val début = extractHeure(
-            str(raw, "heure_debut") ?: str(raw, "heureDebut") ?: str(raw, "hdebut")
-                ?: str(raw, "start") ?: str(raw, "debut"),
+            str(raw, "start") ?: str(raw, "heure_debut") ?: str(raw, "heureDebut")
+                ?: str(raw, "hdebut") ?: str(raw, "debut"),
         )
         val fin = extractHeure(
-            str(raw, "heure_fin") ?: str(raw, "heureFin") ?: str(raw, "hfin")
-                ?: str(raw, "end") ?: str(raw, "fin"),
+            str(raw, "end") ?: str(raw, "heure_fin") ?: str(raw, "heureFin")
+                ?: str(raw, "hfin") ?: str(raw, "fin"),
         )
         val salle = str(raw, "salle") ?: str(raw, "room") ?: str(raw, "classroom")
-        val enseignant = str(raw, "prof") ?: str(raw, "professeur") ?: str(raw, "enseignant")
+        val enseignant = str(raw, "enseignant") ?: str(raw, "prof") ?: str(raw, "professeur")
             ?: str(raw, "nom") ?: (raw["user"] as? JsonObject)?.let { str(it, "nom") ?: str(it, "nomcomplet") }
+        val cahierTexte = str(raw, "cahier_text")
 
-        if (matière == null && début == null && fin == null && salle == null && enseignant == null) {
+        if (matière == null && matièreIntro == null && début == null && fin == null
+            && salle == null && enseignant == null && cahierTexte == null
+        ) {
             // Forme totalement méconnaissable : d'abord un vrai texte (jamais
             // un identifiant numérique), à défaut n'importe quelle valeur.
             val primitives = raw.values.filterIsInstance<kotlinx.serialization.json.JsonPrimitive>()
@@ -418,7 +426,15 @@ object Normalizers {
                 ?: return null
             return Créneau(matière = texte)
         }
-        return Créneau(matière = matière, début = début, fin = fin, salle = salle, enseignant = enseignant)
+        return Créneau(
+            matière = matière,
+            matièreIntro = matièreIntro,
+            début = début,
+            fin = fin,
+            salle = salle,
+            enseignant = enseignant,
+            cahierTexte = cahierTexte,
+        )
     }
 
     // — Messages -----------------------------------------------------------

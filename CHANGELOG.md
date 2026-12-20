@@ -44,6 +44,11 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   avec événements communautaires (`GET/POST /evenements`) et proxy
   `POST /ia/decisions`. Trois devoirs et trois événements d'exemple y sont
   publiés.
+- Emploi du temps (issue #190) : les créneaux lisent `cahier_text` (description
+  HTML du professeur sur ce qui a été fait en classe, champ du bundle
+  officiel) et l'affichent directement dans chaque carte de cours, quand la
+  semaine renvoyée porte `show_cahier_text` à vrai ; `matiere_intro` est
+  affichée sous la matière.
 
 ## [0.10.2-beta.5] — 2026-10-20
 
