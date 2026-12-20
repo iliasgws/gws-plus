@@ -373,12 +373,20 @@ fun RegistreScreen(
                     )
                 }
 
+<<<<<<< HEAD
+                item(key = "examens") {
+                    CarteExamens(
+                        examens = état.examens,
+                        aujourdhui = LocalDate.now(),
+                    )
+=======
                 if (!modeÉlève) {
                     registre.bilanAbsences?.let { bilan ->
                         item(key = "absences-retards") {
                             SectionAbsencesRetards(bilan)
                         }
                     }
+>>>>>>> origin/main
                 }
 
                 if (derniereActu != null) {

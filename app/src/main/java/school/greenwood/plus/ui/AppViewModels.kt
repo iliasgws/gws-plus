@@ -2,7 +2,9 @@ package school.greenwood.plus.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -63,6 +65,7 @@ import school.greenwood.plus.model.RéponseJouée
 import school.greenwood.plus.model.SemaineCours
 import school.greenwood.plus.model.SignalementAbus
 import school.greenwood.plus.model.TriDevoirs
+import school.greenwood.plus.model.TravailÉtudiant
 import school.greenwood.plus.util.dateSaisieVersIso
 import java.time.LocalDate
 
@@ -161,6 +164,8 @@ data class RegistreÉtat(
     val posts: List<Post> = emptyList(),
     val bilans: BilanAbsences? = null,
     val derniereActualite: Post? = null,
+    /** Examens issus de la base locale de l'issue #181, pour la brique de l'accueil. */
+    val examens: List<TravailÉtudiant> = emptyList(),
     /** Un rafraîchissement réseau tourne pendant que le contenu connu reste affiché. */
     val rafraîchissement: Boolean = false,
     /** Contenu relu sur disque au démarrage (issue #145) : affiché dès la
@@ -175,6 +180,7 @@ data class RegistreÉtat(
 class RegistreViewModel(private val container: AppContainer) : ViewModel() {
     private val _état = MutableStateFlow(RegistreÉtat())
     val état: StateFlow<RegistreÉtat> = _état.asStateFlow()
+    private var examenJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -194,6 +200,7 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
                 if (s == null) {
                     if (!purgée) {
                         purgée = true
+                        examenJob?.cancel()
                         _état.value = RegistreÉtat(chargement = true)
                     }
                 } else if (purgée) {
@@ -228,6 +235,16 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
             // Hors session (issue #101) : rien à charger, pas d'erreur à
             // projeter sur un écran qui n'est plus le sien.
             if (container.session.state.first() == null) return@launch
+            // Brique « Examens » (issue #180) : les examens déjà en base
+            // s'affichent tout de suite, puis la base est rafraîchie depuis
+            // les sources de l'issue #181 en parallèle du registre.
+            if (!force) {
+                val connus = runCatching { container.etudiant.lireExamens() }.getOrDefault(emptyList())
+                if (connus.isNotEmpty()) {
+                    _état.update { it.copy(examens = connus) }
+                }
+            }
+            rafraichirExamens()
             // issue #21 : préremplissage depuis le cache (lecture silencieuse,
             // jamais d'erreur projetée dans l'UI) — le squelette cède la place
             // aux dernières données connues, puis le réseau rafraîchit en fond.
@@ -340,6 +357,19 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
                     )
                 }
             }
+        }
+    }
+
+    /** Rafraîchit la base locale de l'issue #181 puis relit les examens. */
+    private fun rafraichirExamens() {
+        examenJob?.cancel()
+        examenJob = viewModelScope.launch {
+            runCatching { container.etudiant.rafraichir() }
+            if (!isActive) return@launch
+            if (container.session.state.first() == null) return@launch
+            val examens = runCatching { container.etudiant.lireExamens() }.getOrDefault(emptyList())
+            if (!isActive) return@launch
+            _état.update { it.copy(examens = examens) }
         }
     }
 

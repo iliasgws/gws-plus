@@ -211,6 +211,10 @@ class StudentRepository(
         db.lireTravaux(eleveId, TypeTravail.Devoir) + db.lireTravaux(eleveId, TypeTravail.Examen)
     }
 
+    suspend fun lireExamens(): List<TravailÉtudiant> = withContext(Dispatchers.IO) {
+        db.lireTravaux(eleveIdCourant(), TypeTravail.Examen)
+    }
+
     suspend fun lireNotes(): List<NoteÉtudiante> = withContext(Dispatchers.IO) { db.lireNotes(eleveIdCourant()) }
 
     suspend fun lireÉvénements(): List<ÉvénementÉtudiant> = withContext(Dispatchers.IO) { db.lireÉvénements(eleveIdCourant()) }
