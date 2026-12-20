@@ -1,5 +1,7 @@
 package school.greenwood.plus.ui.screens.devoirs
 
+import school.greenwood.plus.ui.components.GlassFloatingScaffold
+
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,14 +27,14 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import school.greenwood.plus.ui.components.GlassAlertDialog as AlertDialog
+import school.greenwood.plus.ui.components.GlassButton as Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import school.greenwood.plus.ui.components.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import school.greenwood.plus.ui.components.GlassTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -61,6 +63,7 @@ import school.greenwood.plus.model.Attachment
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.DevoirDétail
 import school.greenwood.plus.model.SoumissionDétail
+import school.greenwood.plus.ui.components.BoutonOuvrirChatGPT
 import school.greenwood.plus.ui.components.GwsCard
 import school.greenwood.plus.ui.components.GwsLoadingIndicator
 import school.greenwood.plus.ui.components.Puce
@@ -117,13 +120,7 @@ fun DevoirDetailScreen(
         if (uri != null) vm.choisirCopie(context, uri)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(RegistreTheme.colors.paper)
-            .padding(padding)
-            .verticalScroll(rememberScrollState()),
-    ) {
+    GlassFloatingScaffold(padding = padding, header = {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -141,36 +138,59 @@ fun DevoirDetailScreen(
             // Issue #85 : bouton de copie — titre, matière, enseignant(e),
             // état « fait », pièces jointes et corps du devoir dans le
             // presse-papiers. Inactif tant que le devoir n'est pas chargé.
-            val pressePapiers = LocalClipboardManager.current
-            IconButton(
-                onClick = {
-                    devoir?.let { d ->
-                        pressePapiers.setText(
-                            AnnotatedString(
-                                devoirTexteÀCopier(
-                                    // L'état peut venir du détail (plus frais que le cache).
-                                    d.copy(fait = détail?.devoir?.fait ?: d.fait),
-                                    LocalDate.now(),
-                                )
-                            )
-                        )
-                        Toast.makeText(
-                            context,
-                            "Informations du devoir copiées",
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    }
-                },
-                enabled = devoir != null,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.ContentCopy,
-                    contentDescription = "Copier les informations du devoir",
-                    tint = RegistreTheme.colors.ink,
+                val pressePapiers = LocalClipboardManager.current
+                val texteÀCopier = devoir?.let { d ->
+                    devoirTexteÀCopier(
+                        // L'état peut venir du détail (plus frais que le cache).
+                        d.copy(fait = détail?.devoir?.fait ?: d.fait),
+                        LocalDate.now(),
+                    )
+                }
+                IconButton(
+                    onClick = {
+                        texteÀCopier?.let { texte ->
+                            pressePapiers.setText(AnnotatedString(texte))
+                            Toast.makeText(
+                                context,
+                                "Informations du devoir copiées",
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    },
+                    enabled = texteÀCopier != null,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ContentCopy,
+                        contentDescription = "Copier les informations du devoir",
+                        tint = RegistreTheme.colors.ink,
+                    )
+                }
+                // Issue #150 : le prompt part avec le devoir en entier, les
+                // index complets des autres devoirs et des actualités, et les
+                // pièces jointes téléchargées — jamais envoyé automatiquement.
+                BoutonOuvrirChatGPT(
+                    actif = devoir != null,
+                    préparer = {
+                        devoir?.let { d ->
+                            container.chatgpt.préparerDevoir(
+                                // L'état peut venir du détail (plus frais que le cache).
+                                d.copy(fait = détail?.devoir?.fait ?: d.fait),
+                            )
+                        }
+                    },
                 )
             }
         }
 
+    }) { contentInsets ->
+    Column(
+        modifier = Modifier.fillMaxSize().background(RegistreTheme.colors.paper)
+            .verticalScroll(rememberScrollState()).padding(contentInsets),
+    ) {
         val d = devoir
         if (d == null) {
             // Charge ou introuvable : même écran d'attente dans les deux cas,
@@ -495,6 +515,7 @@ fun DevoirDetailScreen(
 
         Spacer(Modifier.height(16.dp))
     }
+    }
 
     // Confirmation avant le POST définitif (issue #68 : impossible d'annuler).
     if (confirmerFait) {
@@ -677,6 +698,10 @@ class DevoirDetailViewModel(
             if (_devoir.value == null) {
                 val tous = runCatching { container.devoirs.liste() }.getOrDefault(emptyList())
                 _devoir.value = tous.firstOrNull { it.id == devoirId }
+            }
+            // Détail déjà vu : il réapparaît tout de suite, même hors connexion.
+            runCatching { container.devoirs.détailEnCache(devoirId) }.getOrNull()?.let { infos ->
+                _détail.value = infos
             }
             // Payload détail (issue #68) : pièces jointes réelles + droits +
             // état de soumission — la liste seule ne porte rien de tout cela.

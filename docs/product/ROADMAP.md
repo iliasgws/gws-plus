@@ -4,9 +4,746 @@ Living checklist for the first application milestone. Agent-facing doc (English)
 Probe findings are distilled into `docs/api/BOTI-API.md` and `docs/api/ENDPOINT-MAP.md`;
 raw probe responses stay out of the repository (personal data).
 
+## Hosted MCP entry in settings (issue #161)
+
+- [x] Replace the generic MCP link with a dedicated Liquid Glass settings
+  section, shown only when `GWS_MCP_PUBLIC_URL` is configured. It explains
+  free encrypted access, parent-controlled revocation, MCP compatibility,
+  and the non-official status of the service; the primary action opens
+  `/account` and the secondary action copies `/mcp`.
+- [ ] Add the French promotional banner supplied by the project owner. The
+  issue currently has no attached image available to this checkout, and its
+  instructions say not to recreate or replace that artwork.
+
 ## Legend
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
+
+## Glass-inspired bottom navigation (2026-10-19)
+
+- [x] Keep the six-tab navigation and its predictive-back contract intact.
+      Style only `BarreOnglets`: rounded translucent surface, rim highlight,
+      gradient active capsule and a spring response on press.
+- [x] Keep navigation-bar inset outside the rounded surface, preserve the
+      existing 320 dp compact typography and active-tab semantics.
+- [ ] True Liquid Glass refraction/backdrop blur requires a separate renderer
+      integration and a deliberate overlay layout. This dependency-free
+      visual pass does **not** capture or refract underlying screen content.
+- [ ] Verify light/dark contrast, TalkBack and back gestures on a device.
+## Offline student demo app with Liquid Glass (branch `feat/app-eleve-demo-glass`)
+
+A second, separate application for the child, built on the Liquid Glass beta:
+mock data only, no server, no network permission.
+
+- [x] `eleve` build type: applicationId `school.greenwood.plus.eleve`, label
+      « GWS+ Élève », own version set in `androidComponents`
+      (`0.14.0-eleve`, versionCode 128). Installable beside the real app;
+      `assembleRelease` never builds it.
+- [x] `app/src/eleve/AndroidManifest.xml` removes INTERNET, RECORD_AUDIO,
+      REQUEST_INSTALL_PACKAGES and POST_NOTIFICATIONS. `GwsApplication` and
+      `MainActivity` skip `AppContainer` and the session veille.
+- [x] Five kid-safe tabs — Devoirs, Examens, Notes, Calendrier, Cours — plus a
+      homework/exam detail stack and an in-app reader for fictional
+      attachments and corrected exam copies (fixed paper colours, so dark
+      mode cannot wash out the ink).
+- [x] Liquid Glass: the demo is wrapped in `GlassScene`, provides
+      `LocalScreenBackdrop`, and records its content with `backdropSiActif`;
+      cards use `GlassSurface`, and the bottom tabs keep the shared glass bar.
+      Detail and reader bars float above the scrolling content, so the glass
+      is always on top.
+- [x] Apple-inspired rim: `rimVerre` draws a specular highlight on the top-left
+      edge and a dark rim on the bottom-right, on top of the existing lens
+      and chromatic aberration of `glassChrome`.
+- [x] Motion: destination changes spring/slide by stack depth, tab changes
+      fade, month changes slide, numbers and the average gauge animate, list
+      rows use `animateItem`, and the reader page fades/scales in.
+- [x] Homework morph: `SharedTransitionLayout` + `sharedBounds`; the list card
+      and the detail header share the key `devoir-<id>`, so the card becomes
+      the header instead of sliding. The screen fade is shortened for that
+      transition; the back gesture morphs it home.
+- [x] Liquid menu, spring spec: the button compresses (0.92) on press and the
+      rim brightens; dragging off cancels. The panel grows from the top-right
+      corner with a damped spring (`expandIn`/`shrinkOut`), its rows reveal in
+      a 45 ms cascade, and the hamburger bars rotate into a close cross while
+      the middle bar fades. Its rows still use `InteractiveHighlight` +
+      `glassDeformation`, so the light follows the finger and the surface
+      deforms while pressed and dragged. Back/Escape closes the panel first.
+- [x] Tests: `DonneesDémoTest` (15).
+- [ ] On device: glass on a real handset, menu drag feel, five tabs, copies,
+      back gesture and TalkBack labels (no device available here).
+- [ ] Merge decision: this branch is stacked on `perf/glass-telephones-faibles`
+      and its PR targets that branch, not `main`.
+
+## Hosted MCP account access (issue #159)
+
+- [x] Reorganize the agent guide into identity/trust, current reads, tool
+      routing, answers and exact human-confirmed writes, with common examples
+      and no redundant reads within one request.
+- [x] Advertise the official square Android launcher icon and human title in
+      MCP server identity; serve the icon without authentication or redirects.
+- [x] Add account/student-bound homework attachment download by source index
+      (issue #164), guarded network/type limits and automated security checks.
+- [x] Add minimal route/status logs, database-aware health checks, encrypted
+      SQLite backup/restore tooling and monitoring/backup systemd timers.
+- [x] Restrict the production listener to its verified reverse proxy; confirm
+      separate real-client rate buckets, ignored forged forwarded headers,
+      blocked direct access, successful health checks and encrypted restore
+      with invalidated grants. Disable this host's proxy request-URI log.
+- [x] Link technical French privacy/terms notices from consent and browser pages.
+- [ ] Verify the revised guide in a new real ChatGPT conversation, including
+      contextual follow-ups and expired-session recovery.
+- [ ] Supply an operator contact and off-host recovery destination; store the
+      backup key separately and obtain human legal/school-side review.
+
+- [x] Add a separate Node.js Streamable HTTP MCP service with OAuth
+      authorization-code flow, PKCE S256, consent, hashed bearer and refresh
+      tokens, token rotation/revocation, and encrypted Boti session storage.
+- [x] Expose bounded read tools for homework/details, timetable, interactive
+      resources, quizzes, library documents and PDF downloads, raw attendance,
+      news, conversations, administrative requests, school contact, shop
+      products/history, and guest-meal planning. Attendance uses a dedicated
+      scope and returns the source response without assuming unverified item
+      fields or completeness. The service never passes the Boti key to clients.
+- [x] Add a Docker image and deployment configuration example for a future
+      Linux container deployment.
+- [x] Bind each authorization to a parent-confirmed student; encrypt account
+      identifiers, roster, selected student, and Boti key at rest.
+- [x] Include agent instructions in MCP initialization and the
+      `greenwood_agent_guide` prompt; treat school content as untrusted and
+      require explicit human confirmation for every supported write.
+- [x] Warn that the OAuth client name is unverified, show its client ID and
+      redirect origin, and refresh an expired Boti session once for reads.
+- [x] Allow only the registered callback origin in the final consent page's
+      form CSP so mobile browsers can follow approval/refusal redirects.
+      Reproduced the blocked redirect in Chromium, then verified browser
+      approval, code exchange, refresh-token rotation, refusal, and rejection
+      of an unrelated form destination with synthetic account data.
+- [x] Provide `/account` sign-in, parent-account-wide connection review and
+      revocation, hourly expired-row cleanup, and an Android Settings link when
+      a public HTTPS origin is configured at build time.
+- [x] Add persistent, keyed-hash rate limits for school login, OAuth client
+      registration, authorization starts, and token requests.
+- [x] Validate Host and Origin headers against the configured public origin and
+      exact allowed browser origins before serving OAuth or MCP requests.
+- [x] Support both modern MCP protocol requests and sessionful 2025-era client
+      requests; bind capped, idle-expiring legacy sessions to the OAuth grant.
+- [x] Bind write confirmations to signed, expiring action state and consume a
+      server-side nonce once before submitting each persistent action.
+- [ ] Before deployment: add operational monitoring, durable encrypted
+      backups, terms/privacy review, and verify
+      parent/student authorization with the school. No public service URL is
+      configured.
+- [ ] Before opening to other families: provision off-host encrypted recovery,
+      independent backup-key storage and operator contact details; obtain
+      terms/privacy review and verify parent/student authorization with the school.
+      Local monitoring/backups and the HTTPS service are configured separately.
+- [x] Add text-only message preparation/sending, quiz attempts, and shop order
+      create/edit/delete tools. Each write requires its own scope and fresh MCP
+      elicitation that displays the exact action; attachments and voice are
+      excluded from messaging.
+- [x] Add official homework submission as `submit_homework`: it marks one
+      homework item as done through the verified `devoirs_date_v2` contract
+      (bundle-derived fields, exercised on device by the app) behind the
+      dedicated `homework:write` scope and a fresh elicitation showing the
+      title, subject, and due date. It sends no attachment or submitted copy;
+      homework copies, administrative request, news, and community writes
+      remain excluded until their protocols and safeguards are validated.
+- [x] Add encrypted reminders bound to the selected student and MCP account,
+      with confirmed scheduling, due/upcoming listing, cancel, and complete
+      actions. Agents retrieve due items with `list_reminders`.
+- [x] Style the browser pages as the app's connexion screen: full-screen school
+      illustration, app icon and `GWS+` wordmark, translucent « liquid glass »
+      panels with backdrop blur, specular sheen and gradient rim, the app's
+      Bricolage Grotesque / Public Sans fonts, light and dark appearance, and
+      reduced-motion support. No script runs; the Content-Security-Policy stays
+      closed by default and the static assets are served from `public/`.
+- [ ] Define an opt-in delivery channel for proactive reminder notifications;
+      the MCP service currently stores reminders but does not send alerts, and
+      the mobile app has no school-reminder scheduling feature.
+## Calendriers : vacances scolaires du Maroc (issue #199)
+
+- [x] `logic/VacancesScolairesMaroc.kt`: pure `motifJourOff` /
+      `estJourOffScolaire` helpers — weekends, official public-school
+      vacation periods for 2025-2026 and 2026-2027 (including summer), and
+      fixed civil public holidays. Religious holidays are left out because
+      their dates follow an official announcement and are not guessed.
+- [x] `CalendrierDevoirs` and the student `CalendrierMois` render off days
+      in grey with a neutral background, keep the selected-day accent, name
+      the reason in the homework day's accessibility description, and show
+      a legend under the grid.
+- [x] Tests: `VacancesScolairesMarocTest` covers weekends, ordinary school
+      days, both school years, summer and fixed public holidays.
+- [ ] On-device check: verify grey contrast in both themes and confirm the
+      legend fits small screens; no emulator or device was used here.
+- [ ] Future school years (2027-2028 onward) still rely on weekends and
+      fixed civil holidays only until their official calendar is added.
+
+## Shop: separate shop orders and guest meals (issue #197)
+
+- [x] « Mes commandes » offers two separate filters — « Boutique » and
+      « Repas invités » — with distinct empty states and no mixing.
+- [x] Client-side classification uses only the real fields of
+      `shop?new_history=true` (no rubrique field on the server): documented
+      `product_id` `"25"` for « Repas invité », or article `label`
+      « Repas invité » (case and accents ignored). A mixed order stays in the
+      shop list.
+- [x] Unit tests cover the classification (`BoutiqueTest`); build and JVM
+      tests verified without an emulator or device.
+- [ ] Verify on a real parent account with both shop orders and guest meals
+      mixed (no live probe was possible from this machine).
+
+## Fix « + » propose-homework shortcut (issue #196)
+
+- [x] Each tap on « Proposer un devoir manquant » now carries a fresh request
+      id instead of a saved one-shot Boolean: a new tap after going back
+      always reopens the proposal form, while rotation / tab restoration of the
+      same request still does not reopen it (`DemandeCréationDevoir.kt`,
+      `DemandeCréationDevoirTest`).
+- [ ] On-device check of back gesture + second tap that opens the form again
+      (skipped here: no Android device or emulator allowed).
+
+## Accueil (parent) : absences et retards (issue #194)
+
+The parent mode shows an « Absences et retards » section on the home screen,
+driven only by the verified fields of `GET absences` (live probe 2026-12-20,
+see `docs/api/ENDPOINT-MAP.md`): `data.justifiees[]`,
+`data.non_justifiees[]`, `data.actions[]` where `retard` is true, and
+`stats_absences` / `stats_retards`.
+
+- [x] `BilanAbsences` carries the counts and item lists; `Normalizers.bilanAbsences`
+      parses only verified fields (date, nombreseances, justifie, id,
+      justificationmotif, seances, and retard for actions), normalizes string
+      counts to integers (`AbsencesBilanTest`).
+- [x] `RegistreDuJour.bilanAbsences` is filled by `chargerRegistre`, inherited
+      from the last registre when the absences source fails alone, and `null`
+      when it fails with no known content. The disk snapshot keeps the counts
+      and lists (`SnapshotRegistreTest`, `RegistreParallèleTest`).
+- [x] Parent-only section (hidden in student mode): totals card, then
+      « Absences justifiées », « Absences non justifiées » and « Retards »
+      lists with date, justification motif, séance count, séances
+      (matière, enseignant, séance) and status.
+- [x] `:app:assembleDebug` + `:app:testDebugUnitTest` green.
+- [ ] On-device check: the section appears in parent mode, stays hidden in
+      student mode, and the counts/lists match the server.
+
+## Communauté — parents en lecture seule (issue #193)
+
+- [x] In parent mode, the community screen stays readable and the
+      « Signaler » card action stays available; creation actions (homework
+      proposal, timetable problem, correction), votes, delete and correction
+      shortcuts are hidden.
+- [x] `logic/DroitsCommunaute.kt` derives rights from `ModeCompte`; student
+      mode keeps full writes. Unit tests cover both modes
+      (`DroitsCommunauteTest`).
+- [ ] Real-device check in parent mode: community lists and report dialog.
+
+## Emploi du temps : accès aux cours partagés par les profs (issue #192)
+
+A shortcut card at the bottom of the Cours tab (Emploi du temps) opens the
+existing Documents page where teachers share resources and documents.
+
+- [x] `CoursScreen` takes an `onOuvrirRessources` callback and renders a
+      clickable « Cours partagés par les profs » card after the timetable
+      content (including the empty and restricted states).
+- [x] `AppNav` wires it to the existing `documents` tab via `allerÀLOnglet`
+      — no new route and no per-day view.
+- [x] `:app:assembleDebug` + `:app:testDebugUnitTest` green.
+- [ ] On-device check: the card scrolls into view at the bottom of Emploi du
+      temps and opens Documents; Android back returns to Emploi du temps.
+
+## Accueil : « Notes » dans Accès rapides (issue #179)
+
+The parent home now offers the student's notes directly from the
+« Accès rapides » section, next to « Emploi du temps » and « Repas invité ».
+
+- [x] `SectionAccèsRapides`: new « Notes » card (grade icon, notes accent,
+      subtitle « Les résultats par matière et la moyenne générale »).
+- [x] `AppNav`: new `notes-parent` detail route showing `NotesÉtudiantScreen`
+      with the notes accent; Android back returns to the parent Registre
+      without touching the student-mode root-tab guard.
+- [x] `:app:assembleDebug` + `:app:testDebugUnitTest` green.
+- [ ] On-device check: the « Notes » card opens the notes screen and the
+      back gesture returns to the parent home.
+
+## Renommage « L'actualité du jour » (issue #177)
+
+- [x] Onboarding page 1, parent bottom-tab label (« Actualité »), Paramètres
+      banner label, Registre load-error message and parent-mode description
+      now use « L'actualité du jour » instead of « Le registre du jour ».
+      Internal route and class names stay unchanged.
+
+## Login phone local prefix `0` (issue #176)
+
+The app had no literal `+212` prefix: the login phone field was simply
+empty, while the API expects the local format `06xxxxxxxx`
+(`docs/api/BOTI-API.md`). The field now opens with `0` and converts any
+pasted international Moroccan number to the local `0` format.
+
+- [x] `logic/NuméroTéléphoneMarocain.kt`: prefix `0`, whitespace/punctuation
+      cleanup, `+212` / `00212` / `212` → `0` normalization, usable-number
+      check (a lone `0` is rejected).
+- [x] Login screen: phone field starts with `0` and shows the local
+      placeholder `06 12 34 56 78`; every edit is normalized in the
+      ViewModel and `AuthRepository` sends the normalized `login` field for
+      both login and forgot-password.
+- [x] Tests: `NuméroTéléphoneMarocainTest` covers local numbers, all
+      international prefixes, partial `212` typing and the lone `0`.
+- [x] `:app:assembleDebug` + `:app:testDebugUnitTest` green.
+- [ ] On-device check: login screen shows `0` with no `+212`, a pasted
+      `+212 6 12 34 56 78` becomes `0612345678`, and login succeeds.
+
+## Experimental WordCraft viewer (issue #157)
+
+- [x] Default-off Settings beta toggle; route supported attachments through a
+      private offline WebView with a bundled, pinned WordCraft engine.
+- [x] 10 MiB staging limit, DOCX/ODT expanded-archive bounds, strict resource
+      allowlist, no native bridge/network/storage/downloads, external fallback.
+- [x] Explicit format/unsaved-edit limitations; PDF/XLSX/PPTX remain external.
+- [ ] Verify actual DOCX rendering and fallback on Android; upstream web release
+      fails the emulator's 4096 texture limit, so a narrow source adaptation is
+      being built/tested. Do not claim working preview until this passes.
+- [ ] Real-handset large-file, layout, memory and offline review; no school data.
+## Student and parent modes + merged homework (branch `feat/modes-eleve-parent`)
+
+- [x] Account type `ModeCompte` (Parent default / Élève), stored as an app
+      preference (`mode_compte`) in `SessionStore`, switchable in Paramètres →
+      « Type de compte »; survives sign-out and school-account changes.
+- [x] Student mode shows seven bottom tabs — Aperçu (route `registre`),
+      Devoirs, Documents, Examens, Notes, Actualités, Événements — and closes
+      any parent-only root tab still open when switching; parent mode keeps
+      the full six-tab shell.
+- [x] Student Documents tab (issue #189): reuses the parent `DocumentsScreen`
+      — Bibliothèque courses grouped by matière, resources and quizzes, with
+      search and the Tout / Quiz / Documents filter.
+- [x] Student mode hides parent-only shortcuts: the « Mes demandes » drawer
+      entry and « Repas invité » quick access on the Aperçu screen.
+- [x] Homework tab merges the official school homework (`GET devoirs`, Boti)
+      with the crowdsourced community homework (`GET devoirs` of
+      gws-community-server via `CommunauteRepository`, already the adapter
+      layer): `logic/FusionDevoirs.kt` matches on same subject (accents/case
+      ignored) + same due date. Matched suggestions become « Confirmé par la
+      communauté » under the official card; unmatched suggestions stay as
+      « Communauté » rows. Unit tests cover the matching rules.
+- [x] Issue #188: a homework newly added with a past due date stays visible
+      in both parent and student views, and a dismissible red alert
+      « Un devoir vient d'être ajouté à une date passée » appears at the top
+      of Devoirs. Detection compares official homework ids with the previous
+      cached list, so known past homework never re-alerts (`AlerteDevoirDatePasseeTest`).
+- [ ] Community server URL still has no default deployment: until an URL is
+      entered in Paramètres → « Serveur communautaire », the community side
+      of the merge is simply empty (no error), and only official homework
+      appears.
+- [x] Issue #182: parent mode hides the « Proposer un devoir manquant »
+      shortcut on the Devoirs tab; student mode keeps it on its own Devoirs
+      screen. The visibility rule is unit-tested in `ModeCompteTest`.
+- [x] First launch: while no account type is stored (`modeCompteChoisi ==
+      null`) and onboarding has not been seen (`onboardingVu == false`),
+      `AppNav` shows a full-screen `ChoixModeScreen` wrapped in `GlassScene`,
+      using the branch's `LiquidBottomTabs`/`LiquidBottomTab` (taller `height`
+      parameter, 148 dp) as the big liquid-glass two-choice selector (Parent /
+      Élève). The validation button reads « Se connecter » and the
+      confirmation dialog offers « Accepter » / « Refuser ». Tapping saves
+      `mode_compte` and continues to onboarding/login/shell; there is no skip,
+      once stored the screen is never shown again, and an existing user
+      (`onboardingVu == true`) never sees it (`écranRacinePour` unit-tested in
+      `ModeCompteTest`). Paramètres → « Type de compte » still switches modes
+      later.
+
+## Parent discipline (issue #195)
+
+- [x] `docs/api/ENDPOINT-MAP.md` documents the live read-only probe of
+      `GET discipline?page=1` (2026-12-20): a bare JSON array of summary
+      entries (`label`, `description`, `score`, `icone`, `color`, `actions`,
+      `details{dis,comp}`, `compensation`, `disciplineNbr`, `real_score`,
+      per-entry `translation`). `admin_discipline_eleve` is probed and left
+      unwired.
+- [x] `BotiEnvelope.analyserTableau` + `BotiClient.getTableau` read a bare
+      JSON array while keeping the same `disconnect`, `error`, retry and
+      illisible-body rules as object GETs.
+- [x] `Discipline` model + `Normalizers.disciplines` read only verified
+      fields; `details.dis[]` / `details.comp[]` item shape is UNVERIFIED, so
+      only their empty/non-empty counts are kept (no sub-item fields invented).
+- [x] Parent « Plus » → « Discipline » screen (`DisciplineScreen`,
+      `DisciplineViewModel`, `DisciplineRepository`): renders each summary
+      entry (label/title, description, score, icon/color, disciplineNbr,
+      real_score, per-entry translation), shows an honest empty state for
+      empty details and a neutral notice when details exist; loading
+      skeleton, retry, non-blocking error banner, session-stamped memory and
+      sealed disk cache, foreground-return refresh and background warm-up.
+- [x] Unit tests (`DisciplineTest`): verified shape, string score and
+      compensation, missing keys, non-object entries, bare-array envelope,
+      disconnect/error/illisible handling.
+- [ ] Verify the inner shape of `details.dis[]` / `details.comp[]` on an
+      account with non-empty details before rendering sub-items.
+
+## Espace élève à six onglets + base locale + IA Jev (PR #174)
+
+- [x] Mode élève : sept onglets — Aperçu, Devoirs, Documents, Examens, Notes,
+      Actualités, Événements — avec bascule Liste / Calendrier sur chacun sauf
+      Documents, qui reprend la vue parent (issue #189). Mode parent inchangé.
+- [x] Mode élève : six onglets — Aperçu, Devoirs, Examens, Notes, Actualités,
+      Événements — avec bascule Liste / Calendrier (sauf Notes, sans calendrier
+      dédié). Mode parent inchangé.
+- [x] Base SQLite locale (`StudentDb`, tables devoirs, examens, notes,
+      evenements, actualites, matieres) alimentée par `StudentRepository` :
+      école (Boti `devoirs`, `examens_dynamic` pour les notes du parent,
+      `examens_v2`, `nouveautes`) + communauté (`/devoirs`, `/evenements`),
+      fusion et dédoublonnage (`FusionÉtudiant.kt`). Les onglets lisent
+      uniquement la base.
+- [x] Notes (issue #185) : les notes enregistrées côté école s'affichent.
+      `examens_dynamic` (blocs `list_examens` avec objet `note`) remplace
+      `note_matieres`, endpoint enseignant qui ne renvoie rien avec une session
+      parent. Le calendrier dédié aux notes et sa bascule sont retirés ; un
+      test unitaire de `FusionÉtudiantTest` fixe la forme parent.
+- [x] Notes : coefficients et moyenne pondérée (issue #186). Le coefficient
+      est lu dans l'examen, la note ou la matière (y compris imbriqué, repli
+      à 1), affiché devant chaque note et dans l'en-tête de matière quand il
+      est commun. La moyenne affichée est une estimation pondérée par les
+      coefficients, chaque examen compté une seule fois (`FusionÉtudiantTest`).
+- [x] `AiClassifier` : Jev primaire via le proxy du serveur communautaire
+      (`POST /ia/decisions`, clé `JEV_API_KEY` côté serveur) → LLM de repli si
+      confiance < 0,75 ou date illisible → heuristique locale sans clé
+      (`AiClassifierTest`, 11 tests). Formes JSON dans
+      `docs/api/AI-CLASSIFIER.md`.
+- [x] Serveur communautaire déployé (LXC 195, `http://192.168.1.136:8090`,
+      URL par défaut de l'app) avec `/evenements` et `/ia/decisions` ;
+      données d'exemple publiées (3 devoirs, 3 événements).
+- [ ] `JEV_API_KEY` pas encore fournie : le proxy répond 503 et la
+      classification reste sur l'heuristique locale. `examens_v2` et le
+      parseur générique restent jamais testés contre le vrai serveur
+      (connexion école refusée — mot de passe erroné). La forme parent
+      `examens_dynamic` vient du bundle officiel, pas d'une sonde live.
+      classification reste sur l'heuristique locale. `note_matieres` et
+      `examens_v2` sont parsés de façon tolérante mais jamais testés contre
+      le vrai serveur (connexion école refusée — mot de passe erroné).
+- [x] Tri des listes de l'espace élève (issue #183) : Devoirs, Examens et
+      Actualités du plus récent au plus ancien (sans date en dernier,
+      `trierTravauxRécents` / `trierActualitésRécentes`), « Prochains
+      événements » de l'Aperçu en ordre inverse (le plus récent des trois
+      premiers affiché en premier, `prochainsÉvénementsAffichés`), couverts
+      par `FusionÉtudiantTest`.
+
+### Examens à venir — annonces IA + communauté (issue #181)
+
+- [x] La rubrique Examens rassemble les examens de l'école (`examens_v2`),
+      les devoirs de l'école et de la communauté classés « examen » par
+      l'IA, les actualités classées `CatégorieÉvénement.Examens` et les
+      événements communautaires de catégorie « Examens »
+      (`logic/AnnoncesExamens.kt`, testé dans `AnnoncesExamensTest`).
+- [x] Une actualité classée « Examens » sans date exploitable garde une date
+      nulle ; l'onglet Aperçu et la rubrique Examens l'affichent.
+- [x] Publication d'une annonce d'examen depuis la rubrique Examens : matière,
+      date et leçons concernées. Le serveur communautaire ne porte que
+      `titre`, `description`, `categorie`, `date` (vérifié sur
+      `POST /evenements` : 401 sans jeton, champs documentés dans README du
+      dépôt `gws-community-server`) ; la matière est préfixée dans `titre`
+      (« Examen de … »), les leçons dans `description`
+      (« Leçons concernées : … »), la catégorie vaut « Examens ».
+- [x] Base locale v2 : colonne `lecons` sur `devoirs` et `examens`, migration
+      par `ALTER TABLE` ; leçons affichées sur la carte de l'examen.
+- [ ] Non testé sur appareil (règle de la tâche : aucun émulateur) et la
+      publication réelle d'un événement n'a pas été faite (écriture) — seule
+      la lecture publique `GET /evenements` et le refus 401 sans jeton ont
+      été vérifiés en direct.
+
+### Brique « Examens » sur l'accueil parent (issue #180)
+
+- [x] L'accueil parent (Registre) affiche une brique « Examens à venir »
+      alimentée par la base locale de l'issue #181, avec les examens datés
+      d'abord et la mention « prévu pour l'année prochaine » quand la date
+      exacte n'est pas connue (`logic/ExamensÀVenir.kt`, testé dans
+      `ExamensAccueilTest`).
+- [ ] Non testé sur appareil (règle de la tâche : aucun émulateur).
+
+### Accueil élève : « Voir tout » sur les briques (issue #184)
+
+- [x] L'Aperçu élève porte une commande « Voir tout » sur « Devoirs à
+      venir », « Examens à venir » et « Dernières notes »
+      (`TitreSectionÉtudiant`, option `onVoirTout`) ; chaque commande ouvre
+      l'onglet correspondant de la barre du bas. Aucune brique n'est créée.
+### Calendrier élève à trois vues (issue #187)
+
+- [x] Le calendrier de l'aperçu élève propose trois vues sélectionnables —
+      Examens, Devoirs et Actualités / Événements — chacune avec ses propres
+      jours marqués (`logic/CalendrierÉtudiant.kt`, testé dans
+      `CalendrierÉtudiantTest`).
+- [x] Un clic sur un jour affiche le détail des éléments de ce jour pour la
+      vue active ; un jour vide indique qu'aucun élément de cette catégorie
+      n'est prévu.
+- [ ] Non testé sur appareil (règle de la tâche : aucun émulateur).
+
+- [x] Modest-device performance budget: `CapaciteVerre` reads `isLowRamDevice`
+      and total memory once at start-up. A low-RAM phone or one with 4 GiB or
+      less skips blur and lens in `glassPolicy`, the catalog buttons/tabs/
+      toggles and `glassChrome` (opaque tint, no offscreen layer). Strong
+      devices keep the full effect. Covered by `GlassPolicyTest`.
+- [ ] Measure scroll and tab-switch frame time on a real low-RAM handset; no
+      device measurement is claimed yet.
+
+## Liquid Glass interface (issue #155)
+
+- [x] Publish [0.10.2-beta.5](https://github.com/iliasgws/gws-plus/releases/tag/v0.10.2-beta.5)
+      (versionCode 130) from `3424fe3`, signed with the same beta.1–4 certificate;
+      no merge or stable release.
+- [x] Beta.5 debug/release builds, 324 JVM tests and 11 glass UI checks pass;
+      signed release installed/cold-launched on API 36, certificate unchanged.
+
+- [x] Messaging follow-up: fixed transparent Messages/conversation/new-thread
+      headers and a measured floating composer footer. Insets stay inside scroll
+      content; keyboard consumption, category validation and send callbacks stay
+      unchanged. Scoped 32 dp background blur for messaging and account controls.
+- [x] Account sheet: window-local rounded glass with spring expansion/corner
+      morphing; retain Material dismissal, Back, child switching and sign-out.
+- [x] Debug build, 324 JVM tests and 11 glass component tests on API 36,
+      including floating-footer stability and last-message clearance.
+- [ ] Verify messaging/account follow-up on a real handset with keyboard, voice,
+      attachments, category retries and large text; no authenticated sends tested.
+
+- [x] Disable the Registre side drawer's swipe gestures; keep explicit menu
+      activation, outside-tap/Back dismissal and pull-to-refresh unchanged.
+
+- [x] Follow-up to beta.3: remove adaptive icon recoloring/readback, restore
+      original template deformation on the whole action (including icon buttons
+      and profile), float the Demandes header and pin Documents search/filters
+      over a full-height scrolling viewport. No navigation/Back changes.
+- [x] Verify this follow-up as `0.10.2-beta.4` (versionCode 129): debug/release
+      builds, 324 JVM tests and 10 glass UI checks pass; signed APK installs and
+      cold-launches on API 36 with beta.3's signing identity.
+- [x] Publish [beta.4](https://github.com/iliasgws/gws-plus/releases/tag/v0.10.2-beta.4)
+      from `e05542d`; real-handset visual review remains required.
+
+- [x] Screenshot-driven beta.2 refinements: 0.75 dp chrome blur, 16% chrome
+      tint (reading cards retain 80%), stronger lensing with chromatic edges;
+      floating shop search/categories/history sample the actual grid, and
+      post/homework/product actions stay pinned above their scrolling content.
+      The viewer's fixed close button samples its own pager and uses dark tint
+      behind the white cross. No whole-header/footer opaque bands in these views.
+- [x] Screenshot-driven follow-up: dialog backdrop clipped to its rounded
+      shape (no square white corners), compact 40 dp local-done toggle that no
+      longer overflows its card, profile pill gets the shared drag-stretch, and
+      the tab bar drops chromatic aberration, uses 6 dp blur and flips icons to
+      a light tint when dark content touches even part of their region
+      (GlassBackdropProbe, ≤8 readbacks/s while STARTED).
+- [x] Prepare `0.10.2-beta.2` (versionCode 127), retaining beta.1's signing key.
+- [x] 321 JVM tests and 10 glass UI checks, including fixed chrome and reachable
+      last actions; rendered fixture captures on a regular API 36 AOSP emulator.
+- [x] Publish beta.2 from `8177aa1` with the same beta.1 certificate; debug and
+      signed release builds, 321 JVM tests and 10 UI tests pass. The signed APK
+      installs/cold-launches on API 36. Real-handset visual review remains required.
+
+- [x] Pin Kyant Backdrop 1.0.0 and Capsule 2.1.1; vendor the actual liquid
+      button/tab/toggle examples and interaction helpers with Apache-2.0 license
+      and revision/adaptation notes.
+- [x] Separate per-entry gradient sampling from screen capture for bottom tabs;
+      create owner-local scenes in dialogs, sheets and popups; retain per-entry
+      predictive-back accents and the six-tab navigation contract.
+- [x] Integrate shared glass cards/actions/header icons, composer and AI surfaces,
+      confirmation dialogs, menus, settings switches and spring-expanding refresh
+      picker across the app. Preserve the actual actions, disabled states and
+      non-blocking retry errors; no Buds commands or unused sliders.
+- [x] Add API-gated opacity/blur/lens policy tests and instrumented component
+      checks (disabled input, fresh callbacks, switch semantics, picker Back,
+      external tab selection and cross-window dialog action).
+- [ ] (!) Real-handset visual/accessibility/performance review and authenticated
+      navigation/quiz/composer smoke checks before merge; see
+      `docs/development/LIQUID-GLASS.md`. No stable release is authorized by this work.
+- [x] Prepare requested `0.10.2-beta.1` (versionCode 126) on the feature branch.
+- [x] Debug assembly, 320 JVM tests and eight glass UI tests (API 36 emulator).
+      Lint is blocked by four existing API errors in the untouched community
+      API/download code; full instrumentation also finds the existing
+      `SessionStoreTest.étatNeuf()` non-void `@Before` initialization error.
+- [x] User explicitly authorizes the local `4ff056a3…` certificate for this beta,
+      overriding the historical-key requirement for this publication only.
+      Clearly warn that other signatures require uninstalling first (local
+      session/cache loss); no stable release or merge is authorized.
+- [x] Publish `0.10.2-beta.1` as a prerelease from commit `602a43b`, after
+      verifying its signature, version, alignment and checksum; install and
+      cold-launch the signed release on the API 36 emulator. Release notes warn
+      prominently about signature incompatibility and local session/cache loss.
+
+## Download timeouts (issue #152, branch `fix/telechargements-delais-152`)
+
+- [x] Symptom: every file download could time out in front of a slow server
+      or link. The private download client (`Fichiers.http` — message
+      attachments, Bibliothèque sheets, APK updates, warm-up prefetch) was a
+      bare `OkHttpClient()` carrying OkHttp's defaults: 10 s of read timeout,
+      no global call timeout. The public client (homework pieces into
+      `Download/gws-plus`) and the voice cache already had explicit delays
+      (20/60/60 s), which is exactly why the devoirs path could succeed
+      where Messages/Bibliothèque/mise à jour failed.
+- [x] One shared recipe — `Fichiers.nouveauClientTéléchargement()`: 20 s
+      connect, 60 s read/write — now builds both clients. The public one
+      keeps its 120 s global call timeout (it holds the MediaStore lock, see
+      the `verrou` doc); the private one deliberately has none: a 250 MiB
+      APK on a slow link takes longer than two minutes, only a 60 s read
+      silence must fail.
+- [x] Guarded by `TéléchargementHttpTest`: both production clients carry the
+      explicit delays (connect 20 s, read/write 60 s — never the 10 s
+      default; `callTimeout` 0 private vs 120 s public), and a server that
+      goes silent after the headers is aborted by the read timeout with a
+      clean failure (`SocketTimeoutException` in bounded time, via the same
+      recipe at test scale).
+- Failure honesty is unchanged and already covered: a failed or timed-out
+  download leaves no `.part` nor half-written MediaStore row
+  (`TéléchargementHttpTest`, `TéléchargementBornéTest`), and every caller
+  turns the failure into its existing UI state (« Réessayer » pattern).
+
+## Registre startup performance (issue #145)
+
+- [x] Parallel load: the four independent registre sources (devoirs, nouveautes,
+      absences, messages) start together in `RegistreRepository.charger()` via the
+      pure `chargerRegistre()` orchestrator (structured coroutines —
+      `coroutineScope` + `async`). Each source keeps its own failure tolerance:
+      a failing endpoint leaves its section empty and the others still render.
+      `CancellationException` is rethrown instead of being swallowed as a server
+      failure (`enTolérance`), so a session switch or screen exit cancels the
+      load instead of posting a half-empty registre.
+- [x] Session validation (`acces_check`) stays strictly before the data
+      requests: they carry the refreshed key and must not race it — no
+      change to `RegistreViewModel.charger()` ordering, login/logout/child
+      switching and silent refresh keep their current behaviour.
+- [x] Measured in a repeatable JVM benchmark (`RegistreParallèleTest`, 120 ms
+      simulated latency per source, same machine): sequential reference
+      481 ms vs parallel 121 ms — the saving is ≈ 3 × per-source latency.
+      Unauthenticated request samples to `boti.education` from the dev machine
+      were 68–162 ms each (TLS handshake included), so a cold start should
+      recover roughly 200–450 ms of network wait on top of the `acces_check`
+      round trip. The benchmark also pins the overlap (4 requests in flight,
+      never 1) and both isolation rules with tests.
+- [x] `NouveautesRepository.dernière()` already reuses the first-page posts
+      cache (`listeEnCache()` first, network only as fallback) — the registre's
+      « Dernière actualité » card normally costs no extra request. No change.
+- [x] Persistent dashboard snapshot (deliverable 3, designed + implemented):
+      the last rendered registre is written to a single file
+      `registre-instantane.enc` in `context.noBackupFilesDir` (excluded from
+      Android backup/transfer by construction), sealed with `SessionSecrets`
+      (Keystore AES-GCM; a JVM-testable injectable `Chiffreur`), stamped with
+      the `userId/eleveId` session key embedded in the payload (a mismatch
+      reads as null), versioned (`VERSION_SNAPSHOT`) so an unknown format is
+      ignored rather than misparsed, written atomically (temp file + rename),
+      and purged at login and logout next to the media/data caches
+      (`AuthRepository.purgeSnapshots`, called on both paths). It is never
+      written when « Rester connecté » is off, any read failure degrades to
+      null, and only an identifier-sized preview of conversations is kept.
+      On warm start the ViewModel prefills from it (no skeleton) and the
+      Registre shows a non-blocking « Contenu du dernier affichage —
+      actualisation en cours… » banner until the network refresh lands.
+      Guarded by `SnapshotRegistreTest` (round-trip of all four entry types,
+      cross-account/cross-child isolation, corrupt file, lost Keystore key,
+      unknown version, purge, plus config guards on `noBackupFilesDir` and
+      the two purge call sites).
+- [x] Startup work reviewed, left alone on evidence: the app container builds
+      no I/O at construction, the registre banner is a local drawable, and the
+      GitHub Releases check (`vérifierAuBesoin`) runs in a `LaunchedEffect`
+      without blocking content on a different host than the API. Baseline /
+      Startup Profiles deferred until a device benchmark shows process start
+      dominating time-to-content.
+- [x] Offline / total failure is announced, never passed off as content
+      (issue #21, found while testing beta.1): with all four sources failing
+      together (airplane mode, unreachable server), `chargerRegistre()` used
+      to return an *empty* registre — `charger()` treated it as a success, so
+      the Registre wiped the known content (« 0 devoir », no entries) and
+      showed no banner. It now throws `BotiErreur(« Connexion impossible —
+      vérifie ta connexion internet »)`, which keeps the prefilled
+      memory/snapshot content on screen and puts the usual non-blocking
+      « Réessayer » banner over it. A **partial** failure (one endpoint down)
+      keeps the section it failed on from vanishing: that section inherits
+      the already-displayed content of the same day, and the banner says
+      which sections could not be refreshed (« Actualisation incomplète —
+      sections non actualisées : … »). Both rules live in the pure
+      `chargerRegistre()` and are pinned by `RegistreParallèleTest`.
+- [ ] On-device measurement still open: this environment has no logged-in test
+      device, so the 2.1 s figure in the issue remains a video estimate.
+      Cold/warm/hot starts and time-to-full-content (`am start -W`, screen
+      recording) must be captured on the test device before the stable
+      promotion, and the numbers above re-measured there.
+
+## Global cache warm-up (prefetch)
+
+- [x] Every section's list is fetched in the background at app open and on
+      any screen refresh (registre load, pull-to-refresh on Registre/Cours/
+      Actualités, foreground-return refresh), so a tab that was never opened
+      already has content from its session-stamped cache (issue #21). Driven
+      by `ChauffageTout` (`data/repo/Chauffage.kt`): an app-lifetime
+      `SupervisorJob` scope, one in-flight warm-up at a time (relaunch
+      cancels the previous), per-source failure tolerance reusing the shared
+      `auSource` helper, and cancellation on session purge (logout) — no
+      error is ever projected into the UI.
+- [x] Visible media is prefetched into the existing binary caches, under the
+      stable identity keys of issue #108: post covers via the singleton Coil
+      loader, message/post attachments via the bounded private
+      `Fichiers.télécharger`, voice messages via `CacheAudio.préparer`. Bounded
+      (12 images / 24 files / 12 voice clips per pass), deduplicated, never
+      into the public Download folder. Bibliothèque and homework attachments
+      need per-id detail calls and stay out of the warm-up.
+- [x] Settings switch « Actualiser toutes les sections en arrière-plan »
+      (Paramètres → Actualisation des données), on by default, persisted as
+      an app preference (survives logout), effective immediately (turning it
+      off cancels the running warm-up).
+
+## Offline persistence (whole-app disk cache)
+
+- [x] Every section keeps its last useful response on disk so the app opens
+      fully usable offline after a reconnect-then-lose-network cycle
+      (issue #145): Cours, Devoirs, Documents, Bibliothèque (including its
+      per-unit fiches, rebuilt from a stored raw envelope), Demandes,
+      Messages page 1, Actualités page 1, Boutique catalogue per rubrique,
+      Repas invité (rubrique « 2 »), order history, the contact card, and
+      the community first pages (devoirs/problems/corrections/abuse).
+      Each repo writes the raw server JSON (models are not `@Serializable`)
+      through `CachesSession.écrireDisque`, and its `…EnCache()` reads it
+      back through the same normalizers, repopulating the session-stamped
+      memory cache on the way.
+- [x] Already-opened details reopen offline too: conversation (via the page
+      cache), actuality (`post-<id>`), homework (`devoir-<id>`), library
+      sheet (`fiche-<id>` — its signed media URL still resolves from the
+      binary cache of issue #108), product (`produit-<id>`). ViewModels
+      prefill silently before their network call and keep the usual
+      non-blocking « Réessayer » banner on failure.
+- [x] `data/cache/CacheDisque.kt` carries the same guarantees as the
+      registre snapshot: `noBackupFilesDir`, `SessionSecrets` sealing,
+      session key embedded in the envelope (cross-account reads are null),
+      a nominal+session check on read, atomic writes, corrupt/failed reads
+      degrade to null, purged at login and logout via `CachesSession.vider()`,
+      and **never written when « Rester connecté » is off** (issue #140).
+      Guarded by `CacheDisqueTest` (11 tests: round-trip, missing name,
+      cross-session, restart via a second instance, corrupt file, purge,
+      no plaintext on disk, unsafe characters, filename collision, config
+      guard on `noBackupFilesDir`).
+- [x] Warm-up also refreshes boutique, repas, history, contact and the
+      community first pages (12 sources total) so those tabs are warm at
+      first open, not only after a visit.
+- Honest limits (unchanged): sending, quiz play, account operations and any
+  content newer than the last visit still need the network — failures stay
+  announced, never faked.
+
+## Security hardening (issues #136–#141)
+
+- [x] Exclude session DataStore, private document files and the public-download
+      registry from Android cloud backup/device transfer, for both the API-31+
+      extraction rules and the legacy backup rules (#137, unit-tested).
+- [x] Encrypt persisted Boti, community, and AI secrets with Android Keystore
+      AES-GCM, migrating legacy plaintext on startup; key loss degrades to
+      re-login, never to a crash or a logged secret (#138).
+- [x] Bound private/public document downloads (100 MiB) and APK downloads
+      (250 MiB), rejecting oversized Content-Length early and enforcing the
+      byte ceiling during streaming when the header lies or is absent; cached
+      files survive a failed forced replacement (#141).
+- [x] Honor « Rester connecté » locally (#140): unchecked, nothing of the
+      session touches disk (in-memory session dies with the process); checked,
+      the token is sealed as before. The Boti `remembreMe` field is unchanged
+      and the UI now explains the meaning on the login screen.
+- [x] Community identity stays independent of the school session by design
+      (#88): school logout keeps it, and Paramètres offers an explicit
+      « Oublier le compte communautaire » with an irreversibility warning
+      (#139); instrumented tests cover A → logout → B on one device.
+- [x] Document the signing policy (#136): releases stay on the historical
+      debug certificate until a continuity/migration plan exists — a key
+      change would break in-place updates. No key change on this branch.
+- [x] assembleDebug and testDebugUnitTest pass (285 unit tests); instrumented
+      Keystore/SessionStore tests compile (`assembleDebugAndroidTest`). Merged
+      to main via PR #142 and released as stable 0.9.13 (user-authorized) after
+      beta v0.9.13-beta.2; on-device instrumented execution remains a follow-up.
 
 ## Shared Material 3 Expressive loading animation
 
@@ -1054,7 +1791,9 @@ configured in Paramètres — empty by default, and the section then shows
       proposal card in the regular Devoirs tab.
 - [x] Treat the shortcut as a one-time navigation request so rotation and
       switching tabs do not reopen the proposal form; add submitted proposals
-      to the Devoirs list in memory without a second network fetch.
+      to the Devoirs list in memory without a second network fetch. (Each tap
+      now carries a fresh request id so going back and tapping again reopens
+      the form — issue #196.)
 - [x] Paramètres: URL field (normalized on save), « Tester la connexion »
       via `GET /health`, « Révoquer le compte communautaire », clear
       explanations of what leaves the phone (only a pseudonymous id)
@@ -1392,3 +2131,204 @@ so the back-stack contract (`docs/development/NAVIGATION.md`) is untouched.
 - [ ] On-device check: tap → viewer → pinch → swipe → close, long-press
       preview → « Agrandir », 1 image / several images / missing image /
       slow network, and the Android back gesture from the viewer
+
+### Web Liquid Glass prototype (issue #165)
+
+- [x] Add a standalone Compose/Wasm playground under `web/` using KMPLiquidGlass and the supplied wallpaper.
+- [x] Extract reusable glass surface, spring button and controlled navigation bar.
+- [ ] Wire production Web routes and platform integrations.
+
+- [x] Share velocity-driven lens deformation and spring settling between tab clicks and drag release.
+
+- [x] Package the reusable workflow in `web/skills/gws-web-liquid-glass/SKILL.md`.
+## End-of-day timetable suggestion (issue #144, branch `feat/issue-144-cours-apres-17h`)
+
+After 17:00 local time, when today is the selected day in Cours, a discreet
+amber banner offers the next school day that actually has slots. The time
+zone is the device local time, documented and used by the rest of the app
+(`CeSoir`); dates are compared as `LocalDate`, never labels.
+
+- [x] `logic/ProchainJourCours.kt`: pure rule (`SuggestionFinJournée`) with
+      the 17:00 threshold inclusive, today-only guard, empty/weekend day
+      skipping, real-date comparison with weekday fallback, same-week target
+      or next-week navigation target, and no target when no future data exists
+- [x] `CoursViewModel.choisirProchainJour`: selects the next same-week day,
+      or loads the next week through the existing `next_week` navigation and
+      selects its first day with slots after loading; never automatic
+- [x] `CoursScreen.kt`: amber banner (`actualites` accent family, light/dark
+      aware, polite live region) with « Voir le prochain jour », re-evaluated
+      on foreground return and at minute turns while resumed
+- [x] Tests: `ProchainJourCoursTest` — 16:59/17:00/17:01, midnight, Friday →
+      Monday and next week, empty days and weekend, previous week, other
+      selected day, missing dates/data, first day with slots
+- [ ] On-device check: banner contrast and TalkBack announcement in light and
+      dark themes, and crossing 17:00 while Cours stays visible (not run —
+      device/emulator forbidden for this change)
+
+## Emploi du temps : descriptions des professeurs (issue #190, remarques 2026-12-20)
+
+Première étape de la chaîne Révision (débloque #191).
+
+- [x] Field check: official bundle `6109.js` / `6946.js` reads slot fields
+      `matiere`, `matiere_intro`, `enseignant`, `salle`, `start`, `end`,
+      `cahier_text` (HTML lesson description), `cahier_text_file`, gated by
+      week-level `show_cahier_text`; `translation.cahie_de_texte` labels it
+      « Cahier de texte ». No live non-empty slot payload observed yet (probe
+      `seances[]` was empty).
+- [x] Models: `Créneau.matièreIntro` and `Créneau.cahierTexte`,
+      `SemaineCours.montrerCahierTexte`
+- [x] Normalizers: parse the official field names first, keep earlier
+      plausible fallbacks, tolerate missing/blank values
+- [x] UI: `CoursScreen` shows `matiere_intro` under the subject and the
+      flattened `cahier_text` under « Ce qui a été fait en classe » in each
+      course card when `show_cahier_text` is true (parent and student modes
+      share the screen)
+- [x] Tests: `NormalizersCoursTest` covers official slot fields,
+      `show_cahier_text` true/false and the default off
+- [ ] On-device check: real account with non-empty `cahier_text`, long
+      description layout, Android back gesture unchanged (emulator forbidden
+      in this task)
+- [x] Next: #191 quick revision plan from these descriptions (see below)
+
+## Vue élève : planning de révision (issue #191, remarques 2026-12-20)
+
+Deuxième et dernière étape de la chaîne Révision, basée sur #190.
+
+- [x] Pure logic (`PlanningRévision.kt`): build a revision plan from the
+      `cahier_text` lessons of the timetable when `show_cahier_text` is true;
+      15 min per subject, 30 min maximum per subject and day, 120 min
+      maximum per day, overflow moved to the next day, HTML flattened
+- [x] Vue élève: `ÉtudiantViewModel` loads the timetable (warm cache then
+      network, keeps known data on failure); the Aperçu shows the revision
+      plan cards with day total, subject minutes and lesson excerpts
+- [x] Tests: `PlanningRévisionTest` covers flag off/null, 15 min base,
+      30 min subject cap, 120 min daily cap with overflow/splitting, days
+      without notes, dates and HTML flattening
+- [ ] On-device check: real account with non-empty `cahier_text`, planning
+      layout, Android back gesture unchanged (emulator forbidden in this task)
+- [ ] Live check: no real non-empty `cahier_text` payload observed yet
+- [ ] Next: #191 quick revision plan from these descriptions
+## Accueil : message vide et échéance en bas de carte (issue #178)
+
+- [x] Carte « Ce soir » : sans devoir à rendre aujourd'hui, le message unique
+      est « Pas de devoir à rendre aujourd'hui » (les deux textes précédents
+      disparaissent)
+- [x] La ligne d'échéance « à rendre pour … » (avec le compteur le soir)
+      passe en gras et se place en bas de la carte, après les devoirs
+- [x] Test unitaire `RegistreAccueilTest` sur le libellé vide accentué
+## Copy a news note (issue #148, branch `feat/copier-actualite-148`)
+
+The detail of an actualité (the school's note d'information) was readable but
+not copyable — the text had to be selected by hand. The homework detail
+already offers this since issue #85.
+
+- [x] `util/TexteActualite.kt`: `postTexteÀCopier(post)` — a pure builder,
+      outside Compose so it stays unit-testable: title (with the « Actualité »
+      fallback), category, date (`frenchFull()`), author, then a blank line and
+      the HTML body flattened by `htmlToPlainMultiline()`. Blank fields are
+      skipped and a blank body leaves no trailing paragraph.
+- [x] `PostDetailScreen`: a copy `IconButton` at the right end of the top row
+      (back button on the left, `Arrangement.SpaceBetween`), disabled while the
+      post is not loaded, writing through `LocalClipboardManager` and confirming
+      with the « Actualité copiée » toast — the same pattern as
+      `DevoirDetailScreen` (issue #85).
+- [x] Tests: `ActualitesTexteÀCopierTest` (4 tests: full post, minimal post,
+      fallback label + blank fields, blank body) — `:app:assembleDebug` +
+      `:app:testDebugUnitTest` green (321 tests)
+- [ ] On-device check: copy from a loaded note, button disabled while the
+      skeleton is showing, paste the result elsewhere, TalkBack announces
+      « Copier l'actualité ».
+
+## Open in ChatGPT (issue #150, branch `feat/ouvrir-chatgpt-150`, stacked on #149)
+
+The Copy button has a neighbour, and the issue was rewritten (v2,
+2026-10-10) into a much larger contract: the share is no longer « whatever
+Copy copies » but a **built prompt** — verified school profile, the selected
+item in full, **complete indexes** of every other accessible homework and of
+every actualité, real attachment streams, and instructions forbidding ChatGPT
+to invent anything from titles. Nothing is ever sent automatically, and Copy
+keeps its exact behaviour.
+
+- [x] `util/TexteChatGPT.kt`: the pure prompt builder (JVM-tested) —
+      `PROFIL_ÉCOLE_CHATGPT` restricted to facts checked on
+      https://greenwoodschool.ma/ (Bouskoura/Casablanca, maternelle → lycée,
+      trilingue arabe/français/anglais, pédagogie de projet + PET®) plus the
+      real role of GWS Plus as the family's Android companion app; the
+      selected item (type, metadata, body, known and actually attached file
+      names); `AUTRES DEVOIRS DISPONIBLES — INDEX COMPLET (métadonnées
+      seulement)` and `ACTUALITÉS DE L'ÉCOLE — INDEX COMPLET (titres
+      seulement)` — bodies never enter an index; then the `INSTRUCTIONS`
+      block (catalogue ≠ contenu, ask the user to open + share the specific
+      item, never infer from titles, use supported rich UI, promise no
+      particular component). Written in French, the app's language.
+- [x] Honest sizing: `[LIMITE_TEXTE_CHATGPT]` (48 k) — indexes lose their
+      tail lines first (never the selected item), every truncation is spelled
+      out in the prompt and flips the index to `PARTIEL`; if that still isn't
+      enough the item body is halved with an explicit « CORPS TRONQUÉ ». A
+      cache-only or page-capped index is labelled PARTIEL too — no silent
+      « complete » claim, no fabricated entry.
+- [x] `data/repo/ChatGPTRepository.kt`: builds the prompt at share time from
+      what the student may actually see — homework list (network, session
+      cache fallback), actualités paginated with the verified 1-based start
+      (`start = taille + 1`), 20 × 10 page ceiling, deduped by id, newest
+      first; up to 4 attachments downloaded through the bounded
+      `Fichiers.télécharger` so they travel as streams, not as names.
+- [x] `util/OuvrirChatGPT.kt`: `ACTION_SEND` + `EXTRA_STREAM` for one file,
+      `ACTION_SEND_MULTIPLE` for several, MIME from the content resolver or
+      the extension, `FLAG_GRANT_READ_URI_PERMISSION`, `EXTRA_TEXT` carrying
+      the prompt; ChatGPT package first (`com.openai.chatgpt`, the ADB-tested
+      integration), system share sheet as fallback, returning `CHATGPT` /
+      `PARTAGE` / `ÉCHEC` to the caller — no toast inside the util.
+- [x] `BoutonOuvrirChatGPT`: builds on tap with the shared morphing loader,
+      disabled while building or while the item is still loading; toasts
+      « Préparation du partage impossible », « ChatGPT n'est pas installé »
+      and « Impossible d'ouvrir ChatGPT ». Both call sites (homework detail
+      #85, news detail #148) group the two buttons and leave Copy untouched.
+- [x] Tests: `ChatGPTTexteTest` (8 tests: section order, full item + attached
+      file names, no-file honesty, PARTIEL labelling, index truncation,
+      explicit body truncation, compact index lines, verified profile) —
+      `:app:assembleDebug` + `:app:testDebugUnitTest` green
+
+A third rewrite of the issue (v3, 2026-10-10) added image discovery and
+stronger UI instructions:
+
+- [x] `util/MediasPartagés.kt` (new): the **union** of an actualité's media —
+      explicit `files` attachments, cover `image`, gallery `images`, and every
+      `<img src>` in the HTML body. URL handling: absolute kept as-is,
+      protocol-relative → https, root/path-relative resolved against the API
+      origin, `data:image/...;base64` kept for local decode;
+      `javascript:`/`about:`/`blob:`/empty dropped. Deduplicated by
+      `IdentiteMedias.clé` (issue #108) so the same photo under two signed
+      tokens is attached once; server names are kept, discovered images are
+      named from the URL path. Scope per the issue: the **selected actualité**
+      only — the all-actualités index stays headings + dates, never media.
+- [x] Honest failures: every media that cannot be joined (download failure,
+      unresolvable URL, data URI over the 4 MiB base64 cap, the 4-file
+      ceiling) is listed in the prompt as « Fichiers NON joints (…) » and a
+      dedicated instruction tells ChatGPT those files were not seen — never
+      silently claimed as sent. Data URIs are decoded into a
+      FileProvider-visible file; no raw `https://` is ever passed as
+      `EXTRA_STREAM`.
+- [x] `ClipData` now carries every `content://` URI next to `EXTRA_STREAM`, so
+      multi-URI read grants actually reach the ChatGPT app.
+- [x] Instructions block upgraded (issue section E): strongly prefer
+      intelligent, interactive, visually organized UI (quizzes, flashcards,
+      guided exercises, progress checklists, timelines, comparisons, tables),
+      prefer an engaging study interface over prose for homework, Markdown
+      structured fallback, and an explicit « jamais une garantie de rendu ».
+      Headers are honest too: a PARTIAL index is titled `INDEX PARTIEL`,
+      never `INDEX COMPLET`.
+- [x] Tests: `MediasPartagésTest` (8 tests covering fixtures a–e: inline-only
+      image with no attachment record, attachment-only, same image inline +
+      attached → one copy, several inline images + a PDF, authenticated
+      remote URL, cover/gallery union, relative resolution, HTML dedupe) plus
+      4 new `ChatGPTTexteTest` cases (fixture f: failed download announced,
+      PARTIEL header, UI instructions) — 340 tests green.
+- [ ] On device (this environment has no logged-in device): ChatGPT opens with
+      the prompt prefilled and nothing sent; one attachment arrives, and
+      several must too (`ACTION_SEND_MULTIPLE`); ChatGPT missing → toast +
+      share sheet keeping text and files; TalkBack announces « Ouvrir dans
+      ChatGPT »; Copy unchanged.
+- [ ] `ACTION_SEND_MULTIPLE` against the ChatGPT app is the one integration
+      the issue asked to test that no ADB sample covers — confirm it before
+      the stable release.

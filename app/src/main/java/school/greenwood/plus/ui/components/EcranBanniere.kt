@@ -5,6 +5,9 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
@@ -41,7 +44,11 @@ internal fun EcranBanniere(
     liste: LazyListState,
     rafraîchissement: Boolean = false,
     surActualiser: (() -> Unit)? = null,
+<<<<<<< HEAD
     panneauLatéral: (@Composable () -> Unit)? = null,
+=======
+    fixedHeader: (@Composable () -> Unit)? = null,
+>>>>>>> origin/main
     content: LazyListScope.() -> Unit,
 ) {
     val activité = LocalContext.current as? ComponentActivity
@@ -58,20 +65,21 @@ internal fun EcranBanniere(
             if (précédente != null) contrôleur.isAppearanceLightStatusBars = précédente
         }
     }
-    val flux: @Composable () -> Unit = {
+    val flux: @Composable (androidx.compose.ui.unit.Dp) -> Unit = { headerInset ->
         LazyColumn(
             state = liste,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = if (activée) HauteurBannièreComplète + 12.dp else 12.dp,
+                top = maxOf(headerInset, if (activée) HauteurBannièreComplète + 12.dp else 12.dp),
                 bottom = padding.calculateBottomPadding() + 24.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )
     }
+    val viewport: @Composable (PaddingValues) -> Unit = { insets ->
     Box(Modifier.fillMaxSize().clipToBounds().background(RegistreTheme.colors.paper)) {
         if (activée) {
             BanniereOnglet(
@@ -103,9 +111,23 @@ internal fun EcranBanniere(
                     onRefresh = surActualiser,
                     modifier = Modifier.fillMaxSize(),
                     indicatorTopInset = if (activée) HauteurBannièreComplète else 0.dp,
+<<<<<<< HEAD
                 ) { flux() }
             } else flux()
             }
+=======
+                ) { flux((insets.calculateTopPadding() - padding.calculateTopPadding()).coerceAtLeast(0.dp)) }
+            } else flux((insets.calculateTopPadding() - padding.calculateTopPadding()).coerceAtLeast(0.dp))
+>>>>>>> origin/main
         }
+    }
+    }
+    if (fixedHeader == null) viewport(padding) else {
+        GlassFloatingScaffold(padding = padding, header = {
+            Column {
+                if (activée) Spacer(Modifier.height(HauteurBannièreRéduite))
+                fixedHeader()
+            }
+        }, content = viewport)
     }
 }

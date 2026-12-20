@@ -1,5 +1,6 @@
 package school.greenwood.plus.ui.screens.boutique
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,18 +21,20 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ReceiptLong
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import school.greenwood.plus.ui.components.GlassAlertDialog as AlertDialog
+import school.greenwood.plus.ui.components.GlassButton as Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import school.greenwood.plus.ui.components.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import school.greenwood.plus.ui.components.GlassSurface as Surface
+import school.greenwood.plus.ui.components.GlassTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +48,7 @@ import coil3.compose.AsyncImage
 import school.greenwood.plus.AppContainer
 import school.greenwood.plus.model.ArticleCommande
 import school.greenwood.plus.model.CommandeBoutique
+import school.greenwood.plus.model.estRepasInvite
 import school.greenwood.plus.ui.HistoriqueViewModel
 import school.greenwood.plus.ui.components.EmptyState
 import school.greenwood.plus.ui.components.ErrorInline
@@ -77,6 +81,17 @@ fun BoutiqueHistoriqueScreen(
     // appui de travers. Pair(commandeId, articleId nullable).
     var confirmation by remember { mutableStateOf<Pair<String, String?>?>(null) }
 
+    // Issue #197 : deux suivis séparés dans le même historique serveur —
+    // les commandes de la boutique et les réservations de repas invités.
+    var suivi by rememberSaveable { mutableStateOf("boutique") }
+    val commandesBoutique = remember(état.commandes) {
+        état.commandes.filterNot { it.estRepasInvite() }
+    }
+    val commandesRepas = remember(état.commandes) {
+        état.commandes.filter { it.estRepasInvite() }
+    }
+    val visibles = if (suivi == "repas") commandesRepas else commandesBoutique
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -107,6 +122,22 @@ fun BoutiqueHistoriqueScreen(
                     )
                 }
             }
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PuceSuivi(
+                    label = "Boutique",
+                    sélectionnée = suivi == "boutique",
+                    onClick = { suivi = "boutique" },
+                )
+                PuceSuivi(
+                    label = "Repas invités",
+                    sélectionnée = suivi == "repas",
+                    onClick = { suivi = "repas" },
+                )
+            }
         }
 
         when {
@@ -134,15 +165,19 @@ fun BoutiqueHistoriqueScreen(
                     Text("Réessayer")
                 }
             }
-            état.commandes.isEmpty() -> Box(
+            visibles.isEmpty() -> Box(
                 Modifier
                     .fillMaxWidth()
                     .weight(1f),
                 contentAlignment = Alignment.Center,
             ) {
                 EmptyState(
-                    titre = "Aucune commande",
-                    message = "Les commandes passées à la boutique apparaîtront ici.",
+                    titre = if (suivi == "repas") "Aucun repas invité" else "Aucune commande",
+                    message = if (suivi == "repas") {
+                        "Les repas invités réservés apparaîtront ici."
+                    } else {
+                        "Les commandes passées à la boutique apparaîtront ici."
+                    },
                     icone = Icons.Rounded.ReceiptLong,
                 )
             }
@@ -158,7 +193,7 @@ fun BoutiqueHistoriqueScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(état.commandes, key = { it.id }) { commande ->
+                items(visibles, key = { it.id }) { commande ->
                     CarteCommande(
                         commande = commande,
                         suppressionEnCours = état.suppression == commande.id,
@@ -218,6 +253,30 @@ fun BoutiqueHistoriqueScreen(
                     Text("Annuler")
                 }
             },
+        )
+    }
+}
+
+/** Puce de suivi — même gabarit que le filtre des Documents (issue #197). */
+@Composable
+private fun PuceSuivi(
+    label: String,
+    sélectionnée: Boolean,
+    onClick: () -> Unit,
+) {
+    val accent = RegistreTheme.accent
+    Surface(
+        floating = true,
+        shape = ControlShape,
+        color = if (sélectionnée) accent.conteneur else RegistreTheme.colors.page,
+        border = if (sélectionnée) null else BorderStroke(1.dp, RegistreTheme.colors.sage),
+        onClick = onClick,
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = if (sélectionnée) accent.surConteneur else RegistreTheme.colors.chalk,
         )
     }
 }

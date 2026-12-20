@@ -7,6 +7,7 @@ import school.greenwood.plus.data.api.BotiErreur
 import school.greenwood.plus.data.cache.CachesSession
 import school.greenwood.plus.data.session.SessionState
 import school.greenwood.plus.data.session.SessionStore
+import school.greenwood.plus.logic.NuméroTéléphoneMarocain
 import school.greenwood.plus.model.Eleve
 import school.greenwood.plus.model.ParentInfo
 
@@ -21,8 +22,20 @@ class AuthRepository(
     // Médias binaires de la session : mêmes moments de purge que les caches de
     // données (issue #108).
     private val purgeMedias: suspend () -> Unit = {},
+    // Instantané disque du registre (issue #145) : même moments de purge,
+    // pour qu'aucun contenu d'une famille ne survive à un changement de compte.
+    private val purgeSnapshots: suspend () -> Unit = {},
 ) {
 
+    /**
+     * Connexion (issues #138/#140). [retenir] coché : le jeton est scellé
+     * sur disque (Keystore) et la reconnexion est automatique au prochain
+     * démarrage. Décoché : le jeton ne quitte jamais la mémoire du
+     * processus — un redémarrage de l'application impose une nouvelle
+     * connexion, quoi que fasse le serveur. Le champ `remembreMe` du
+     * protocole Boti retransmet le choix, sans jamais affaiblir la
+     * garantie locale.
+     */
     suspend fun connexion(
         téléphone: String,
         motDePasse: String,
@@ -31,7 +44,7 @@ class AuthRepository(
         val rep = client.post(
             "login",
             fields = mapOf(
-                "login" to téléphone.trim(),
+                "login" to NuméroTéléphoneMarocain.normaliser(téléphone),
                 "password" to motDePasse,
                 // L'app d'origine expose une case « privacy » ; on n'expose pas :
                 // le champ part à true, comme un parent qui accepte.
@@ -56,6 +69,7 @@ class AuthRepository(
         // pour les médias binaires (issue #108).
         caches.vider()
         purgeMedias()
+        purgeSnapshots()
         session.enregistrer(
             keyToken = keyToken,
             userId = userId,
@@ -73,7 +87,7 @@ class AuthRepository(
     suspend fun motDePasseOublié(téléphone: String) {
         client.post(
             "forgot-password",
-            fields = mapOf("login" to téléphone.trim()),
+            fields = mapOf("login" to NuméroTéléphoneMarocain.normaliser(téléphone)),
         )
     }
 
@@ -81,6 +95,7 @@ class AuthRepository(
         runCatching { client.post("logout") }
         caches.vider()
         purgeMedias()
+        purgeSnapshots()
         session.effacer()
     }
 
