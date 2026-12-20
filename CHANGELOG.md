@@ -7,6 +7,12 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ## [0.9.13-beta.1] — 2026-10-06
 ## [Non publié]
 
+## [0.11.0-beta.1] — 2026-12-20
+
+### Préversion (bêta)
+
+- Fusion des modes élève et parent, de Liquid Glass, de la communauté en lecture seule, des notes, examens, absences, discipline, calendriers et des améliorations de la vague du 20 décembre.
+
 ### Ajouté
 
 - Une seconde application de démonstration, « GWS+ Élève », s'installe à
