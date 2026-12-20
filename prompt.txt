@@ -1,0 +1,25 @@
+You are working in the Greenwood School Plus repository (Android app, Kotlin + Jetpack Compose).
+GitHub issue #175: Onboarding : libellés « Se connecter » / « Accepter », et masquer le choix d'espace pour un utilisateur existant
+
+## Issue description
+## Demande
+- Écran « Qui utilise l'app ? » : remplacer le bouton **Continuer** par **Se connecter**.
+- Écran « Confirmer ton espace » : remplacer **Approuver** par **Accepter** (garder Refuser).
+- Pour quelqu'un qui utilise déjà l'app, ne plus montrer l'écran de choix d'espace ; le choix reste modifiable plus tard dans Paramètres (le texte « Modifiable plus tard dans Paramètres. » est bon).
+- Les libellés Élève / Parent sont bons tels quels.
+
+## Captures
+![Choix d'espace](https://raw.githubusercontent.com/iliasgws/gws-plus/main/docs/remarques/2026-12-20/01-choix-espace.jpeg)
+![Confirmer ton espace](https://raw.githubusercontent.com/iliasgws/gws-plus/main/docs/remarques/2026-12-20/02-confirmer-espace.jpeg)
+
+## Contexte
+Écrans ajoutés par #174 (choix du mode au premier lancement, `feature/liquid-glass`). Cette issue ne remet pas #174 en cause, elle ajuste les libellés et le cas de l'utilisateur existant.
+
+## Source
+`01-onboarding-choix-espace.ogg` : « … Continuer ولا se connecter? … سميتها se connecter mieux que de continuer … essaie de la masquer s'il te plaît. »
+`02-onboarding-libelles.ogg` : « … Au lieu d'approuver, dire accepter. C'est bon? »
+
+## Request in the comment
+Implémente cette issue. Suis AGENTS.md (style, tests). Lance `./gradlew :app:testDebugUnitTest :app:assembleDebug`, ouvre une PR vers `main` qui référence cette issue et résume les changements.
+
+Implement the request in this repository. Read AGENTS.md first and follow the repo conventions. Keep the diff focused: touch only what the issue needs, and update/add unit tests when the logic changes. Do not commit, push or open a PR — the workflow does that after you finish. Reply with a short summary of the changes and of anything you could not do.

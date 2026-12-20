@@ -18,12 +18,15 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   recoupe un devoir officiel (même matière, même échéance, accents et casse
   ignorés) le confirme sous sa carte (« Confirmé par la communauté ») ; les
   autres restent affichées comme lignes « Communauté ».
-- Premier lancement : tant qu'aucun type de compte n'est enregistré, un
-  écran plein écran en verre liquide propose deux grandes destinations,
-  Parent et Élève (barre d'onglets en verre agrandie), avec la note
-  « Modifiable plus tard dans Paramètres. ». Un appui enregistre le mode et
-  passe directement à la suite ; l'écran ne réapparaît jamais une fois le
-  mode enregistré, et le réglage reste disponible dans Paramètres.
+- Premier lancement : au tout premier lancement (onboarding pas encore vu,
+  aucune session et aucun type de compte enregistré), un écran plein écran
+  en verre liquide propose deux grandes destinations, Parent et Élève (barre
+  d'onglets en verre agrandie), avec le bouton « Se connecter », la
+  confirmation « Confirmer ton espace » (« Accepter » / « Refuser ») et la
+  note « Modifiable plus tard dans Paramètres. ». « Accepter » enregistre le
+  mode et passe directement à la suite ; l'écran ne réapparaît jamais une
+  fois le mode enregistré. Un utilisateur existant ne voit plus ce choix
+  (mode parent par défaut) et le réglage reste disponible dans Paramètres.
 
 ### Ajouté (espace élève)
 

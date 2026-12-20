@@ -152,9 +152,12 @@ private const val RouteDépart = "registre"
 internal enum class ÉcranRacine { Chargement, ChoixMode, Onboarding, Connexion, Registre }
 
 /**
- * Écran racine : un mode jamais choisi (premier lancement) mène toujours au
- * choix parent/élève avant tout le reste ; une fois enregistré, l'écran ne
- * revient plus jamais, même après déconnexion ou changement de compte école.
+ * Écran racine : le choix parent/élève n'est proposé qu'au tout premier
+ * lancement, avant l'onboarding. Un utilisateur existant (onboarding déjà vu
+ * ou session ouverte) sans mode enregistré ne le voit jamais : il garde le
+ * mode parent par défaut, modifiable dans Paramètres. Une fois enregistré,
+ * l'écran ne revient plus jamais, même après déconnexion ou changement de
+ * compte école.
  */
 internal fun écranRacinePour(
     onboardingVu: Boolean?,
@@ -162,7 +165,7 @@ internal fun écranRacinePour(
     authentifié: Boolean,
 ): ÉcranRacine = when {
     onboardingVu == null -> ÉcranRacine.Chargement
-    modeChoisi == null -> ÉcranRacine.ChoixMode
+    modeChoisi == null && !onboardingVu && !authentifié -> ÉcranRacine.ChoixMode
     authentifié -> ÉcranRacine.Registre
     !onboardingVu -> ÉcranRacine.Onboarding
     else -> ÉcranRacine.Connexion

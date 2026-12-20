@@ -1,0 +1,2757 @@
+[0m
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "Approuver|Continuer|Confirmer ton espace|Qui utilise|Modifiable plus tard" [90m14 matches[0m
+[0m✱ [0mGlob "**/*Onboarding*" [90m1 match[0m
+[0m$ [0mgit status && git branch -a && git log --oneline -5
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	oc.log
+	prompt.txt
+
+nothing added to commit but untracked files present (use "git add" to track)
+* main
+  remotes/origin/main
+e0f7e78 ci(opencode): workflow autonome — opencode v2 (opencode run) + opencode-go/deepseek-v4.1-flash, tests + PR
+> build · deepseek-v4.1-flash
+[0m→ [0mRead app/src/main/java/school/greenwood/plus/ui/screens/OnboardingScreen.kt 
+[0m✱ [0mGrep "OnboardingScreen|Onboarding" [90m7 matches[0m
+[0m✱ [0mGrep "Approuver|Refuser|Accepter|choix.*espace|ChoixEspace|espace" [90m26 matches[0m
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "Élève|Parent|enfant|mode" [90min app/src/main/java/school/greenwood/plus/ui · 100 matches[0m
+[0m$ [0mfind app/src/main/java/school/greenwood/plus/ui/screens -maxdepth 2 -type f | sort
+app/src/main/java/school/greenwood/plus/ui/screens/LoginScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/OnboardingScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/actualites/ActualitesScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/boutique/BoutiqueHistoriqueScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/boutique/BoutiqueItemScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/boutique/BoutiqueScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/boutique/PlanningCantine.kt
+app/src/main/java/school/greenwood/plus/ui/screens/boutique/RepasInviteScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/communaute/CommunauteDialogues.kt
+app/src/main/java/school/greenwood/plus/ui/screens/communaute/CommunauteScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/cours/CoursScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/demandes/DemandesScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/devoirs/CalendrierDevoirs.kt
+app/src/main/java/school/greenwood/plus/ui/screens/devoirs/DevoirDetailScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/devoirs/DevoirsScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/documents/DocumentsScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/documents/QuizScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/messages/Catégories.kt
+app/src/main/java/school/greenwood/plus/ui/screens/messages/Composeur.kt
+app/src/main/java/school/greenwood/plus/ui/screens/messages/ConversationScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/messages/MessagesScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/messages/NouveauMessageScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/messages/PanneauIA.kt
+app/src/main/java/school/greenwood/plus/ui/screens/parametres/ParametresScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/plus/PlusScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/registre/Apercu.kt
+app/src/main/java/school/greenwood/plus/ui/screens/registre/BanniereRegistre.kt
+app/src/main/java/school/greenwood/plus/ui/screens/registre/PostDetailScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreScreen.kt
+[0m$ [0mgit branch -a && git log --all --oneline -20 && git ls-remote origin | head -50
+* main
+  remotes/origin/main
+e0f7e78 ci(opencode): workflow autonome — opencode v2 (opencode run) + opencode-go/deepseek-v4.1-flash, tests + PR
+e0f7e78faa8235dbe597737703cf8cab5340de46	HEAD
+2024642a79ffb64c3af537ee8d2c30058bfa84a9	refs/heads/beta/0.10.1-beta.5
+31918b8451f4f2dd09485b898c209f59dc58ef4f	refs/heads/beta/0.10.5-beta.1
+12021e42ec500429472c55319e052b5f47ef8e01	refs/heads/beta/0.10.5-beta.2
+7c748fee51e228d29db54af30847bac71f059ffb	refs/heads/beta/0.10.5-beta.3
+afbda1b8ad93bbf1c40cb4a962f17ff80a3cc402	refs/heads/beta/0.10.5-beta.4
+b9e075d938b8180fbc096c246d2bcf8f1a3d30f2	refs/heads/beta/0.10.5-beta.5
+99b381df8a43b1188046e31076fc10ff353727c7	refs/heads/beta/0.10.5-beta.6
+6fd400ce67526a339606db29fa8175f51fcab866	refs/heads/beta/0.10.5-beta.7
+3fca35cd4f6d60841d12d9230221e240ad2f44f7	refs/heads/ci/android-build
+6bde40e7f6b07692c5e75168726110bc107fe0ee	refs/heads/design/liquid-glass-beta
+d9d98f7ea72548c00f003ef2ac6e260b12c16063	refs/heads/feat/app-eleve-demo
+cd347e6e109618333928e7d9a5de58ec13fb03fa	refs/heads/feat/app-eleve-demo-glass
+d6b94c3d8e938537f11695e379346b7a5bcfa337	refs/heads/feat/glass-navigation-20261019
+ea36cdbbe7660489cdd2ccbcf796f43593de1f21	refs/heads/feat/homework-calendar
+5d0b4d577dbf5b727e0836fc9299c10341dc7d17	refs/heads/feat/issue-80-desktop
+61cd9d5eac5962383c6c84d2a2d6f826a6557873	refs/heads/feat/issue-88-serveur-communautaire
+d15e7f235ac070b42f6050031b95d823979b8faf	refs/heads/feat/modes-eleve-parent
+914ea8d0fcd188ebfeba467e6f2f6ea74f81e12d	refs/heads/feat/morph-devoir
+822e0024f5bed9c429bb73c13806cf8e122704b3	refs/heads/feat/site-documentation
+d2bcce46f295e67de39a2efff368bbdc61ea2cd1	refs/heads/feat/spring-liquid-menu
+d7411df3498536562e9a0fd56e579efba9b025e5	refs/heads/feat/tablet-space-134
+e4f53b41dc12735580ac4e4ab6af17dd06f03657	refs/heads/feature/issue-161-mcp-settings
+3922b42ab6e3911221e7a1d1311dd3ea14f5a8ce	refs/heads/feature/liquid-glass
+1c0ac09571c0b66bf8a7060c609463d29081d084	refs/heads/feature/web-liquid-glass-playground
+99ede669cc6896643bed623c38a1dc56cbce3c05	refs/heads/feature/wordcraft-preview
+88d5f16d02adf844e72bf4e9c436147dbbc15132	refs/heads/fix/issue-94-debug-lan-community-server
+e0f7e78faa8235dbe597737703cf8cab5340de46	refs/heads/main
+f719e257ba21ff3d782c0209a7b10c99ce3f5b9d	refs/heads/perf/glass-telephones-faibles
+0b052f8ceed2c4f323a4be01ade74b1098d4830b	refs/heads/prepare-v0.9.4-beta.3
+0a6f9625ef6e5e9aadd75dc1b8efeed23f81dfae	refs/heads/release/0.9.7
+0f2bd039f65c5a3e30c1a3355c8083852e62ae24	refs/heads/t3/hosted-mcp-oauth-access
+35bdfd26aa13da59f46043f3116d485c79ca1f41	refs/pull/1/head
+272d446350c0983b519352f6dfb694724046b725	refs/pull/100/head
+26242dfc4ea1fcda1efb2c4c373808cb933f3514	refs/pull/102/head
+8dcb5e2027f84d466afdc276cad918d90a50961a	refs/pull/103/head
+5b07fc52e3eb5587bc15f77807fae6331cd2e8c0	refs/pull/106/head
+84a57e4d99ee010e2e0f24eeaed0d8a2dbd08166	refs/pull/11/head
+055c856dd228ef89e8a737711e84084a3bbd5074	refs/pull/110/head
+f3f46739663b812ac30152ea520f57336cb4aaea	refs/pull/111/head
+aa7e4c5602e3273d0cf0cec4639b2ca9d6fa9591	refs/pull/112/head
+d3f15f60d4f9d5370cc1e5888a9387ee8a209f17	refs/pull/113/head
+b12b54d44542780b9517d9b069a19eec691b6cdd	refs/pull/114/head
+96a1384bad6bd43a65a32d21a1a6193bd48451d2	refs/pull/115/head
+b93ccaa226c40b0bbd7b8a2d915ed0e3f7f42c7d	refs/pull/116/head
+12dd47058147f9ca74ed70b1ea6305cc74245bc8	refs/pull/117/head
+e7cde875beadcf815460a614a5a23f6969c88208	refs/pull/118/head
+0f1d989b048c8deba87e0926cc94594407d0b930	refs/pull/119/head
+e3bc773c135990e57fb9fb8a08f0cdbdd063d473	refs/pull/12/head
+05d488d4dd3360a1dffe6b45e8caf051bdffc14d	refs/pull/120/head
+> build · deepseek-v4.1-flash
+[0m$ [0mgit log --oneline -15 main -- app/src/main/java/school/greenwood/plus/ui/screens/OnboardingScreen.kt app/src/main/java/school/greenwood/plus/ui/AppNav.kt; git show --stat --oneline HEAD | head -40; cat .github/workflows/* 2>/dev/null | head -100
+e0f7e78 ci(opencode): workflow autonome — opencode v2 (opencode run) + opencode-go/deepseek-v4.1-flash, tests + PR
+e0f7e78 ci(opencode): workflow autonome — opencode v2 (opencode run) + opencode-go/deepseek-v4.1-flash, tests + PR
+ .github/workflows/opencode.yml                     |  136 +
+ .gitignore                                         |   27 +
+ AGENTS.md                                          |  175 ++
+ CHANGELOG.md                                       | 1402 +++++++++
+ CLAUDE.md                                          |  107 +
+ CONTRIBUTING.md                                    |   43 +
+ LICENSE                                            |   21 +
+ README.md                                          |   70 +
+ Rapport.docx                                       |  Bin 0 -> 172531 bytes
+ app/build.gradle.kts                               |   87 +
+ app/fonts-licenses/OFL-bricolagegrotesque.txt      |   93 +
+ app/fonts-licenses/OFL-publicsans.txt              |   93 +
+ app/proguard-rules.pro                             |   30 +
+ .../greenwood/plus/SessionSecretsKeystoreTest.kt   |   76 +
+ .../java/school/greenwood/plus/SessionStoreTest.kt |  223 ++
+ app/src/debug/res/xml/network_security_config.xml  |   14 +
+ app/src/main/AndroidManifest.xml                   |   55 +
+ .../java/school/greenwood/plus/GwsApplication.kt   |  114 +
+ .../java/school/greenwood/plus/MainActivity.kt     |   41 +
+ .../school/greenwood/plus/data/ai/ComposeurIA.kt   |  174 ++
+ .../java/school/greenwood/plus/data/api/BotiApi.kt |   62 +
+ .../school/greenwood/plus/data/api/BotiClient.kt   |  150 +
+ .../school/greenwood/plus/data/api/BotiEnvelope.kt |   84 +
+ .../school/greenwood/plus/data/api/CommunApi.kt    |  272 ++
+ .../school/greenwood/plus/data/api/MediaUrls.kt    |   50 +
+ .../greenwood/plus/data/cache/CacheDisque.kt       |  101 +
+ .../greenwood/plus/data/cache/CachesSession.kt     |   72 +
+ .../greenwood/plus/data/cache/ConfigImages.kt      |   81 +
+ .../greenwood/plus/data/cache/MemoireSession.kt    |   33 +
+ .../greenwood/plus/data/cache/PurgeMedias.kt       |   32 +
+ .../greenwood/plus/data/cache/SnapshotRegistre.kt  |  383 +++
+ .../greenwood/plus/data/repo/AuthRepository.kt     |  146 +
+ .../greenwood/plus/data/repo/BoutiqueRepository.kt |  220 ++
+ .../greenwood/plus/data/repo/ChatGPTRepository.kt  |  246 ++
+ .../school/greenwood/plus/data/repo/Chauffage.kt   |  197 ++
+ .../plus/data/repo/CommunauteNormalizers.kt        |  133 +
+ .../plus/data/repo/CommunauteRepository.kt         |  355 +++
+ .../greenwood/plus/data/repo/CoursRepository.kt    |   53 +
+ .../greenwood/plus/data/repo/DevoirsRepository.kt  |  182 ++
+name: opencode
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: opencode-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  opencode:
+    if: |
+      github.event.issue.pull_request == null &&
+      contains(github.event.comment.body, '/oc') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install SDK platform
+        run: |
+          SDKM=$(command -v sdkmanager || ls $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-37" || "$SDKM" --channel=3 --install "platforms;android-37" || true
+          "$SDKM" --install "build-tools;37.0.0" || "$SDKM" --channel=3 --install "build-tools;37.0.0" || true
+        continue-on-error: true
+
+      - name: Install OpenCode
+        run: curl -fsSL https://opencode.ai/install | bash
+
+      - name: Build prompt
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          ev = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
+          issue = ev["issue"]; comment = ev["comment"]
+          body = re.sub(r"/oc(?:opencode)?", "", comment["body"]).strip()
+          prompt = (
+              "You are working in the Greenwood School Plus repository (Android app, Kotlin + Jetpack Compose).\n"
+              f"GitHub issue #{issue['number']}: {issue['title']}\n\n"
+              "## Issue description\n" + (issue.get("body") or "(empty)") + "\n\n"
+              "## Request in the comment\n" + body + "\n\n"
+              "Implement the request in this repository. Read AGENTS.md first and follow the repo conventions. "
+              "Keep the diff focused: touch only what the issue needs, and update/add unit tests when the logic changes. "
+              "Do not commit, push or open a PR — the workflow does that after you finish. "
+              "Reply with a short summary of the changes and of anything you could not do."
+          )
+          open("prompt.txt", "w").write(prompt)
+          print(prompt)
+          PY
+
+      - name: Run OpenCode
+        id: oc
+        continue-on-error: true
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export PATH="$HOME/.opencode/bin:$PATH"
+          timeout 3000 opencode run --standalone --auto --archived -m opencode-go/deepseek-v4.1-flash "$(cat prompt.txt)" 2>&1 | tee oc.log | tail -80
+
+      - name: Build and test
+        id: build
+        continue-on-error: true
+        run: |
+          set +e
+          ./gradlew :app:testDebugUnitTest :app:assembleDebug --console=plain > build.log 2>&1
+          code=$?
+          tail -40 build.log
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit $code
+
+      - name: Commit, push and open PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUM: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          BUILD_CODE: ${{ steps.build.outputs.code }}
+        run: |
+          set -e
+          git config user.name "opencode[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+[0m$ [0mgit fetch origin feature/liquid-glass --depth=20 2>&1 | tail -5; git log --oneline origin/feature/liquid-glass -10; git grep -n -E "Approuver|Confirmer ton espace|Qui utilise|Modifiable plus tard|Accepter" origin/feature/liquid-glass -- 'app/src/main/**' | head -50
+From https://github.com/iliasgws/gws-plus
+ * branch            feature/liquid-glass -> FETCH_HEAD
+ * [new branch]      feature/liquid-glass -> origin/feature/liquid-glass
+3922b42 Documenter la publication de la bêta 5
+3424fe3 Préparer la version 0.10.2-beta.5
+b2d24bb Frost messaging chrome and animate the glass account sheet
+6910ccd Documenter la publication de la bêta 4
+e05542d Préparer la version 0.10.2-beta.4
+6d5ebbe Disable home drawer swipe gestures
+f5ab46b Restore template button stretch and pin transparent document controls
+dd981d2 Documenter la bêta 3
+a560a34 Préparer la version 0.10.2-beta.3
+3c4953c Corriger les coins des dialogues, la bascule « fait pour moi » et la barre d’onglets
+origin/feature/liquid-glass:app/src/main/java/school/greenwood/plus/ui/screens/communaute/CommunauteDialogues.kt:242: *  Accepter poursuit l'écriture en attente, Refuser révoque le compte. */
+origin/feature/liquid-glass:app/src/main/java/school/greenwood/plus/ui/screens/communaute/CommunauteDialogues.kt:292:                Text(if (envoi) "Validation…" else "Accepter")
+> build · deepseek-v4.1-flash
+[0m$ [0mgit log --oneline --all --grep='174' | head -20; git log --oneline origin/feature/liquid-glass -30 | head -30; git show origin/feature/liquid-glass:app/src/main/java/school/greenwood/plus/ui/AppNav.kt | grep -n -E "ÉcranRacine|Onboarding|Choix|Espace|Parent|Élève" | head -60
+3922b42 Documenter la publication de la bêta 5
+3424fe3 Préparer la version 0.10.2-beta.5
+b2d24bb Frost messaging chrome and animate the glass account sheet
+6910ccd Documenter la publication de la bêta 4
+e05542d Préparer la version 0.10.2-beta.4
+6d5ebbe Disable home drawer swipe gestures
+f5ab46b Restore template button stretch and pin transparent document controls
+dd981d2 Documenter la bêta 3
+a560a34 Préparer la version 0.10.2-beta.3
+3c4953c Corriger les coins des dialogues, la bascule « fait pour moi » et la barre d’onglets
+e09f700 Documenter la bêta 2 et sa vérification sur émulateur
+8177aa1 Affiner le verre et garder les commandes visibles au défilement
+d271e89 Documenter la publication de la bêta Liquid Glass
+602a43b Autoriser la signature locale pour la bêta 0.10.2
+7dcb178 Préparer Liquid Glass et la bêta 0.10.2
+ae4bdc2 Merge pull request #147 from iliasgws/chore/preparer-0.10.0
+3830b4c Préparer la version 0.10.0
+dc48854 Merge pull request #146 from iliasgws/perf/registre-parallel-load-145
+90f1f4a Préparer la version 0.10.0-beta.2
+c4fc322 Mettre en cache sur disque toutes les sections pour l’ouverture hors ligne
+938c6f7 Préparer la version 0.10.0-beta.1
+ddc3945 Merge pull request #143 from iliasgws/chore/preparer-0.9.13
+d189286 Préparer la version 0.9.13
+57d8354 Merge pull request #142 from iliasgws/fix/security-hardening-2026-10
+a109c10 Complete security hardening for issues #136-#141
+e8dd24c Merge pull request #133 from iliasgws/release/0.9.12
+62:import school.greenwood.plus.ui.screens.OnboardingScreen
+122:private enum class ÉcranRacine { Chargement, Onboarding, Connexion, Registre }
+129:    val écran: ÉcranRacine = when {
+130:        onboardingVu == null -> ÉcranRacine.Chargement
+131:        session?.isAuthentifie == true -> ÉcranRacine.Registre
+132:        onboardingVu == false -> ÉcranRacine.Onboarding
+133:        else -> ÉcranRacine.Connexion
+139:            ÉcranRacine.Chargement -> Box(Modifier.fillMaxSize().background(RegistreTheme.colors.paper))
+140:            ÉcranRacine.Onboarding -> GlassScene {
+141:                OnboardingScreen(
+142:                    onFini = { portée.launch { container.session.marquerOnboardingVu() } },
+145:            ÉcranRacine.Connexion -> GlassScene {
+151:            ÉcranRacine.Registre -> Shell(container = container)
+[0m$ [0mgit ls-remote origin 'refs/pull/174/*' 'refs/pull/17[0-9]/*'; git fetch origin refs/pull/174/head:refs/remotes/origin/pr-174 2>&1 | tail -3; git log --oneline origin/pr-174 -5 2>/dev/null; git grep -n -E "Approuver|Confirmer ton espace|Qui utilise|Modifiable plus tard|Accepter" origin/pr-174 -- 'app/src/main/**' | head -50
+cd347e6e109618333928e7d9a5de58ec13fb03fa	refs/pull/170/head
+d2bcce46f295e67de39a2efff368bbdc61ea2cd1	refs/pull/171/head
+914ea8d0fcd188ebfeba467e6f2f6ea74f81e12d	refs/pull/172/head
+78dfe8cf4410fd6fda1bee8c04cd209a6fa00136	refs/pull/173/head
+d15e7f235ac070b42f6050031b95d823979b8faf	refs/pull/174/head
+c8f9da71fa186dc1037c1cc3575a4713d6bc433c	refs/pull/174/merge
+ * [new tag]         v0.10.2-beta.5     -> v0.10.2-beta.5
+ * [new tag]         v0.9.13            -> v0.9.13
+ * [new tag]         v0.9.13-beta.2     -> v0.9.13-beta.2
+d15e7f2 Corriger le crash RenderThread de l'espace élève (bascule en verre sans barre imbriquée) et durcir le démarrage
+7394413 Accès aux Paramètres depuis les onglets élève et contrôles du calendrier au-dessus du mois
+5c03571 Basculer Liste/Calendrier sur le contrôle segmenté en verre liquide
+f4f54cf Remplacer la case Rester connecté par un interrupteur en verre liquide
+59155e5 Pop-up d'approbation Approuver/Refuser sur le choix Parent/Élève
+origin/pr-174:app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:69: * « Approuver » renvoie le mode à enregistrer. « Refuser » referme la
+origin/pr-174:app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:84:    /** « Approuver » : le mode à enregistrer, seulement depuis la demande. */
+origin/pr-174:app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:128:            text = "Qui utilise l'app ?",
+origin/pr-174:app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:239:            text = "Modifiable plus tard dans Paramètres.",
+origin/pr-174:app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:247:    // « Approuver » enregistre le mode et poursuit, « Refuser » referme.
+origin/pr-174:app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:252:            title = { Text("Confirmer ton espace", color = RegistreTheme.colors.ink) },
+origin/pr-174:app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:278:                    Text("Approuver")
+origin/pr-174:app/src/main/java/school/greenwood/plus/ui/screens/communaute/CommunauteDialogues.kt:242: *  Accepter poursuit l'écriture en attente, Refuser révoque le compte. */
+origin/pr-174:app/src/main/java/school/greenwood/plus/ui/screens/communaute/CommunauteDialogues.kt:292:                Text(if (envoi) "Validation…" else "Accepter")
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -rn -E "modeEleve|Mode Élève|ModeÉlève|choixMode|ChoixMode|espace" app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt app/src/main/java/school/greenwood/plus/ui/AppNav.kt | head -60; echo '---'; grep -rn -E "174|175|choix d'espace|mode élève|Parent/Élève" CHANGELOG.md docs/product/ROADMAP.md AGENTS.md | head -60
+---
+[0m$ [0mgit log --oneline --decorate --graph origin/pr-174 -15; echo '---'; git merge-base origin/pr-174 origin/feature/liquid-glass; git log --oneline origin/feature/liquid-glass..origin/pr-174; echo '---'; git show origin/pr-174:app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+* d15e7f2 (origin/pr-174) Corriger le crash RenderThread de l'espace élève (bascule en verre sans barre imbriquée) et durcir le démarrage
+* 7394413 Accès aux Paramètres depuis les onglets élève et contrôles du calendrier au-dessus du mois
+* 5c03571 Basculer Liste/Calendrier sur le contrôle segmenté en verre liquide
+* f4f54cf Remplacer la case Rester connecté par un interrupteur en verre liquide
+* 59155e5 Pop-up d'approbation Approuver/Refuser sur le choix Parent/Élève
+* 84fb441 Bouton Continuer sur le choix Parent/Élève (surligner puis confirmer)
+* 9ad2399 Espace élève six onglets : base SQLite, fusion école+communauté, IA Jev
+* d479ae9 Afficher le logo GWS+ sur le choix de mode et l'onboarding
+* 9a3bf99 Ajouter la capture du choix de mode au premier lancement
+* 8a25749 Ajouter l'écran de choix du mode au premier lancement (verre liquide)
+* 730ebf5 Ajouter les modes élève et parent et fusionner les devoirs communautaires
+* 3922b42 (origin/feature/liquid-glass) Documenter la publication de la bêta 5
+* 3424fe3 (tag: v0.10.2-beta.5) Préparer la version 0.10.2-beta.5
+* b2d24bb Frost messaging chrome and animate the glass account sheet
+* 6910ccd Documenter la publication de la bêta 4
+---
+3922b42ab6e3911221e7a1d1311dd3ea14f5a8ce
+d15e7f2 Corriger le crash RenderThread de l'espace élève (bascule en verre sans barre imbriquée) et durcir le démarrage
+7394413 Accès aux Paramètres depuis les onglets élève et contrôles du calendrier au-dessus du mois
+5c03571 Basculer Liste/Calendrier sur le contrôle segmenté en verre liquide
+f4f54cf Remplacer la case Rester connecté par un interrupteur en verre liquide
+59155e5 Pop-up d'approbation Approuver/Refuser sur le choix Parent/Élève
+84fb441 Bouton Continuer sur le choix Parent/Élève (surligner puis confirmer)
+9ad2399 Espace élève six onglets : base SQLite, fusion école+communauté, IA Jev
+d479ae9 Afficher le logo GWS+ sur le choix de mode et l'onboarding
+9a3bf99 Ajouter la capture du choix de mode au premier lancement
+8a25749 Ajouter l'écran de choix du mode au premier lancement (verre liquide)
+730ebf5 Ajouter les modes élève et parent et fusionner les devoirs communautaires
+---
+package school.greenwood.plus.ui.screens
+
+import android.os.Build
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChildCare
+import androidx.compose.material.icons.rounded.FamilyRestroom
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.kyant.backdrop.catalog.components.LiquidBottomTab
+import com.kyant.backdrop.catalog.components.LiquidBottomTabs
+import school.greenwood.plus.R
+import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.ui.components.GlassAlertDialog
+import school.greenwood.plus.ui.components.GlassButton
+import school.greenwood.plus.ui.components.GlassTextButton
+import school.greenwood.plus.ui.components.LocalGlassScene
+import school.greenwood.plus.ui.components.LocalScreenBackdrop
+import school.greenwood.plus.ui.components.glassPolicy
+import school.greenwood.plus.ui.theme.RegistreTheme
+
+/*
+ * Premier lancement : aucun type de compte n'est encore enregistré, l'écran
+ * prend tout l'espace et propose deux grandes destinations dans le même
+ * composant de barre en verre liquide que les onglets (LiquidBottomTabs /
+ * LiquidBottomTab, version haute). Un appui ne fait que surligner le choix :
+ * rien n'est enregistré tant que le bouton en verre « Continuer » n'est pas
+ * actionné — quitter ou redémarrer l'app avant cela réaffiche l'écran. Une
+ * fois confirmé, le mode est enregistré et la suite (onboarding, connexion ou
+ * registre) s'ouvre. Pas de bouton « Passer » ; modifiable ensuite dans les
+ * Paramètres et jamais redemandé une fois enregistré.
+ */
+
+/**
+ * État pur de l'écran : surligner ≠ demander confirmation ≠ approuver.
+ * Testé sur JVM. « Continuer » ouvre la demande d'approbation ; seul
+ * « Approuver » renvoie le mode à enregistrer. « Refuser » referme la
+ * demande sans rien enregistrer, en gardant le choix surligné.
+ */
+data class ÉtatChoixMode(
+    val choix: ModeCompte? = null,
+    val approbationDemandée: Boolean = false,
+) {
+    val peutConfirmer: Boolean get() = choix != null
+
+    fun sélectionner(mode: ModeCompte): ÉtatChoixMode = copy(choix = mode)
+
+    /** « Continuer » : ouvre la demande d'approbation si un côté est choisi. */
+    fun demanderApprobation(): ÉtatChoixMode =
+        if (choix == null) this else copy(approbationDemandée = true)
+
+    /** « Approuver » : le mode à enregistrer, seulement depuis la demande. */
+    fun approuver(): ModeCompte? =
+        if (approbationDemandée) choix else null
+
+    /** « Refuser » : referme la demande, le surlignage reste, rien n'est enregistré. */
+    fun refuser(): ÉtatChoixMode = copy(approbationDemandée = false)
+}
+
+@Composable
+fun ChoixModeScreen(onChoisir: (ModeCompte) -> Unit) {
+    val backdrop = LocalScreenBackdrop.current ?: LocalGlassScene.current!!.backdrop
+    // Sélection purement locale : tant que « Continuer » n'est pas pressé,
+    // aucun appel à onChoisir, donc rien n'est écrit sur le disque.
+    var état by remember { mutableStateOf(ÉtatChoixMode()) }
+    val choix = état.choix
+    val index = when (choix) {
+        ModeCompte.Parent -> 0
+        ModeCompte.Élève -> 1
+        null -> 0
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(RegistreTheme.colors.paper)
+            .systemBarsPadding()
+            .padding(horizontal = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Image(
+            painter = painterResource(R.mipmap.ic_launcher_foreground),
+            contentDescription = "Logo Greenwood School +",
+            modifier = Modifier.size(72.dp),
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "Greenwood School +",
+            style = MaterialTheme.typography.titleMedium,
+            color = RegistreTheme.colors.chalk,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = "Qui utilise l'app ?",
+            style = MaterialTheme.typography.displayLarge,
+            color = RegistreTheme.colors.ink,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = "Choisis ton espace pour commencer.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = RegistreTheme.colors.chalk,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(36.dp))
+
+        LiquidBottomTabs(
+            selectedTabIndex = { index },
+            onTabSelected = { i -> état = état.sélectionner(if (i == 1) ModeCompte.Élève else ModeCompte.Parent) },
+            backdrop = backdrop,
+            tabsCount = 2,
+            modifier = Modifier.fillMaxWidth(),
+            height = 148.dp,
+            selectionVisible = choix != null,
+            containerColor = RegistreTheme.colors.page.copy(
+                alpha = glassPolicy(Build.VERSION.SDK_INT).chromeOpacity,
+            ),
+            accentColor = RegistreTheme.accent.teinte,
+        ) {
+            LiquidBottomTab(
+                onClick = { état = état.sélectionner(ModeCompte.Parent) },
+            ) {
+                Icon(
+                    Icons.Rounded.FamilyRestroom,
+                    contentDescription = null,
+                    tint = if (choix == ModeCompte.Parent) RegistreTheme.colors.accents.getValue("registre").teinte else RegistreTheme.colors.chalk,
+                    modifier = Modifier.size(46.dp),
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "Parent",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = if (choix == ModeCompte.Parent) RegistreTheme.colors.ink else RegistreTheme.colors.chalk,
+                )
+                Text(
+                    text = "Suivre mes enfants",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = RegistreTheme.colors.chalk,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            LiquidBottomTab(
+                onClick = { état = état.sélectionner(ModeCompte.Élève) },
+            ) {
+                Icon(
+                    Icons.Rounded.ChildCare,
+                    contentDescription = null,
+                    tint = if (choix == ModeCompte.Élève) RegistreTheme.colors.accents.getValue("devoirs").teinte else RegistreTheme.colors.chalk,
+                    modifier = Modifier.size(46.dp),
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "Élève",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = if (choix == ModeCompte.Élève) RegistreTheme.colors.ink else RegistreTheme.colors.chalk,
+                )
+                Text(
+                    text = "Mes devoirs et mon emploi du temps",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = RegistreTheme.colors.chalk,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(22.dp))
+        // Le bouton s'efface en se rétractant quand la demande d'approbation
+        // s'ouvre — le panneau de verre prend sa place (morphose douce).
+        AnimatedVisibility(
+            visible = !état.approbationDemandée,
+            enter = fadeIn(tween(220)) + scaleIn(initialScale = 0.94f, animationSpec = spring()),
+            exit = fadeOut(tween(160)) + scaleOut(targetScale = 0.86f, animationSpec = tween(180)),
+        ) {
+            val échelle by animateFloatAsState(
+                targetValue = if (état.peutConfirmer) 1f else 0.98f,
+                animationSpec = spring(),
+                label = "echelleContinuer",
+            )
+            GlassButton(
+                onClick = { état = état.demanderApprobation() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .graphicsLayer { scaleX = échelle; scaleY = échelle }
+                    .alpha(if (état.peutConfirmer) 1f else 0.6f),
+                enabled = état.peutConfirmer,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = RegistreTheme.accent.teinte,
+                    contentColor = RegistreTheme.colors.page,
+                    disabledContainerColor = RegistreTheme.colors.sage,
+                    disabledContentColor = RegistreTheme.colors.chalk.copy(alpha = 0.6f),
+                ),
+            ) {
+                Text(
+                    text = "Continuer",
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = "Modifiable plus tard dans Paramètres.",
+            style = MaterialTheme.typography.bodySmall,
+            color = RegistreTheme.colors.chalk,
+            textAlign = TextAlign.Center,
+        )
+    }
+
+    // Demande d'approbation en verre liquide (GlassAlertDialog existant) :
+    // « Approuver » enregistre le mode et poursuit, « Refuser » referme.
+    if (état.approbationDemandée) {
+        val mode = état.choix
+        GlassAlertDialog(
+            onDismissRequest = { état = état.refuser() },
+            title = { Text("Confirmer ton espace", color = RegistreTheme.colors.ink) },
+            text = {
+                Text(
+                    text = "Tu as choisi « ${mode?.libellé ?: ""} ». " +
+                        "Ce choix sera enregistré sur cet appareil et tu pourras le changer plus tard dans Paramètres.",
+                    color = RegistreTheme.colors.chalk,
+                )
+            },
+            dismissButton = {
+                GlassTextButton(onClick = { état = état.refuser() }) {
+                    Text("Refuser")
+                }
+            },
+            confirmButton = {
+                GlassButton(
+                    onClick = {
+                        état.approuver()?.let { choisi ->
+                            état = état.copy(approbationDemandée = false)
+                            onChoisir(choisi)
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = RegistreTheme.accent.teinte,
+                        contentColor = RegistreTheme.colors.page,
+                    ),
+                ) {
+                    Text("Approuver")
+                }
+            },
+        )
+    }
+}
+> build · deepseek-v4.1-flash
+[0m$ [0mgit rev-parse HEAD^{tree}; git rev-parse origin/feature/liquid-glass^{tree}; git rev-parse origin/pr-174^{tree}; git log --format='%H %ci %s' HEAD origin/feature/liquid-glass origin/pr-174 | head -10; git diff --stat HEAD origin/feature/liquid-glass | tail -20
+8806d40f497d124c1c15a5ca1a90a85ebd4d8e94
+cfb512c89f946c9fb8390eec35785883d4d98140
+75ca1e7efac27f9448a6514f2a4f96b89ba1661f
+e0f7e78faa8235dbe597737703cf8cab5340de46 2026-12-20 16:36:05 +0000 ci(opencode): workflow autonome — opencode v2 (opencode run) + opencode-go/deepseek-v4.1-flash, tests + PR
+d15e7f235ac070b42f6050031b95d823979b8faf 2026-12-19 10:48:21 +0000 Corriger le crash RenderThread de l'espace élève (bascule en verre sans barre imbriquée) et durcir le démarrage
+73944135e86e50d59970cd6a63d8ace8d90740df 2026-12-19 10:25:39 +0000 Accès aux Paramètres depuis les onglets élève et contrôles du calendrier au-dessus du mois
+5c035718b8ce538bfe9f69a4a1974921c69c1681 2026-12-19 10:22:31 +0000 Basculer Liste/Calendrier sur le contrôle segmenté en verre liquide
+f4f54cf084f7807b902b567b44663f400f720053 2026-12-19 10:17:22 +0000 Remplacer la case Rester connecté par un interrupteur en verre liquide
+59155e5ff88cee626b0c356251c63304e24a72cb 2026-12-19 10:14:10 +0000 Pop-up d'approbation Approuver/Refuser sur le choix Parent/Élève
+84fb441a92bbfd1ba19efad3c0463a3dd13d9fc7 2026-12-19 10:11:04 +0000 Bouton Continuer sur le choix Parent/Élève (surligner puis confirmer)
+9ad2399cdcb420f8ca826cfbf17f95bac7bc52e4 2026-12-18 17:21:14 +0000 Espace élève six onglets : base SQLite, fusion école+communauté, IA Jev
+d479ae98d477dafff2f204465696f448ee7f988c 2026-12-18 09:39:34 +0000 Afficher le logo GWS+ sur le choix de mode et l'onboarding
+9a3bf996890742b264cd1a08f0248b44b24bc1fc 2026-12-18 09:27:43 +0000 Ajouter la capture du choix de mode au premier lancement
+ .../java/school/greenwood/plus/GlassMotionTest.kt  |  26 ++
+ .../java/school/greenwood/plus/GlassPolicyTest.kt  |  47 ++++
+ .../greenwood/plus/MediasPartag\303\251sTest.kt"   | 100 -------
+ .../plus/T\303\251l\303\251chargementHttpTest.kt"  |  40 ---
+ docs/README.md                                     |   1 +
+ docs/development/LIQUID-GLASS.md                   | 195 +++++++++++++
+ docs/product/DESIGN.md                             |   7 +
+ docs/product/ROADMAP.md                            | 223 ++++++---------
+ docs/remarques/2026-12-20/01-choix-espace.jpeg     | Bin 35309 -> 0 bytes
+ docs/remarques/2026-12-20/02-confirmer-espace.jpeg | Bin 32575 -> 0 bytes
+ docs/remarques/2026-12-20/03-registre-du-jour.jpeg | Bin 27921 -> 0 bytes
+ .../2026-12-20/04-accueil-devoirs-jour.jpeg        | Bin 57865 -> 0 bytes
+ docs/remarques/2026-12-20/05-accueil.jpeg          | Bin 89758 -> 0 bytes
+ docs/remarques/2026-12-20/06-accueil-variante.jpeg | Bin 91093 -> 0 bytes
+ docs/remarques/2026-12-20/07-mes-commandes.jpeg    | Bin 61877 -> 0 bytes
+ docs/remarques/2026-12-20/08-apercu-examens.jpeg   | Bin 83847 -> 0 bytes
+ docs/remarques/2026-12-20/09-devoirs-liste.jpeg    | Bin 70092 -> 0 bytes
+ third_party/kyant-backdrop/LICENSE                 | 191 +++++++++++++
+ third_party/kyant-backdrop/README.md               |  40 +++
+ 84 files changed, 3016 insertions(+), 2135 deletions(-)
+> build · deepseek-v4.1-flash
+[0m$ [0mls docs/remarques/2026-12-20 2>/dev/null; git ls-tree -r --name-only HEAD | grep -E "ChoixMode|ModeCompte|remarques|LIQUID"; echo '---'; git ls-tree -r --name-only origin/pr-174 | grep -E "ChoixMode|ModeCompte|remarques|LIQUID" | head -40; echo '---'; git show HEAD:AGENTS.md | head -20
+01-choix-espace.jpeg
+02-confirmer-espace.jpeg
+03-registre-du-jour.jpeg
+04-accueil-devoirs-jour.jpeg
+05-accueil.jpeg
+06-accueil-variante.jpeg
+07-mes-commandes.jpeg
+08-apercu-examens.jpeg
+09-devoirs-liste.jpeg
+docs/remarques/2026-12-20/01-choix-espace.jpeg
+docs/remarques/2026-12-20/02-confirmer-espace.jpeg
+docs/remarques/2026-12-20/03-registre-du-jour.jpeg
+docs/remarques/2026-12-20/04-accueil-devoirs-jour.jpeg
+docs/remarques/2026-12-20/05-accueil.jpeg
+docs/remarques/2026-12-20/06-accueil-variante.jpeg
+docs/remarques/2026-12-20/07-mes-commandes.jpeg
+docs/remarques/2026-12-20/08-apercu-examens.jpeg
+docs/remarques/2026-12-20/09-devoirs-liste.jpeg
+---
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
+docs/development/LIQUID-GLASS.md
+---
+# AGENTS.md
+
+Guidance for AI agents (and humans) working in the **gws-plus** repository — the home of **Greenwood School +**, an enhanced version of the Greenwood School app.
+
+## Project overview
+
+Greenwood School + is an application that lets parents of pupils follow their children's school activity in real time:
+
+- 📔 Cahier de liaison et de devoirs (homework & liaison notebook)
+- 📰 Actualités de l'école (school news)
+- 📁 Espace documents (document space)
+- 📝 Suivi des demandes administratives (administrative request tracking)
+- ✉️ Contacter l'administration de l'école en ligne (online contact with school administration)
+
+**Current status:** the first application milestone exists — a Kotlin/Jetpack Compose app (single `:app` module) implementing the `docs/product/DESIGN.md` foundation: « Le registre » theme, session + network layer for the Boti API, 4-tab navigation with per-tab back stacks, login/onboarding, and the Registre/Devoirs/Documents/Messages/Demandes screens, plus a dedicated Conversation screen (issue #10, PR 1) and the message composer (PR 2): reply in a thread, new thread (sujet + category from server `themes[]`), attachments (SAF, 1 MB limit on the new-thread path) and voice messages (RECORD_AUDIO at runtime, MediaRecorder m4a), optimistic send with failed-retry. Since issue #99 both send paths offer the server's message categories (`themes[]` of `GET messages`): the choice is mandatory whenever the server proposes any (the block always renders, with « Réessayer » instead of silently disappearing on a fetch failure), and a reply displays and can change the thread's category — it never posts an empty `theme`. since 0.8.5 (the Messages title-bar on/off switch was removed — the toggle state itself was dropped from `SessionStore`). Since issue #56 the composer can also carry an **AI panel** (Apple-Writing-Tools style: describe-your-change field, Relire/Réécrire, tones, Résumé/Points clés/Tableau/Liste) driven by a BYOK OpenAI-compatible provider configured in Paramètres — the ✨ button only appears when the feature is switched on and fully configured. The POST `nouveau-message` fields are statically verified from the official bundle and now exercised live (see `docs/product/ROADMAP.md` issue-#10 section). Creating demandes remains unwired (write-path fields unverified). The Documents tab filters by nature (Tout / Quiz / Documents) and quizzes open a play screen (issue #17): GET `quiz` live-probed read-only 2026-09-19 and the POST score submit validated live the same day (server scores and records the play itself; see `docs/product/ROADMAP.md` issue-#17 section). Since issue #43 the Documents tab also renders the **Bibliothèque** (`bibliotheque` + `ressource_details?ressource=<id>`, probed read-only 2026-09-22): teacher documents grouped by matière ahead of the exercises, downloadable through their detail's signed media URL — the list's bare filename is not a server path (see `docs/api/ENDPOINT-MAP.md`). Sections open with useful structure immediately (issue #21): first loads draw pulsing skeletons shaped like the final content, warm opens show the last known data from a session-stamped memory cache (`data/cache/`, keyed by userId/eleveId, purged on login/logout) while the network refreshes in the background without flicker, and network failures never hide — known content stays under a non-blocking « Réessayer » banner. Since issue #145 the Registre also fetches those four sources in parallel (`chargerRegistre()` orchestrator, per-source failure tolerance) and, after a process restart, prefills instantly from an **encrypted on-disk snapshot of the last displayed screen** (`SnapshotRegistre.kt`: `noBackupFilesDir`, session-keyed, purged at login/logout, never written when « Rester connecté » is off) under an explicit « Contenu du dernier affichage — actualisation en cours… » banner while the network refreshes. When all four sources fail together (offline) the load throws instead of returning an empty registre — the known content stays under a « Connexion impossible — vérifie ta connexion internet » + « Réessayer » banner — and one failing source keeps its known entries while the banner names the sections that could not be refreshed. Since the warm-up (`data/repo/Chauffage.kt`), opening the app or refreshing any screen also refreshes every section's cache in the background (Cours, Devoirs, Documents, Bibliothèque, Demandes, Messages, Actualités) and prefetches visible images/attachments/voice clips into the binary caches — with a default-on Paramètres switch « Actualiser toutes les sections en arrière-plan ». Since issue #145 (offline persistence) the whole app opens fully usable without a network: every section list (Cours, Devoirs, Documents, Bibliothèque, Demandes, Messages, Actualités, Boutique per rubrique, Repas invité, order history, contact card, community first pages) and every already-opened detail (conversation via the page cache, actuality, homework, library sheet, product) keeps its last raw server response in a **sealed disk cache** (`CacheDisque.kt` — `noBackupFilesDir`, session-stamped envelope, purged with the session, never written when « Rester connecté » is off) and prefills from it before the network call; sending, quiz play and content newer than the last visit still need the network and stay announced. Data also refreshes itself when the app returns to the foreground after an absence longer than the duration set in the new Paramètres panel (default 5 minutes) — the known content stays visible during the silent refresh, while the quiz in play, the composer and login stay untouched. Since issue #108 the **binary media caches** are coherent too: image (Coil), attachment and voice-message caches are keyed on a stable resource identity (the signed URL minus its disposable signature), reused across screens and app restarts, and purged on login/logout alongside the data caches — with atomic downloads (no partial files) and no duplicate copies in `Download/gws-plus` (see `docs/product/ROADMAP.md` issue-#108 section). The app ships outside any store: since issue #46 it checks its own **GitHub Releases** (public repo, unauthenticated, throttled 12 h), shows a « Mise à jour disponible » card on the Registre, offers a one-click download → system installer flow (direct asset link, `REQUEST_INSTALL_PACKAGES` + « apps inconnues » guidance), posts a local notification when the permission is granted, and has an opt-in « Participer aux bêtas » channel in Paramètres (stable-only by default; versions compared semantically, not by list order).
+
+Since issue #109 the images of Actualités (list and post detail, cover + gallery) open in a **fullscreen image viewer** (pinch zoom, gallery swipe with a « 2 / 5 » indicator, close by button or system back) with a long-press quick preview first — both surfaces are dialogs above the screen, so no route or back-stack change.
+
+**Current priority (from README):** fix Android back-gesture navigation — opening the homework section and then using the Android system back gesture must behave correctly in every section of the app. Do not regress this behaviour.
+> build · deepseek-v4.1-flash
+[0m$ [0mgit show origin/pr-174:app/src/test/java/school/greenwood/plus/ModeCompteTest.kt; echo '---'; git show origin/pr-174:app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt | sed -n '1,180p'
+package school.greenwood.plus
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.ui.Onglets
+import school.greenwood.plus.ui.OngletsÉlève
+import school.greenwood.plus.ui.ÉcranRacine
+import school.greenwood.plus.ui.ongletsPour
+import school.greenwood.plus.ui.screens.ÉtatChoixMode
+import school.greenwood.plus.ui.écranRacinePour
+
+class ModeCompteTest {
+
+    @Test fun `le mode parent est le defaut quand rien n'est enregistre ou valeur inconnue`() {
+        assertEquals(ModeCompte.Parent, ModeCompte.depuis(null))
+        assertEquals(ModeCompte.Parent, ModeCompte.depuis(""))
+        assertEquals(ModeCompte.Parent, ModeCompte.depuis("autre"))
+    }
+
+    @Test fun `les deux modes se relisent depuis leur nom stocke`() {
+        assertEquals(ModeCompte.Parent, ModeCompte.depuis("Parent"))
+        assertEquals(ModeCompte.Élève, ModeCompte.depuis("Élève"))
+    }
+
+    @Test fun `premier lancement sans mode enregistre montre le choix de mode`() {
+        assertEquals(ÉcranRacine.ChoixMode, écranRacinePour(onboardingVu = false, modeChoisi = null, authentifié = false))
+        assertEquals(ÉcranRacine.ChoixMode, écranRacinePour(onboardingVu = true, modeChoisi = null, authentifié = true))
+    }
+
+    @Test fun `un mode deja enregistre ne montre plus jamais le choix`() {
+        assertEquals(ÉcranRacine.Onboarding, écranRacinePour(onboardingVu = false, modeChoisi = ModeCompte.Parent, authentifié = false))
+        assertEquals(ÉcranRacine.Connexion, écranRacinePour(onboardingVu = true, modeChoisi = ModeCompte.Élève, authentifié = false))
+        assertEquals(ÉcranRacine.Registre, écranRacinePour(onboardingVu = true, modeChoisi = ModeCompte.Élève, authentifié = true))
+    }
+
+    @Test fun `avant le chargement des preferences l'ecran reste en chargement`() {
+        assertEquals(ÉcranRacine.Chargement, écranRacinePour(onboardingVu = null, modeChoisi = null, authentifié = false))
+    }
+
+    @Test fun `l'ecran de choix - surligner ne confirme rien avant Continuer`() {
+        val initial = ÉtatChoixMode()
+        assertEquals(false, initial.peutConfirmer)
+        assertEquals(null, initial.approuver())
+
+        val surligne = initial.sélectionner(ModeCompte.Parent)
+        assertEquals(ModeCompte.Parent, surligne.choix)
+        assertEquals(true, surligne.peutConfirmer)
+        assertEquals(false, surligne.approbationDemandée)
+        assertEquals("approuver sans demande ne renvoie rien", null, surligne.approuver())
+    }
+
+    @Test fun `Continuer ouvre la demande puis Approuver renvoie le mode choisi`() {
+        val demande = ÉtatChoixMode().sélectionner(ModeCompte.Élève).demanderApprobation()
+        assertEquals(true, demande.approbationDemandée)
+        assertEquals(ModeCompte.Élève, demande.approuver())
+
+        // Changer de côté avant d'approuver, c'est le dernier surligné qui compte.
+        val change = demande.sélectionner(ModeCompte.Parent)
+        assertEquals(ModeCompte.Parent, change.approuver())
+    }
+
+    @Test fun `Refuser referme la demande sans rien enregistrer et garde le surlignage`() {
+        val demande = ÉtatChoixMode().sélectionner(ModeCompte.Parent).demanderApprobation()
+        val refuse = demande.refuser()
+        assertEquals(false, refuse.approbationDemandée)
+        assertEquals(ModeCompte.Parent, refuse.choix)
+        assertEquals(null, refuse.approuver())
+    }
+
+    @Test fun `Continuer sans avoir choisi un cote n'ouvre aucune demande`() {
+        val rien = ÉtatChoixMode().demanderApprobation()
+        assertEquals(false, rien.approbationDemandée)
+        assertEquals(null, rien.approuver())
+    }
+
+    @Test fun `le mode eleve garde six onglets avec Parametres accessible et le parent ses six onglets`() {
+        val eleve = ongletsPour(ModeCompte.Élève)
+        assertEquals(listOf("registre", "devoirs", "examens", "notes", "actualites", "evenements"), eleve.map { it.route })
+        assertEquals(6, eleve.size)
+        // Paramètres reste une route de détail hors barre dans les deux modes.
+        assertEquals(6, ongletsPour(ModeCompte.Parent).size)
+        assertEquals(Onglets, ongletsPour(ModeCompte.Parent))
+        assertEquals(6, OngletsÉlève.size)
+    }
+
+    @Test fun `une session enregistree avec mode eleve ouvre la racine Registre sans exception`() {
+        val écran = runCatching {
+            écranRacinePour(onboardingVu = true, modeChoisi = ModeCompte.Élève, authentifié = true)
+        }.getOrThrow()
+        assertEquals(ÉcranRacine.Registre, écran)
+        // Relire un mode inconnu stocké (préférence corrompue) ne lève pas et retombe sur Parent.
+        assertEquals(ModeCompte.Parent, ModeCompte.depuis("valeur_invalide"))
+    }
+}
+---
+package school.greenwood.plus.data.session
+
+import android.content.Context
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import school.greenwood.plus.data.ai.PresetsFournisseurs
+import school.greenwood.plus.data.api.normaliserUrlServeur
+import school.greenwood.plus.data.ai.RéglagesIA
+import school.greenwood.plus.data.ai.TonIA
+import school.greenwood.plus.model.Eleve
+import school.greenwood.plus.model.ParentInfo
+
+/** Serveur communautaire par défaut (LXC 195 du nœud Proxmox, port 8090). */
+const val URL_COMMUNAUTAIRE_DÉFAUT = "http://192.168.1.136:8090"
+
+private val Context.dataStore by preferencesDataStore(name = "gws_session")
+
+/** État de session persistant (hors mots de passe — jamais stockés). */
+data class SessionState(
+    val keyToken: String,
+    val userId: String,
+    val parentId: String,
+    val eleveId: String,
+    val role: String?,
+    val parent: ParentInfo?,
+    val eleves: List<Eleve>,
+) {
+    val isAuthentifie: Boolean get() = keyToken.isNotBlank() && userId.isNotBlank()
+}
+
+/** Événements de session émis une fois, consommés par la navigation racine. */
+sealed interface SessionEvent {
+    data object Expirée : SessionEvent
+}
+
+/**
+ * Type de compte choisi pour l'interface : le parent garde la vue complète
+ * (six onglets, registre, demandes…), l'élève reste sur quatre onglets
+ * (Aperçu, Devoirs, Cours, Documents). Préférence d'appareil, conservée à la
+ * déconnexion et au changement de compte scolaire ; le mode parent est le
+ * défaut pour ne rien changer aux installations existantes.
+ */
+enum class ModeCompte(val libellé: String, val sousTitre: String) {
+    Parent("Parent", "Vue complète : registre, cours, devoirs, documents, messages et plus"),
+    Élève("Élève", "Vue simplifiée : aperçu, devoirs, cours et documents");
+
+    companion object {
+        /** Valeur stockée inconnue ou absente → mode parent. */
+        fun depuis(valeur: String?): ModeCompte =
+            entries.firstOrNull { it.name == valeur } ?: Parent
+    }
+}
+
+@Serializable
+private data class EleveStocke(
+    val id: String,
+    val nomcomplet: String,
+    val prenom: String? = null,
+    val nom: String? = null,
+    val niveau: String? = null,
+    val img: String? = null,
+)
+
+private object Clefs {
+    val keyToken = stringPreferencesKey("key_token")
+    val userId = stringPreferencesKey("user_id")
+    val parentId = stringPreferencesKey("parent_id")
+    val eleveId = stringPreferencesKey("eleve_id")
+    val role = stringPreferencesKey("role")
+    val parentNom = stringPreferencesKey("parent_nom")
+    val parentImage = stringPreferencesKey("parent_image")
+    val eleves = stringPreferencesKey("eleves_json")
+    val eleveIndex = intPreferencesKey("eleve_index")
+    val retenir = booleanPreferencesKey("retenir")
+    val onboardingVu = booleanPreferencesKey("onboarding_vu")
+
+    /** Mode d'interface choisi (parent ou élève) — préférence d'app. */
+    val modeCompte = stringPreferencesKey("mode_compte")
+
+    val ecritureNouveautes = booleanPreferencesKey("ecriture_nouveautes_activee")
+
+    /** Actualisation au retour : minutes d'absence à partir desquelles les
+     *  écrans se rafraîchissent au retour au premier plan ; 0 = « jamais ».
+     *  Survit à une purge de session (préférence d'app, comme le composeur). */
+    val actualisationRetour = intPreferencesKey("actualisation_retour_minutes")
+    val banniereRegistre = booleanPreferencesKey("banniere_registre_activee")
+    val banniereCours = booleanPreferencesKey("banniere_cours_activee")
+    val banniereDevoirs = booleanPreferencesKey("banniere_devoirs_activee")
+    val banniereDocuments = booleanPreferencesKey("banniere_documents_activee")
+    val banniereActualites = booleanPreferencesKey("banniere_actualites_activee")
+
+    /** Mises à jour (issue #46) : millisecondes du dernier contrôle GitHub,
+     *  canal choisi — stable par défaut, bêtas sur option — et dernière
+     *  publication vue (JSON) pour retrouver la carte après un redémarrage.
+     *  Préférences d'app : survivent à une purge de session. */
+    val majDernièreVérification = longPreferencesKey("maj_derniere_verification")
+    val majCanalBêta = booleanPreferencesKey("maj_canal_beta")
+
+    /** Chauffage global des caches (prefetch) : toutes les sections se
+     *  rafraîchissent en arrière-plan à l'ouverture et à chaque actualisation.
+     *  Préférence d'app : survit à une purge de session. */
+    val chauffageTout = booleanPreferencesKey("chauffage_cache_active")
+    val majPublicationStockée = stringPreferencesKey("maj_publication_stockee")
+
+    /** Composeur IA (issue #56) : activation, fournisseur OpenAI-compatible
+     *  (preset ou URL libre), modèle, clé BYOK et ton par défaut. La clé ne
+     *  sort jamais de l'app et n'est jamais loguée (F3). Préférences d'app :
+     *  survivent à une purge de session. */
+    val iaActivé = booleanPreferencesKey("ia_active")
+    val iaBase = stringPreferencesKey("ia_base")
+    val iaModèle = stringPreferencesKey("ia_modele")
+    val iaClé = stringPreferencesKey("ia_cle")
+    val iaTon = stringPreferencesKey("ia_ton")
+
+    /** Marquage « fait pour moi » des devoirs (issue #82) : identifiants des
+     *  devoirs que l'utilisateur a marqués faits pour lui-même — jamais
+     *  envoyés à l'école (JSON, tableau d'ids). Préférence d'app : survit à
+     *  une purge de session, comme le composeur. */
+    val devoirsFaitLocal = stringPreferencesKey("devoirs_fait_local_json")
+
+    /** Serveur communautaire (issue #88) : jeton du compte local (la
+     *  clé vaut le compte — jamais envoyé ailleurs que vers ce serveur),
+     *  version de notice servie / acceptée, URL du serveur (réglable
+     *  dans les Paramètres, vide = non configuré) et votes locaux par
+     *  devoir (JSON, « id » → ±1) affichés en attendant le total serveur.
+     *  Préférences d'app : survivent à une purge de session. */
+    val commJeton = stringPreferencesKey("communautaire_jeton")
+    val commMentionsDemandée = stringPreferencesKey("communautaire_mentions_demandee")
+    val commMentionsAcceptée = stringPreferencesKey("communautaire_mentions_acceptee")
+    val commUrl = stringPreferencesKey("communautaire_url")
+    val commVotes = stringPreferencesKey("communautaire_votes_json")
+}
+
+/**
+ * Purge des champs de session école (issues #139/#140) : appelée à la
+ * déconnexion, à l'expiration de session, et avant une session « ne pas
+ * retenir ». Le jeton Boti, l'identité scolaire et l'index d'enfant partent ;
+ * les préférences d'app (bannières, IA, mises à jour, composeur…) et le
+ * compte communautaire indépendant ne sont JAMAIS touchés ici.
+ * Pur JVM (MutablePreferences) — testable sans Context.
+ */
+internal fun MutablePreferences.purgerSessionÉcole() {
+    listOf(
+        Clefs.keyToken,
+        Clefs.userId,
+        Clefs.parentId,
+        Clefs.eleveId,
+        Clefs.role,
+        Clefs.parentNom,
+        Clefs.parentImage,
+        Clefs.eleves,
+        Clefs.eleveIndex,
+    ).forEach { remove(it) }
+}
+
+/** Écriture persistante d'une session école (jeton déjà scellé). */
+internal fun MutablePreferences.écrireSessionÉcole(
+    keyTokenScellé: String,
+    userId: String,
+    parentId: String,
+[0m$ [0mgrep -rn "ModeCompte\|ChoixMode\|choix mode" app/src || true; echo '---'; git show origin/pr-174:app/src/main/java/school/greenwood/plus/ui/AppNav.kt | sed -n '110,190p'; echo '---'; git show origin/pr-174:app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt | grep -n -A30 -B10 "modeCompte\|ModeCompte" | head -120
+---
+    error("AppContainer absent")
+}
+
+data class Onglet(
+    val route: String,
+    val label: String,
+    val icone: ImageVector,
+)
+
+val Onglets = listOf(
+    Onglet("registre", "Registre", Icons.Rounded.Home),
+    Onglet("cours", "Cours", Icons.Rounded.CalendarMonth),
+    Onglet("devoirs", "Devoirs", Icons.AutoMirrored.Rounded.MenuBook),
+    Onglet("documents", "Documents", Icons.Rounded.Folder),
+    Onglet("messages", "Messages", Icons.Rounded.QuestionAnswer),
+    Onglet("plus", "Plus", Icons.Rounded.MoreHoriz),
+)
+
+/**
+ * Mode élève : exactement quatre onglets. L'aperçu garde la route « registre »
+ * (accueil du jour), les devoirs fusionnent école + communauté, le cours est
+ * l'emploi du temps et les documents portent les ressources et quiz.
+ */
+val OngletsÉlève = listOf(
+    Onglet("registre", "Aperçu", Icons.Rounded.Home),
+    Onglet("devoirs", "Devoirs", Icons.AutoMirrored.Rounded.MenuBook),
+    Onglet("examens", "Examens", Icons.Rounded.School),
+    Onglet("notes", "Notes", Icons.Rounded.Grade),
+    Onglet("actualites", "Actualités", Icons.Rounded.Newspaper),
+    Onglet("evenements", "Événements", Icons.Rounded.Event),
+)
+
+/** La barre du bas suit le mode : 6 onglets parent, 4 onglets élève. */
+fun ongletsPour(mode: ModeCompte): List<Onglet> =
+    if (mode == ModeCompte.Élève) OngletsÉlève else Onglets
+
+/** Les routes racines des onglets, dans les deux modes (départ inclus). */
+private val RoutesOnglets = (Onglets + OngletsÉlève).map { it.route }.toSet()
+
+/** La route de départ de la coquille, utilisée comme repère de toutes les piles. */
+private const val RouteDépart = "registre"
+
+internal enum class ÉcranRacine { Chargement, ChoixMode, Onboarding, Connexion, Registre }
+
+/**
+ * Écran racine : un mode jamais choisi (premier lancement) mène toujours au
+ * choix parent/élève avant tout le reste ; une fois enregistré, l'écran ne
+ * revient plus jamais, même après déconnexion ou changement de compte école.
+ */
+internal fun écranRacinePour(
+    onboardingVu: Boolean?,
+    modeChoisi: ModeCompte?,
+    authentifié: Boolean,
+): ÉcranRacine = when {
+    onboardingVu == null -> ÉcranRacine.Chargement
+    modeChoisi == null -> ÉcranRacine.ChoixMode
+    authentifié -> ÉcranRacine.Registre
+    !onboardingVu -> ÉcranRacine.Onboarding
+    else -> ÉcranRacine.Connexion
+}
+
+@Composable
+fun AppNav(container: AppContainer) {
+    val session by container.session.state.collectAsStateWithLifecycle(initialValue = null)
+    val onboardingVu by container.session.onboardingVu.collectAsStateWithLifecycle(initialValue = null)
+    val modeChoisi by container.session.modeCompteChoisi.collectAsStateWithLifecycle(initialValue = null)
+
+    val écran = écranRacinePour(
+        onboardingVu = onboardingVu,
+        modeChoisi = modeChoisi,
+        authentifié = session?.isAuthentifie == true,
+    )
+
+    val portée = rememberCoroutineScope()
+    Crossfade(targetState = écran, animationSpec = tween(250), label = "racine") { é ->
+        when (é) {
+            ÉcranRacine.Chargement -> Box(Modifier.fillMaxSize().background(RegistreTheme.colors.paper))
+            ÉcranRacine.ChoixMode -> GlassScene {
+                ChoixModeScreen(
+                    onChoisir = { mode -> portée.launch { container.session.définirModeCompte(mode) } },
+                )
+---
+53-    data object Expirée : SessionEvent
+54-}
+55-
+56-/**
+57- * Type de compte choisi pour l'interface : le parent garde la vue complète
+58- * (six onglets, registre, demandes…), l'élève reste sur quatre onglets
+59- * (Aperçu, Devoirs, Cours, Documents). Préférence d'appareil, conservée à la
+60- * déconnexion et au changement de compte scolaire ; le mode parent est le
+61- * défaut pour ne rien changer aux installations existantes.
+62- */
+63:enum class ModeCompte(val libellé: String, val sousTitre: String) {
+64-    Parent("Parent", "Vue complète : registre, cours, devoirs, documents, messages et plus"),
+65-    Élève("Élève", "Vue simplifiée : aperçu, devoirs, cours et documents");
+66-
+67-    companion object {
+68-        /** Valeur stockée inconnue ou absente → mode parent. */
+69:        fun depuis(valeur: String?): ModeCompte =
+70-            entries.firstOrNull { it.name == valeur } ?: Parent
+71-    }
+72-}
+73-
+74-@Serializable
+75-private data class EleveStocke(
+76-    val id: String,
+77-    val nomcomplet: String,
+78-    val prenom: String? = null,
+79-    val nom: String? = null,
+80-    val niveau: String? = null,
+81-    val img: String? = null,
+82-)
+83-
+84-private object Clefs {
+85-    val keyToken = stringPreferencesKey("key_token")
+86-    val userId = stringPreferencesKey("user_id")
+87-    val parentId = stringPreferencesKey("parent_id")
+88-    val eleveId = stringPreferencesKey("eleve_id")
+89-    val role = stringPreferencesKey("role")
+90-    val parentNom = stringPreferencesKey("parent_nom")
+91-    val parentImage = stringPreferencesKey("parent_image")
+92-    val eleves = stringPreferencesKey("eleves_json")
+93-    val eleveIndex = intPreferencesKey("eleve_index")
+94-    val retenir = booleanPreferencesKey("retenir")
+95-    val onboardingVu = booleanPreferencesKey("onboarding_vu")
+96-
+97-    /** Mode d'interface choisi (parent ou élève) — préférence d'app. */
+98:    val modeCompte = stringPreferencesKey("mode_compte")
+99-
+100-    val ecritureNouveautes = booleanPreferencesKey("ecriture_nouveautes_activee")
+101-
+102-    /** Actualisation au retour : minutes d'absence à partir desquelles les
+103-     *  écrans se rafraîchissent au retour au premier plan ; 0 = « jamais ».
+104-     *  Survit à une purge de session (préférence d'app, comme le composeur). */
+105-    val actualisationRetour = intPreferencesKey("actualisation_retour_minutes")
+106-    val banniereRegistre = booleanPreferencesKey("banniere_registre_activee")
+107-    val banniereCours = booleanPreferencesKey("banniere_cours_activee")
+108-    val banniereDevoirs = booleanPreferencesKey("banniere_devoirs_activee")
+109-    val banniereDocuments = booleanPreferencesKey("banniere_documents_activee")
+110-    val banniereActualites = booleanPreferencesKey("banniere_actualites_activee")
+111-
+112-    /** Mises à jour (issue #46) : millisecondes du dernier contrôle GitHub,
+113-     *  canal choisi — stable par défaut, bêtas sur option — et dernière
+114-     *  publication vue (JSON) pour retrouver la carte après un redémarrage.
+115-     *  Préférences d'app : survivent à une purge de session. */
+116-    val majDernièreVérification = longPreferencesKey("maj_derniere_verification")
+117-    val majCanalBêta = booleanPreferencesKey("maj_canal_beta")
+118-
+119-    /** Chauffage global des caches (prefetch) : toutes les sections se
+120-     *  rafraîchissent en arrière-plan à l'ouverture et à chaque actualisation.
+121-     *  Préférence d'app : survit à une purge de session. */
+122-    val chauffageTout = booleanPreferencesKey("chauffage_cache_active")
+123-    val majPublicationStockée = stringPreferencesKey("maj_publication_stockee")
+124-
+125-    /** Composeur IA (issue #56) : activation, fournisseur OpenAI-compatible
+126-     *  (preset ou URL libre), modèle, clé BYOK et ton par défaut. La clé ne
+127-     *  sort jamais de l'app et n'est jamais loguée (F3). Préférences d'app :
+128-     *  survivent à une purge de session. */
+--
+262-    val eleveIndex: Flow<Int> = context.dataStore.data.map { it[Clefs.eleveIndex] ?: 0 }
+263-
+264-    val retenir: Flow<Boolean> = context.dataStore.data.map { it[Clefs.retenir] ?: true }
+265-
+266-    val onboardingVu: Flow<Boolean> = context.dataStore.data
+267-        .map { it[Clefs.onboardingVu] ?: false }
+268-        .catch { emit(false) }
+269-
+270-    /** Mode choisi par l'utilisateur, ou null tant que rien n'a été enregistré
+271-     *  (premier lancement → l'écran de choix s'affiche une seule fois). */
+272:    val modeCompteChoisi: Flow<ModeCompte?> = context.dataStore.data.map { p ->
+273:        p[Clefs.modeCompte]?.let(ModeCompte::depuis)
+274-    }.catch { emit(null) }
+275-
+276-    /** Mode d'interface effectif (parent = vue complète, élève = 4 onglets). */
+277:    val modeCompte: Flow<ModeCompte> = modeCompteChoisi.map { it ?: ModeCompte.Parent }
+278-
+279:    suspend fun définirModeCompte(mode: ModeCompte) {
+280:        context.dataStore.edit { it[Clefs.modeCompte] = mode.name }
+281-    }
+282-
+283-    val ecritureNouveautesActivée: Flow<Boolean> = context.dataStore.data.map { it[Clefs.ecritureNouveautes] ?: false }
+284-
+285-    suspend fun définirEcritureNouveautes(actif: Boolean) {
+286-        context.dataStore.edit { it[Clefs.ecritureNouveautes] = actif }
+287-    }
+288-
+289-    /** Minutes d'absence déclenchant l'actualisation au retour (0 = jamais). */
+290-    val actualisationRetour: Flow<Int> = context.dataStore.data.map { it[Clefs.actualisationRetour] ?: 5 }
+291-
+292-    suspend fun définirActualisationRetour(minutes: Int) {
+293-        context.dataStore.edit { it[Clefs.actualisationRetour] = minutes }
+294-    }
+295-
+296-    /** Préférence d'apparence de l'app, conservée à la déconnexion. */
+297-    val bannièreRegistreActivée: Flow<Boolean> =
+298-        context.dataStore.data.map { it[Clefs.banniereRegistre] ?: true }
+299-
+300-    suspend fun définirBannièreRegistre(actif: Boolean) {
+301-        context.dataStore.edit { it[Clefs.banniereRegistre] = actif }
+302-    }
+303-
+304-    val bannièreCoursActivée: Flow<Boolean> =
+> build · deepseek-v4.1-flash
+[0m$ [0mcurl -s https://api.github.com/repos/iliasgws/gws-plus/issues/175 | python3 -c "import json,sys; d=json.load(sys.stdin); print({k:d.get(k) for k in ['number','title','state','body']})" 2>/dev/null | head -c 2000
+{'number': 175, 'title': "Onboarding : libellés « Se connecter » / « Accepter », et masquer le choix d'espace pour un utilisateur existant", 'state': 'open', 'body': "## Demande\n- Écran « Qui utilise l'app ? » : remplacer le bouton **Continuer** par **Se connecter**.\n- Écran « Confirmer ton espace » : remplacer **Approuver** par **Accepter** (garder Refuser).\n- Pour quelqu'un qui utilise déjà l'app, ne plus montrer l'écran de choix d'espace ; le choix reste modifiable plus tard dans Paramètres (le texte « Modifiable plus tard dans Paramètres. » est bon).\n- Les libellés Élève / Parent sont bons tels quels.\n\n## Captures\n![Choix d'espace](https://raw.githubusercontent.com/iliasgws/gws-plus/main/docs/remarques/2026-12-20/01-choix-espace.jpeg)\n![Confirmer ton espace](https://raw.githubusercontent.com/iliasgws/gws-plus/main/docs/remarques/2026-12-20/02-confirmer-espace.jpeg)\n\n## Contexte\nÉcrans ajoutés par #174 (choix du mode au premier lancement, `feature/liquid-glass`). Cette issue ne remet pas #174 en cause, elle ajuste les libellés et le cas de l'utilisateur existant.\n\n## Source\n`01-onboarding-choix-espace.ogg` : « … Continuer ولا se connecter? … سميتها se connecter mieux que de continuer … essaie de la masquer s'il te plaît. »\n`02-onboarding-libelles.ogg` : « … Au lieu d'approuver, dire accepter. C'est bon? »"}
+[0m$ [0mcurl -s https://api.github.com/repos/iliasgws/gws-plus/pulls/174 | python3 -c "import json,sys; d=json.load(sys.stdin); print({k:d.get(k) for k in ['number','title','state','base','head','merged_at','body']})" 2>/dev/null | head -c 2000; echo; curl -s https://api.github.com/repos/iliasgws/gws-plus/issues/174 | python3 -c "import json,sys; d=json.load(sys.stdin); print({k:d.get(k) for k in ['number','title','state','body']})" 2>/dev/null | head -c 2000
+{'number': 174, 'title': 'Modes élève et parent + devoirs fusionnés + choix du mode au premier lancement (base liquid glass)', 'state': 'open', 'base': {'label': 'iliasgws:feature/liquid-glass', 'ref': 'feature/liquid-glass', 'repo': {'id': 1376370574, 'node_id': 'R_kgDOUgm_jg', 'name': 'gws-plus', 'full_name': 'iliasgws/gws-plus', 'owner': {'login': 'iliasgws', 'id': 330354761, 'node_id': 'U_kgDOE7DQSQ', 'avatar_url': 'https://avatars.githubusercontent.com/u/330354761?v=4', 'gravatar_id': '', 'url': 'https://api.github.com/users/iliasgws', 'html_url': 'https://github.com/iliasgws', 'followers_url': 'https://api.github.com/users/iliasgws/followers', 'following_url': 'https://api.github.com/users/iliasgws/following{/other_user}', 'gists_url': 'https://api.github.com/users/iliasgws/gists{/gist_id}', 'starred_url': 'https://api.github.com/users/iliasgws/starred{/owner}{/repo}', 'subscriptions_url': 'https://api.github.com/users/iliasgws/subscriptions', 'organizations_url': 'https://api.github.com/users/iliasgws/orgs', 'repos_url': 'https://api.github.com/users/iliasgws/repos', 'events_url': 'https://api.github.com/users/iliasgws/events{/privacy}', 'received_events_url': 'https://api.github.com/users/iliasgws/received_events', 'type': 'User', 'user_view_type': 'public', 'site_admin': False}, 'private': False, 'fork': False, 'archived': False, 'disabled': False, 'description': 'An enhanced version of the Greenwoodschool APP', 'homepage': None, 'language': 'Kotlin', 'visibility': 'public', 'is_template': False, 'topics': [], 'forks_count': 0, 'forks': 0, 'stargazers_count': 1, 'watchers_count': 1, 'watchers': 1, 'open_issues_count': 49, 'open_issues': 49, 'size': 81509, 'default_branch': 'main', 'has_issues': True, 'has_projects': True, 'has_wiki': True, 'has_pages': False, 'has_downloads': False, 'has_discussions': False, 'has_pull_requests': True, 'pushed_at': '2026-12-20T16:36:06Z', 'created_at': '2026-09-18T19:50:57Z', 'updated_at': '2026-10-10T14:27:06Z', 'allow_f
+{'number': 174, 'title': 'Modes élève et parent + devoirs fusionnés + choix du mode au premier lancement (base liquid glass)', 'state': 'open', 'body': "Remplace #173, référencé sur `feature/liquid-glass` (3922b42) — les composants verre sont dans le build. La branche a été recréée après rebase, d'où ce nouveau PR (l'ancien #173 ne peut plus être rouvert par GitHub).\n\n## Résumé\n\n- Type de compte Parent / Élève (Paramètres → Type de compte), préférence d'appareil conservée à la déconnexion.\n- Premier lancement : tant qu'aucun mode n'est enregistré, écran plein écran `ChoixModeScreen` dans `GlassScene` avec la grande barre de sélection en verre liquide `LiquidBottomTabs` / `LiquidBottomTab` (paramètre `height` ajouté, 148 dp) — deux grands choix Parent / Élève avec leurs icônes, note « Modifiable plus tard dans Paramètres. », pas de bouton Passer. Un appui enregistre le mode et continue vers la suite ; l'écran ne réapparaît plus une fois le mode enregistré (`écranRacinePour`, testé).\n- Mode élève : exactement 4 onglets — Aperçu, Devoirs, Cours, Documents — et masque « Mes demandes » et « Repas invité ».\n- Mode parent : vue complète à 6 onglets.\n- Onglet Devoirs : fusion des devoirs officiels (Boti GET devoirs) et des propositions des familles (serveur communautaire) via `logic/FusionDevoirs.kt` — une proposition de même matière et même échéance confirme le devoir officiel, les autres restent en lignes Communauté.\n\n## Vérification\n\n- `./gradlew :app:testDebugUnitTest :app:assembleDebug` sur mainpc — BUILD SUCCESSFUL, 356 tests, 0 échec (dont 4 FusionDevoirsTest et 5 ModeCompteTest).\n\n## Manquant\n\n- Aucune URL de serveur communautaire par défaut : la partie communauté de la fusion reste vide tant que l'URL n'est pas réglée dans Paramètres → Serveur communautaire."}
+> build · deepseek-v4.1-flash
+[0m$ [0mcat prompt.txt; echo '---'; head -100 oc.log 2>/dev/null; echo '---'; git remote -v; cat .git/config
+You are working in the Greenwood School Plus repository (Android app, Kotlin + Jetpack Compose).
+GitHub issue #175: Onboarding : libellés « Se connecter » / « Accepter », et masquer le choix d'espace pour un utilisateur existant
+
+## Issue description
+## Demande
+- Écran « Qui utilise l'app ? » : remplacer le bouton **Continuer** par **Se connecter**.
+- Écran « Confirmer ton espace » : remplacer **Approuver** par **Accepter** (garder Refuser).
+- Pour quelqu'un qui utilise déjà l'app, ne plus montrer l'écran de choix d'espace ; le choix reste modifiable plus tard dans Paramètres (le texte « Modifiable plus tard dans Paramètres. » est bon).
+- Les libellés Élève / Parent sont bons tels quels.
+
+## Captures
+![Choix d'espace](https://raw.githubusercontent.com/iliasgws/gws-plus/main/docs/remarques/2026-12-20/01-choix-espace.jpeg)
+![Confirmer ton espace](https://raw.githubusercontent.com/iliasgws/gws-plus/main/docs/remarques/2026-12-20/02-confirmer-espace.jpeg)
+
+## Contexte
+Écrans ajoutés par #174 (choix du mode au premier lancement, `feature/liquid-glass`). Cette issue ne remet pas #174 en cause, elle ajuste les libellés et le cas de l'utilisateur existant.
+
+## Source
+`01-onboarding-choix-espace.ogg` : « … Continuer ولا se connecter? … سميتها se connecter mieux que de continuer … essaie de la masquer s'il te plaît. »
+`02-onboarding-libelles.ogg` : « … Au lieu d'approuver, dire accepter. C'est bon? »
+
+## Request in the comment
+Implémente cette issue. Suis AGENTS.md (style, tests). Lance `./gradlew :app:testDebugUnitTest :app:assembleDebug`, ouvre une PR vers `main` qui référence cette issue et résume les changements.
+
+Implement the request in this repository. Read AGENTS.md first and follow the repo conventions. Keep the diff focused: touch only what the issue needs, and update/add unit tests when the logic changes. Do not commit, push or open a PR — the workflow does that after you finish. Reply with a short summary of the changes and of anything you could not do.---
+[0m
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "Approuver|Continuer|Confirmer ton espace|Qui utilise|Modifiable plus tard" [90m14 matches[0m
+[0m✱ [0mGlob "**/*Onboarding*" [90m1 match[0m
+[0m$ [0mgit status && git branch -a && git log --oneline -5
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	oc.log
+	prompt.txt
+
+nothing added to commit but untracked files present (use "git add" to track)
+* main
+  remotes/origin/main
+e0f7e78 ci(opencode): workflow autonome — opencode v2 (opencode run) + opencode-go/deepseek-v4.1-flash, tests + PR
+> build · deepseek-v4.1-flash
+[0m→ [0mRead app/src/main/java/school/greenwood/plus/ui/screens/OnboardingScreen.kt 
+[0m✱ [0mGrep "OnboardingScreen|Onboarding" [90m7 matches[0m
+[0m✱ [0mGrep "Approuver|Refuser|Accepter|choix.*espace|ChoixEspace|espace" [90m26 matches[0m
+> build · deepseek-v4.1-flash
+[0m✱ [0mGrep "Élève|Parent|enfant|mode" [90min app/src/main/java/school/greenwood/plus/ui · 100 matches[0m
+[0m$ [0mfind app/src/main/java/school/greenwood/plus/ui/screens -maxdepth 2 -type f | sort
+app/src/main/java/school/greenwood/plus/ui/screens/LoginScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/OnboardingScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/actualites/ActualitesScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/boutique/BoutiqueHistoriqueScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/boutique/BoutiqueItemScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/boutique/BoutiqueScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/boutique/PlanningCantine.kt
+app/src/main/java/school/greenwood/plus/ui/screens/boutique/RepasInviteScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/communaute/CommunauteDialogues.kt
+app/src/main/java/school/greenwood/plus/ui/screens/communaute/CommunauteScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/cours/CoursScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/demandes/DemandesScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/devoirs/CalendrierDevoirs.kt
+app/src/main/java/school/greenwood/plus/ui/screens/devoirs/DevoirDetailScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/devoirs/DevoirsScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/documents/DocumentsScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/documents/QuizScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/messages/Catégories.kt
+app/src/main/java/school/greenwood/plus/ui/screens/messages/Composeur.kt
+app/src/main/java/school/greenwood/plus/ui/screens/messages/ConversationScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/messages/MessagesScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/messages/NouveauMessageScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/messages/PanneauIA.kt
+app/src/main/java/school/greenwood/plus/ui/screens/parametres/ParametresScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/plus/PlusScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/registre/Apercu.kt
+app/src/main/java/school/greenwood/plus/ui/screens/registre/BanniereRegistre.kt
+app/src/main/java/school/greenwood/plus/ui/screens/registre/PostDetailScreen.kt
+app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreScreen.kt
+[0m$ [0mgit branch -a && git log --all --oneline -20 && git ls-remote origin | head -50
+* main
+  remotes/origin/main
+e0f7e78 ci(opencode): workflow autonome — opencode v2 (opencode run) + opencode-go/deepseek-v4.1-flash, tests + PR
+e0f7e78faa8235dbe597737703cf8cab5340de46	HEAD
+2024642a79ffb64c3af537ee8d2c30058bfa84a9	refs/heads/beta/0.10.1-beta.5
+31918b8451f4f2dd09485b898c209f59dc58ef4f	refs/heads/beta/0.10.5-beta.1
+12021e42ec500429472c55319e052b5f47ef8e01	refs/heads/beta/0.10.5-beta.2
+7c748fee51e228d29db54af30847bac71f059ffb	refs/heads/beta/0.10.5-beta.3
+afbda1b8ad93bbf1c40cb4a962f17ff80a3cc402	refs/heads/beta/0.10.5-beta.4
+b9e075d938b8180fbc096c246d2bcf8f1a3d30f2	refs/heads/beta/0.10.5-beta.5
+99b381df8a43b1188046e31076fc10ff353727c7	refs/heads/beta/0.10.5-beta.6
+6fd400ce67526a339606db29fa8175f51fcab866	refs/heads/beta/0.10.5-beta.7
+3fca35cd4f6d60841d12d9230221e240ad2f44f7	refs/heads/ci/android-build
+6bde40e7f6b07692c5e75168726110bc107fe0ee	refs/heads/design/liquid-glass-beta
+d9d98f7ea72548c00f003ef2ac6e260b12c16063	refs/heads/feat/app-eleve-demo
+cd347e6e109618333928e7d9a5de58ec13fb03fa	refs/heads/feat/app-eleve-demo-glass
+d6b94c3d8e938537f11695e379346b7a5bcfa337	refs/heads/feat/glass-navigation-20261019
+ea36cdbbe7660489cdd2ccbcf796f43593de1f21	refs/heads/feat/homework-calendar
+5d0b4d577dbf5b727e0836fc9299c10341dc7d17	refs/heads/feat/issue-80-desktop
+61cd9d5eac5962383c6c84d2a2d6f826a6557873	refs/heads/feat/issue-88-serveur-communautaire
+d15e7f235ac070b42f6050031b95d823979b8faf	refs/heads/feat/modes-eleve-parent
+914ea8d0fcd188ebfeba467e6f2f6ea74f81e12d	refs/heads/feat/morph-devoir
+822e0024f5bed9c429bb73c13806cf8e122704b3	refs/heads/feat/site-documentation
+d2bcce46f295e67de39a2efff368bbdc61ea2cd1	refs/heads/feat/spring-liquid-menu
+d7411df3498536562e9a0fd56e579efba9b025e5	refs/heads/feat/tablet-space-134
+e4f53b41dc12735580ac4e4ab6af17dd06f03657	refs/heads/feature/issue-161-mcp-settings
+3922b42ab6e3911221e7a1d1311dd3ea14f5a8ce	refs/heads/feature/liquid-glass
+1c0ac09571c0b66bf8a7060c609463d29081d084	refs/heads/feature/web-liquid-glass-playground
+99ede669cc6896643bed623c38a1dc56cbce3c05	refs/heads/feature/wordcraft-preview
+88d5f16d02adf844e72bf4e9c436147dbbc15132	refs/heads/fix/issue-94-debug-lan-community-server
+e0f7e78faa8235dbe597737703cf8cab5340de46	refs/heads/main
+f719e257ba21ff3d782c0209a7b10c99ce3f5b9d	refs/heads/perf/glass-telephones-faibles
+0b052f8ceed2c4f323a4be01ade74b1098d4830b	refs/heads/prepare-v0.9.4-beta.3
+0a6f9625ef6e5e9aadd75dc1b8efeed23f81dfae	refs/heads/release/0.9.7
+0f2bd039f65c5a3e30c1a3355c8083852e62ae24	refs/heads/t3/hosted-mcp-oauth-access
+35bdfd26aa13da59f46043f3116d485c79ca1f41	refs/pull/1/head
+272d446350c0983b519352f6dfb694724046b725	refs/pull/100/head
+26242dfc4ea1fcda1efb2c4c373808cb933f3514	refs/pull/102/head
+8dcb5e2027f84d466afdc276cad918d90a50961a	refs/pull/103/head
+5b07fc52e3eb5587bc15f77807fae6331cd2e8c0	refs/pull/106/head
+84a57e4d99ee010e2e0f24eeaed0d8a2dbd08166	refs/pull/11/head
+055c856dd228ef89e8a737711e84084a3bbd5074	refs/pull/110/head
+f3f46739663b812ac30152ea520f57336cb4aaea	refs/pull/111/head
+aa7e4c5602e3273d0cf0cec4639b2ca9d6fa9591	refs/pull/112/head
+d3f15f60d4f9d5370cc1e5888a9387ee8a209f17	refs/pull/113/head
+---
+origin	https://github.com/iliasgws/gws-plus (fetch)
+origin	https://github.com/iliasgws/gws-plus (push)
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+	logallrefupdates = true
+[remote "origin"]
+	url = https://github.com/iliasgws/gws-plus
+	fetch = +refs/heads/*:refs/remotes/origin/*
+[gc]
+	auto = 0
+[includeIf "gitdir:/home/runner/work/gws-plus/gws-plus/.git"]
+	path = /home/runner/work/_temp/git-credentials-2978d5cc-e69a-4cf7-a23f-b822830dcab9.config
+[includeIf "gitdir:/home/runner/work/gws-plus/gws-plus/.git/worktrees/*"]
+	path = /home/runner/work/_temp/git-credentials-2978d5cc-e69a-4cf7-a23f-b822830dcab9.config
+[includeIf "gitdir:/github/workspace/.git"]
+	path = /github/runner_temp/git-credentials-2978d5cc-e69a-4cf7-a23f-b822830dcab9.config
+[includeIf "gitdir:/github/workspace/.git/worktrees/*"]
+	path = /github/runner_temp/git-credentials-2978d5cc-e69a-4cf7-a23f-b822830dcab9.config
+[branch "main"]
+	remote = origin
+	merge = refs/heads/main
+[0m$ [0mcurl -s 'https://api.github.com/repos/iliasgws/gws-plus/issues/175/comments' | python3 -c "import json,sys; d=json.load(sys.stdin); [print(x.get('user',{}).get('login'), x.get('created_at'), '\n', x.get('body')) for x in d]" | head -100
+iliasgws 2026-12-20T16:31:15Z 
+ /oc Implémente cette issue. Suis AGENTS.md (style, tests). Lance `./gradlew :app:testDebugUnitTest :app:assembleDebug`, ouvre une PR vers `main` qui référence cette issue et résume les changements.
+iliasgws 2026-12-20T16:32:56Z 
+ /oc Implémente cette issue. Suis AGENTS.md (style, tests). Lance `./gradlew :app:testDebugUnitTest :app:assembleDebug`, ouvre une PR vers `main` qui référence cette issue et résume les changements.
+iliasgws 2026-12-20T16:36:07Z 
+ /oc Implémente cette issue. Suis AGENTS.md (style, tests). Lance `./gradlew :app:testDebugUnitTest :app:assembleDebug`, ouvre une PR vers `main` qui référence cette issue et résume les changements.
+> build · deepseek-v4.1-flash
+[0m$ [0msed -n '100,220p' .github/workflows/opencode.yml
+git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "no-changes=1" >> "$GITHUB_OUTPUT"
+            echo "::notice::OpenCode made no file changes"
+            exit 0
+          fi
+          BR="oc/issue-${ISSUE_NUM}"
+          git checkout -B "$BR"
+          git add -A
+          git commit -m "oc(#${ISSUE_NUM}): ${ISSUE_TITLE}"
+          git push --force origin "$BR"
+          if [ "${BUILD_CODE:-0}" = "0" ]; then
+            TESTS="✅ Build + tests unitaires OK sur le runner"
+          else
+            TESTS="⚠️ Build ou tests unitaires en échec sur le runner (voir le job Actions)"
+          fi
+          cat > pr-body.md <<EOF
+          Closes #${ISSUE_NUM}
+
+          Implémenté par OpenCode (\`opencode-go/deepseek-v4.1-flash\`) depuis le commentaire \`/oc\` sur l'issue #${ISSUE_NUM}.
+
+          ${TESTS}
+          EOF
+          gh pr create --base main --head "$BR" --title "Issue #${ISSUE_NUM} : ${ISSUE_TITLE}" --body-file pr-body.md || gh pr edit "$BR" --body-file pr-body.md
+          PR_URL=$(gh pr view "$BR" --json url -q .url)
+          echo "pr-url=$PR_URL" >> "$GITHUB_OUTPUT"
+          gh issue comment "$ISSUE_NUM" --body "PR ouverte : ${PR_URL} — ${TESTS}"
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencode-logs-${{ github.run_id }}
+          path: |
+            oc.log
+            build.log
+          if-no-files-found: ignore
+[0m$ [0mgit show origin/pr-174:app/src/main/java/school/greenwood/plus/ui/screens/OnboardingScreen.kt | head -80; echo '---'; git show origin/pr-174:app/src/main/java/school/greenwood/plus/ui/AppNav.kt | grep -n -A30 -B5 "ChoixMode" | head -120; echo '---'; git show origin/pr-174:app/src/main/java/school/greenwood/plus/ui/screens/parametres/ParametresScreen.kt | grep -n -A20 -B10 "ModeCompte\|Type de compte" | head -120
+package school.greenwood.plus.ui.screens
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.shape.CircleShape
+import school.greenwood.plus.ui.components.GlassButton as Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import school.greenwood.plus.ui.components.GlassTextButton as TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.painterResource
+import kotlinx.coroutines.launch
+import school.greenwood.plus.R
+import school.greenwood.plus.ui.theme.ControlShape
+import school.greenwood.plus.ui.theme.RegistreTheme
+
+/*
+ * Premier lancement (docs/product/DESIGN.md §4) : trois pages sobres, pas de carrousel
+ * infini. Pas d'illustration — l'app se décrit en trois phrases.
+ */
+@Composable
+fun OnboardingScreen(onFini: () -> Unit) {
+    val pages = listOf(
+        "Le registre du jour" to
+            "Actualités, devoirs, absences, messages : tout ce qui s'est passé " +
+            "à l'école, lu de haut en bas comme un cahier.",
+        "Ce soir" to
+            "Ce qu'il faut préparer pour la prochaine rentrée, en un coup " +
+            "d'œil. S'il n'y a rien, la carte reste tranquille.",
+        "Le rouge, c'est l'action" to
+            "Le stylo rouge signale uniquement ce qui attend une réponse : " +
+            "un devoir non fait, une demande à relancer. Le reste, c'est de l'encre.",
+    )
+    val pagerState = rememberPagerState(pageCount = { pages.size })
+    val scope = rememberCoroutineScope()
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(RegistreTheme.colors.paper)
+            .systemBarsPadding(),
+    ) {
+        TextButton(
+            onClick = onFini,
+                        modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(16.dp),
+        ) {
+            Text(
+                text = "Passer",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+
+        Image(
+---
+67-import school.greenwood.plus.ui.screens.etudiant.ApercuÉtudiantScreen
+68-import school.greenwood.plus.ui.screens.etudiant.DevoirsÉtudiantScreen
+69-import school.greenwood.plus.ui.screens.etudiant.EvenementsÉtudiantScreen
+70-import school.greenwood.plus.ui.screens.etudiant.ExamensÉtudiantScreen
+71-import school.greenwood.plus.ui.screens.etudiant.NotesÉtudiantScreen
+72:import school.greenwood.plus.ui.screens.ChoixModeScreen
+73-import school.greenwood.plus.ui.screens.LoginScreen
+74-import school.greenwood.plus.ui.screens.OnboardingScreen
+75-import school.greenwood.plus.ui.screens.boutique.BoutiqueHistoriqueScreen
+76-import school.greenwood.plus.ui.screens.boutique.BoutiqueItemScreen
+77-import school.greenwood.plus.ui.screens.boutique.BoutiqueScreen
+78-import school.greenwood.plus.ui.screens.boutique.RepasInviteScreen
+79-import school.greenwood.plus.ui.screens.communaute.CommunauteScreen
+80-import school.greenwood.plus.ui.screens.devoirs.DevoirsScreen
+81-import school.greenwood.plus.ui.screens.devoirs.DevoirDetailScreen
+82-import school.greenwood.plus.ui.screens.demandes.DemandesScreen
+83-import school.greenwood.plus.ui.screens.documents.DocumentsScreen
+84-import school.greenwood.plus.ui.screens.documents.QuizScreen
+85-import school.greenwood.plus.ui.screens.documents.DialogueQuitterQuiz
+86-import school.greenwood.plus.ui.screens.messages.ConversationScreen
+87-import school.greenwood.plus.ui.screens.messages.MessagesScreen
+88-import school.greenwood.plus.ui.screens.messages.NouveauMessageScreen
+89-import school.greenwood.plus.ui.screens.cours.CoursScreen
+90-import school.greenwood.plus.ui.screens.parametres.ParametresScreen
+91-import school.greenwood.plus.ui.screens.plus.PlusScreen
+92-import school.greenwood.plus.ui.screens.registre.PostDetailScreen
+93-import school.greenwood.plus.ui.screens.registre.RegistreScreen
+94-import school.greenwood.plus.ui.theme.FonduCouleur
+95-import school.greenwood.plus.ui.theme.GwsAccent
+96-import school.greenwood.plus.ui.theme.LocalGwsAccent
+97-import school.greenwood.plus.ui.theme.RegistreTheme
+98-
+99-/*
+100- * Navigation racine. Trois états pilotés par la session (pas un NavController
+101- * racine) : onboarding → connexion → registre. Quand le serveur tue la session
+102- * (« disconnect »), l'état retombe sur la connexion, où que l'on soit.
+--
+147-private val RoutesOnglets = (Onglets + OngletsÉlève).map { it.route }.toSet()
+148-
+149-/** La route de départ de la coquille, utilisée comme repère de toutes les piles. */
+150-private const val RouteDépart = "registre"
+151-
+152:internal enum class ÉcranRacine { Chargement, ChoixMode, Onboarding, Connexion, Registre }
+153-
+154-/**
+155- * Écran racine : un mode jamais choisi (premier lancement) mène toujours au
+156- * choix parent/élève avant tout le reste ; une fois enregistré, l'écran ne
+157- * revient plus jamais, même après déconnexion ou changement de compte école.
+158- */
+159-internal fun écranRacinePour(
+160-    onboardingVu: Boolean?,
+161-    modeChoisi: ModeCompte?,
+162-    authentifié: Boolean,
+163-): ÉcranRacine = when {
+164-    onboardingVu == null -> ÉcranRacine.Chargement
+165:    modeChoisi == null -> ÉcranRacine.ChoixMode
+166-    authentifié -> ÉcranRacine.Registre
+167-    !onboardingVu -> ÉcranRacine.Onboarding
+168-    else -> ÉcranRacine.Connexion
+169-}
+170-
+171-@Composable
+172-fun AppNav(container: AppContainer) {
+173-    val session by container.session.state.collectAsStateWithLifecycle(initialValue = null)
+174-    val onboardingVu by container.session.onboardingVu.collectAsStateWithLifecycle(initialValue = null)
+175-    val modeChoisi by container.session.modeCompteChoisi.collectAsStateWithLifecycle(initialValue = null)
+176-
+177-    val écran = écranRacinePour(
+178-        onboardingVu = onboardingVu,
+179-        modeChoisi = modeChoisi,
+180-        authentifié = session?.isAuthentifie == true,
+181-    )
+182-
+183-    val portée = rememberCoroutineScope()
+184-    Crossfade(targetState = écran, animationSpec = tween(250), label = "racine") { é ->
+185-        when (é) {
+186-            ÉcranRacine.Chargement -> Box(Modifier.fillMaxSize().background(RegistreTheme.colors.paper))
+187:            ÉcranRacine.ChoixMode -> GlassScene {
+188:                ChoixModeScreen(
+189-                    onChoisir = { mode -> portée.launch { container.session.définirModeCompte(mode) } },
+190-                )
+191-            }
+192-            ÉcranRacine.Onboarding -> GlassScene {
+193-                OnboardingScreen(
+194-                    onFini = { portée.launch { container.session.marquerOnboardingVu() } },
+195-                )
+196-            }
+197-            ÉcranRacine.Connexion -> GlassScene {
+198-                LoginScreen(
+199-                    onConnecté = { /* l'état de session bascule vers le registre */ },
+200-                    container = container,
+201-                )
+202-            }
+203-            ÉcranRacine.Registre -> Shell(container = container)
+204-        }
+205-    }
+206-}
+207-
+208-/**
+209- * L'accent de l'endroit où l'on se trouve : une seule table fait correspondre
+210- * route et famille de couleur. Les onglets ont leur famille ; les écrans de
+211- * détail héritent de celle de leur onglet (post → actualités, quiz →
+212- * documents, conversation / nouveau-message / demandes → messages).
+213- */
+214-private fun accentDe(route: String?, couleurs: school.greenwood.plus.ui.theme.GwsColors): GwsAccent =
+215-    when (route) {
+216-        "registre" -> couleurs.accents.getValue("registre")
+217-        "actualites", "post" -> couleurs.accents.getValue("actualites")
+218-        "cours" -> couleurs.accents.getValue("cours")
+---
+40-import androidx.compose.ui.semantics.Role
+41-import androidx.compose.ui.text.TextStyle
+42-import androidx.compose.ui.unit.dp
+43-import androidx.core.content.ContextCompat
+44-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+45-import androidx.lifecycle.viewmodel.compose.viewModel
+46-import school.greenwood.plus.AppContainer
+47-import school.greenwood.plus.data.ai.PresetsFournisseurs
+48-import school.greenwood.plus.data.ai.TonIA
+49-import school.greenwood.plus.data.repo.UpdatesRepository
+50:import school.greenwood.plus.data.session.ModeCompte
+51-import school.greenwood.plus.BuildConfig
+52-import school.greenwood.plus.ui.MiseÀJourViewModel
+53-import school.greenwood.plus.ui.ParametresViewModel
+54-import school.greenwood.plus.ui.RéglagesIAViewModel
+55-import school.greenwood.plus.ui.components.CarteMiseÀJour
+56-import school.greenwood.plus.ui.components.DialogueDéconnexion
+57-import school.greenwood.plus.ui.components.DialogueOublierCompte
+58-import school.greenwood.plus.ui.components.ErrorInline
+59-import school.greenwood.plus.ui.components.GwsCard
+60-import school.greenwood.plus.ui.components.GlassPicker
+61-import androidx.compose.foundation.selection.selectable
+62-import school.greenwood.plus.ui.components.GwsLoadingIndicator
+63-import school.greenwood.plus.ui.components.SectionLabel
+64-import school.greenwood.plus.ui.theme.AnnotationShape
+65-import school.greenwood.plus.ui.theme.ControlShape
+66-import school.greenwood.plus.ui.theme.RegistreTheme
+67-
+68-/*
+69- * Les réglages de l'app, atteints depuis le Registre. Une seule section en
+70- * v1 : la durée d'absence à partir de laquelle le retour au premier plan
+--
+162-                    .background(RegistreTheme.accent.conteneur),
+163-            )
+164-        }
+165-
+166-        Column(
+167-            modifier = Modifier
+168-                .fillMaxSize()
+169-                .verticalScroll(rememberScrollState())
+170-                .padding(horizontal = 16.dp),
+171-        ) {
+172:            SectionLabel("Type de compte")
+173-            GwsCard(modifier = Modifier.fillMaxWidth()) {
+174-                Column(modifier = Modifier.padding(vertical = 4.dp)) {
+175:                    ModeCompte.entries.forEach { mode ->
+176-                        Row(
+177-                            modifier = Modifier
+178-                                .fillMaxWidth()
+179-                                .clip(ControlShape)
+180-                                .clickable { vm.choisirMode(mode) }
+181-                                .padding(horizontal = 14.dp, vertical = 12.dp),
+182-                            verticalAlignment = Alignment.CenterVertically,
+183-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+184-                        ) {
+185-                            Column(Modifier.weight(1f)) {
+186-                                Text(
+187-                                    text = mode.libellé,
+188-                                    style = MaterialTheme.typography.bodyMedium,
+189-                                    color = RegistreTheme.colors.ink,
+190-                                )
+191-                                Text(
+192-                                    text = mode.sousTitre,
+193-                                    style = MaterialTheme.typography.bodySmall,
+194-                                    color = RegistreTheme.colors.chalk,
+195-                                )
+> build · deepseek-v4.1-flash
+[0m$ [0mcurl -s 'https://api.github.com/repos/iliasgws/gws-plus/git/refs/heads' | python3 -c "import json,sys; d=json.load(sys.stdin); [print(x['ref'], x['object']['sha']) for x in d if '175' in x['ref'] or 'oc' in x['ref']]" | head -50
+refs/heads/feat/site-documentation 822e0024f5bed9c429bb73c13806cf8e122704b3
+[0m$ [0mcurl -s 'https://api.github.com/repos/iliasgws/gws-plus/issues/175/timeline?per_page=100' -H 'Accept: application/vnd.github+json' | python3 -c "import json,sys; d=json.load(sys.stdin); [print(x.get('event'), x.get('created_at'), x.get('source',{}).get('issue',{}).get('html_url',''), x.get('commit_id','')) for x in d if isinstance(x,dict)]" | head -50; echo '---'; curl -s 'https://api.github.com/repos/iliasgws/gws-plus/pulls?state=all&head=iliasgws:oc/issue-175' | python3 -c "import json,sys; d=json.load(sys.stdin); [print(x['number'], x['title'], x['state'], x['head']['ref'], x['base']['ref'], x['html_url']) for x in d]"
+labeled 2026-12-20T15:51:41Z  None
+labeled 2026-12-20T15:51:41Z  None
+labeled 2026-12-20T15:51:41Z  None
+commented 2026-12-20T16:31:15Z  
+commented 2026-12-20T16:32:56Z  
+commented 2026-12-20T16:36:07Z  
+---
+> build · deepseek-v4.1-flash
+[0m$ [0mgit show -s --format='%H %P %an %ae %ad %cd %s' HEAD; git rev-list --count HEAD; ls -la | head -30
+e0f7e78faa8235dbe597737703cf8cab5340de46  iliasgws i.mouhcine@greenwoodschool.education Sun Dec 20 16:36:05 2026 +0000 Sun Dec 20 16:36:05 2026 +0000 ci(opencode): workflow autonome — opencode v2 (opencode run) + opencode-go/deepseek-v4.1-flash, tests + PR
+1
+total 452
+drwxr-xr-x 7 runner runner   4096 Dec 20 16:36 .
+drwxr-xr-x 3 runner runner   4096 Dec 20 16:36 ..
+drwxr-xr-x 7 runner runner   4096 Dec 20 16:36 .git
+drwxr-xr-x 3 runner runner   4096 Dec 20 16:36 .github
+-rw-r--r-- 1 runner runner    391 Dec 20 16:36 .gitignore
+-rw-r--r-- 1 runner runner  28664 Dec 20 16:36 AGENTS.md
+-rw-r--r-- 1 runner runner  62045 Dec 20 16:36 CHANGELOG.md
+-rw-r--r-- 1 runner runner   4544 Dec 20 16:36 CLAUDE.md
+-rw-r--r-- 1 runner runner   1819 Dec 20 16:36 CONTRIBUTING.md
+-rw-r--r-- 1 runner runner   1065 Dec 20 16:36 LICENSE
+-rw-r--r-- 1 runner runner   3100 Dec 20 16:36 README.md
+-rw-r--r-- 1 runner runner 172531 Dec 20 16:36 Rapport.docx
+drwxr-xr-x 4 runner runner   4096 Dec 20 16:36 app
+-rw-r--r-- 1 runner runner    464 Dec 20 16:36 build.gradle.kts
+drwxr-xr-x 7 runner runner   4096 Dec 20 16:36 docs
+drwxr-xr-x 3 runner runner   4096 Dec 20 16:36 gradle
+-rw-r--r-- 1 runner runner    264 Dec 20 16:36 gradle.properties
+-rwxr-xr-x 1 runner runner   8656 Dec 20 16:36 gradlew
+-rw-r--r-- 1 runner runner   2848 Dec 20 16:36 gradlew.bat
+-rw-r--r-- 1 runner runner 103037 Dec 20 16:38 oc.log
+-rw-r--r-- 1 runner runner   2041 Dec 20 16:36 prompt.txt
+-rw-r--r-- 1 runner runner    328 Dec 20 16:36 settings.gradle.kts
+[0m$ [0mcurl -s https://api.github.com/repos/iliasgws/gws-plus/commits/main | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['sha'], d['commit']['author']['date'], d['commit']['message'], len(d.get('parents',[])), [p['sha'][:8] for p in d.get('parents',[])])"
+e0f7e78faa8235dbe597737703cf8cab5340de46 2026-12-20T16:36:05Z ci(opencode): workflow autonome — opencode v2 (opencode run) + opencode-go/deepseek-v4.1-flash, tests + PR 1 ['366d6d84']
+> build · deepseek-v4.1-flash
+[0m$ [0mgit diff --name-status origin/feature/liquid-glass origin/pr-174 | head -120
+M	CHANGELOG.md
+M	app/src/main/java/com/kyant/backdrop/catalog/components/LiquidBottomTabs.kt
+M	app/src/main/java/school/greenwood/plus/GwsApplication.kt
+A	app/src/main/java/school/greenwood/plus/data/ai/AiClassifier.kt
+A	app/src/main/java/school/greenwood/plus/data/local/StudentDb.kt
+A	app/src/main/java/school/greenwood/plus/data/local/StudentRepository.kt
+M	app/src/main/java/school/greenwood/plus/data/repo/CommunauteNormalizers.kt
+M	app/src/main/java/school/greenwood/plus/data/repo/CommunauteRepository.kt
+M	app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt
+A	app/src/main/java/school/greenwood/plus/logic/FusionDevoirs.kt
+A	"app/src/main/java/school/greenwood/plus/logic/Fusion\303\211tudiant.kt"
+A	app/src/main/java/school/greenwood/plus/logic/ParseursScolaires.kt
+A	app/src/main/java/school/greenwood/plus/model/StudentModels.kt
+M	app/src/main/java/school/greenwood/plus/ui/AppNav.kt
+M	app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt
+A	app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+M	app/src/main/java/school/greenwood/plus/ui/screens/LoginScreen.kt
+M	app/src/main/java/school/greenwood/plus/ui/screens/OnboardingScreen.kt
+M	app/src/main/java/school/greenwood/plus/ui/screens/devoirs/DevoirsScreen.kt
+A	"app/src/main/java/school/greenwood/plus/ui/screens/etudiant/Composants\303\211tudiant.kt"
+A	"app/src/main/java/school/greenwood/plus/ui/screens/etudiant/\303\211crans\303\211tudiant.kt"
+M	app/src/main/java/school/greenwood/plus/ui/screens/parametres/ParametresScreen.kt
+M	app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+M	app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreScreen.kt
+M	app/src/main/java/school/greenwood/plus/ui/theme/Tokens.kt
+A	"app/src/main/java/school/greenwood/plus/ui/\303\211tudiantViewModel.kt"
+M	app/src/main/res/xml/network_security_config.xml
+A	app/src/test/java/school/greenwood/plus/AiClassifierTest.kt
+A	app/src/test/java/school/greenwood/plus/FusionDevoirsTest.kt
+A	"app/src/test/java/school/greenwood/plus/Fusion\303\211tudiantTest.kt"
+A	app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
+A	docs/api/AI-CLASSIFIER.md
+M	docs/product/ROADMAP.md
+A	docs/screenshots/choix-mode-premier-lancement.png
+M	third_party/kyant-backdrop/README.md
+[0m$ [0mgrep -R "fun GlassButton\|GlassAlertDialog\|GlassScene\|LiquidBottomTabs\|glassPolicy" -n app/src/main/java third_party 2>/dev/null | head -30; echo '---'; git diff --stat origin/feature/liquid-glass origin/pr-174 | tail -100
+---
+ CHANGELOG.md                                       |  39 ++
+ .../catalog/components/LiquidBottomTabs.kt         |  12 +-
+ .../java/school/greenwood/plus/GwsApplication.kt   |  23 +
+ .../school/greenwood/plus/data/ai/AiClassifier.kt  | 358 ++++++++++++++
+ .../school/greenwood/plus/data/local/StudentDb.kt  | 370 +++++++++++++++
+ .../greenwood/plus/data/local/StudentRepository.kt | 203 ++++++++
+ .../plus/data/repo/CommunauteNormalizers.kt        |  15 +
+ .../plus/data/repo/CommunauteRepository.kt         |  15 +
+ .../greenwood/plus/data/session/SessionStore.kt    |  50 +-
+ .../school/greenwood/plus/logic/FusionDevoirs.kt   |  50 ++
+ .../greenwood/plus/logic/Fusion\303\211tudiant.kt" | 136 ++++++
+ .../greenwood/plus/logic/ParseursScolaires.kt      | 146 ++++++
+ .../school/greenwood/plus/model/StudentModels.kt   | 112 +++++
+ .../main/java/school/greenwood/plus/ui/AppNav.kt   | 108 ++++-
+ .../java/school/greenwood/plus/ui/AppViewModels.kt |  12 +
+ .../greenwood/plus/ui/screens/ChoixModeScreen.kt   | 283 +++++++++++
+ .../greenwood/plus/ui/screens/LoginScreen.kt       |  33 +-
+ .../greenwood/plus/ui/screens/OnboardingScreen.kt  |  12 +
+ .../plus/ui/screens/devoirs/DevoirsScreen.kt       |  66 ++-
+ .../screens/etudiant/Composants\303\211tudiant.kt" | 516 +++++++++++++++++++++
+ .../etudiant/\303\211crans\303\211tudiant.kt"      | 438 +++++++++++++++++
+ .../plus/ui/screens/parametres/ParametresScreen.kt |  48 ++
+ .../plus/ui/screens/registre/RegistreAccueil.kt    |  22 +-
+ .../plus/ui/screens/registre/RegistreScreen.kt     |  24 +-
+ .../java/school/greenwood/plus/ui/theme/Tokens.kt  |   6 +
+ .../greenwood/plus/ui/\303\211tudiantViewModel.kt" |  75 +++
+ app/src/main/res/xml/network_security_config.xml   |   2 +
+ .../java/school/greenwood/plus/AiClassifierTest.kt | 126 +++++
+ .../school/greenwood/plus/FusionDevoirsTest.kt     |  80 ++++
+ .../greenwood/plus/Fusion\303\211tudiantTest.kt"   | 144 ++++++
+ .../java/school/greenwood/plus/ModeCompteTest.kt   |  95 ++++
+ docs/api/AI-CLASSIFIER.md                          |  87 ++++
+ docs/product/ROADMAP.md                            |  53 +++
+ docs/screenshots/choix-mode-premier-lancement.png  | Bin 0 -> 139225 bytes
+ third_party/kyant-backdrop/README.md               |   2 +
+ 35 files changed, 3685 insertions(+), 76 deletions(-)
+> build · deepseek-v4.1-flash
+[0m$ [0mgit checkout -B fix/issue-175-libelles-onboarding origin/pr-174 2>&1 | tail -10; git status --short | head -30; git log --oneline -3
+Switched to a new branch 'fix/issue-175-libelles-onboarding'
+branch 'fix/issue-175-libelles-onboarding' set up to track 'origin/pr-174'.
+?? oc.log
+?? prompt.txt
+d15e7f2 Corriger le crash RenderThread de l'espace élève (bascule en verre sans barre imbriquée) et durcir le démarrage
+7394413 Accès aux Paramètres depuis les onglets élève et contrôles du calendrier au-dessus du mois
+5c03571 Basculer Liste/Calendrier sur le contrôle segmenté en verre liquide
+> build · deepseek-v4.1-flash
+[0m→ [0mRead app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt 
+[0m→ [0mRead app/src/main/java/school/greenwood/plus/ui/AppNav.kt [90m[offset=110, limit=120][0m
+[0m→ [0mRead app/src/test/java/school/greenwood/plus/ModeCompteTest.kt 
+[0m$ [0mgrep -rn -E "Continuer|Approuver|approbation|Approbation|choix.*mode|ChoixMode" app/src/main/java/school/greenwood/plus app/src/test docs/development/LIQUID-GLASS.md docs/product/ROADMAP.md CHANGELOG.md AGENTS.md | head -100
+app/src/main/java/school/greenwood/plus/ui/AppNav.kt:72:import school.greenwood.plus.ui.screens.ChoixModeScreen
+app/src/main/java/school/greenwood/plus/ui/AppNav.kt:152:internal enum class ÉcranRacine { Chargement, ChoixMode, Onboarding, Connexion, Registre }
+app/src/main/java/school/greenwood/plus/ui/AppNav.kt:165:    modeChoisi == null -> ÉcranRacine.ChoixMode
+app/src/main/java/school/greenwood/plus/ui/AppNav.kt:187:            ÉcranRacine.ChoixMode -> GlassScene {
+app/src/main/java/school/greenwood/plus/ui/AppNav.kt:188:                ChoixModeScreen(
+app/src/main/java/school/greenwood/plus/ui/AppNav.kt:531:                onContinuer = { ongletEnAttente = null },
+app/src/main/java/school/greenwood/plus/ui/screens/documents/QuizScreen.kt:154:            onContinuer = { demanderQuitter = false },
+app/src/main/java/school/greenwood/plus/ui/screens/documents/QuizScreen.kt:170:    onContinuer: () -> Unit,
+app/src/main/java/school/greenwood/plus/ui/screens/documents/QuizScreen.kt:174:        onDismissRequest = onContinuer,
+app/src/main/java/school/greenwood/plus/ui/screens/documents/QuizScreen.kt:189:            TextButton(onClick = onContinuer) {
+app/src/main/java/school/greenwood/plus/ui/screens/documents/QuizScreen.kt:190:                Text("Continuer le quiz", color = RegistreTheme.colors.ink)
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:59: * rien n'est enregistré tant que le bouton en verre « Continuer » n'est pas
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:68: * Testé sur JVM. « Continuer » ouvre la demande d'approbation ; seul
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:69: * « Approuver » renvoie le mode à enregistrer. « Refuser » referme la
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:72:data class ÉtatChoixMode(
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:74:    val approbationDemandée: Boolean = false,
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:78:    fun sélectionner(mode: ModeCompte): ÉtatChoixMode = copy(choix = mode)
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:80:    /** « Continuer » : ouvre la demande d'approbation si un côté est choisi. */
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:81:    fun demanderApprobation(): ÉtatChoixMode =
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:82:        if (choix == null) this else copy(approbationDemandée = true)
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:84:    /** « Approuver » : le mode à enregistrer, seulement depuis la demande. */
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:86:        if (approbationDemandée) choix else null
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:89:    fun refuser(): ÉtatChoixMode = copy(approbationDemandée = false)
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:93:fun ChoixModeScreen(onChoisir: (ModeCompte) -> Unit) {
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:95:    // Sélection purement locale : tant que « Continuer » n'est pas pressé,
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:97:    var état by remember { mutableStateOf(ÉtatChoixMode()) }
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:202:        // Le bouton s'efface en se rétractant quand la demande d'approbation
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:205:            visible = !état.approbationDemandée,
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:212:                label = "echelleContinuer",
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:215:                onClick = { état = état.demanderApprobation() },
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:230:                    text = "Continuer",
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:246:    // Demande d'approbation en verre liquide (GlassAlertDialog existant) :
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:247:    // « Approuver » enregistre le mode et poursuit, « Refuser » referme.
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:248:    if (état.approbationDemandée) {
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:269:                            état = état.copy(approbationDemandée = false)
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:278:                    Text("Approuver")
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:10:import school.greenwood.plus.ui.screens.ÉtatChoixMode
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:26:    @Test fun `premier lancement sans mode enregistre montre le choix de mode`() {
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:27:        assertEquals(ÉcranRacine.ChoixMode, écranRacinePour(onboardingVu = false, modeChoisi = null, authentifié = false))
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:28:        assertEquals(ÉcranRacine.ChoixMode, écranRacinePour(onboardingVu = true, modeChoisi = null, authentifié = true))
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:41:    @Test fun `l'ecran de choix - surligner ne confirme rien avant Continuer`() {
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:42:        val initial = ÉtatChoixMode()
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:49:        assertEquals(false, surligne.approbationDemandée)
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:53:    @Test fun `Continuer ouvre la demande puis Approuver renvoie le mode choisi`() {
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:54:        val demande = ÉtatChoixMode().sélectionner(ModeCompte.Élève).demanderApprobation()
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:55:        assertEquals(true, demande.approbationDemandée)
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:64:        val demande = ÉtatChoixMode().sélectionner(ModeCompte.Parent).demanderApprobation()
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:66:        assertEquals(false, refuse.approbationDemandée)
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:71:    @Test fun `Continuer sans avoir choisi un cote n'ouvre aucune demande`() {
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:72:        val rien = ÉtatChoixMode().demanderApprobation()
+app/src/test/java/school/greenwood/plus/ModeCompteTest.kt:73:        assertEquals(false, rien.approbationDemandée)
+docs/product/ROADMAP.md:33:      null`), `AppNav` shows a full-screen `ChoixModeScreen` wrapped in
+docs/product/ROADMAP.md:746:      state, score not recorded), « Continuer le quiz » cancels. Départ and
+CHANGELOG.md:1185:  non enregistré), « Continuer le quiz » reste en jeu ; les écrans de départ
+CHANGELOG.md:1249:  non enregistré), « Continuer le quiz » reste en jeu ; les écrans de départ
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -rn -E "ModeCompte|choisirMode|modeCompte" app/src/main/java/school/greenwood/plus/ui/screens/parametres/ParametresScreen.kt app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt | head -80
+app/src/main/java/school/greenwood/plus/ui/screens/parametres/ParametresScreen.kt:50:import school.greenwood.plus.data.session.ModeCompte
+app/src/main/java/school/greenwood/plus/ui/screens/parametres/ParametresScreen.kt:175:                    ModeCompte.entries.forEach { mode ->
+app/src/main/java/school/greenwood/plus/ui/screens/parametres/ParametresScreen.kt:180:                                .clickable { vm.choisirMode(mode) }
+app/src/main/java/school/greenwood/plus/ui/screens/parametres/ParametresScreen.kt:197:                            if (état.modeCompte == mode) {
+app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt:25:import school.greenwood.plus.data.session.ModeCompte
+app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt:1813:    val modeCompte: ModeCompte = ModeCompte.Parent,
+app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt:1844:            container.session.modeCompte.collect { mode ->
+app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt:1845:                _état.update { it.copy(modeCompte = mode) }
+app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt:1901:    fun choisirMode(mode: ModeCompte) {
+app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt:1902:        viewModelScope.launch { container.session.définirModeCompte(mode) }
+app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt:63:enum class ModeCompte(val libellé: String, val sousTitre: String) {
+app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt:69:        fun depuis(valeur: String?): ModeCompte =
+app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt:98:    val modeCompte = stringPreferencesKey("mode_compte")
+app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt:272:    val modeCompteChoisi: Flow<ModeCompte?> = context.dataStore.data.map { p ->
+app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt:273:        p[Clefs.modeCompte]?.let(ModeCompte::depuis)
+app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt:277:    val modeCompte: Flow<ModeCompte> = modeCompteChoisi.map { it ?: ModeCompte.Parent }
+app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt:279:    suspend fun définirModeCompte(mode: ModeCompte) {
+app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt:280:        context.dataStore.edit { it[Clefs.modeCompte] = mode.name }
+[0m$ [0msed -n '1,70p' docs/product/ROADMAP.md; echo '---'; sed -n '1,90p' CHANGELOG.md; echo '---'; sed -n '1,120p' AGENTS.md; echo '---'; grep -n -E "ChoixMode|choix du mode|premier lancement|mode élève|ModeCompte|modes élève" AGENTS.md docs/development/LIQUID-GLASS.md docs/product/ROADMAP.md CHANGELOG.md | head -80
+# TASKS — Issue #8 « Start building the actual app »
+
+Living checklist for the first application milestone. Agent-facing doc (English).
+Probe findings are distilled into `docs/api/BOTI-API.md` and `docs/api/ENDPOINT-MAP.md`;
+raw probe responses stay out of the repository (personal data).
+
+## Legend
+
+`[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
+
+## Student and parent modes + merged homework (branch `feat/modes-eleve-parent`)
+
+- [x] Account type `ModeCompte` (Parent default / Élève), stored as an app
+      preference (`mode_compte`) in `SessionStore`, switchable in Paramètres →
+      « Type de compte »; survives sign-out and school-account changes.
+- [x] Student mode shows exactly four bottom tabs — Aperçu (route `registre`),
+      Devoirs, Cours, Documents — and closes any parent-only root tab still
+      open when switching; parent mode keeps the full six-tab shell.
+- [x] Student mode hides parent-only shortcuts: the « Mes demandes » drawer
+      entry and « Repas invité » quick access on the Aperçu screen.
+- [x] Homework tab merges the official school homework (`GET devoirs`, Boti)
+      with the crowdsourced community homework (`GET devoirs` of
+      gws-community-server via `CommunauteRepository`, already the adapter
+      layer): `logic/FusionDevoirs.kt` matches on same subject (accents/case
+      ignored) + same due date. Matched suggestions become « Confirmé par la
+      communauté » under the official card; unmatched suggestions stay as
+      « Communauté » rows. Unit tests cover the matching rules.
+- [ ] Community server URL still has no default deployment: until an URL is
+      entered in Paramètres → « Serveur communautaire », the community side
+      of the merge is simply empty (no error), and only official homework
+      appears.
+- [x] First launch: while no account type is stored (`modeCompteChoisi ==
+      null`), `AppNav` shows a full-screen `ChoixModeScreen` wrapped in
+      `GlassScene`, using the branch's `LiquidBottomTabs`/`LiquidBottomTab`
+      (taller `height` parameter, 148 dp) as the big liquid-glass two-choice
+      selector (Parent / Élève). Tapping saves `mode_compte` and continues to
+      onboarding/login/shell; there is no skip, and once stored the screen is
+      never shown again (`écranRacinePour` unit-tested in `ModeCompteTest`).
+      Paramètres → « Type de compte » still switches modes later.
+
+## Espace élève à six onglets + base locale + IA Jev (PR #174)
+
+- [x] Mode élève : six onglets — Aperçu, Devoirs, Examens, Notes, Actualités,
+      Événements — avec bascule Liste / Calendrier sur chacun. Mode parent
+      inchangé.
+- [x] Base SQLite locale (`StudentDb`, tables devoirs, examens, notes,
+      evenements, actualites, matieres) alimentée par `StudentRepository` :
+      école (Boti `devoirs`, `note_matieres`, `examens_v2`, `nouveautes`) +
+      communauté (`/devoirs`, `/evenements`), fusion et dédoublonnage
+      (`FusionÉtudiant.kt`). Les onglets lisent uniquement la base.
+- [x] `AiClassifier` : Jev primaire via le proxy du serveur communautaire
+      (`POST /ia/decisions`, clé `JEV_API_KEY` côté serveur) → LLM de repli si
+      confiance < 0,75 ou date illisible → heuristique locale sans clé
+      (`AiClassifierTest`, 11 tests). Formes JSON dans
+      `docs/api/AI-CLASSIFIER.md`.
+- [x] Serveur communautaire déployé (LXC 195, `http://192.168.1.136:8090`,
+      URL par défaut de l'app) avec `/evenements` et `/ia/decisions` ;
+      données d'exemple publiées (3 devoirs, 3 événements).
+- [ ] `JEV_API_KEY` pas encore fournie : le proxy répond 503 et la
+      classification reste sur l'heuristique locale. `note_matieres` et
+      `examens_v2` sont parsés de façon tolérante mais jamais testés contre
+      le vrai serveur (connexion école refusée — mot de passe erroné).
+
+## Liquid Glass interface (issue #155)
+
+- [x] Publish [0.10.2-beta.5](https://github.com/iliasgws/gws-plus/releases/tag/v0.10.2-beta.5)
+      (versionCode 130) from `3424fe3`, signed with the same beta.1–4 certificate;
+      no merge or stable release.
+- [x] Beta.5 debug/release builds, 324 JVM tests and 11 glass UI checks pass;
+      signed release installed/cold-launched on API 36, certificate unchanged.
+---
+# Changelog
+
+Toutes les évolutions notables de Greenwood School + sont listées ici.
+Le format suit [Keep a Changelog](https://keepachangelog.com/) ; chaque
+version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/releases).
+
+## [Non publié]
+
+### Ajouté
+
+- Modes élève et parent : un type de compte réglable dans Paramètres →
+  « Type de compte » (préférence d'appareil, conservée à la déconnexion).
+  Le mode élève n'affiche que quatre onglets — Aperçu, Devoirs, Cours,
+  Documents — et masque les demandes administratives et « Repas invité » ;
+  le mode parent garde la vue complète à six onglets.
+- Devoirs : l'onglet fusionne les devoirs officiels de l'école et les
+  propositions des familles (serveur communautaire). Une proposition qui
+  recoupe un devoir officiel (même matière, même échéance, accents et casse
+  ignorés) le confirme sous sa carte (« Confirmé par la communauté ») ; les
+  autres restent affichées comme lignes « Communauté ».
+- Premier lancement : tant qu'aucun type de compte n'est enregistré, un
+  écran plein écran en verre liquide propose deux grandes destinations,
+  Parent et Élève (barre d'onglets en verre agrandie), avec la note
+  « Modifiable plus tard dans Paramètres. ». Un appui enregistre le mode et
+  passe directement à la suite ; l'écran ne réapparaît jamais une fois le
+  mode enregistré, et le réglage reste disponible dans Paramètres.
+
+### Ajouté (espace élève)
+
+- Mode élève à six onglets : Aperçu, Devoirs, Examens, Notes, Actualités,
+  Événements. Chaque onglet propose une bascule Liste / Calendrier (grille
+  mensuelle, jours marqués, sélection d'un jour). Le mode parent à six
+  onglets reste inchangé.
+- Base locale SQLite de l'élève (`etudiant.db`) : devoirs, examens, notes,
+  événements, actualités et référentiel `matieres`, rattachés par élève,
+  matière, date et source (école / communauté). Les six onglets lisent
+  uniquement cette base ; la fusion école + communauté y dédoublonne les
+  suggestions qui confirment un devoir officiel.
+- IA de classement : Jev (`POST /api/v1/decisions/run`) via proxy du serveur
+  communautaire (clé `JEV_API_KEY` côté serveur, jamais dans l'APK) pour
+  devoir/examen et la catégorie des événements ; repli LLM (réglages IA) sous
+  0,75 de confiance ou pour une date illisible ; heuristique locale sans clé.
+- Serveur communautaire par défaut : `http://192.168.1.136:8090` (LXC 195),
+  avec événements communautaires (`GET/POST /evenements`) et proxy
+  `POST /ia/decisions`. Trois devoirs et trois événements d'exemple y sont
+  publiés.
+
+## [0.10.2-beta.5] — 2026-10-20
+
+### Préversion (bêta)
+
+Même certificat `4ff056a3…` que les bêtas 1 à 4 : mise à jour directe,
+sans désinstallation.
+
+### Changé
+
+- Messages, conversations et nouveau message : en-têtes transparents fixes,
+  contenu défilant derrière les commandes et le composeur, sans bandes opaques.
+- Verre très givré dans la messagerie et « Mon compte » : flou de fond de
+  32 dp sur les appareils compatibles, sans flouter le texte ni les icônes.
+- Composeur fixe au-dessus du clavier, avec sa hauteur réservée dans le
+  contenu défilant ; catégories, pièces jointes, vocal et panneau IA conservés.
+- « Mon compte » : feuille en verre arrondi avec ouverture et fermeture
+  souples combinant expansion et transformation de la courbure.
+
+## [0.10.2-beta.4] — 2026-10-20
+
+### Préversion (bêta)
+
+Même certificat `4ff056a3…` que les bêtas 1 à 3 : mise à jour directe,
+sans désinstallation.
+
+### Corrigé
+
+- Registre : suppression du geste de balayage du menu latéral ; le bouton
+  Menu, le retour Android et l’actualisation par glissement restent disponibles.
+- Boutons, icônes et profil : étirement du modèle Kyant appliqué à toute la
+  commande, contenu compris, et non au seul fond de verre.
+- Onglets : suppression de la recoloration adaptative ; retour aux couleurs
+  stables du thème, sans lecture de pixels en arrière-plan.
+- Demandes : en-tête transparent fixe au-dessus de la liste, sans bande opaque.
+- Documents : recherche et filtres fixes en haut ; contenu défilant derrière
+  les commandes et les onglets, sans bande de pied de page opaque.
+
+## [0.10.2-beta.3] — 2026-10-20
+
+### Préversion (bêta)
+
+Même certificat `4ff056a3…` que les bêtas 1 et 2 : mise à jour directe,
+sans désinstallation.
+---
+# AGENTS.md
+
+Guidance for AI agents (and humans) working in the **gws-plus** repository — the home of **Greenwood School +**, an enhanced version of the Greenwood School app.
+
+## Project overview
+
+Greenwood School + is an application that lets parents of pupils follow their children's school activity in real time:
+
+- 📔 Cahier de liaison et de devoirs (homework & liaison notebook)
+- 📰 Actualités de l'école (school news)
+- 📁 Espace documents (document space)
+- 📝 Suivi des demandes administratives (administrative request tracking)
+- ✉️ Contacter l'administration de l'école en ligne (online contact with school administration)
+
+**Current status:** the first application milestone exists — a Kotlin/Jetpack Compose app (single `:app` module) implementing the `docs/product/DESIGN.md` foundation: « Le registre » theme, session + network layer for the Boti API, 4-tab navigation with per-tab back stacks, login/onboarding, and the Registre/Devoirs/Documents/Messages/Demandes screens, plus a dedicated Conversation screen (issue #10, PR 1) and the message composer (PR 2): reply in a thread, new thread (sujet + category from server `themes[]`), attachments (SAF, 1 MB limit on the new-thread path) and voice messages (RECORD_AUDIO at runtime, MediaRecorder m4a), optimistic send with failed-retry. Since issue #99 both send paths offer the server's message categories (`themes[]` of `GET messages`): the choice is mandatory whenever the server proposes any (the block always renders, with « Réessayer » instead of silently disappearing on a fetch failure), and a reply displays and can change the thread's category — it never posts an empty `theme`. since 0.8.5 (the Messages title-bar on/off switch was removed — the toggle state itself was dropped from `SessionStore`). Since issue #56 the composer can also carry an **AI panel** (Apple-Writing-Tools style: describe-your-change field, Relire/Réécrire, tones, Résumé/Points clés/Tableau/Liste) driven by a BYOK OpenAI-compatible provider configured in Paramètres — the ✨ button only appears when the feature is switched on and fully configured. The POST `nouveau-message` fields are statically verified from the official bundle and now exercised live (see `docs/product/ROADMAP.md` issue-#10 section). Creating demandes remains unwired (write-path fields unverified). The Documents tab filters by nature (Tout / Quiz / Documents) and quizzes open a play screen (issue #17): GET `quiz` live-probed read-only 2026-09-19 and the POST score submit validated live the same day (server scores and records the play itself; see `docs/product/ROADMAP.md` issue-#17 section). Since issue #43 the Documents tab also renders the **Bibliothèque** (`bibliotheque` + `ressource_details?ressource=<id>`, probed read-only 2026-09-22): teacher documents grouped by matière ahead of the exercises, downloadable through their detail's signed media URL — the list's bare filename is not a server path (see `docs/api/ENDPOINT-MAP.md`). Sections open with useful structure immediately (issue #21): first loads draw pulsing skeletons shaped like the final content, warm opens show the last known data from a session-stamped memory cache (`data/cache/`, keyed by userId/eleveId, purged on login/logout) while the network refreshes in the background without flicker, and network failures never hide — known content stays under a non-blocking « Réessayer » banner. Since issue #145 the Registre also fetches those four sources in parallel (`chargerRegistre()` orchestrator, per-source failure tolerance) and, after a process restart, prefills instantly from an **encrypted on-disk snapshot of the last displayed screen** (`SnapshotRegistre.kt`: `noBackupFilesDir`, session-keyed, purged at login/logout, never written when « Rester connecté » is off) under an explicit « Contenu du dernier affichage — actualisation en cours… » banner while the network refreshes. When all four sources fail together (offline) the load throws instead of returning an empty registre — the known content stays under a « Connexion impossible — vérifie ta connexion internet » + « Réessayer » banner — and one failing source keeps its known entries while the banner names the sections that could not be refreshed. Since the warm-up (`data/repo/Chauffage.kt`), opening the app or refreshing any screen also refreshes every section's cache in the background (Cours, Devoirs, Documents, Bibliothèque, Demandes, Messages, Actualités) and prefetches visible images/attachments/voice clips into the binary caches — with a default-on Paramètres switch « Actualiser toutes les sections en arrière-plan ». Since issue #145 (offline persistence) the whole app opens fully usable without a network: every section list (Cours, Devoirs, Documents, Bibliothèque, Demandes, Messages, Actualités, Boutique per rubrique, Repas invité, order history, contact card, community first pages) and every already-opened detail (conversation via the page cache, actuality, homework, library sheet, product) keeps its last raw server response in a **sealed disk cache** (`CacheDisque.kt` — `noBackupFilesDir`, session-stamped envelope, purged with the session, never written when « Rester connecté » is off) and prefills from it before the network call; sending, quiz play and content newer than the last visit still need the network and stay announced. Data also refreshes itself when the app returns to the foreground after an absence longer than the duration set in the new Paramètres panel (default 5 minutes) — the known content stays visible during the silent refresh, while the quiz in play, the composer and login stay untouched. Since issue #108 the **binary media caches** are coherent too: image (Coil), attachment and voice-message caches are keyed on a stable resource identity (the signed URL minus its disposable signature), reused across screens and app restarts, and purged on login/logout alongside the data caches — with atomic downloads (no partial files) and no duplicate copies in `Download/gws-plus` (see `docs/product/ROADMAP.md` issue-#108 section). The app ships outside any store: since issue #46 it checks its own **GitHub Releases** (public repo, unauthenticated, throttled 12 h), shows a « Mise à jour disponible » card on the Registre, offers a one-click download → system installer flow (direct asset link, `REQUEST_INSTALL_PACKAGES` + « apps inconnues » guidance), posts a local notification when the permission is granted, and has an opt-in « Participer aux bêtas » channel in Paramètres (stable-only by default; versions compared semantically, not by list order).
+
+Since issue #109 the images of Actualités (list and post detail, cover + gallery) open in a **fullscreen image viewer** (pinch zoom, gallery swipe with a « 2 / 5 » indicator, close by button or system back) with a long-press quick preview first — both surfaces are dialogs above the screen, so no route or back-stack change.
+
+**Current priority (from README):** fix Android back-gesture navigation — opening the homework section and then using the Android system back gesture must behave correctly in every section of the app. Do not regress this behaviour.
+
+## Language rules
+
+- **User-facing text is French.** Every French word MUST keep its proper accents: é, è, ê, ë, à, â, ç, î, ï, ô, û, ù, ü, ÿ, œ. Never strip accents from French text — not in UI strings, not in documentation, not in commit messages, not in PR titles. This includes capitalized words: write « École », not « Ecole »; « élèves », not « eleves ».
+- **Agent-facing documentation (including this file) is English**, so any agent can work with it regardless of locale.
+- When editing existing French content, preserve existing accents and fix any that are missing. Before submitting, re-read all French text you touched and check every word for correct accents.
+
+## Repository structure
+
+Current contents (update this section whenever files are added or removed):
+
+| Path | Purpose |
+| --- | --- |
+| `README.md` | The front door — what the app is, screenshots, how to run it (French) |
+| `CONTRIBUTING.md`, `CHANGELOG.md`, `LICENSE` | Standard project files (MIT) |
+| `AGENTS.md` | This file — rules for AI agents |
+| `docs/README.md` | Documentation index — start any doc dive here |
+| `docs/product/` | `OVERVIEW.md` (what & why), `DESIGN.md` (« Le registre » design system), `ROADMAP.md` (living milestone + roadmap checklist) |
+| `docs/development/` | `SETUP.md` (toolchain), `ARCHITECTURE.md` (layers), `NAVIGATION.md` (back-stack contract), `REGISTRE-BANNER.md` (banner scroll/pin threshold, fade, layering, status bar) |
+| `docs/api/` | `BOTI-API.md` (protocol), `ENDPOINT-MAP.md` (observed shapes), `ENDPOINTS.md` (100-endpoint inventory) |
+| `docs/security/` | `SECURITY-NOTES.md` |
+| `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradlew`, `gradle/wrapper/` | Gradle 9.6 build (AGP 9.4.1, Kotlin 2.4.20, built-in Kotlin — no `kotlin.android` plugin) |
+| `app/` | The Android application (`:app` module), namespace `school.greenwood.plus` |
+| `app/src/main/res/drawable/ic_launcher_monochrome.xml`, `app/src/main/res/mipmap-anydpi-v26/` | Adaptive launcher icons; alpha-only tree, shield and plus for Android 13+ Monet themed icons |
+| `app/src/main/java/school/greenwood/plus/` | Sources — key entries below |
+| `…/GwsApplication.kt` | Manual DI container (`AppContainer`), including homework refresh signals |
+| `…/MainActivity.kt` | Single activity, edge-to-edge, Compose |
+| `…/ui/AppNav.kt` | Root state (onboarding → connexion → registre) + 6-tab shell (Registre, Cours, Devoirs, Documents, Messages, Plus — secondary sections live under Plus), back-stack contract; shared paper destination surfaces with seekable rounded/fading/scaled back exits and explicit linear predictive-pop callbacks (issue #124); per-entry accents preserve each predictive preview's section color (issue #127) |
+| `…/ui/screens/LoginScreen.kt` | Login form with the existing app icon beside the GWS+ title; header and form use 78%-opaque theme surfaces over the supplied illustration |
+| `app/src/main/res/drawable-nodpi/login_background.png` | Supplied school illustration used as the login background, cropped to fill the screen |
+| `app/src/main/res/drawable-nodpi/registre_banner.png` | Supplied school entrance illustration for the Registre banner |
+| `app/src/main/res/drawable-nodpi/cours_banner.png` | Supplied timetable-desk illustration for the independently configurable Cours banner |
+| `app/src/main/res/drawable-nodpi/{devoirs,documents,actualites}_banner.png` | Supplied illustrations for the independently configurable Devoirs, Documents, and Actualités banners |
+| `…/ui/components/BanniereOnglet.kt` | Shared banner artwork, 140/40 dp dimensions and 64 dp fade for Registre, Cours, Devoirs, Documents, and Actualités |
+| `…/ui/components/EcranBanniere.kt` | Shared collapsing-banner list viewport for Devoirs, Documents, and Actualités; optional pull-to-refresh and status-bar appearance lifecycle |
+| `…/ui/components/GwsLoadingIndicator.kt` | Shared official AndroidX Material 3 Expressive morphing loader for circular loading states; `GwsPullToRefreshBox` uses the native expressive refresh indicator, including drag-driven morphing, offset below enabled banners; Apache-2.0 dependency, no Metrolist source copied |
+| `…/ui/components/GlassScene.kt`, `GlassControls.kt`, `GlassPolicy.kt` | Liquid Glass (issue #155): owner-local sibling-gradient sampling, shared surfaces/actions/dialogs/menus/picker and API fallback; shell screen capture is sampled only by the external bottom tabs |
+| `…/ui/components/GlassFloatingScaffold.kt` | Fixed transparent chrome above a separately recorded scrolling sibling; measured header insets belong inside scroll content, preserving live refraction and reachable final actions in Boutique and post/homework/product details |
+| `…/ui/components/GlassScene.kt` (`MessagingGlass`), `GlassFloatingScaffold.kt` footer | Scoped 32 dp frosting for Messages/composers/account; measured floating composer footer reserves scroll padding without shortening the viewport; account sheet uses a window-local glass scene and spring corner/scale morph |
+| `…/ui/components/GlassMotion.kt`, `app/src/test/java/school/greenwood/plus/GlassMotionTest.kt` | Shared original Kyant-template deformation applied to whole buttons, icon actions and clickable surfaces; bottom tabs retain stable theme tints (adaptive bitmap probing removed) |
+| `app/src/main/java/com/kyant/backdrop/catalog/`, `third_party/kyant-backdrop/` | Adapted Kyant liquid buttons/tabs/toggles and interaction utilities; upstream revision, Apache-2.0 license and modifications recorded alongside the vendored sources |
+| `docs/development/LIQUID-GLASS.md`, `app/src/test/java/school/greenwood/plus/GlassPolicyTest.kt`, `app/src/androidTest/java/school/greenwood/plus/GlassControlsTest.kt` | Rendering/interaction contract, API policy tests and Compose component checks; real-handset authenticated smoke review remains required |
+| `…/ui/screens/devoirs/CalendrierDevoirs.kt` | Monday-first monthly homework calendar, due-date status dots, month navigation and today shortcut; grid edge cases covered by `CalendrierDevoirsTest.kt` |
+| `…/ui/screens/registre/BanniereRegistre.kt` | Full school banner that scrolls up, then pins at its reduced lower strip; 64 dp bottom paper fade and content scrolling behind it, no fullscreen viewer action; persisted on/off switch under Settings → Appearance |
+| `…/ui/AppViewModels.kt` | One ViewModel per screen; Registre loads refresh signed profile-photo URLs through `acces_check` |
+| `…/ui/theme/` | « École vivante » tokens: colors + per-tab accents, Bricolage/Public Sans type, 24/16/10 shapes, motion springs (Mouvement.kt) |
+| `…/ui/components/` | Shared composables (Components.kt: GwsCard, Puce, EmptyState, skeletons…, SqueletteCommunaute (issue #88); CarteActualite.kt (optional long-press for the quick preview, issue #107, plus optional image tap/long-press callbacks, issue #109); VisualiseurImages.kt: fullscreen image viewer + long-press quick preview, issue #109; CarteMiseAJour.kt: GitHub update card; BadgeIA.kt: « Généré par IA » icon + badge, issue #58; BarreOnglets.kt: custom accent bottom bar; DialogueDéconnexion.kt: sign-out confirmation, issue #101; DialogueOublierCompte.kt: irreversible community-account forget confirmation, issue #139) |
+| `…/ui/screens/` | Login, Onboarding, registre (+ drawer menu, Post detail — cover/gallery open the image viewer, issue #109, `RegistreAccueil.kt` — header, « Ce soir », dernière actualité, accès rapides, issue #101; `PullToRefreshBox` for the pull-to-refresh gesture, issue #104 — no refresh button anywhere in the app; `Apercu.kt` — long-press preview model + bottom sheet, issue #107; « Mon compte » sheet — child switch, settings, sign-out, issue #101), actualites (+ viewer/preview wiring, issue #109), plus (secondary sections menu), boutique (catalogue, product detail, order history), cours (Emploi du temps), devoirs (incl. community shortcut and community-proposal cards), documents (+ Quiz play), messages (+ Conversation + composer + AI panel; shared category module `Catégories.kt`, issue #99), demandes, communaute (public lists + forms, issue #88; one-shot proposal shortcut survives neither rotation nor tab restoration), parametres (settings panel, incl. AI settings + community server URL/test/revoke + sign-out) |
+| `…/data/api/` | BotiApi/BotiClient (generic GET/POST multipart + envelope), BotiEnvelope, MediaUrls (single-decode), CommunApi (community server client: jeton auth, rate-limit 429, plain-text errors, 10 Ko JSON body cap, multipart homework attachments up to 5 MiB, URL normalization — issues #88/#16 server) |
+| `app/src/main/res/xml/network_security_config.xml` and `app/src/debug/res/xml/network_security_config.xml` | HTTPS-only release network policy and debug-only cleartext access for LAN-hosted community servers (issue #94) |
+| `…/data/ai/ComposeurIA.kt` | AI composer (issue #56): OpenAI-compatible client (BYOK, provider presets), actions/tones with French labels, system-prompt builder |
+| `…/data/session/SessionStore.kt` | DataStore session (Keystore-sealed keyToken via SessionSecrets, user, eleves; never passwords; « Rester connecté » off → in-memory-only session, issues #138/#140) + actualisation-au-retour duration + community account/jeton/mentions + server URL + local vote records (issue #88) |
+| `…/data/session/SessionSecrets.kt` | Keystore AES-GCM encryption and legacy-secret migration for stored Boti/community/AI credentials |
+| `app/src/main/res/xml/{backup_rules,data_extraction_rules}.xml` | Exclude session secrets, private documents and the public-download registry from legacy and Android 12+ backups/transfers (issue #137) |
+| `app/src/test/java/school/greenwood/plus/TéléchargementBornéTest.kt`, `TéléchargementHttpTest.kt` (MockWebServer), `RèglesSauvegardeTest.kt`, `SecretsSessionTest.kt`, `SessionÉcoleTest.kt` | Unit tests for bounded download streaming + HTTP paths (#141), backup-rule XML (#137), sealed-secret format/migration (#138) and school-session purge/write helpers (#139/#140) |
+| `app/src/androidTest/` | Instrumented tests: real-Keystore round-trip + key-invalidation recovery (`SessionSecretsKeystoreTest`, #138) and SessionStore on real DataStore — ephemeral vs persisted, A→logout→B, community survival (`SessionStoreTest`, #138–#140) |
+| `…/data/session/CompteCommunautaire.kt` | Community account contract (issue #88): jeton lifecycle, mentions-notice flags |
+| `…/data/session/Veille.kt` | VeilleSession — foreground-return refresh signal (absence ≥ duration chosen in Paramètres) |
+| `…/data/repo/` | Repositories + Normalizers (raw JSON → domain models); `UpdatesRepository.kt` — GitHub Releases update checker (issue #46); `CommunauteRepository.kt` + `CommunauteNormalizers.kt` — community server lists/writes/notice flow (issue #88); `Chauffage.kt` — global cache warm-up: all sections refreshed in the background at app open / any refresh, visible media prefetched (default-on Paramètres switch); `RegistreRepository.kt` — pure `chargerRegistre()` orchestrator fetches the four dashboard sources concurrently with per-source failure tolerance and cancellation propagation (issue #145) |
+| `…/data/cache/` | Last-known-data memory caches, session-stamped (`MemoireSession`, `CachesSession` — issue #21); sealed per-section raw-JSON disk cache for offline use (`CacheDisque.kt` — session-stamped envelope, `noBackupFilesDir`, purged with the session, issue #145); binary media purge + shared Coil loader with stable keys (`PurgeMedias`, `ConfigImages` — issue #108); encrypted on-disk registre snapshot of the last displayed screen (`SnapshotRegistre.kt` — session-keyed, `noBackupFilesDir`, versioned, purged with the session, issue #145) |
+| `…/logic/CeSoir.kt` | The focal card's due-date window (Friday → Monday), remaining-homework count and local-time heading (18:00–midnight evening, issue #126) |
+| `…/logic/TitresDuSoir.kt` | 100 French evening headings, uniform random selection without immediate repeats, and the 12-second rotation interval; rendered with a 450 ms fade while the Registre card is resumed |
+| `…/logic/TitresDuJour.kt` | 100 French daytime variations with the remaining count and correct singular/plural, using the same random rotation and fade as evening headings |
+| `…/util/` | Dates (tolerant parsing), Html, Fichiers (download + FileProvider + SAF staging, reuse + atomic writes + public-download registry — issue #108), Audio (playback), EnregistreurAudio (MediaRecorder), IdentiteMedias (stable media cache keys), CacheAudio (voice-message cache), RegistrePublics (public download registry core) |
+| `app/src/test/` | Unit tests (dates, CeSoir, media URLs, envelope, message normalizers, composer data, message-category rules (issue #99), quiz normalizers, post normalizers, cours normalizers, document filters, gallery image rules (issue #109), boutique, session cache, veille, fait local des devoirs, community params/API/account/normalizers, media identity/registry/audio cache (issue #108), backup rules/secrets/session-lifecycle/downloads (issues #137–#141), registre parallel-load orchestration, offline/partial-failure honesty, on-disk snapshot and section disk-cache round-trip/isolation (issues #145, `CacheDisqueTest`), warm-up orchestration and media-selection bounds (issues #145, #21)) |
+| `app/fonts-licenses/` | OFL texts for the bundled fonts |
+
+## Ground rules for agents
+
+1. **Verify, don't invent.** Base every statement and change on the actual repository state. If something isn't in the repo yet, say so instead of guessing.
+2. **Respect the language rules above.** French content keeps its accents; agent-facing docs stay in English.
+3. **Naming.** The project is called « Greenwood School » (renamed from the legacy name in commit `2c372fc`). Use the current name everywhere.
+4. **Branch + pull request workflow.** Make every change on a feature branch and open a pull request — this matches the existing history (PRs #1, #2, #3). Never commit directly to `main`.
+5. **Commit and PR style.** Short, imperative messages, consistently in one language per commit (French or English), e.g. « Corriger la navigation par geste de retour Android » or "Fix Android back-gesture navigation".
+6. **No secrets.** Never commit credentials, API keys, tokens, or other sensitive data.
+7. **Stay surgical.** Make precise, complete changes that fully address the task; avoid unrelated changes and do not fix unrelated pre-existing issues.
+8. **Keep documentation in sync.** When you add or change features, update `docs/product/ROADMAP.md` (living checklist), `CHANGELOG.md`, and this file's structure section in the same PR.
+9. **Never merge, publish, or release without explicit user confirmation.** Branch + PR + beta as above, but the actual `gh pr merge` (and any stable release) waits for the user's explicit go-ahead — a beta `--prerelease` from the feature branch is the only publication that may happen as part of the requested work itself.
+
+## How to verify work
+
+The app builds. These commands must pass before a PR can be merged (JDK 17+, Android SDK with platform 37, `local.properties` pointing at the SDK):
+
+```bash
+./gradlew :app:assembleDebug       # must succeed
+./gradlew :app:testDebugUnitTest   # must pass, zero failures
+```
+
+Additional checks before opening a PR:
+
+- **Accent audit** on every French string you touched (see Language rules) — UI strings live in Kotlin sources, screens under `ui/screens/`.
+- **No secrets / no personal data** in the tree; never log tokens or request params (see `docs/security/SECURITY-NOTES.md`, F3).
+- **Protocol facts** must come from `docs/api/BOTI-API.md` / `docs/api/ENDPOINT-MAP.md`; anything marked UNVERIFIED there needs a live check before being wired into a user-facing path.
+- Reviewing the diff for accidental scope creep.
+
+## Releasing a version
+
+Releases are **signed with the debug keystore** — every version ever published uses that same certificate (SHA-256 `775498f7…`), so an update installs over any previous one without uninstalling. Never switch keystores.
+
+**Mandatory: a beta build before every stable.** No stable `X.Y.Z` goes out
+without a `X.Y.Z-beta.1` (or higher) published first — built from the
+---
+docs/product/ROADMAP.md:13:- [x] Account type `ModeCompte` (Parent default / Élève), stored as an app
+docs/product/ROADMAP.md:33:      null`), `AppNav` shows a full-screen `ChoixModeScreen` wrapped in
+docs/product/ROADMAP.md:38:      never shown again (`écranRacinePour` unit-tested in `ModeCompteTest`).
+CHANGELOG.md:13:  Le mode élève n'affiche que quatre onglets — Aperçu, Devoirs, Cours,
+> build · deepseek-v4.1-flash
+[0m← [0mEdit app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+Index: app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+===================================================================
+--- app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
++++ app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+@@ -55,19 +55,21 @@
+  * Premier lancement : aucun type de compte n'est encore enregistré, l'écran
+  * prend tout l'espace et propose deux grandes destinations dans le même
+  * composant de barre en verre liquide que les onglets (LiquidBottomTabs /
+  * LiquidBottomTab, version haute). Un appui ne fait que surligner le choix :
+- * rien n'est enregistré tant que le bouton en verre « Continuer » n'est pas
+- * actionné — quitter ou redémarrer l'app avant cela réaffiche l'écran. Une
+- * fois confirmé, le mode est enregistré et la suite (onboarding, connexion ou
+- * registre) s'ouvre. Pas de bouton « Passer » ; modifiable ensuite dans les
+- * Paramètres et jamais redemandé une fois enregistré.
++ * rien n'est enregistré tant que le bouton en verre « Se connecter » n'est
++ * pas actionné — quitter ou redémarrer l'app avant cela réaffiche l'écran.
++ * Une fois confirmé, le mode est enregistré et la suite (onboarding, connexion
++ * ou registre) s'ouvre. Pas de bouton « Passer » ; modifiable ensuite dans les
++ * Paramètres et jamais redemandé une fois enregistré. Un utilisateur existant
++ * qui n'a pas de mode enregistré ne voit pas cet écran : il garde le mode
++ * parent par défaut et peut le changer dans Paramètres.
+  */
+ 
+ /**
+- * État pur de l'écran : surligner ≠ demander confirmation ≠ approuver.
+- * Testé sur JVM. « Continuer » ouvre la demande d'approbation ; seul
+- * « Approuver » renvoie le mode à enregistrer. « Refuser » referme la
++ * État pur de l'écran : surligner ≠ demander confirmation ≠ accepter.
++ * Testé sur JVM. « Se connecter » ouvre la demande de confirmation ; seul
++ * « Accepter » renvoie le mode à enregistrer. « Refuser » referme la
+  * demande sans rien enregistrer, en gardant le choix surligné.
+  */
+ data class ÉtatChoixMode(
+     val choix: ModeCompte? = null,
+
+[0m← [0mEdit app/src/main/java/school/greenwood/plus/ui/AppNav.kt
+Index: app/src/main/java/school/greenwood/plus/ui/AppNav.kt
+===================================================================
+--- app/src/main/java/school/greenwood/plus/ui/AppNav.kt
++++ app/src/main/java/school/greenwood/plus/ui/AppNav.kt
+@@ -151,19 +151,22 @@
+ 
+ internal enum class ÉcranRacine { Chargement, ChoixMode, Onboarding, Connexion, Registre }
+ 
+ /**
+- * Écran racine : un mode jamais choisi (premier lancement) mène toujours au
+- * choix parent/élève avant tout le reste ; une fois enregistré, l'écran ne
+- * revient plus jamais, même après déconnexion ou changement de compte école.
++ * Écran racine : le choix parent/élève n'est proposé qu'au tout premier
++ * lancement, avant l'onboarding. Un utilisateur existant (onboarding déjà vu
++ * ou session ouverte) sans mode enregistré ne le voit jamais : il garde le
++ * mode parent par défaut, modifiable dans Paramètres. Une fois enregistré,
++ * l'écran ne revient plus jamais, même après déconnexion ou changement de
++ * compte école.
+  */
+ internal fun écranRacinePour(
+     onboardingVu: Boolean?,
+     modeChoisi: ModeCompte?,
+     authentifié: Boolean,
+ ): ÉcranRacine = when {
+     onboardingVu == null -> ÉcranRacine.Chargement
+-    modeChoisi == null -> ÉcranRacine.ChoixMode
++    modeChoisi == null && !onboardingVu && !authentifié -> ÉcranRacine.ChoixMode
+     authentifié -> ÉcranRacine.Registre
+     !onboardingVu -> ÉcranRacine.Onboarding
+     else -> ÉcranRacine.Connexion
+ }
+
+[0m← [0mEdit app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+Index: app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+===================================================================
+--- app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
++++ app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+@@ -78,13 +78,13 @@
+     val peutConfirmer: Boolean get() = choix != null
+ 
+     fun sélectionner(mode: ModeCompte): ÉtatChoixMode = copy(choix = mode)
+ 
+-    /** « Continuer » : ouvre la demande d'approbation si un côté est choisi. */
++    /** « Se connecter » : ouvre la demande de confirmation si un côté est choisi. */
+     fun demanderApprobation(): ÉtatChoixMode =
+         if (choix == null) this else copy(approbationDemandée = true)
+ 
+-    /** « Approuver » : le mode à enregistrer, seulement depuis la demande. */
++    /** « Accepter » : le mode à enregistrer, seulement depuis la demande. */
+     fun approuver(): ModeCompte? =
+         if (approbationDemandée) choix else null
+ 
+     /** « Refuser » : referme la demande, le surlignage reste, rien n'est enregistré. */
+
+[0m← [0mEdit app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+Index: app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+===================================================================
+--- app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
++++ app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+@@ -93,9 +93,9 @@
+ 
+ @Composable
+ fun ChoixModeScreen(onChoisir: (ModeCompte) -> Unit) {
+     val backdrop = LocalScreenBackdrop.current ?: LocalGlassScene.current!!.backdrop
+-    // Sélection purement locale : tant que « Continuer » n'est pas pressé,
++    // Sélection purement locale : tant que « Se connecter » n'est pas pressé,
+     // aucun appel à onChoisir, donc rien n'est écrit sur le disque.
+     var état by remember { mutableStateOf(ÉtatChoixMode()) }
+     val choix = état.choix
+     val index = when (choix) {
+
+[0m← [0mEdit app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+Index: app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+===================================================================
+--- app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
++++ app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+@@ -228,9 +228,9 @@
+                     disabledContentColor = RegistreTheme.colors.chalk.copy(alpha = 0.6f),
+                 ),
+             ) {
+                 Text(
+-                    text = "Continuer",
++                    text = "Se connecter",
+                     style = MaterialTheme.typography.titleMedium,
+                     textAlign = TextAlign.Center,
+                 )
+             }
+
+[0m← [0mEdit app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+Index: app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+===================================================================
+--- app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
++++ app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+@@ -244,10 +244,10 @@
+             textAlign = TextAlign.Center,
+         )
+     }
+ 
+-    // Demande d'approbation en verre liquide (GlassAlertDialog existant) :
+-    // « Approuver » enregistre le mode et poursuit, « Refuser » referme.
++    // Demande de confirmation en verre liquide (GlassAlertDialog existant) :
++    // « Accepter » enregistre le mode et poursuit, « Refuser » referme.
+     if (état.approbationDemandée) {
+         val mode = état.choix
+         GlassAlertDialog(
+             onDismissRequest = { état = état.refuser() },
+
+[0m← [0mEdit app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+Index: app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+===================================================================
+--- app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
++++ app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+@@ -276,9 +276,9 @@
+                         containerColor = RegistreTheme.accent.teinte,
+                         contentColor = RegistreTheme.colors.page,
+                     ),
+                 ) {
+-                    Text("Approuver")
++                    Text("Accepter")
+                 }
+             },
+         )
+     }
+
+> build · deepseek-v4.1-flash
+[0m← [0mEdit app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
+Index: app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
+===================================================================
+--- app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
++++ app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
+@@ -24,11 +24,16 @@
+     }
+ 
+     @Test fun `premier lancement sans mode enregistre montre le choix de mode`() {
+         assertEquals(ÉcranRacine.ChoixMode, écranRacinePour(onboardingVu = false, modeChoisi = null, authentifié = false))
+-        assertEquals(ÉcranRacine.ChoixMode, écranRacinePour(onboardingVu = true, modeChoisi = null, authentifié = true))
+     }
+ 
++    @Test fun `un utilisateur existant sans mode enregistre ne voit plus le choix de mode`() {
++        assertEquals(ÉcranRacine.Connexion, écranRacinePour(onboardingVu = true, modeChoisi = null, authentifié = false))
++        assertEquals(ÉcranRacine.Registre, écranRacinePour(onboardingVu = true, modeChoisi = null, authentifié = true))
++        assertEquals(ÉcranRacine.Registre, écranRacinePour(onboardingVu = false, modeChoisi = null, authentifié = true))
++    }
++
+     @Test fun `un mode deja enregistre ne montre plus jamais le choix`() {
+         assertEquals(ÉcranRacine.Onboarding, écranRacinePour(onboardingVu = false, modeChoisi = ModeCompte.Parent, authentifié = false))
+         assertEquals(ÉcranRacine.Connexion, écranRacinePour(onboardingVu = true, modeChoisi = ModeCompte.Élève, authentifié = false))
+         assertEquals(ÉcranRacine.Registre, écranRacinePour(onboardingVu = true, modeChoisi = ModeCompte.Élève, authentifié = true))
+
+[0m← [0mEdit docs/product/ROADMAP.md
+Index: docs/product/ROADMAP.md
+===================================================================
+--- docs/product/ROADMAP.md
++++ docs/product/ROADMAP.md
+@@ -28,16 +28,21 @@
+ - [ ] Community server URL still has no default deployment: until an URL is
+       entered in Paramètres → « Serveur communautaire », the community side
+       of the merge is simply empty (no error), and only official homework
+       appears.
+-- [x] First launch: while no account type is stored (`modeCompteChoisi ==
+-      null`), `AppNav` shows a full-screen `ChoixModeScreen` wrapped in
+-      `GlassScene`, using the branch's `LiquidBottomTabs`/`LiquidBottomTab`
+-      (taller `height` parameter, 148 dp) as the big liquid-glass two-choice
+-      selector (Parent / Élève). Tapping saves `mode_compte` and continues to
+-      onboarding/login/shell; there is no skip, and once stored the screen is
+-      never shown again (`écranRacinePour` unit-tested in `ModeCompteTest`).
+-      Paramètres → « Type de compte » still switches modes later.
++- [x] First launch: on a fresh install (onboarding not seen yet, no session,
++      no stored account type), `AppNav` shows a full-screen `ChoixModeScreen`
++      wrapped in `GlassScene`, using the branch's
++      `LiquidBottomTabs`/`LiquidBottomTab` (taller `height` parameter, 148 dp)
++      as the big liquid-glass two-choice selector (Parent / Élève). The
++      button reads « Se connecter » and the confirmation dialog offers
++      « Accepter » / « Refuser ». Tapping « Accepter » saves `mode_compte` and
++      continues to onboarding/login/shell; there is no skip, and once stored
++      the screen is never shown again (`écranRacinePour` unit-tested in
++      `ModeCompteTest`). An existing user (onboarding already seen or signed
++      in) without a stored mode never sees the choice screen and keeps the
++      default Parent mode. Paramètres → « Type de compte » still switches
++      modes later.
+ 
+ ## Espace élève à six onglets + base locale + IA Jev (PR #174)
+ 
+ - [x] Mode élève : six onglets — Aperçu, Devoirs, Examens, Notes, Actualités,
+
+[0m← [0mEdit CHANGELOG.md
+Index: CHANGELOG.md
+===================================================================
+--- CHANGELOG.md
++++ CHANGELOG.md
+@@ -17,14 +17,17 @@
+   propositions des familles (serveur communautaire). Une proposition qui
+   recoupe un devoir officiel (même matière, même échéance, accents et casse
+   ignorés) le confirme sous sa carte (« Confirmé par la communauté ») ; les
+   autres restent affichées comme lignes « Communauté ».
+-- Premier lancement : tant qu'aucun type de compte n'est enregistré, un
+-  écran plein écran en verre liquide propose deux grandes destinations,
+-  Parent et Élève (barre d'onglets en verre agrandie), avec la note
+-  « Modifiable plus tard dans Paramètres. ». Un appui enregistre le mode et
+-  passe directement à la suite ; l'écran ne réapparaît jamais une fois le
+-  mode enregistré, et le réglage reste disponible dans Paramètres.
++- Premier lancement : au tout premier lancement (onboarding pas encore vu,
++  aucune session et aucun type de compte enregistré), un écran plein écran
++  en verre liquide propose deux grandes destinations, Parent et Élève (barre
++  d'onglets en verre agrandie), avec le bouton « Se connecter », la
++  confirmation « Confirmer ton espace » (« Accepter » / « Refuser ») et la
++  note « Modifiable plus tard dans Paramètres. ». « Accepter » enregistre le
++  mode et passe directement à la suite ; l'écran ne réapparaît jamais une
++  fois le mode enregistré. Un utilisateur existant ne voit plus ce choix
++  (mode parent par défaut) et le réglage reste disponible dans Paramètres.
+ 
+ ### Ajouté (espace élève)
+ 
+ - Mode élève à six onglets : Aperçu, Devoirs, Examens, Notes, Actualités,
+
+[0m← [0mEdit app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
+Index: app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
+===================================================================
+--- app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
++++ app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
+@@ -42,21 +42,21 @@
+     @Test fun `avant le chargement des preferences l'ecran reste en chargement`() {
+         assertEquals(ÉcranRacine.Chargement, écranRacinePour(onboardingVu = null, modeChoisi = null, authentifié = false))
+     }
+ 
+-    @Test fun `l'ecran de choix - surligner ne confirme rien avant Continuer`() {
++    @Test fun `l'ecran de choix - surligner ne confirme rien avant Se connecter`() {
+         val initial = ÉtatChoixMode()
+         assertEquals(false, initial.peutConfirmer)
+         assertEquals(null, initial.approuver())
+ 
+         val surligne = initial.sélectionner(ModeCompte.Parent)
+         assertEquals(ModeCompte.Parent, surligne.choix)
+         assertEquals(true, surligne.peutConfirmer)
+         assertEquals(false, surligne.approbationDemandée)
+-        assertEquals("approuver sans demande ne renvoie rien", null, surligne.approuver())
++        assertEquals("accepter sans demande ne renvoie rien", null, surligne.approuver())
+     }
+ 
+-    @Test fun `Continuer ouvre la demande puis Approuver renvoie le mode choisi`() {
++    @Test fun `Se connecter ouvre la demande puis Accepter renvoie le mode choisi`() {
+         val demande = ÉtatChoixMode().sélectionner(ModeCompte.Élève).demanderApprobation()
+         assertEquals(true, demande.approbationDemandée)
+         assertEquals(ModeCompte.Élève, demande.approuver())
+ 
+
+[0m← [0mEdit app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
+Index: app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
+===================================================================
+--- app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
++++ app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
+@@ -72,9 +72,9 @@
+         assertEquals(ModeCompte.Parent, refuse.choix)
+         assertEquals(null, refuse.approuver())
+     }
+ 
+-    @Test fun `Continuer sans avoir choisi un cote n'ouvre aucune demande`() {
++    @Test fun `Se connecter sans avoir choisi un cote n'ouvre aucune demande`() {
+         val rien = ÉtatChoixMode().demanderApprobation()
+         assertEquals(false, rien.approbationDemandée)
+         assertEquals(null, rien.approuver())
+     }
+
+> build · deepseek-v4.1-flash
+[0m$ [0mgrep -rn -E "Approuver|« Continuer »|Text\(\"Continuer\"\)|\"Continuer\"|Confirmer ton espace" app/src docs CHANGELOG.md AGENTS.md 2>/dev/null | head -80; echo '---'; git diff --stat; echo '---'; git diff -- app/src/main/java/school/greenwood/plus/ui/AppNav.kt app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt app/src/test/java/school/greenwood/plus/ModeCompteTest.kt | sed -n '1,240p'
+app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt:254:            title = { Text("Confirmer ton espace", color = RegistreTheme.colors.ink) },
+CHANGELOG.md:25:  confirmation « Confirmer ton espace » (« Accepter » / « Refuser ») et la
+---
+ CHANGELOG.md                                       | 15 ++++++----
+ .../main/java/school/greenwood/plus/ui/AppNav.kt   | 11 +++++---
+ .../greenwood/plus/ui/screens/ChoixModeScreen.kt   | 32 ++++++++++++----------
+ .../java/school/greenwood/plus/ModeCompteTest.kt   | 15 ++++++----
+ docs/product/ROADMAP.md                            | 21 ++++++++------
+ 5 files changed, 56 insertions(+), 38 deletions(-)
+---
+diff --git a/app/src/main/java/school/greenwood/plus/ui/AppNav.kt b/app/src/main/java/school/greenwood/plus/ui/AppNav.kt
+index 7629ec2..a7be250 100644
+--- a/app/src/main/java/school/greenwood/plus/ui/AppNav.kt
++++ b/app/src/main/java/school/greenwood/plus/ui/AppNav.kt
+@@ -152,9 +152,12 @@ private const val RouteDépart = "registre"
+ internal enum class ÉcranRacine { Chargement, ChoixMode, Onboarding, Connexion, Registre }
+ 
+ /**
+- * Écran racine : un mode jamais choisi (premier lancement) mène toujours au
+- * choix parent/élève avant tout le reste ; une fois enregistré, l'écran ne
+- * revient plus jamais, même après déconnexion ou changement de compte école.
++ * Écran racine : le choix parent/élève n'est proposé qu'au tout premier
++ * lancement, avant l'onboarding. Un utilisateur existant (onboarding déjà vu
++ * ou session ouverte) sans mode enregistré ne le voit jamais : il garde le
++ * mode parent par défaut, modifiable dans Paramètres. Une fois enregistré,
++ * l'écran ne revient plus jamais, même après déconnexion ou changement de
++ * compte école.
+  */
+ internal fun écranRacinePour(
+     onboardingVu: Boolean?,
+@@ -162,7 +165,7 @@ internal fun écranRacinePour(
+     authentifié: Boolean,
+ ): ÉcranRacine = when {
+     onboardingVu == null -> ÉcranRacine.Chargement
+-    modeChoisi == null -> ÉcranRacine.ChoixMode
++    modeChoisi == null && !onboardingVu && !authentifié -> ÉcranRacine.ChoixMode
+     authentifié -> ÉcranRacine.Registre
+     !onboardingVu -> ÉcranRacine.Onboarding
+     else -> ÉcranRacine.Connexion
+diff --git a/app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt b/app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+index e8c29cd..2a1a40e 100644
+--- a/app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
++++ b/app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt
+@@ -56,17 +56,19 @@ import school.greenwood.plus.ui.theme.RegistreTheme
+  * prend tout l'espace et propose deux grandes destinations dans le même
+  * composant de barre en verre liquide que les onglets (LiquidBottomTabs /
+  * LiquidBottomTab, version haute). Un appui ne fait que surligner le choix :
+- * rien n'est enregistré tant que le bouton en verre « Continuer » n'est pas
+- * actionné — quitter ou redémarrer l'app avant cela réaffiche l'écran. Une
+- * fois confirmé, le mode est enregistré et la suite (onboarding, connexion ou
+- * registre) s'ouvre. Pas de bouton « Passer » ; modifiable ensuite dans les
+- * Paramètres et jamais redemandé une fois enregistré.
++ * rien n'est enregistré tant que le bouton en verre « Se connecter » n'est
++ * pas actionné — quitter ou redémarrer l'app avant cela réaffiche l'écran.
++ * Une fois confirmé, le mode est enregistré et la suite (onboarding, connexion
++ * ou registre) s'ouvre. Pas de bouton « Passer » ; modifiable ensuite dans les
++ * Paramètres et jamais redemandé une fois enregistré. Un utilisateur existant
++ * qui n'a pas de mode enregistré ne voit pas cet écran : il garde le mode
++ * parent par défaut et peut le changer dans Paramètres.
+  */
+ 
+ /**
+- * État pur de l'écran : surligner ≠ demander confirmation ≠ approuver.
+- * Testé sur JVM. « Continuer » ouvre la demande d'approbation ; seul
+- * « Approuver » renvoie le mode à enregistrer. « Refuser » referme la
++ * État pur de l'écran : surligner ≠ demander confirmation ≠ accepter.
++ * Testé sur JVM. « Se connecter » ouvre la demande de confirmation ; seul
++ * « Accepter » renvoie le mode à enregistrer. « Refuser » referme la
+  * demande sans rien enregistrer, en gardant le choix surligné.
+  */
+ data class ÉtatChoixMode(
+@@ -77,11 +79,11 @@ data class ÉtatChoixMode(
+ 
+     fun sélectionner(mode: ModeCompte): ÉtatChoixMode = copy(choix = mode)
+ 
+-    /** « Continuer » : ouvre la demande d'approbation si un côté est choisi. */
++    /** « Se connecter » : ouvre la demande de confirmation si un côté est choisi. */
+     fun demanderApprobation(): ÉtatChoixMode =
+         if (choix == null) this else copy(approbationDemandée = true)
+ 
+-    /** « Approuver » : le mode à enregistrer, seulement depuis la demande. */
++    /** « Accepter » : le mode à enregistrer, seulement depuis la demande. */
+     fun approuver(): ModeCompte? =
+         if (approbationDemandée) choix else null
+ 
+@@ -92,7 +94,7 @@ data class ÉtatChoixMode(
+ @Composable
+ fun ChoixModeScreen(onChoisir: (ModeCompte) -> Unit) {
+     val backdrop = LocalScreenBackdrop.current ?: LocalGlassScene.current!!.backdrop
+-    // Sélection purement locale : tant que « Continuer » n'est pas pressé,
++    // Sélection purement locale : tant que « Se connecter » n'est pas pressé,
+     // aucun appel à onChoisir, donc rien n'est écrit sur le disque.
+     var état by remember { mutableStateOf(ÉtatChoixMode()) }
+     val choix = état.choix
+@@ -227,7 +229,7 @@ fun ChoixModeScreen(onChoisir: (ModeCompte) -> Unit) {
+                 ),
+             ) {
+                 Text(
+-                    text = "Continuer",
++                    text = "Se connecter",
+                     style = MaterialTheme.typography.titleMedium,
+                     textAlign = TextAlign.Center,
+                 )
+@@ -243,8 +245,8 @@ fun ChoixModeScreen(onChoisir: (ModeCompte) -> Unit) {
+         )
+     }
+ 
+-    // Demande d'approbation en verre liquide (GlassAlertDialog existant) :
+-    // « Approuver » enregistre le mode et poursuit, « Refuser » referme.
++    // Demande de confirmation en verre liquide (GlassAlertDialog existant) :
++    // « Accepter » enregistre le mode et poursuit, « Refuser » referme.
+     if (état.approbationDemandée) {
+         val mode = état.choix
+         GlassAlertDialog(
+@@ -275,7 +277,7 @@ fun ChoixModeScreen(onChoisir: (ModeCompte) -> Unit) {
+                         contentColor = RegistreTheme.colors.page,
+                     ),
+                 ) {
+-                    Text("Approuver")
++                    Text("Accepter")
+                 }
+             },
+         )
+diff --git a/app/src/test/java/school/greenwood/plus/ModeCompteTest.kt b/app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
+index ea5b259..09e7aef 100644
+--- a/app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
++++ b/app/src/test/java/school/greenwood/plus/ModeCompteTest.kt
+@@ -25,7 +25,12 @@ class ModeCompteTest {
+ 
+     @Test fun `premier lancement sans mode enregistre montre le choix de mode`() {
+         assertEquals(ÉcranRacine.ChoixMode, écranRacinePour(onboardingVu = false, modeChoisi = null, authentifié = false))
+-        assertEquals(ÉcranRacine.ChoixMode, écranRacinePour(onboardingVu = true, modeChoisi = null, authentifié = true))
++    }
++
++    @Test fun `un utilisateur existant sans mode enregistre ne voit plus le choix de mode`() {
++        assertEquals(ÉcranRacine.Connexion, écranRacinePour(onboardingVu = true, modeChoisi = null, authentifié = false))
++        assertEquals(ÉcranRacine.Registre, écranRacinePour(onboardingVu = true, modeChoisi = null, authentifié = true))
++        assertEquals(ÉcranRacine.Registre, écranRacinePour(onboardingVu = false, modeChoisi = null, authentifié = true))
+     }
+ 
+     @Test fun `un mode deja enregistre ne montre plus jamais le choix`() {
+@@ -38,7 +43,7 @@ class ModeCompteTest {
+         assertEquals(ÉcranRacine.Chargement, écranRacinePour(onboardingVu = null, modeChoisi = null, authentifié = false))
+     }
+ 
+-    @Test fun `l'ecran de choix - surligner ne confirme rien avant Continuer`() {
++    @Test fun `l'ecran de choix - surligner ne confirme rien avant Se connecter`() {
+         val initial = ÉtatChoixMode()
+         assertEquals(false, initial.peutConfirmer)
+         assertEquals(null, initial.approuver())
+@@ -47,10 +52,10 @@ class ModeCompteTest {
+         assertEquals(ModeCompte.Parent, surligne.choix)
+         assertEquals(true, surligne.peutConfirmer)
+         assertEquals(false, surligne.approbationDemandée)
+-        assertEquals("approuver sans demande ne renvoie rien", null, surligne.approuver())
++        assertEquals("accepter sans demande ne renvoie rien", null, surligne.approuver())
+     }
+ 
+-    @Test fun `Continuer ouvre la demande puis Approuver renvoie le mode choisi`() {
++    @Test fun `Se connecter ouvre la demande puis Accepter renvoie le mode choisi`() {
+         val demande = ÉtatChoixMode().sélectionner(ModeCompte.Élève).demanderApprobation()
+         assertEquals(true, demande.approbationDemandée)
+         assertEquals(ModeCompte.Élève, demande.approuver())
+@@ -68,7 +73,7 @@ class ModeCompteTest {
+         assertEquals(null, refuse.approuver())
+     }
+ 
+-    @Test fun `Continuer sans avoir choisi un cote n'ouvre aucune demande`() {
++    @Test fun `Se connecter sans avoir choisi un cote n'ouvre aucune demande`() {
+         val rien = ÉtatChoixMode().demanderApprobation()
+         assertEquals(false, rien.approbationDemandée)
+         assertEquals(null, rien.approuver())
+[0m$ [0mls local.properties 2>/dev/null; echo "ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"; java -version 2>&1 | head -3; ls $HOME/Android/Sdk/platforms 2>/dev/null | tail -5
+ANDROID_HOME=/usr/local/lib/android/sdk ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
+openjdk version "21.0.13.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+> build · deepseek-v4.1-flash
+[0m$ [0m./gradlew :app:testDebugUnitTest :app:assembleDebug --console=plain
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.6.0-bin.zip
+.............10%.............20%..............30%.............40%..............50%.............60%.............70%..............80%.............90%..............100%
+
+Welcome to Gradle 9.6.0!
+
+Here are the highlights of this release:
+ - Improved Configuration Cache hit rates
+ - Additional CLI rendering options
+ - Important project hierarchy lookup deprecations
+
+For more details see https://docs.gradle.org/9.6.0/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugAarMetadata
+> Task :app:generateDebugRFile
+> Task :app:compileDebugNavigationResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:processDebugManifestForPackage
+> Task :app:compressDebugAssets
+> Task :app:mergeDebugResources
+> Task :app:generateDebugGlobalSynthetics
+> Task :app:processDebugResources
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugJniLibFolders
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugNativeLibs
+> Task :app:compileDebugKotlin
+> Task :app:mergeExtDexDebug
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/ai/AiClassifier.kt:185:41 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/ai/AiClassifier.kt:285:62 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/ai/ComposeurIA.kt:153:35 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/repo/DevoirsRepository.kt:97:51 Elvis operator (?:) always returns the left operand of non-nullable type 'DevoirDétail'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/repo/DevoirsRepository.kt:105:52 Elvis operator (?:) always returns the left operand of non-nullable type 'DevoirDétail'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/repo/NouveautesRepository.kt:75:22 Unnecessary safe call on a non-null receiver of type 'JsonObject'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/data/repo/UpdatesRepository.kt:287:32 Condition is always 'true'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/AppNav.kt:251:39 Unnecessary safe call on a non-null receiver of type 'NavDestination'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt:248:71 Unnecessary safe call on a non-null receiver of type 'SnapshotRegistre'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt:398:21 Condition is always 'true'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/boutique/BoutiqueHistoriqueScreen.kt:146:43 'val Icons.Rounded.ReceiptLong: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ReceiptLong.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/demandes/DemandesScreen.kt:222:53 'val Icons.Rounded.InsertDriveFile: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.InsertDriveFile.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/devoirs/DevoirDetailScreen.kt:140:33 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/documents/QuizScreen.kt:312:44 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/etudiant/Composants%C3%89tudiant.kt:140:90 'val Icons.Rounded.ViewList: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ViewList.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/etudiant/%C3%89crans%C3%89tudiant.kt:210:151 'val Icons.Rounded.FactCheck: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.FactCheck.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/messages/PanneauIA.kt:79:57 'val Icons.Rounded.FormatAlignLeft: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.FormatAlignLeft.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/parametres/ParametresScreen.kt:631:53 'val Icons.Rounded.Logout: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.Logout.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/registre/Apercu.kt:171:19 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreScreen.kt:762:19 'fun rememberModalBottomSheetState(skipPartiallyExpanded: Boolean = ..., confirmValueChange: (SheetValue) -> Boolean = ...): SheetState' is deprecated. Use rememberBottomSheetState with Hidden initial value.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreScreen.kt:893:39 'val Icons.Rounded.Logout: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.Logout.
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/main/java/school/greenwood/plus/util/Fichiers.kt:96:65 The corresponding parameter in the supertype 'Callback' is named 'response'. This may cause problems when calling this function with named arguments.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeDebugJavaResource
+> Task :app:mergeLibDexDebug
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/gws-plus/gws-plus/app/src/test/java/school/greenwood/plus/CompteCommunautaireTest.kt:144:42 Unchecked cast of 'Throwable' to 'T (of fun <T : Throwable> échecAttendu)'.
+
+> Task :app:dexBuilderDebug
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :app:mergeProjectDexDebug
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+
+[Incubating] Problems report is available at: file:///home/runner/work/gws-plus/gws-plus/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m 30s
+44 actionable tasks: 43 executed, 1 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+> build · deepseek-v4.1-flash
+Implémenté l’issue #175 :
+
+- **Choix d’espace** (`ChoixModeScreen.kt`) : le bouton « Continuer » devient **« Se connecter »**, et la confirmation « Confirmer ton espace » utilise **« Accepter »** / « Refuser ». Commentaires mis à jour.
+- **Utilisateur existant** (`AppNav.kt`) : l’écran de choix ne s’affiche plus que lors d’un tout premier lancement, avant l’onboarding. Un utilisateur ayant déjà vu l’onboarding, ou avec une session ouverte, garde le mode parent par défaut sans passer par cet écran ; le réglage reste disponible dans Paramètres.
+- **Tests** (`ModeCompteTest.kt`) : ajout de la couverture du cas utilisateur existant sans mode enregistré, et mise à jour des libellés des tests.
+- **Documentation** : `CHANGELOG.md` et `docs/product/ROADMAP.md` synchronisés.
+
+Vérification : `./gradlew :app:testDebugUnitTest :app:assembleDebug` → **BUILD SUCCESSFUL**.
+
+Note : les écrans concernés n’étant pas présents sur `main` (ils vivent sur la PR #174), le travail a été effectué depuis la base `origin/pr-174` dans la branche locale `fix/issue-175-libelles-onboarding`, sans commit ni PR.
