@@ -8,6 +8,20 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Accueil : « Notes » dans Accès rapides (issue #179)
+
+The parent home now offers the student's notes directly from the
+« Accès rapides » section, next to « Emploi du temps » and « Repas invité ».
+
+- [x] `SectionAccèsRapides`: new « Notes » card (grade icon, notes accent,
+      subtitle « Les résultats par matière et la moyenne générale »).
+- [x] `AppNav`: new `notes-parent` detail route showing `NotesÉtudiantScreen`
+      with the notes accent; Android back returns to the parent Registre
+      without touching the student-mode root-tab guard.
+- [x] `:app:assembleDebug` + `:app:testDebugUnitTest` green.
+- [ ] On-device check: the « Notes » card opens the notes screen and the
+      back gesture returns to the parent home.
+
 ## Renommage « L'actualité du jour » (issue #177)
 
 - [x] Onboarding page 1, parent bottom-tab label (« Actualité »), Paramètres
