@@ -12,6 +12,9 @@ import school.greenwood.plus.data.repo.CommunauteRepository
 import school.greenwood.plus.data.repo.DevoirsRepository
 import school.greenwood.plus.data.repo.NouveautesRepository
 import school.greenwood.plus.data.session.SessionStore
+import school.greenwood.plus.logic.cléTravail
+import school.greenwood.plus.logic.examenDepuisAnnonceÉcole
+import school.greenwood.plus.logic.examenDepuisÉvénementCommunautaire
 import school.greenwood.plus.logic.fusionnerTravaux
 import school.greenwood.plus.logic.parserExamens
 import school.greenwood.plus.logic.parserNotes
@@ -27,7 +30,8 @@ import java.time.LocalDate
  * Dépôt unique de l'espace élève : rafraîchit les données école (Boti) et
  * communauté (gws-community-server), fait passer les classifications par
  * [AiClassifier], fusionne/dédoublonne puis écrit dans la base SQLite locale
- * ([StudentDb]). Les six onglets élève ne lisent QUE cette base.
+ * ([StudentDb]). Les six onglets de données élève ne lisent QUE cette base ;
+ * l'onglet Documents reprend la vue parent.
  */
 class StudentRepository(
     private val db: StudentDb,
@@ -97,7 +101,27 @@ class StudentRepository(
                     origine = "Ecole",
                 )
             }
-            val travaux = (travauxÉcole + examensÉcole).distinctBy { it.type to it.sourceId }
+
+            // Annonces d'examens : actualités classées « Examens » par l'IA
+            // (Jev/LLM/heuristique) et événements communautaires de même catégorie.
+            val postsClassés = posts.map { post ->
+                post to classifieur.classifierÉvénement(post.title, post.intro ?: post.description, null)
+            }
+            val examensAnnoncésÉcole = postsClassés.mapNotNull { (post, dé) ->
+                examenDepuisAnnonceÉcole(
+                    eleveId = eleveId,
+                    sourceId = "actu-${post.id}",
+                    titre = post.title,
+                    description = (post.intro ?: post.description)?.let(::résuméTexte),
+                    date = dé.date ?: post.date?.toLocalDate(),
+                    décision = dé,
+                )
+            }
+            val examensCommunauté = événementsComm.mapNotNull { e ->
+                examenDepuisÉvénementCommunautaire(eleveId, e)
+            }
+            val travaux = (travauxÉcole + examensÉcole + examensAnnoncésÉcole + examensCommunauté)
+                .distinctBy(::cléTravail)
 
             val notes = notesBrutes.map { n ->
                 NoteÉtudiante(
@@ -141,8 +165,7 @@ class StudentRepository(
                     origine = "Communaute",
                 )
             }
-            val événementsÉcole = posts.mapNotNull { post ->
-                val dé = classifieur.classifierÉvénement(post.title, post.intro ?: post.description, null)
+            val événementsÉcole = postsClassés.mapNotNull { (post, dé) ->
                 val date = dé.date ?: post.date?.toLocalDate()
                 if (dé.catégorie == CatégorieÉvénement.Autre && date == null) return@mapNotNull null
                 ÉvénementÉtudiant(

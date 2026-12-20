@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Grade
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Restaurant
@@ -53,6 +54,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -64,6 +66,8 @@ import school.greenwood.plus.data.repo.RegistreDuJour
 import school.greenwood.plus.logic.CeSoir
 import school.greenwood.plus.logic.TitresDuJour
 import school.greenwood.plus.logic.TitresDuSoir
+import school.greenwood.plus.model.Absence
+import school.greenwood.plus.model.BilanAbsences
 import school.greenwood.plus.model.Devoir
 import school.greenwood.plus.model.Eleve
 import school.greenwood.plus.model.Post
@@ -80,6 +84,7 @@ import school.greenwood.plus.ui.theme.RegistreTheme
 import school.greenwood.plus.ui.theme.tabulaire
 import school.greenwood.plus.util.frenchFull
 import school.greenwood.plus.util.frenchLongDay
+import school.greenwood.plus.util.frenchNumeric
 import school.greenwood.plus.util.htmlToPlainSingleLine
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -121,6 +126,9 @@ internal fun piluleAccueil(date: LocalDate): String? =
 
 /** Échéance complète de la carte « Ce soir », issue de l'horizon réel. */
 internal fun échéanceCeSoir(horizon: LocalDate): String = "à rendre pour ${horizon.frenchLongDay()}"
+
+/** Message de la carte « Ce soir » quand aucun devoir n'est à rendre aujourd'hui. */
+internal const val AUCUN_DEVOIR_AUJOURDHUI = "Pas de devoir à rendre aujourd'hui"
 
 /**
  * L'en-tête : la barre de commandes (menu, pilule profil) puis la date
@@ -314,13 +322,6 @@ internal fun CarteCeSoir(registre: RegistreDuJour, ouvrirDevoirs: () -> Unit) {
                                 color = accent.surConteneur,
                             )
                         }
-                        Text(
-                            text = if (soir) {
-                                "${CeSoir.compteur(restants)} · ${échéanceCeSoir(registre.horizonCeSoir)}"
-                            } else échéanceCeSoir(registre.horizonCeSoir),
-                            style = MaterialTheme.typography.labelMedium.tabulaire(),
-                            color = RegistreTheme.colors.chalk,
-                        )
                     }
                     Icon(
                         imageVector = Icons.Rounded.ChevronRight,
@@ -333,14 +334,9 @@ internal fun CarteCeSoir(registre: RegistreDuJour, ouvrirDevoirs: () -> Unit) {
                 if (registre.ceSoir.isEmpty()) {
                     // Le vide est une bonne nouvelle, pas un manque.
                     Text(
-                        text = "Aucun devoir pour la prochaine rentrée",
+                        text = AUCUN_DEVOIR_AUJOURDHUI,
                         style = MaterialTheme.typography.titleLarge,
                         color = accent.surConteneur,
-                    )
-                    Text(
-                        text = "La rentrée prochaine est tranquille.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = RegistreTheme.colors.chalk,
                     )
                 } else {
                     if (restants == 0) {
@@ -362,6 +358,16 @@ internal fun CarteCeSoir(registre: RegistreDuJour, ouvrirDevoirs: () -> Unit) {
                         LigneDevoir(devoir = devoir, vertical = vertical)
                     }
                 }
+
+                Text(
+                    text = if (soir) {
+                        "${CeSoir.compteur(restants)} · ${échéanceCeSoir(registre.horizonCeSoir)}"
+                    } else échéanceCeSoir(registre.horizonCeSoir),
+                    style = MaterialTheme.typography.labelMedium.tabulaire().copy(
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    color = RegistreTheme.colors.chalk,
+                )
             }
         }
     }
@@ -475,6 +481,172 @@ private fun LigneStatut(devoir: Devoir) {
         ) {
             Puce(label = "À faire", tintRed = true)
         }
+    }
+}
+
+/**
+ * Les absences et les retards du compte parent (issue #194) : les décomptes
+ * vérifiés de `stats_absences` / `stats_retards`, puis les listes
+ * `justifiees`, `non_justifiees` et les items d'`actions` où `retard` est
+ * vrai. Seuls les champs vérifiés sont affichés.
+ */
+@Composable
+internal fun SectionAbsencesRetards(bilan: BilanAbsences) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionLabel(text = "Absences et retards")
+        GwsCard(
+            modifier = Modifier.fillMaxWidth(),
+            relief = 1.dp,
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                BlocBilan(
+                    titre = "Absences",
+                    total = bilan.total,
+                    justifiés = bilan.absencesJustifiees,
+                    nonJustifiés = bilan.absencesNonJustifiees,
+                    accordFéminin = true,
+                    modifier = Modifier.weight(1f),
+                )
+                BlocBilan(
+                    titre = "Retards",
+                    total = bilan.retards,
+                    justifiés = bilan.retardsJustifies,
+                    nonJustifiés = bilan.retardsNonJustifies,
+                    accordFéminin = false,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        if (bilan.justifiees.isNotEmpty()) {
+            GroupeAbsences(titre = "Absences justifiées", absences = bilan.justifiees)
+        }
+        if (bilan.nonJustifiees.isNotEmpty()) {
+            GroupeAbsences(titre = "Absences non justifiées", absences = bilan.nonJustifiees)
+        }
+        if (bilan.listeRetards.isNotEmpty()) {
+            GroupeAbsences(titre = "Retards", absences = bilan.listeRetards)
+        }
+    }
+}
+
+@Composable
+private fun GroupeAbsences(titre: String, absences: List<Absence>) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionLabel(text = titre)
+        absences.forEach { absence -> CarteAbsenceDétaillée(absence) }
+    }
+}
+
+@Composable
+private fun CarteAbsenceDétaillée(absence: Absence) {
+    GwsCard(
+        modifier = Modifier.fillMaxWidth(),
+        relief = 1.dp,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val étiquette = when {
+                    absence.retard && absence.justifiee -> "Retard justifié"
+                    absence.retard -> "Retard non justifié"
+                    absence.justifiee -> "Justifiée"
+                    else -> "Non justifiée"
+                }
+                Puce(label = étiquette, tintRed = !absence.justifiee)
+                dateAbsence(absence)?.let { date ->
+                    Text(
+                        text = date,
+                        style = MaterialTheme.typography.labelMedium.tabulaire(),
+                        color = RegistreTheme.colors.chalk,
+                    )
+                }
+            }
+            absence.motif?.takeIf { it.isNotBlank() }?.let { motif ->
+                Text(
+                    text = "Motif : $motif",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = RegistreTheme.colors.ink,
+                )
+            }
+            if (absence.nombreSeances > 0) {
+                Text(
+                    text = libelléSéances(absence.nombreSeances),
+                    style = MaterialTheme.typography.labelMedium.tabulaire(),
+                    color = RegistreTheme.colors.chalk,
+                )
+            }
+            absence.seances.forEach { séance ->
+                val morceaux = listOfNotNull(
+                    séance.matiere?.takeIf { it.isNotBlank() },
+                    séance.enseignant?.takeIf { it.isNotBlank() },
+                    séance.seance?.takeIf { it.isNotBlank() },
+                )
+                if (morceaux.isNotEmpty()) {
+                    Text(
+                        text = morceaux.joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = RegistreTheme.colors.ink,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Date d'une absence : date parsée, sinon chaîne vérifiée `date` telle quelle. */
+internal fun dateAbsence(absence: Absence): String? =
+    absence.du?.frenchNumeric() ?: absence.dateServeur?.takeIf { it.isNotBlank() }
+
+internal fun libelléSéances(nombre: Int): String =
+    if (nombre <= 1) "$nombre séance" else "$nombre séances"
+
+@Composable
+private fun BlocBilan(
+    titre: String,
+    total: Int,
+    justifiés: Int,
+    nonJustifiés: Int,
+    accordFéminin: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val accordées = if (accordFéminin) "Justifiées" else "Justifiés"
+    val nonAccordées = if (accordFéminin) "Non justifiées" else "Non justifiés"
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = titre,
+            style = MaterialTheme.typography.labelMedium,
+            color = RegistreTheme.colors.chalk,
+        )
+        Text(
+            text = total.toString(),
+            style = MaterialTheme.typography.headlineMedium.tabulaire(),
+            color = RegistreTheme.colors.ink,
+        )
+        Text(
+            text = "$accordées : $justifiés",
+            style = MaterialTheme.typography.bodySmall.tabulaire(),
+            color = RegistreTheme.colors.chalk,
+        )
+        Text(
+            text = "$nonAccordées : $nonJustifiés",
+            style = MaterialTheme.typography.bodySmall.tabulaire(),
+            color = RegistreTheme.colors.chalk,
+        )
     }
 }
 
@@ -668,6 +840,7 @@ private fun Vignette(url: String?, modifier: Modifier = Modifier) {
 @Composable
 internal fun SectionAccèsRapides(
     ouvrirEmploi: () -> Unit,
+    ouvrirNotes: () -> Unit,
     ouvrirRepas: () -> Unit,
     montrerRepas: Boolean = true,
 ) {
@@ -680,6 +853,13 @@ internal fun SectionAccèsRapides(
                 icone = Icons.Rounded.CalendarMonth,
                 accent = RegistreTheme.colors.accents["cours"],
                 onClick = ouvrirEmploi,
+            )
+            CarteAccès(
+                intitulé = "Notes",
+                sousTitre = "Les résultats par matière et la moyenne générale",
+                icone = Icons.Rounded.Grade,
+                accent = RegistreTheme.colors.accents["notes"],
+                onClick = ouvrirNotes,
             )
             if (montrerRepas) {
                 CarteAccès(

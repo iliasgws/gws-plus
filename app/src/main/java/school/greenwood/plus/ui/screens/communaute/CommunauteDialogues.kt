@@ -100,6 +100,39 @@ fun VueDialogue(
                 }
             },
         )
+        is DialogueCommunautaire.CréerExamen -> FormulaireDialogue(
+            titre = "Annoncer un examen",
+            explanation = "Partagé avec les élèves dans la rubrique Examens — ni l'école ni les professeurs ne le reçoivent.",
+            envoi = envoi,
+            erreur = dialogue.erreur,
+            annuler = vm::fermerDialogue,
+            envoyer = vm::envoyer,
+            champs = {
+                ChampTexte(
+                    label = "Matière",
+                    valeur = dialogue.matière,
+                    surChangement = { vm.saisirExamen(it, dialogue.leçons, dialogue.date) },
+                    placeholder = "Ex. Mathématiques",
+                    max = LIMITE_MATIÈRE,
+                    monoLigne = true,
+                )
+                ChampTexte(
+                    label = "Date de l'examen",
+                    valeur = dialogue.date,
+                    surChangement = { vm.saisirExamen(dialogue.matière, dialogue.leçons, it) },
+                    placeholder = "JJ/MM/AAAA ou AAAA-MM-JJ",
+                    max = 10,
+                    monoLigne = true,
+                )
+                ChampTexte(
+                    label = "Leçons concernées",
+                    valeur = dialogue.leçons,
+                    surChangement = { vm.saisirExamen(dialogue.matière, it, dialogue.date) },
+                    placeholder = "Ex. Chapitre 3 : exercices 12 à 18",
+                    max = 900,
+                )
+            },
+        )
         is DialogueCommunautaire.CréerProblème -> FormulaireDialogue(
             titre = "Signaler un problème",
             explanation = "Décris ce qui cloche dans l'emploi du temps — la date permet de retrouver la journée concernée.",
