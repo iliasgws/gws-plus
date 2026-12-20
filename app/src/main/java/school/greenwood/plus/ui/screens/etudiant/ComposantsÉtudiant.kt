@@ -52,6 +52,7 @@ import school.greenwood.plus.model.NoteÉtudiante
 import school.greenwood.plus.model.SourceDonnée
 import school.greenwood.plus.model.TravailÉtudiant
 import school.greenwood.plus.model.ÉvénementÉtudiant
+import school.greenwood.plus.logic.formatCoefficient
 import school.greenwood.plus.ui.ÉtudiantViewModel
 import school.greenwood.plus.ui.components.GlassSurface
 import school.greenwood.plus.ui.components.GlassIconButton
@@ -66,7 +67,11 @@ import school.greenwood.plus.ui.theme.AnnotationShape
 import school.greenwood.plus.ui.theme.ControlShape
 import school.greenwood.plus.ui.theme.PiluleShape
 import school.greenwood.plus.ui.theme.RegistreTheme
+<<<<<<< HEAD
 import school.greenwood.plus.util.frenchLongDay
+=======
+import school.greenwood.plus.logic.motifJourOff
+>>>>>>> origin/main
 import school.greenwood.plus.util.frenchShort
 import java.time.LocalDate
 import java.time.YearMonth
@@ -162,7 +167,7 @@ fun EnTêteÉtudiant(
     titre: String,
     sousTitre: String,
     vue: VueÉtudiant,
-    onVue: (VueÉtudiant) -> Unit,
+    onVue: ((VueÉtudiant) -> Unit)?,
     ouvrirParametres: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -201,8 +206,10 @@ fun EnTêteÉtudiant(
             style = MaterialTheme.typography.bodySmall,
             color = RegistreTheme.colors.chalk,
         )
-        Spacer(Modifier.height(12.dp))
-        BasculeVue(vue = vue, onChange = onVue)
+        if (onVue != null) {
+            Spacer(Modifier.height(12.dp))
+            BasculeVue(vue = vue, onChange = onVue)
+        }
     }
 }
 
@@ -268,6 +275,7 @@ fun CalendrierMois(
                                 if (jour != null) {
                                     val nombre = marques[jour] ?: 0
                                     val choisi = jour == jourChoisi
+                                    val motifOff = motifJourOff(jour)
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Box(
                                             modifier = Modifier
@@ -277,6 +285,7 @@ fun CalendrierMois(
                                                     when {
                                                         choisi -> RegistreTheme.accent.teinte
                                                         jour == aujourdhui -> RegistreTheme.colors.sage
+                                                        motifOff != null -> RegistreTheme.colors.sage.copy(alpha = 0.5f)
                                                         else -> Color.Transparent
                                                     },
                                                 )
@@ -286,7 +295,11 @@ fun CalendrierMois(
                                             Text(
                                                 text = jour.dayOfMonth.toString(),
                                                 style = MaterialTheme.typography.labelMedium,
-                                                color = if (choisi) RegistreTheme.colors.page else RegistreTheme.colors.ink,
+                                                color = when {
+                                                    choisi -> RegistreTheme.colors.page
+                                                    motifOff != null -> RegistreTheme.colors.chalk
+                                                    else -> RegistreTheme.colors.ink
+                                                },
                                             )
                                         }
                                         Box(
@@ -305,6 +318,12 @@ fun CalendrierMois(
                         }
                     }
                 }
+                Text(
+                    text = "Jours en gris : week-end, vacances scolaires ou jour férié.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = RegistreTheme.colors.chalk,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                )
             }
         }
     }
@@ -345,6 +364,15 @@ fun CarteTravailÉtudiant(travail: TravailÉtudiant, modifier: Modifier = Modifi
                     style = MaterialTheme.typography.bodySmall,
                     color = RegistreTheme.colors.chalk,
                     maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            travail.lecons?.takeIf { it.isNotBlank() }?.let {
+                Text(
+                    text = "Leçons concernées : $it",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RegistreTheme.colors.chalk,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -409,20 +437,29 @@ fun CarteNoteÉtudiante(note: NoteÉtudiante, modifier: Modifier = Modifier) {
                 Text(
                     text = listOfNotNull(
                         note.date?.frenchShort(),
-                        "coef ${"%.1f".format(Locale.FRENCH, note.coefficient)}",
                         if (note.source == SourceDonnée.Communaute) "Communauté" else "École",
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.labelSmall,
                     color = RegistreTheme.colors.chalk,
                 )
             }
-            Text(
-                text = note.valeur?.let { v ->
-                    String.format(Locale.FRENCH, "%.1f", v) + "/" + note.barème.toInt()
-                } ?: "—",
-                style = MaterialTheme.typography.titleLarge,
-                color = RegistreTheme.accent.teinte,
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Coef " + formatCoefficient(note.coefficient),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = RegistreTheme.colors.chalk,
+                )
+                Text(
+                    text = note.valeur?.let { v ->
+                        String.format(Locale.FRENCH, "%.1f", v) + "/" + note.barème.toInt()
+                    } ?: "—",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = RegistreTheme.accent.teinte,
+                )
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 package school.greenwood.plus.data.api
 
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -67,6 +68,23 @@ class BotiClient(
         while (true) {
             try {
                 return unwrap(api.get(endpoint, params), endpoint)
+            } catch (err: RéponseIllisible) {
+                relance++
+                if (relance >= 3) throw err
+                kotlinx.coroutines.delay(if (relance == 1) 700L else 1_500L)
+            }
+        }
+    }
+
+    /** GET d'un endpoint qui renvoie un tableau JSON nu (`discipline`) —
+     *  mêmes relances sur réponse illisible que [get], mêmes règles de
+     *  session et d'erreur. */
+    suspend fun getTableau(endpoint: String, extra: Map<String, String> = emptyMap()): JsonArray {
+        val params = baseParams() + extra
+        var relance = 0
+        while (true) {
+            try {
+                return unwrapTableau(api.get(endpoint, params), endpoint)
             } catch (err: RéponseIllisible) {
                 relance++
                 if (relance >= 3) throw err
@@ -145,6 +163,21 @@ class BotiClient(
                 if (résultat.illisible) throw RéponseIllisible(résultat.message)
                 else throw BotiErreur(résultat.message)
             is BotiEnvelope.Résultat.Données -> résultat.objet
+        }
+    }
+
+    private suspend fun unwrapTableau(body: ResponseBody, endpoint: String): JsonArray {
+        val texte = runCatching { body.string() }.getOrDefault("")
+        return when (val résultat = BotiEnvelope.analyserTableau(texte, endpoint)) {
+            BotiEnvelope.RésultatTableau.Déconnecté -> {
+                session.effacer()
+                session.signalerExpiration()
+                throw SessionExpirée()
+            }
+            is BotiEnvelope.RésultatTableau.Erreur ->
+                if (résultat.illisible) throw RéponseIllisible(résultat.message)
+                else throw BotiErreur(résultat.message)
+            is BotiEnvelope.RésultatTableau.Données -> résultat.tableau
         }
     }
 }

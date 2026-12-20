@@ -97,6 +97,32 @@ fun filtrerÉvénements(
         (au == null || (e.date != null && !e.date.isAfter(au)))
 }.sortedWith(compareBy({ it.date ?: LocalDate.MAX }, { it.titre }))
 
+/** Travaux (devoirs ou examens) du plus récent au plus ancien, sans date en dernier. */
+fun trierTravauxRécents(travaux: List<TravailÉtudiant>): List<TravailÉtudiant> =
+    travaux.sortedWith(
+        compareByDescending<TravailÉtudiant> { it.date ?: LocalDate.MIN }
+            .thenBy { it.matière },
+    )
+
+/** Actualités de la plus récente à la plus ancienne, sans date en dernier. */
+fun trierActualitésRécentes(actualités: List<ActualitéÉtudiante>): List<ActualitéÉtudiante> =
+    actualités.sortedWith(
+        compareByDescending<ActualitéÉtudiante> { it.date ?: LocalDate.MIN }
+            .thenBy { it.titre },
+    )
+
+/**
+ * Les prochains événements à venir, dans l'ordre d'affichage de l'accueil :
+ * la sélection garde les plus proches, puis l'ordre est inversé (le plus
+ * récent en premier).
+ */
+fun prochainsÉvénementsAffichés(
+    événements: List<ÉvénementÉtudiant>,
+    du: LocalDate,
+    limite: Int = 3,
+): List<ÉvénementÉtudiant> =
+    filtrerÉvénements(événements, du = du).take(limite).reversed()
+
 /** Travaux (devoirs ou examens) d'un mois donné, triés par date puis matière. */
 fun travauxDuMois(travaux: List<TravailÉtudiant>, mois: YearMonth): List<TravailÉtudiant> =
     travaux.filter { it.date != null && YearMonth.from(it.date) == mois }
@@ -108,22 +134,45 @@ fun compteParJour(travaux: List<TravailÉtudiant>): Map<LocalDate, Int> =
         .groupBy({ it.first }, { it.second })
         .mapValues { (_, v) -> v.sum() }
 
+private fun coefficientEffectif(note: NoteÉtudiante): Double =
+    note.coefficient.takeIf { it.isFinite() && it > 0.0 } ?: 1.0
+
+private fun cléUniqueNote(note: NoteÉtudiante): String =
+    if (note.sourceId.isNotBlank()) {
+        "${note.source.name}:${note.sourceId}"
+    } else {
+        listOf(note.matière, note.titre, note.date, note.valeur, note.barème, note.coefficient)
+            .joinToString("|")
+    }
+
+/** Chaque examen ne compte qu'une fois, même s'il a été reçu ou réimporté en double. */
+fun notesSansDoublons(notes: List<NoteÉtudiante>): List<NoteÉtudiante> =
+    notes.distinctBy(::cléUniqueNote)
+
 /** Notes regroupées par matière, les plus récentes d'abord. */
 fun notesParMatière(notes: List<NoteÉtudiante>): Map<String, List<NoteÉtudiante>> =
-    notes.groupBy { it.matière.ifBlank { "Divers" } }
+    notesSansDoublons(notes).groupBy { it.matière.ifBlank { "Divers" } }
         .mapValues { (_, liste) -> liste.sortedByDescending { it.date ?: LocalDate.MIN } }
 
 /** Moyenne d'une matière, pondérée par les coefficients (notes sans valeur ignorées). */
 fun moyenneMatière(notes: List<NoteÉtudiante>): Double? {
-    val valides = notes.filter { it.valeur != null && it.barème > 0 }
+    val valides = notesSansDoublons(notes).filter { it.valeur != null && it.barème > 0 }
     if (valides.isEmpty()) return null
-    val totalCoef = valides.sumOf { it.coefficient.coerceAtLeast(0.0) }
+    val totalCoef = valides.sumOf(::coefficientEffectif)
     if (totalCoef <= 0.0) return null
-    val somme = valides.sumOf { (it.valeur!! / it.barème * 20.0) * it.coefficient.coerceAtLeast(0.0) }
+    val somme = valides.sumOf { (it.valeur!! / it.barème * 20.0) * coefficientEffectif(it) }
     return somme / totalCoef
 }
 
-/** Moyenne générale sur 20, toutes matières confondues (pondérée). */
+/** Coefficient commun d'une matière, ou null si les notes portent des coefficients différents. */
+fun coefficientMatière(notes: List<NoteÉtudiante>): Double? =
+    notesSansDoublons(notes)
+        .filter { it.valeur != null && it.barème > 0 }
+        .map(::coefficientEffectif)
+        .distinct()
+        .singleOrNull()
+
+/** Estimation de la moyenne générale sur 20, pondérée par les coefficients. */
 fun moyenneGénérale(notes: List<NoteÉtudiante>): Double? = moyenneMatière(notes)
 
 /** Actualités du mois, les plus récentes d'abord (vue calendrier). */
