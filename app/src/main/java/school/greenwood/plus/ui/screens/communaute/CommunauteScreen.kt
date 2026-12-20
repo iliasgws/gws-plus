@@ -49,6 +49,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import school.greenwood.plus.AppContainer
+import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.logic.DroitsCommunaute
+import school.greenwood.plus.logic.droitsCommunaute
 import school.greenwood.plus.model.CibleSignalement
 import school.greenwood.plus.model.CorrectionHoraire
 import school.greenwood.plus.model.DevoirSuggéré
@@ -94,6 +97,8 @@ fun CommunauteScreen(
 ) {
     val vm: CommunauteViewModel = viewModel { CommunauteViewModel(container) }
     val état by vm.état.collectAsStateWithLifecycle()
+    val modeCompte by container.session.modeCompte.collectAsStateWithLifecycle(initialValue = ModeCompte.Parent)
+    val droits = remember(modeCompte) { droitsCommunaute(modeCompte) }
 
     // Cette route est restaurée quand on revient à l'onglet Devoirs et après
     // rotation. Consommer la demande une seule fois empêche de rouvrir le
@@ -101,9 +106,9 @@ fun CommunauteScreen(
     var demandeCréationÀTraiter by rememberSaveable(ouvrirCréationDevoir) {
         mutableStateOf(ouvrirCréationDevoir)
     }
-    LaunchedEffect(demandeCréationÀTraiter) {
+    LaunchedEffect(demandeCréationÀTraiter, droits.peutProposer) {
         if (demandeCréationÀTraiter) {
-            vm.ouvrirCréationDevoir()
+            if (droits.peutProposer) vm.ouvrirCréationDevoir()
             demandeCréationÀTraiter = false
         }
     }
@@ -141,7 +146,7 @@ fun CommunauteScreen(
         }
 
         OngletsCommunautaires(choisi = état.onglet, choisir = vm::choisirOnglet)
-        LigneActions(onglet = état.onglet, vm = vm)
+        LigneActions(onglet = état.onglet, vm = vm, droits = droits)
 
         when {
             état.chargement -> SqueletteCommunaute()
@@ -164,9 +169,9 @@ fun CommunauteScreen(
                 }
             }
             vide(état) -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                ÉtatVide(état.onglet)
+                ÉtatVide(état.onglet, peutProposer = droits.peutProposer)
             }
-            else -> ListeCommunautaire(état = état, vm = vm)
+            else -> ListeCommunautaire(état = état, vm = vm, droits = droits)
         }
     }
 
@@ -220,10 +225,15 @@ private fun OngletsCommunautaires(
     }
 }
 
-/** Les actions d'écriture de l'onglet — toujours visibles, même vide. */
+/** Les actions d'écriture de l'onglet — toujours visibles, même vide.
+ *  En lecture seule (parents, issue #193), aucune action n'est proposée. */
 @Composable
-private fun LigneActions(onglet: OngletCommunautaire, vm: CommunauteViewModel) {
-    if (onglet == OngletCommunautaire.Abus) return
+private fun LigneActions(
+    onglet: OngletCommunautaire,
+    vm: CommunauteViewModel,
+    droits: DroitsCommunaute,
+) {
+    if (!droits.peutProposer || onglet == OngletCommunautaire.Abus) return
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -286,7 +296,11 @@ private fun BoutonAction(
 // — La liste ---------------------------------------------------------------
 
 @Composable
-private fun ListeCommunautaire(état: CommunauteÉtat, vm: CommunauteViewModel) {
+private fun ListeCommunautaire(
+    état: CommunauteÉtat,
+    vm: CommunauteViewModel,
+    droits: DroitsCommunaute,
+) {
     Column(Modifier.fillMaxSize()) {
         // Bandeaux : échec d'écriture, confirmation, échec de lecture (issue #21).
         état.échec?.let { Avis(message = it, surAcquitter = vm::acquitter, erreur = true) }
@@ -317,6 +331,7 @@ private fun ListeCommunautaire(état: CommunauteÉtat, vm: CommunauteViewModel) 
                             monAuteurId = état.monAuteurId,
                             signalé = état.signalés.contains("devoir:${devoir.id}"),
                             vm = vm,
+                            droits = droits,
                         )
                     }
                     item(key = "pied-devoirs") {
@@ -338,7 +353,7 @@ private fun ListeCommunautaire(état: CommunauteÉtat, vm: CommunauteViewModel) 
                         )
                     }
                     items(état.problèmes, key = { "probleme-${it.id}" }) { problème ->
-                        CarteProblème(problème = problème, monAuteurId = état.monAuteurId, signalé = état.signalés.contains("probleme:${problème.id}"), vm = vm)
+                        CarteProblème(problème = problème, monAuteurId = état.monAuteurId, signalé = état.signalés.contains("probleme:${problème.id}"), vm = vm, droits = droits)
                     }
                     if (état.totalProblèmes.let { it != null && état.problèmes.size < it }) {
                         item(key = "suite-problemes") {
@@ -352,7 +367,7 @@ private fun ListeCommunautaire(état: CommunauteÉtat, vm: CommunauteViewModel) 
                         )
                     }
                     items(état.corrections, key = { "correction-${it.id}" }) { correction ->
-                        CarteCorrection(correction = correction, monAuteurId = état.monAuteurId, signalé = état.signalés.contains("correction:${correction.id}"), vm = vm)
+                        CarteCorrection(correction = correction, monAuteurId = état.monAuteurId, signalé = état.signalés.contains("correction:${correction.id}"), vm = vm, droits = droits)
                     }
                     if (état.totalCorrections.let { it != null && état.corrections.size < it }) {
                         item(key = "suite-corrections") {
@@ -449,6 +464,7 @@ private fun CarteDevoir(
     monAuteurId: String?,
     signalé: Boolean,
     vm: CommunauteViewModel,
+    droits: DroitsCommunaute,
 ) {
     val mien = monAuteurId != null && devoir.auteurId == monAuteurId && monAuteurId.isNotBlank()
     GwsCard(modifier = Modifier.fillMaxWidth()) {
@@ -481,9 +497,9 @@ private fun CarteDevoir(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                if (mien) {
+                if (mien || !droits.peutVoter) {
                     // Sur son propre contenu : pas de vote (le serveur refuse 403),
-                    // juste le total.
+                    // juste le total. En lecture seule : même affichage sans vote.
                     Text(
                         text = "${devoir.votes} vote(s)",
                         style = MaterialTheme.typography.bodySmall,
@@ -527,6 +543,7 @@ private fun CarteDevoir(
                     onSignaler = { vm.ouvrirSignalement(CibleSignalement.Devoir, devoir.id) },
                     onSupprimer = { vm.ouvrirSuppression(CibleSignalement.Devoir, devoir.id, devoir.contenu.take(60)) },
                     onCorrection = null,
+                    droits = droits,
                 )
             }
         }
@@ -539,6 +556,7 @@ private fun CarteProblème(
     monAuteurId: String?,
     signalé: Boolean,
     vm: CommunauteViewModel,
+    droits: DroitsCommunaute,
 ) {
     val mien = monAuteurId != null && problème.auteurId == monAuteurId && monAuteurId.isNotBlank()
     GwsCard(modifier = Modifier.fillMaxWidth()) {
@@ -589,6 +607,7 @@ private fun CarteProblème(
                             date = problème.date?.toString() ?: "",
                         )
                     },
+                    droits = droits,
                 )
             }
         }
@@ -601,6 +620,7 @@ private fun CarteCorrection(
     monAuteurId: String?,
     signalé: Boolean,
     vm: CommunauteViewModel,
+    droits: DroitsCommunaute,
 ) {
     val mien = monAuteurId != null && correction.auteurId == monAuteurId && monAuteurId.isNotBlank()
     GwsCard(modifier = Modifier.fillMaxWidth()) {
@@ -643,6 +663,7 @@ private fun CarteCorrection(
                     onSignaler = { vm.ouvrirSignalement(CibleSignalement.Correction, correction.id) },
                     onSupprimer = { vm.ouvrirSuppression(CibleSignalement.Correction, correction.id, correction.description.take(60)) },
                     onCorrection = null,
+                    droits = droits,
                 )
             }
         }
@@ -689,7 +710,8 @@ private fun cibleLibellé(cible: String): String = when (cible) {
 }
 
 /** Menu ⋮ d'une carte : signaler (si pas déjà fait et pas le sien), proposer
- *  une correction (problèmes), supprimer (contenu propre). */
+ *  une correction (problèmes), supprimer (contenu propre). En lecture seule,
+ *  seul « Signaler » reste disponible ; sans option, le menu disparaît. */
 @Composable
 private fun MenuCarte(
     mien: Boolean,
@@ -698,7 +720,12 @@ private fun MenuCarte(
     onSignaler: () -> Unit,
     onSupprimer: () -> Unit,
     onCorrection: (() -> Unit)?,
+    droits: DroitsCommunaute,
 ) {
+    val correction = onCorrection?.takeIf { droits.peutProposer }
+    val signaler = droits.peutSignaler && !mien && !signalé
+    val supprimer = droits.peutSupprimer && mien
+    if (correction == null && !signaler && !supprimer) return
     var ouvert by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { ouvert = true }) {
@@ -710,7 +737,7 @@ private fun MenuCarte(
             )
         }
         DropdownMenu(expanded = ouvert, onDismissRequest = { ouvert = false }) {
-            onCorrection?.let {
+            correction?.let {
                 DropdownMenuItem(
                     text = { Text("Proposer une correction") },
                     onClick = {
@@ -719,7 +746,7 @@ private fun MenuCarte(
                     },
                 )
             }
-            if (!mien && !signalé) {
+            if (signaler) {
                 DropdownMenuItem(
                     text = { Text("Signaler") },
                     onClick = {
@@ -728,7 +755,7 @@ private fun MenuCarte(
                     },
                 )
             }
-            if (mien) {
+            if (supprimer) {
                 DropdownMenuItem(
                     text = { Text("Supprimer") },
                     onClick = {
@@ -819,11 +846,15 @@ private fun Avis(message: String, surAcquitter: () -> Unit, erreur: Boolean) {
 }
 
 @Composable
-private fun ÉtatVide(onglet: OngletCommunautaire) {
+private fun ÉtatVide(onglet: OngletCommunautaire, peutProposer: Boolean) {
     when (onglet) {
         OngletCommunautaire.Devoirs -> EmptyState(
             titre = "Aucune suggestion",
-            message = "Propose le premier devoir aux autres familles.",
+            message = if (peutProposer) {
+                "Propose le premier devoir aux autres familles."
+            } else {
+                "Les suggestions des familles apparaîtront ici."
+            },
             icone = Icons.AutoMirrored.Rounded.Assignment,
         )
         OngletCommunautaire.EmploiDuTemps -> EmptyState(

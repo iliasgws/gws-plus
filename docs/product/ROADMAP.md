@@ -8,6 +8,17 @@ raw probe responses stay out of the repository (personal data).
 
 `[x]` done · `[~]` in progress · `[ ]` todo · `(!)` needs a decision or a real-device check
 
+## Communauté — parents en lecture seule (issue #193)
+
+- [x] In parent mode, the community screen stays readable and the
+      « Signaler » card action stays available; creation actions (homework
+      proposal, timetable problem, correction), votes, delete and correction
+      shortcuts are hidden.
+- [x] `logic/DroitsCommunaute.kt` derives rights from `ModeCompte`; student
+      mode keeps full writes. Unit tests cover both modes
+      (`DroitsCommunauteTest`).
+- [ ] Real-device check in parent mode: community lists and report dialog.
+
 ## Student and parent modes + merged homework (branch `feat/modes-eleve-parent`)
 
 - [x] Account type `ModeCompte` (Parent default / Élève), stored as an app
