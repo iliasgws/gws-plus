@@ -44,6 +44,8 @@ class ChauffageTout(
     private val boutique: BoutiqueRepository,
     /** Serveur communautaire — null : la source est simplement sautée. */
     private val communaute: CommunauteRepository? = null,
+    /** Discipline parent (issue #195) — source facultative pour les tests. */
+    private val discipline: DisciplineRepository? = null,
 ) {
     private val portée = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var enCours: Job? = null
@@ -73,6 +75,7 @@ class ChauffageTout(
                 repas = { boutique.catalogue("2") },
                 historique = { boutique.historique() },
                 contact = { messages.contact() },
+                discipline = { discipline?.liste() },
                 communaute = {
                     // URL non réglée : rien à tenter (sinon appels inutiles).
                     if (session.urlCommunautaire.first().isNotBlank()) {
@@ -174,6 +177,7 @@ internal suspend fun chaufferSections(
     historique: suspend () -> Unit = {},
     contact: suspend () -> Unit = {},
     communaute: suspend () -> Unit = {},
+    discipline: suspend () -> Unit = {},
 ): Chauffé = coroutineScope {
     val postsChargés = async { auSource({ posts() }, emptyList<Post>()) }
     val conversationsChargées = async { auSource({ conversations() }, emptyList<Conversation>()) }
@@ -188,6 +192,7 @@ internal suspend fun chaufferSections(
         async { auSource({ historique() }, Unit) },
         async { auSource({ contact() }, Unit) },
         async { auSource({ communaute() }, Unit) },
+        async { auSource({ discipline() }, Unit) },
     )
     autres.awaitAll()
     Chauffé(

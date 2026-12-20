@@ -50,6 +50,9 @@ fun lightGwsColors() = GwsColors(
         "documents" to GwsAccent(OcreTeinteLight, OcreConteneurLight, OcreSurConteneurLight),
         "messages" to GwsAccent(CorailTeinteLight, CorailConteneurLight, CorailSurConteneurLight),
         "plus" to GwsAccent(SarcelleTeinteLight, SarcelleConteneurLight, SarcelleSurConteneurLight),
+        "examens" to GwsAccent(CorailTeinteLight, CorailConteneurLight, CorailSurConteneurLight),
+        "notes" to GwsAccent(OcreTeinteLight, OcreConteneurLight, OcreSurConteneurLight),
+        "evenements" to GwsAccent(BleuTeinteLight, BleuConteneurLight, BleuSurConteneurLight),
     ),
 )
 
@@ -69,6 +72,9 @@ fun darkGwsColors() = GwsColors(
         "documents" to GwsAccent(OcreTeinteDark, OcreConteneurDark, OcreSurConteneurDark),
         "messages" to GwsAccent(CorailTeinteDark, CorailConteneurDark, CorailSurConteneurDark),
         "plus" to GwsAccent(SarcelleTeinteDark, SarcelleConteneurDark, SarcelleSurConteneurDark),
+        "examens" to GwsAccent(CorailTeinteDark, CorailConteneurDark, CorailSurConteneurDark),
+        "notes" to GwsAccent(OcreTeinteDark, OcreConteneurDark, OcreSurConteneurDark),
+        "evenements" to GwsAccent(BleuTeinteDark, BleuConteneurDark, BleuSurConteneurDark),
     ),
 )
 

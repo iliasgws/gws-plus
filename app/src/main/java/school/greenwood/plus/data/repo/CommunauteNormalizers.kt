@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import school.greenwood.plus.model.CorrectionHoraire
 import school.greenwood.plus.model.DevoirSuggéré
+import school.greenwood.plus.model.ÉvénementCommunautaire
 import school.greenwood.plus.model.PièceJointeCommunautaire
 import school.greenwood.plus.model.Mentions
 import school.greenwood.plus.model.ProblèmeHoraire
@@ -107,6 +108,20 @@ object CommunNormalizers {
             cibleId = long(obj, "cibleId") ?: 0,
             raison = str(obj, "raison") ?: "",
             crééÀ = long(obj, "crééÀ") ?: 0,
+        )
+    }
+
+    /** Événement communautaire — GET public `/evenements` (titre, catégorie, date). */
+    fun événement(obj: JsonObject): ÉvénementCommunautaire? {
+        val id = long(obj, "id") ?: return null
+        return ÉvénementCommunautaire(
+            id = id,
+            auteurId = str(obj, "auteurId") ?: "",
+            titre = str(obj, "titre") ?: return null,
+            description = str(obj, "description"),
+            catégorie = str(obj, "categorie") ?: str(obj, "catégorie") ?: "Autre",
+            date = extractDate(str(obj, "date")),
+            crééÀ = long(obj, "creeA") ?: long(obj, "créeÀ") ?: 0,
         )
     }
 

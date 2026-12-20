@@ -23,7 +23,11 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Newspaper
 import school.greenwood.plus.ui.screens.actualites.ActualitesScreen
+import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.Grade
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Newspaper
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.QuestionAnswer
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -53,7 +57,20 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import school.greenwood.plus.AppContainer
+import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.data.session.proposerDevoirManquantVisible
 import school.greenwood.plus.ui.components.BarreOnglets
+import school.greenwood.plus.ui.components.GlassScene
+import school.greenwood.plus.ui.components.LocalScreenBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import school.greenwood.plus.ui.screens.etudiant.ActualitesÉtudiantScreen
+import school.greenwood.plus.ui.screens.etudiant.ApercuÉtudiantScreen
+import school.greenwood.plus.ui.screens.etudiant.DevoirsÉtudiantScreen
+import school.greenwood.plus.ui.screens.etudiant.EvenementsÉtudiantScreen
+import school.greenwood.plus.ui.screens.etudiant.ExamensÉtudiantScreen
+import school.greenwood.plus.ui.screens.etudiant.NotesÉtudiantScreen
+import school.greenwood.plus.ui.screens.ChoixModeScreen
 import school.greenwood.plus.ui.screens.LoginScreen
 import school.greenwood.plus.ui.screens.OnboardingScreen
 import school.greenwood.plus.ui.screens.boutique.BoutiqueHistoriqueScreen
@@ -63,6 +80,7 @@ import school.greenwood.plus.ui.screens.boutique.RepasInviteScreen
 import school.greenwood.plus.ui.screens.communaute.CommunauteScreen
 import school.greenwood.plus.ui.screens.devoirs.DevoirsScreen
 import school.greenwood.plus.ui.screens.devoirs.DevoirDetailScreen
+import school.greenwood.plus.ui.screens.discipline.DisciplineScreen
 import school.greenwood.plus.ui.screens.demandes.DemandesScreen
 import school.greenwood.plus.ui.screens.documents.DocumentsScreen
 import school.greenwood.plus.ui.screens.documents.QuizScreen
@@ -101,7 +119,7 @@ data class Onglet(
 )
 
 val Onglets = listOf(
-    Onglet("registre", "Registre", Icons.Rounded.Home),
+    Onglet("registre", "Actualité", Icons.Rounded.Home),
     Onglet("cours", "Cours", Icons.Rounded.CalendarMonth),
     Onglet("devoirs", "Devoirs", Icons.AutoMirrored.Rounded.MenuBook),
     Onglet("documents", "Documents", Icons.Rounded.Folder),
@@ -109,37 +127,84 @@ val Onglets = listOf(
     Onglet("plus", "Plus", Icons.Rounded.MoreHoriz),
 )
 
-/** Les routes racines des onglets (destination de départ incluse). */
-private val RoutesOnglets = Onglets.map { it.route }.toSet()
+/**
+ * Mode élève : sept onglets. L'aperçu garde la route « registre » (accueil du
+ * jour), les devoirs fusionnent école + communauté, les documents reprennent
+ * la vue parent (Bibliothèque rangée par matière et ressources/quiz).
+ */
+val OngletsÉlève = listOf(
+    Onglet("registre", "Aperçu", Icons.Rounded.Home),
+    Onglet("devoirs", "Devoirs", Icons.AutoMirrored.Rounded.MenuBook),
+    Onglet("documents", "Documents", Icons.Rounded.Folder),
+    Onglet("examens", "Examens", Icons.Rounded.School),
+    Onglet("notes", "Notes", Icons.Rounded.Grade),
+    Onglet("actualites", "Actualités", Icons.Rounded.Newspaper),
+    Onglet("evenements", "Événements", Icons.Rounded.Event),
+)
+
+/** La barre du bas suit le mode : 6 onglets parent, 7 onglets élève. */
+fun ongletsPour(mode: ModeCompte): List<Onglet> =
+    if (mode == ModeCompte.Élève) OngletsÉlève else Onglets
+
+/** Les routes racines des onglets, dans les deux modes (départ inclus). */
+private val RoutesOnglets = (Onglets + OngletsÉlève).map { it.route }.toSet()
 
 /** La route de départ de la coquille, utilisée comme repère de toutes les piles. */
 private const val RouteDépart = "registre"
 
-private enum class ÉcranRacine { Chargement, Onboarding, Connexion, Registre }
+internal enum class ÉcranRacine { Chargement, ChoixMode, Onboarding, Connexion, Registre }
+
+/**
+ * Écran racine : un mode jamais choisi mène au choix parent/élève au premier
+ * lancement seulement (onboarding pas encore vu). Un utilisateur existant
+ * (onboarding déjà vu) ne voit jamais ce choix et garde le mode par défaut,
+ * modifiable dans Paramètres ; une fois enregistré, l'écran ne revient plus
+ * jamais, même après déconnexion ou changement de compte école.
+ */
+internal fun écranRacinePour(
+    onboardingVu: Boolean?,
+    modeChoisi: ModeCompte?,
+    authentifié: Boolean,
+): ÉcranRacine = when {
+    onboardingVu == null -> ÉcranRacine.Chargement
+    modeChoisi == null && !onboardingVu -> ÉcranRacine.ChoixMode
+    authentifié -> ÉcranRacine.Registre
+    !onboardingVu -> ÉcranRacine.Onboarding
+    else -> ÉcranRacine.Connexion
+}
 
 @Composable
 fun AppNav(container: AppContainer) {
     val session by container.session.state.collectAsStateWithLifecycle(initialValue = null)
     val onboardingVu by container.session.onboardingVu.collectAsStateWithLifecycle(initialValue = null)
+    val modeChoisi by container.session.modeCompteChoisi.collectAsStateWithLifecycle(initialValue = null)
 
-    val écran: ÉcranRacine = when {
-        onboardingVu == null -> ÉcranRacine.Chargement
-        session?.isAuthentifie == true -> ÉcranRacine.Registre
-        onboardingVu == false -> ÉcranRacine.Onboarding
-        else -> ÉcranRacine.Connexion
-    }
+    val écran = écranRacinePour(
+        onboardingVu = onboardingVu,
+        modeChoisi = modeChoisi,
+        authentifié = session?.isAuthentifie == true,
+    )
 
     val portée = rememberCoroutineScope()
     Crossfade(targetState = écran, animationSpec = tween(250), label = "racine") { é ->
         when (é) {
             ÉcranRacine.Chargement -> Box(Modifier.fillMaxSize().background(RegistreTheme.colors.paper))
-            ÉcranRacine.Onboarding -> OnboardingScreen(
-                onFini = { portée.launch { container.session.marquerOnboardingVu() } },
-            )
-            ÉcranRacine.Connexion -> LoginScreen(
-                onConnecté = { /* l'état de session bascule vers le registre */ },
-                container = container,
-            )
+            ÉcranRacine.ChoixMode -> GlassScene {
+                ChoixModeScreen(
+                    onChoisir = { mode -> portée.launch { container.session.définirModeCompte(mode) } },
+                )
+            }
+            ÉcranRacine.Onboarding -> GlassScene {
+                OnboardingScreen(
+                    onFini = { portée.launch { container.session.marquerOnboardingVu() } },
+                )
+            }
+            ÉcranRacine.Connexion -> GlassScene {
+                LoginScreen(
+                    onConnecté = { /* l'état de session bascule vers le registre */ },
+                    container = container,
+                )
+            }
             ÉcranRacine.Registre -> Shell(container = container)
         }
     }
@@ -157,11 +222,14 @@ private fun accentDe(route: String?, couleurs: school.greenwood.plus.ui.theme.Gw
         "actualites", "post" -> couleurs.accents.getValue("actualites")
         "cours" -> couleurs.accents.getValue("cours")
         "devoirs" -> couleurs.accents.getValue("devoirs")
+        "examens" -> couleurs.accents.getValue("examens")
+        "notes", "notes-parent" -> couleurs.accents.getValue("notes")
+        "evenements" -> couleurs.accents.getValue("evenements")
         "documents" -> couleurs.accents.getValue("documents")
         "messages", "demandes" -> couleurs.accents.getValue("messages")
         "communaute" -> couleurs.accents.getValue("devoirs")
         "parametres" -> couleurs.accents.getValue("registre")
-        "plus", "boutique", "boutique-historique", "repas-invite" -> couleurs.accents.getValue("plus")
+        "plus", "boutique", "boutique-historique", "repas-invite", "discipline" -> couleurs.accents.getValue("plus")
         else -> when {
             route?.startsWith("post/") == true -> couleurs.accents.getValue("actualites")
             route?.startsWith("quiz/") == true -> couleurs.accents.getValue("documents")
@@ -195,8 +263,21 @@ fun Shell(container: AppContainer) {
 
     // L'onglet actif suit la pile : une sous-page (post, quiz, conversation…)
     // laisse son onglet parent actif dans la barre basse (issue #34).
-    val pile by navController.currentBackStack.collectAsStateWithLifecycle(initialValue = emptyList())
-    val ongletActif = ongletActifDe(pile) ?: RouteDépart
+    val stack by navController.currentBackStack.collectAsStateWithLifecycle(initialValue = emptyList())
+    val ongletActif = ongletActifDe(stack) ?: RouteDépart
+
+    // Mode parent (6 onglets) ou élève (7 onglets) — la barre et les routes
+    // racines autorisées suivent ce choix, réglable dans Paramètres.
+    val modeCompte by container.session.modeCompte.collectAsStateWithLifecycle(initialValue = ModeCompte.Parent)
+    val ongletsActifs = ongletsPour(modeCompte)
+    val routesActives = ongletsActifs.map { it.route }.toSet()
+    // Un onglet parent (Messages, Plus) encore ouvert au moment du passage en
+    // mode élève est refermé sur l'aperçu — jamais de route racine interdite.
+    LaunchedEffect(modeCompte, routeCourante) {
+        if (routeCourante in RoutesOnglets && routeCourante !in routesActives) {
+            navController.allerÀLOnglet(RouteDépart)
+        }
+    }
 
     // Un quiz en cours protège sa sortie (issue #17) : changer d'onglet pendant
     // la partie demande confirmation — l'onglet demandé est mis en attente le
@@ -226,12 +307,14 @@ fun Shell(container: AppContainer) {
         }
     }
 
-    CompositionLocalProvider(LocalGwsAccent provides accentAnimé) {
+    val screenBackdrop = rememberLayerBackdrop()
+    CompositionLocalProvider(LocalGwsAccent provides accentAnimé, LocalScreenBackdrop provides screenBackdrop) {
+        GlassScene(Modifier.fillMaxSize()) {
         Scaffold(
-            containerColor = RegistreTheme.colors.paper,
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
             bottomBar = {
                 BarreOnglets(
-                    onglets = Onglets,
+                    onglets = ongletsActifs,
                     routeSélectionnée = ongletActif,
                     accents = couleurs.accents,
                     onOnglet = { route ->
@@ -246,6 +329,7 @@ fun Shell(container: AppContainer) {
             startDestination = RouteDépart,
             modifier = Modifier
                 .fillMaxSize()
+                .layerBackdrop(screenBackdrop)
                 .background(RegistreTheme.colors.paper),
             enterTransition = { fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 24 } },
             exitTransition = { fadeOut(tween(140)) },
@@ -260,14 +344,28 @@ fun Shell(container: AppContainer) {
             },
         ) {
             écran("registre") {
-                RegistreScreen(
+                if (modeCompte == ModeCompte.Élève) {
+                    ApercuÉtudiantScreen(
+                        container = container,
+                        padding = padding,
+                        ouvrirParametres = { navController.allerDétail("parametres") },
+                        ouvrirDevoirs = { navController.allerÀLOnglet("devoirs") },
+                        ouvrirExamens = { navController.allerÀLOnglet("examens") },
+                        ouvrirNotes = { navController.allerÀLOnglet("notes") },
+                    )
+                } else RegistreScreen(
                     container = container,
                     padding = padding,
+                    modeÉlève = modeCompte == ModeCompte.Élève,
                     ouvrirDemandes = { navController.allerDétail("demandes") },
                     ouvrirParamètres = { navController.allerDétail("parametres") },
                     ouvrirRepas = { navController.allerDétail("repas-invite") },
                     ouvrirPost = { id -> navController.allerDétail("post/$id") },
                     ouvrirEmploi = { navController.allerÀLOnglet("cours") },
+                    // « Notes » ouvre l'écran des notes en détail : le parent
+                    // y accède depuis l'accueil sans onglet dédié, et le retour
+                    // Android revient sur le Registre.
+                    ouvrirNotes = { navController.allerDétail("notes-parent") },
                     ouvrirDevoirs = { navController.allerÀLOnglet("devoirs") },
                     // « Voir tout » ouvre le flux des actualités en détail :
                     // retour Android = de retour sur le Registre (pile inchangée).
@@ -277,18 +375,25 @@ fun Shell(container: AppContainer) {
                 )
             }
             écran("actualites") {
-                ActualitesScreen(
+                if (modeCompte == ModeCompte.Élève) {
+                    ActualitesÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") })
+                } else ActualitesScreen(
                     container = container,
                     padding = padding,
                     ouvrirPost = { id -> navController.allerDétail("post/$id") },
                 )
             }
+            écran("examens") { ExamensÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
+            écran("notes") { NotesÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
+            écran("notes-parent") { NotesÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
+            écran("evenements") { EvenementsÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
             écran("plus") {
                 PlusScreen(
                     padding = padding,
                     ouvrirActualités = { navController.allerDétail("actualites") },
                     ouvrirBoutique = { navController.allerDétail("boutique") },
                     ouvrirCommunauté = { navController.allerDétail("communaute") },
+                    ouvrirDiscipline = { navController.allerDétail("discipline") },
                 )
             }
             écran("boutique") {
@@ -336,14 +441,32 @@ fun Shell(container: AppContainer) {
                 )
             }
             écran("cours") {
-                CoursScreen(container = container, padding = padding)
+                CoursScreen(
+                    container = container,
+                    padding = padding,
+                    onOuvrirRessources = { navController.allerÀLOnglet("documents") },
+                )
             }
             écran("devoirs") {
-                DevoirsScreen(
+                if (modeCompte == ModeCompte.Élève) {
+                    DevoirsÉtudiantScreen(
+                        container = container,
+                        padding = padding,
+                        ouvrirParametres = { navController.allerDétail("parametres") },
+                        onProposerDevoirManquant = { navController.allerDétail("communaute/proposer-devoir") },
+                    )
+                } else DevoirsScreen(
                     container = container,
                     padding = padding,
                     onOuvrirDevoir = { id -> navController.navigate("devoir/$id") },
+<<<<<<< HEAD
+                    onProposerDevoirManquant = {
+                        navController.allerDétail("communaute/proposer-devoir?demande=${java.util.UUID.randomUUID()}")
+                    },
+=======
+                    afficherProposerDevoirManquant = proposerDevoirManquantVisible(modeCompte),
                     onProposerDevoirManquant = { navController.allerDétail("communaute/proposer-devoir") },
+>>>>>>> origin/main
                 )
             }
             écran("devoir/{devoirId}") { entrée ->
@@ -400,6 +523,13 @@ fun Shell(container: AppContainer) {
                     retour = { navController.popBackStack() },
                 )
             }
+            écran("discipline") {
+                DisciplineScreen(
+                    container = container,
+                    padding = padding,
+                    retour = { navController.popBackStack() },
+                )
+            }
             écran("communaute") {
                 CommunauteScreen(
                     container = container,
@@ -407,12 +537,21 @@ fun Shell(container: AppContainer) {
                     retour = { navController.popBackStack() },
                 )
             }
-            écran("communaute/proposer-devoir") {
+            écran(
+                route = "communaute/proposer-devoir?demande={demande}",
+                arguments = listOf(
+                    navArgument("demande") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    },
+                ),
+            ) { entrée ->
                 CommunauteScreen(
                     container = container,
                     padding = padding,
                     retour = { navController.popBackStack() },
-                    ouvrirCréationDevoir = true,
+                    demandeCréationDevoir = entrée.arguments?.getString("demande"),
                 )
             }
             écran("post/{postId}") { entrée ->
@@ -430,6 +569,7 @@ fun Shell(container: AppContainer) {
                     retour = { navController.popBackStack() },
                 )
             }
+        }
         }
         }
 
@@ -465,7 +605,7 @@ private fun NavGraphBuilder.écran(
         CompositionLocalProvider(
             LocalGwsAccent provides accentDe(entrée.destination.route, RegistreTheme.colors),
         ) {
-            Box(
+            GlassScene(
                 Modifier.fillMaxSize()
                     .graphicsLayer {
                         shape = RoundedCornerShape(arrondi.dp)
