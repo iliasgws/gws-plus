@@ -388,6 +388,8 @@ data class DevoirsÉtat(
     val jourChoisi: LocalDate = LocalDate.now(),
     /** Un rafraîchissement réseau tourne pendant que le contenu connu reste affiché. */
     val rafraîchissement: Boolean = false,
+    /** Un devoir vient d'être ajouté avec une date déjà passée (issue #188). */
+    val alerteDatePassee: Boolean = false,
 )
 
 class DevoirsViewModel(private val container: AppContainer) : ViewModel() {
@@ -396,6 +398,11 @@ class DevoirsViewModel(private val container: AppContainer) : ViewModel() {
 
     init {
         charger()
+        viewModelScope.launch {
+            container.caches.alerteDevoirsDatesPassees.collect { alerte ->
+                _état.update { it.copy(alerteDatePassee = alerte.isNotEmpty()) }
+            }
+        }
         // Retour après une absence longue : rafraîchir en silence (data/session/Veille.kt).
         viewModelScope.launch {
             container.veille.retoursPérimés.collect { charger(force = true) }
@@ -475,6 +482,8 @@ class DevoirsViewModel(private val container: AppContainer) : ViewModel() {
     fun choisirJour(date: LocalDate) {
         _état.update { it.copy(jourChoisi = date) }
     }
+
+    fun fermerAlerteDatePassee() = container.caches.fermerAlerteDevoirsDatesPassees()
 
     /** Marquage « fait pour moi » (issue #82) : purement local — jamais envoyé
      *  à l'école, réversible d'un clic. La liste affichée suit aussitôt. */

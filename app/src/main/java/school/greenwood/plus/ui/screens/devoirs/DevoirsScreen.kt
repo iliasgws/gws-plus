@@ -47,6 +47,7 @@ import school.greenwood.plus.model.DevoirSuggéré
 import school.greenwood.plus.logic.LigneDevoir
 import school.greenwood.plus.logic.fusionnerDevoirs
 import school.greenwood.plus.ui.DevoirsViewModel
+import school.greenwood.plus.ui.components.BandeauAlerte
 import school.greenwood.plus.ui.components.BandeauErreur
 import school.greenwood.plus.ui.components.EmptyState
 import school.greenwood.plus.ui.components.ErrorInline
@@ -138,6 +139,13 @@ fun DevoirsScreen(
                     color = RegistreTheme.colors.chalk,
                 )
             }
+        }
+        if (état.alerteDatePassee) item(key = "alerte-date-passee") {
+            BandeauAlerte(
+                message = "Un devoir vient d'être ajouté à une date passée",
+                fermer = vm::fermerAlerteDatePassee,
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
         }
         item(key = "calendrier") {
             CalendrierDevoirs(

@@ -77,6 +77,11 @@ pasted international Moroccan number to the local `0` format.
       ignored) + same due date. Matched suggestions become « Confirmé par la
       communauté » under the official card; unmatched suggestions stay as
       « Communauté » rows. Unit tests cover the matching rules.
+- [x] Issue #188: a homework newly added with a past due date stays visible
+      in both parent and student views, and a dismissible red alert
+      « Un devoir vient d'être ajouté à une date passée » appears at the top
+      of Devoirs. Detection compares official homework ids with the previous
+      cached list, so known past homework never re-alerts (`AlerteDevoirDatePasseeTest`).
 - [ ] Community server URL still has no default deployment: until an URL is
       entered in Paramètres → « Serveur communautaire », the community side
       of the merge is simply empty (no error), and only official homework
