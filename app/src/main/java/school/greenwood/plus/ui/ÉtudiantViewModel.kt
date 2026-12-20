@@ -15,9 +15,10 @@ import school.greenwood.plus.model.TypeTravail
 import school.greenwood.plus.model.ÉvénementÉtudiant
 
 /**
- * État des six onglets de l'espace élève. Toutes les listes viennent de la
- * base SQLite locale ([school.greenwood.plus.data.local.StudentDb]) — jamais
- * directement du réseau : [rafraichir] met la base à jour puis relit.
+ * État des six onglets de données de l'espace élève (l'onglet Documents
+ * reprend la vue parent). Toutes les listes viennent de la base SQLite locale
+ * ([school.greenwood.plus.data.local.StudentDb]) — jamais directement du
+ * réseau : [rafraichir] met la base à jour puis relit.
  */
 data class ÉtudiantÉtat(
     val chargement: Boolean = true,
@@ -29,6 +30,8 @@ data class ÉtudiantÉtat(
     val événements: List<ÉvénementÉtudiant> = emptyList(),
     val actualités: List<ActualitéÉtudiante> = emptyList(),
     val dernièreSynchroOk: Boolean? = null,
+    /** Un devoir vient d'être ajouté avec une date déjà passée (issue #188). */
+    val alerteDatePassee: Boolean = false,
 )
 
 class ÉtudiantViewModel(private val container: AppContainer) : ViewModel() {
@@ -38,9 +41,19 @@ class ÉtudiantViewModel(private val container: AppContainer) : ViewModel() {
     init {
         rafraichir()
         viewModelScope.launch {
+            container.caches.alerteDevoirsDatesPassees.collect { alerte ->
+                _état.update { it.copy(alerteDatePassee = alerte.isNotEmpty()) }
+            }
+        }
+        viewModelScope.launch {
             container.veille.retoursPérimés.collect { rafraichir() }
         }
+        viewModelScope.launch {
+            container.examensCommunautairesModifiés.collect { rafraichir() }
+        }
     }
+
+    fun fermerAlerteDatePassee() = container.caches.fermerAlerteDevoirsDatesPassees()
 
     fun rafraichir() {
         viewModelScope.launch {

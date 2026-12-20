@@ -291,6 +291,38 @@ fun BandeauErreur(
     }
 }
 
+/** Alerte rouge non permanente (issue #188) : signale une erreur de date sans
+ *  masquer le devoir concerné. L'utilisateur la ferme d'un geste. */
+@Composable
+fun BandeauAlerte(
+    message: String,
+    fermer: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        shape = ControlShape,
+        color = MaterialTheme.colorScheme.errorContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ErrorInline(
+                message = message,
+                icone = Icons.Rounded.ErrorOutline,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = fermer, blurRadius = 8.dp) {
+                Text(
+                    text = "Fermer",
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
+    }
+}
+
 /** Avatar rond de l'élève : image signée si présente, sinon initiales sur sage. */
 @Composable
 fun GwsAvatar(
