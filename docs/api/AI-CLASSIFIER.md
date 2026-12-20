@@ -1,14 +1,14 @@
 # Classification IA de l'espace élève (Jev + replis)
 
 > Ce que l'app envoie et reçoit pour classer devoirs/examens et événements.
-> La clé Jev ne quitte jamais le serveur communautaire.
+> La clé OpenCode Go (Jev) ne quitte jamais le serveur communautaire.
 
 ## Pourquoi Jev
 
-[Jev](https://iajev.com) est une API de **décision rapide** (`POST /api/v1/decisions/run`),
-pas un LLM : on lui donne un état, une question et 2 à 8 choix étiquetés ;
-il renvoie le libellé choisi, les probabilités par choix et une confiance,
-en 70–500 ms pour environ 0,001 $ par décision.
+[Jev](https://docs.typesafe.ai) est un modèle de décision **System One**, pas un LLM :
+on lui donne un état et des questions typées ; il renvoie les réponses et
+probabilités en quelques centaines de millisecondes. OpenCode Go l'expose sur
+`https://opencode.ai/inference/go/systemone/v1/systemone` (modèle `jev-1.14`).
 
 ## Architecture
 
@@ -35,7 +35,7 @@ en 70–500 ms pour environ 0,001 $ par décision.
 
 ## Proxy Jev (clé côté serveur)
 
-L'app n'embarque **aucune** clé Jev. Elle appelle le proxy du serveur
+L'app n'embarque **aucune** clé OpenCode. Elle appelle le proxy du serveur
 communautaire :
 
 ```
@@ -45,10 +45,13 @@ Content-Type: application/json
 {"state":"Titre : …\nMatière : …","question":"…","choices":["Devoir","Examen"]}
 ```
 
-Le serveur ajoute `Authorization: Bearer $JEV_API_KEY` et relaie vers
-`https://iajev.com/api/v1/decisions/run`. Sans `JEV_API_KEY` dans
-`/etc/gws/gws.env`, le proxy répond `503 {"erreur":"JEV_API_KEY non configurée"}`
-et l'app retombe sur l'heuristique locale.
+Le serveur traduit cette demande en question System One de type `choice`,
+ajoute `Authorization: Bearer $OPENCODE_API_KEY` et appelle
+`https://opencode.ai/inference/go/systemone/v1/systemone` (modèle `jev-1.14`,
+surchargeable par `OPENCODE_JEV_MODEL`). Il renvoie à l'app le format simplifié
+`{"label":…,"confidence":…,"probabilities":{…}}`. Sans `OPENCODE_API_KEY` dans
+`/etc/gws/gws.env`, le proxy répond `503` et l'app retombe sur l'heuristique
+locale. L'ancien relais `iajev.com` avec `JEV_API_KEY` reste accepté en repli.
 
 Réponse attendue (transmise telle quelle) :
 
@@ -67,12 +70,13 @@ libellé choisi sert de confiance.
 
 ## Ce qu'il faut configurer pour activer Jev
 
-1. Obtenir une clé API Jev (iajev.com).
+1. Utiliser la clé OpenCode Go du workspace (`OPENCODE_API_KEY`) ou une clé
+   API Jev historique (`JEV_API_KEY`).
 2. Sur le serveur communautaire (CT 195, `192.168.1.136:8090`) :
-   ajouter `JEV_API_KEY=…` dans `/etc/gws/gws.env`, puis
+   ajouter `OPENCODE_API_KEY=…` dans `/etc/gws/gws.env`, puis
    `systemctl restart gws-community-server`.
 3. Vérifier : `curl -X POST http://192.168.1.136:8090/ia/decisions -H 'Content-Type: application/json' -d '{"state":"DS de maths","question":"Devoir ou examen ?","choices":["Devoir","Examen"]}'`
-   doit renvoyer du JSON Jev (plus le 503).
+   doit renvoyer `{"label":…,"confidence":…,"probabilities":{…}}`.
 
 Tant que la clé manque, tout fonctionne : la classification passe par
 l'heuristique locale (origine `Heuristique` visible sur les cartes).
