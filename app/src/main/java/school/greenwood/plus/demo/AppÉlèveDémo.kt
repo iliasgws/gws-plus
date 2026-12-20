@@ -1,6 +1,21 @@
 package school.greenwood.plus.demo
 
 import androidx.activity.compose.BackHandler
+<<<<<<< HEAD
+=======
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+>>>>>>> origin/main
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,16 +40,25 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+<<<<<<< HEAD
+=======
+import androidx.compose.runtime.CompositionLocalProvider
+>>>>>>> origin/main
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+<<<<<<< HEAD
+=======
+import androidx.compose.runtime.staticCompositionLocalOf
+>>>>>>> origin/main
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+<<<<<<< HEAD
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,6 +66,23 @@ import school.greenwood.plus.ui.Onglet
 import school.greenwood.plus.ui.components.BarreOnglets
 import school.greenwood.plus.ui.theme.AnnotationShape
 import school.greenwood.plus.ui.theme.GwsAccent
+=======
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import school.greenwood.plus.ui.Onglet
+import school.greenwood.plus.ui.components.BarreOnglets
+import school.greenwood.plus.ui.components.GlassScene
+import school.greenwood.plus.ui.components.GlassSurface
+import school.greenwood.plus.ui.components.LocalScreenBackdrop
+import school.greenwood.plus.ui.components.backdropSiActif
+import school.greenwood.plus.ui.theme.AnnotationShape
+import school.greenwood.plus.ui.theme.GwsAccent
+import school.greenwood.plus.ui.theme.PageShape
+>>>>>>> origin/main
 import school.greenwood.plus.ui.theme.RegistreTheme
 
 /*
@@ -78,6 +119,33 @@ internal fun accentsDémo(): Map<String, GwsAccent> {
     }
 }
 
+<<<<<<< HEAD
+=======
+@OptIn(ExperimentalSharedTransitionApi::class)
+private val LocalPartageDémo = staticCompositionLocalOf<SharedTransitionScope?> { null }
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+private val LocalPortéeDémo = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
+
+/**
+ * Le morphing d'un devoir : la carte de la liste et l'en-tête du détail
+ * portent la même clé, donc la première devient la seconde — sans glissement.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+internal fun Modifier.morphDevoir(id: String): Modifier {
+    val partage = LocalPartageDémo.current ?: return this
+    val portée = LocalPortéeDémo.current ?: return this
+    return with(partage) {
+        this@morphDevoir.sharedBounds(
+            sharedContentState = rememberSharedContentState(key = "devoir-$id"),
+            animatedVisibilityScope = portée,
+        )
+    }
+}
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+>>>>>>> origin/main
 @Composable
 fun AppÉlèveDémo() {
     val données = remember { DonneesDémo() }
@@ -118,6 +186,7 @@ fun AppÉlèveDémo() {
     BackHandler(enabled = pile.isNotEmpty()) { pile.removeAt(pile.lastIndex) }
     BackHandler(enabled = pile.isEmpty() && onglet != "devoirs") { onglet = "devoirs" }
 
+<<<<<<< HEAD
     Scaffold(
         containerColor = RegistreTheme.colors.paper,
         bottomBar = {
@@ -128,11 +197,152 @@ fun AppÉlèveDémo() {
                     accents = accents,
                     onOnglet = { route ->
                         // Changer d'onglet referme un détail ou une lecture.
+=======
+    // Le verre de la barre basse et des barres flottantes échantillonne
+    // l'écran enregistré ici : rien ne peut se dessiner sur lui-même.
+    val screenBackdrop = rememberLayerBackdrop()
+
+    CompositionLocalProvider(LocalScreenBackdrop provides screenBackdrop) {
+        GlassScene(Modifier.fillMaxSize()) {
+            SharedTransitionLayout(Modifier.fillMaxSize()) {
+            val partage = this
+            Box(Modifier.fillMaxSize()) {
+            Scaffold(
+                containerColor = Color.Transparent,
+                bottomBar = {
+                    if (écran !is ÉcranDémo.Lecture) {
+                        BarreOnglets(
+                            onglets = OngletsDémo,
+                            routeSélectionnée = onglet,
+                            accents = accents,
+                            onOnglet = { route ->
+                                // Changer d'onglet referme un détail ou une lecture.
+                                pile.clear()
+                                onglet = route
+                            },
+                        )
+                    }
+                },
+            ) { padding ->
+                AnimatedContent(
+                    targetState = DestinationDémo(écran, onglet, pile.size),
+                    transitionSpec = {
+                        // Un devoir s'ouvre par un morphing partagé : la carte
+                        // devient l'en-tête, sans glissement.
+                        val morphDévoir = targetState.écran is ÉcranDémo.Devoir ||
+                            initialState.écran is ÉcranDémo.Devoir
+                        if (morphDévoir) {
+                            fadeIn(tween(220)) togetherWith fadeOut(tween(200))
+                        } else {
+                            // Aller plus profond glisse depuis la droite ; revenir
+                            // glisse depuis la gauche ; un changement d'onglet fond.
+                            val sens = targetState.profondeur.compareTo(initialState.profondeur)
+                            val entrée = when {
+                                sens > 0 -> slideInHorizontally(tween(340)) { it / 4 } + fadeIn(tween(220))
+                                sens < 0 -> slideInHorizontally(tween(340)) { -it / 4 } + fadeIn(tween(220))
+                                else -> fadeIn(tween(220))
+                            }
+                            val sortie = when {
+                                sens > 0 -> fadeOut(tween(150)) + slideOutHorizontally(tween(340)) { -it / 12 }
+                                sens < 0 -> fadeOut(tween(150)) + slideOutHorizontally(tween(340)) { it / 12 }
+                                else -> fadeOut(tween(140))
+                            }
+                            (entrée togetherWith sortie).using(SizeTransform(clip = false))
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .statusBarsPadding()
+                        .backdropSiActif(screenBackdrop),
+                    label = "destination",
+                ) { état ->
+                    val portée = this
+                    CompositionLocalProvider(
+                        LocalPartageDémo provides partage,
+                        LocalPortéeDémo provides portée,
+                    ) {
+                    Column(Modifier.fillMaxSize()) {
+                        when (val cible = état.écran) {
+                            is ÉcranDémo.Lecture -> ÉcranLecture(
+                                écran = cible,
+                                onRetour = { pile.removeAt(pile.lastIndex) },
+                            )
+
+                            is ÉcranDémo.Devoir -> {
+                                BandeauDémo()
+                                ÉcranDétailDevoir(
+                                    données = données,
+                                    devoirId = cible.id,
+                                    accent = accents.getValue("devoirs"),
+                                    fait = estFait(cible.id),
+                                    onRetour = { pile.removeAt(pile.lastIndex) },
+                                    onLirePièce = { pièce ->
+                                        val devoir = données.devoirs.firstOrNull { it.id == cible.id }
+                                        lirePièce(pièce, devoir?.matière ?: "Devoir")
+                                    },
+                                )
+                            }
+
+                            is ÉcranDémo.Examen -> {
+                                BandeauDémo()
+                                ÉcranDétailExamen(
+                                    données = données,
+                                    examenId = cible.id,
+                                    accent = accents.getValue("examens"),
+                                    onRetour = { pile.removeAt(pile.lastIndex) },
+                                    onLireCopie = lireCopie,
+                                )
+                            }
+
+                            null -> {
+                                BandeauDémo()
+                                Box(Modifier.fillMaxSize()) {
+                                    when (état.onglet) {
+                                        "devoirs" -> ÉcranDevoirsDémo(
+                                            données = données,
+                                            accent = accents.getValue("devoirs"),
+                                            estFait = ::estFait,
+                                            onBasculerFait = { id, fait -> faitsLocaux[id] = fait },
+                                            onOuvrirDevoir = { id -> pile.add(ÉcranDémo.Devoir(id)) },
+                                        )
+                                        "examens" -> ÉcranExamensDémo(
+                                            données = données,
+                                            accent = accents.getValue("examens"),
+                                            onOuvrirExamen = { id -> pile.add(ÉcranDémo.Examen(id)) },
+                                        )
+                                        "notes" -> ÉcranNotesDémo(
+                                            données = données,
+                                            accent = accents.getValue("notes"),
+                                            onOuvrirCopie = { id -> données.copie(id)?.let(lireCopie) },
+                                        )
+                                        "calendrier" -> ÉcranCalendrierDémo(
+                                            données = données,
+                                            accents = accents,
+                                            onOuvrirDevoir = { id -> pile.add(ÉcranDémo.Devoir(id)) },
+                                            onOuvrirExamen = { id -> pile.add(ÉcranDémo.Examen(id)) },
+                                        )
+                                        "cours" -> ÉcranCoursDémo(données, accents.getValue("cours"))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    }
+                }
+            }
+            if (écran == null) {
+                MenuLiquideDémo(
+                    données = données,
+                    accents = accents,
+                    onAllerÀLOnglet = { route ->
+>>>>>>> origin/main
                         pile.clear()
                         onglet = route
                     },
                 )
             }
+<<<<<<< HEAD
         },
     ) { padding ->
         Column(
@@ -204,11 +414,24 @@ fun AppÉlèveDémo() {
                         }
                     }
                 }
+=======
+            }
+>>>>>>> origin/main
             }
         }
     }
 }
 
+<<<<<<< HEAD
+=======
+/** Ce que l'animation de navigation compare : l'écran, l'onglet et la profondeur. */
+private data class DestinationDémo(
+    val écran: ÉcranDémo?,
+    val onglet: String,
+    val profondeur: Int,
+)
+
+>>>>>>> origin/main
 /** Le rappel permanent : l'application ne parle à aucun serveur. */
 @Composable
 private fun BandeauDémo() {
@@ -284,16 +507,48 @@ internal fun PuceDémo(label: String, accent: GwsAccent, modifier: Modifier = Mo
     }
 }
 
+<<<<<<< HEAD
 /** Une surface de contenu blanche, rayon 24 dp, comme les cartes de l'app. */
 @Composable
 internal fun CarteDémo(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
+=======
+/** Une surface de contenu en verre, rayon 24 dp, comme les cartes de l'app. */
+@Composable
+internal fun CarteDémo(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    GlassSurface(
+        modifier = modifier.fillMaxWidth().rimVerre(24.dp),
+        shape = PageShape,
+>>>>>>> origin/main
         color = RegistreTheme.colors.page,
     ) { content() }
 }
 
+<<<<<<< HEAD
+=======
+/**
+ * Le liseré spéculaire du verre : lumière sur le bord haut-gauche, ombre sur
+ * le bord bas-droit — la lecture d'Apple, sans shader supplémentaire.
+ */
+internal fun Modifier.rimVerre(rayon: androidx.compose.ui.unit.Dp, intensité: Float = 1f): Modifier =
+    drawWithContent {
+        drawContent()
+        drawRoundRect(
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = 0.55f * intensité),
+                    Color.White.copy(alpha = 0.05f * intensité),
+                    Color.Black.copy(alpha = 0.16f * intensité),
+                ),
+            ),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(rayon.toPx()),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
+        )
+    }
+
+>>>>>>> origin/main
 /** Une ligne d'information compacte : glyphe discret + texte. */
 @Composable
 internal fun LigneInfo(texte: String, icône: androidx.compose.ui.graphics.vector.ImageVector) {

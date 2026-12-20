@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.ShoppingBag
@@ -53,6 +54,7 @@ fun PlusScreen(
     ouvrirActualités: () -> Unit,
     ouvrirBoutique: () -> Unit,
     ouvrirCommunauté: () -> Unit,
+    ouvrirDiscipline: () -> Unit,
 ) {
     // La cascade ne rejoue qu'à la première ouverture de l'écran.
     val cascade = rememberSaveable { mutableStateOf(false) }
@@ -65,7 +67,7 @@ fun PlusScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(RegistreTheme.colors.paper)
-            .padding(padding)
+            .padding(top = padding.calculateTopPadding())
             .verticalScroll(rememberScrollState()),
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -122,8 +124,18 @@ fun PlusScreen(
                     onClick = ouvrirCommunauté,
                 )
             }
+            Spacer(Modifier.height(12.dp))
+            EntréeCascade(déclenché = cascade.value, index = 3) {
+                CarteSection(
+                    titre = "Discipline",
+                    sousTitre = "Le suivi du comportement de l'élève",
+                    icone = Icons.Rounded.Gavel,
+                    accentClé = "plus",
+                    onClick = ouvrirDiscipline,
+                )
+            }
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(padding.calculateBottomPadding() + 24.dp))
     }
 }
 

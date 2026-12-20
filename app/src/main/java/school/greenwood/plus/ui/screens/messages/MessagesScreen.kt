@@ -4,11 +4,13 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,11 +22,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Forum
-import androidx.compose.material3.Button
+import school.greenwood.plus.ui.components.GlassButton as Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import school.greenwood.plus.ui.components.GlassSurface as Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -72,17 +74,17 @@ fun MessagesScreen(
     padding: PaddingValues,
     onOuvrirConversation: (String) -> Unit,
     onNouveauMessage: () -> Unit,
+<<<<<<< HEAD
+    conversationSélectionnée: String? = null,
 ) {
+=======
+) = school.greenwood.plus.ui.components.MessagingGlass {
+>>>>>>> origin/main
     val vm: MessagesViewModel = viewModel { MessagesViewModel(container) }
     val état by vm.état.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(RegistreTheme.colors.paper)
-            .padding(padding),
-    ) {
+    school.greenwood.plus.ui.components.GlassFloatingScaffold(padding = padding, header = {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -106,11 +108,14 @@ fun MessagesScreen(
             }
         }
 
+    }) { insets ->
+        Box(Modifier.fillMaxSize().background(RegistreTheme.colors.paper)) {
         when {
-            état.chargement -> SqueletteMessages()
+            état.chargement -> Box(Modifier.padding(insets)) { SqueletteMessages() }
             état.erreur != null && état.conversations.isEmpty() -> Column(
                 Modifier
                     .fillMaxWidth()
+                    .padding(insets)
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -129,7 +134,10 @@ fun MessagesScreen(
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                    contentPadding = PaddingValues(
+                        start = 16.dp, end = 16.dp, top = insets.calculateTopPadding() + 12.dp,
+                        bottom = insets.calculateBottomPadding() + 12.dp,
+                    ),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     // Bandeau discret en tête de liste quand un échec réseau
@@ -155,6 +163,7 @@ fun MessagesScreen(
                         CarteConversation(
                             conversation = conversation,
                             onOuvrir = { onOuvrirConversation(conversation.id) },
+                            sélectionnée = conversation.id == conversationSélectionnée,
                         )
                     }
                     état.contact?.let { contact ->
@@ -189,6 +198,7 @@ fun MessagesScreen(
                 }
             }
         }
+        }
     }
 }
 
@@ -196,10 +206,12 @@ fun MessagesScreen(
 private fun CarteConversation(
     conversation: Conversation,
     onOuvrir: () -> Unit,
+    sélectionnée: Boolean = false,
 ) {
     val dernier = conversation.messages.lastOrNull()
 
     GwsCard(
+        bordure = if (sélectionnée) BorderStroke(2.dp, RegistreTheme.accent.teinte) else null,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onOuvrir),
@@ -274,7 +286,10 @@ private fun CarteContact(
                     color = RegistreTheme.colors.chalk,
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 PuceAction(
                     label = "Écrire",
                     icone = Icons.AutoMirrored.Rounded.Send,

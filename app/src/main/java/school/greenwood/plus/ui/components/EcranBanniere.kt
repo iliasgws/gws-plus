@@ -5,7 +5,15 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -36,10 +44,16 @@ internal fun EcranBanniere(
     liste: LazyListState,
     rafraîchissement: Boolean = false,
     surActualiser: (() -> Unit)? = null,
+<<<<<<< HEAD
+    panneauLatéral: (@Composable () -> Unit)? = null,
+=======
+    fixedHeader: (@Composable () -> Unit)? = null,
+>>>>>>> origin/main
     content: LazyListScope.() -> Unit,
 ) {
     val activité = LocalContext.current as? ComponentActivity
     val pageClaire = RegistreTheme.colors.page.luminance() > 0.5f
+    val largeurCalendrier = 360.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
     val seuil = with(LocalDensity.current) {
         (HauteurBannièreComplète - HauteurBannièreRéduite).roundToPx()
     }
@@ -51,20 +65,21 @@ internal fun EcranBanniere(
             if (précédente != null) contrôleur.isAppearanceLightStatusBars = précédente
         }
     }
-    val flux: @Composable () -> Unit = {
+    val flux: @Composable (androidx.compose.ui.unit.Dp) -> Unit = { headerInset ->
         LazyColumn(
             state = liste,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = if (activée) HauteurBannièreComplète + 12.dp else 12.dp,
+                top = maxOf(headerInset, if (activée) HauteurBannièreComplète + 12.dp else 12.dp),
                 bottom = padding.calculateBottomPadding() + 24.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )
     }
+    val viewport: @Composable (PaddingValues) -> Unit = { insets ->
     Box(Modifier.fillMaxSize().clipToBounds().background(RegistreTheme.colors.paper)) {
         if (activée) {
             BanniereOnglet(
@@ -78,15 +93,41 @@ internal fun EcranBanniere(
                 },
             )
         }
-        Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+        Row(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+            if (panneauLatéral != null) {
+                Column(
+                    Modifier.width(largeurCalendrier).verticalScroll(rememberScrollState()).padding(
+                        start = 16.dp,
+                        top = if (activée) HauteurBannièreComplète + 12.dp else 12.dp,
+                        bottom = padding.calculateBottomPadding() + 24.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) { panneauLatéral() }
+            }
+            Box(Modifier.weight(1f)) {
             if (surActualiser != null) {
                 GwsPullToRefreshBox(
                     isRefreshing = rafraîchissement,
                     onRefresh = surActualiser,
                     modifier = Modifier.fillMaxSize(),
                     indicatorTopInset = if (activée) HauteurBannièreComplète else 0.dp,
+<<<<<<< HEAD
                 ) { flux() }
             } else flux()
+            }
+=======
+                ) { flux((insets.calculateTopPadding() - padding.calculateTopPadding()).coerceAtLeast(0.dp)) }
+            } else flux((insets.calculateTopPadding() - padding.calculateTopPadding()).coerceAtLeast(0.dp))
+>>>>>>> origin/main
         }
+    }
+    }
+    if (fixedHeader == null) viewport(padding) else {
+        GlassFloatingScaffold(padding = padding, header = {
+            Column {
+                if (activée) Spacer(Modifier.height(HauteurBannièreRéduite))
+                fixedHeader()
+            }
+        }, content = viewport)
     }
 }

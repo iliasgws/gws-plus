@@ -18,11 +18,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import school.greenwood.plus.ui.components.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import school.greenwood.plus.ui.components.GlassSurface as Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import school.greenwood.plus.ui.components.GlassTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +44,7 @@ import school.greenwood.plus.ui.theme.ControlShape
 import school.greenwood.plus.ui.theme.GwsPlusTheme
 import school.greenwood.plus.ui.theme.RegistreTheme
 import school.greenwood.plus.ui.theme.tabulaire
+import school.greenwood.plus.logic.motifJourOff
 
 /** Monday-first, whole-week grid; null cells leave adjacent months unambiguous. */
 internal fun joursDuMois(mois: YearMonth): List<LocalDate?> {
@@ -61,18 +62,16 @@ internal fun CalendrierDevoirs(
     aujourdhui: LocalDate,
     étatsJours: Map<LocalDate, ÉtatJour>,
     onChoisirJour: (LocalDate) -> Unit,
+    moisAffiché: String,
+    onChangerMois: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Browsing does not change the selected day; restore both independently.
-    var moisAffiché by rememberSaveable(jourChoisi) {
-        mutableStateOf(YearMonth.from(jourChoisi).toString())
-    }
     val mois = YearMonth.parse(moisAffiché)
     val accent = RegistreTheme.accent
     Surface(modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = RegistreTheme.colors.page) {
         Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { moisAffiché = mois.minusMonths(1).toString() }) {
+                IconButton(onClick = { onChangerMois(mois.minusMonths(1).toString()) }) {
                     Icon(Icons.Rounded.ChevronLeft, "Mois précédent", tint = RegistreTheme.colors.ink)
                 }
                 Text(
@@ -81,7 +80,7 @@ internal fun CalendrierDevoirs(
                     style = MaterialTheme.typography.titleLarge,
                     color = RegistreTheme.colors.ink,
                 )
-                IconButton(onClick = { moisAffiché = mois.plusMonths(1).toString() }) {
+                IconButton(onClick = { onChangerMois(mois.plusMonths(1).toString()) }) {
                     Icon(Icons.Rounded.ChevronRight, "Mois suivant", tint = RegistreTheme.colors.ink)
                 }
             }
@@ -100,13 +99,14 @@ internal fun CalendrierDevoirs(
                         } else {
                             val sélectionné = jour == jourChoisi
                             val suivi = étatsJours[jour]
+                            val motifOff = motifJourOff(jour)
                             val description = when (suivi) {
                                 ÉtatJour.Vert -> "Devoirs faits ou échéance passée"
                                 ÉtatJour.Orange -> "Fait pour vous, mais pas encore pour l'école"
                                 ÉtatJour.Rouge -> "Devoirs à faire"
                                 ÉtatJour.Communauté -> "Propositions des familles"
                                 null -> "Aucun devoir"
-                            }
+                            } + motifOff?.let { ", ${it.libellé}" }.orEmpty()
                             Surface(
                                 modifier = Modifier.weight(1f)
                                     .heightIn(min = 48.dp)
@@ -117,7 +117,11 @@ internal fun CalendrierDevoirs(
                                             (if (jour == aujourdhui) ", aujourd'hui" else "") + ", " + description
                                     },
                                 shape = ControlShape,
-                                color = if (sélectionné) accent.conteneur else RegistreTheme.colors.page,
+                                color = when {
+                                    sélectionné -> accent.conteneur
+                                    motifOff != null -> RegistreTheme.colors.sage.copy(alpha = 0.5f)
+                                    else -> RegistreTheme.colors.page
+                                },
                                 border = if (jour == aujourdhui) BorderStroke(1.dp, accent.teinte) else null,
                             ) {
                                 Column(
@@ -128,7 +132,11 @@ internal fun CalendrierDevoirs(
                                     Text(
                                         jour.dayOfMonth.toString(),
                                         style = MaterialTheme.typography.labelLarge.tabulaire(),
-                                        color = if (sélectionné) accent.surConteneur else RegistreTheme.colors.ink,
+                                        color = when {
+                                            sélectionné -> accent.surConteneur
+                                            motifOff != null -> RegistreTheme.colors.chalk
+                                            else -> RegistreTheme.colors.ink
+                                        },
                                     )
                                     if (suivi == null) Spacer(Modifier.size(6.dp)) else Box(
                                         Modifier.size(6.dp).clip(CircleShape).background(when (suivi) {
@@ -152,10 +160,16 @@ internal fun CalendrierDevoirs(
                     color = RegistreTheme.colors.chalk,
                 )
                 TextButton(onClick = {
-                    moisAffiché = YearMonth.from(aujourdhui).toString()
+                    onChangerMois(YearMonth.from(aujourdhui).toString())
                     onChoisirJour(aujourdhui)
                 }) { Text("Aujourd'hui", color = accent.teinte) }
             }
+            Text(
+                "Jours en gris : week-end, vacances scolaires ou jour férié.",
+                modifier = Modifier.padding(horizontal = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = RegistreTheme.colors.chalk,
+            )
             val ailleurs = étatsJours.any { (jour, suivi) ->
                 suivi == ÉtatJour.Rouge && YearMonth.from(jour) != mois
             }
@@ -174,6 +188,10 @@ internal fun CalendrierDevoirs(
 private fun CalendrierDevoirsPreview() {
     GwsPlusTheme {
         val jour = LocalDate.of(2026, 10, 5)
-        CalendrierDevoirs(jour, jour, mapOf(jour to ÉtatJour.Rouge, jour.plusDays(2) to ÉtatJour.Orange), {})
+        var mois by rememberSaveable { mutableStateOf("2026-10") }
+        CalendrierDevoirs(
+            jour, jour, mapOf(jour to ÉtatJour.Rouge, jour.plusDays(2) to ÉtatJour.Orange), {},
+            moisAffiché = mois, onChangerMois = { mois = it },
+        )
     }
 }

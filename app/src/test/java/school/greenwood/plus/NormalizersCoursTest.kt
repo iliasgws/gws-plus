@@ -16,14 +16,17 @@ import java.time.LocalDate
 
 /*
  * Jeux d'essai synthétiques, sans contenu réel de l'école. La forme de tête
- * de `cours_v2` est celle du sondage du 2026-09-20 (ENDPOINT-MAP) ; la forme
- * des créneaux intérieurs est INCONNUE — les fixtures couvrent des champs
- * plausibles et des formes méconnaissables, le normaliseur doit tout tolérer.
+ * de `cours_v2` est celle du sondage du 2026-09-20 (ENDPOINT-MAP) ; les noms
+ * des champs des créneaux viennent du bundle officiel (6109.js / 6946.js),
+ * sans relevé live non vide à ce jour — le normaliseur reste tolérant.
  */
 class NormalizersCoursTest {
 
     /** Semaine de sondage synthétique : lundi vide, vendredi portant les créneaux passés. */
-    private fun semaine(créneauxVendredi: kotlinx.serialization.json.JsonArrayBuilder.() -> Unit = {}): kotlinx.serialization.json.JsonObject {
+    private fun semaine(
+        showCahierTexte: Boolean? = null,
+        créneauxVendredi: kotlinx.serialization.json.JsonArrayBuilder.() -> Unit = {},
+    ): kotlinx.serialization.json.JsonObject {
         val jours = buildJsonArray {
             add(buildJsonObject {
                 put("label", "L")
@@ -46,6 +49,7 @@ class NormalizersCoursTest {
             put("last_week", "2026-09-07")
             put("selected_day", 5)
             put("label", "Du  2026/09/14 Au  2026/09/20")
+            showCahierTexte?.let { put("show_cahier_text", it) }
             put("seances", jours)
         }
     }
@@ -66,6 +70,48 @@ class NormalizersCoursTest {
         assertEquals("V", vendredi.label)
         assertTrue(vendredi.créneaux.isEmpty())
         assertFalse(s.restreint)
+        assertFalse(s.montrerCahierTexte)
+    }
+
+    @Test
+    fun `semaineCours lit les champs officiels des créneaux et le cahier de texte`() {
+        val s = Normalizers.semaineCours(
+            semaine(showCahierTexte = true) {
+                add(buildJsonObject {
+                    put("matiere", "Mathématiques")
+                    put("matiere_intro", "Groupe A")
+                    put("enseignant", "Mme Martin")
+                    put("salle", "B12")
+                    put("start", "08:00")
+                    put("end", "09:00")
+                    put("cahier_text", "<p>Leçon 3 : les fractions.</p>")
+                })
+            },
+        )!!
+        assertTrue(s.montrerCahierTexte)
+        val créneau = s.journées.first { it.jour == 5 }.créneaux.single()
+        assertEquals("Mathématiques", créneau.matière)
+        assertEquals("Groupe A", créneau.matièreIntro)
+        assertEquals("Mme Martin", créneau.enseignant)
+        assertEquals("B12", créneau.salle)
+        assertEquals("08:00", créneau.début)
+        assertEquals("09:00", créneau.fin)
+        assertEquals("<p>Leçon 3 : les fractions.</p>", créneau.cahierTexte)
+    }
+
+    @Test
+    fun `semaineCours respecte show_cahier_text désactivé`() {
+        val s = Normalizers.semaineCours(
+            semaine(showCahierTexte = false) {
+                add(buildJsonObject {
+                    put("matiere", "Histoire")
+                    put("cahier_text", "<p>Chapitre 2</p>")
+                })
+            },
+        )!!
+        assertFalse(s.montrerCahierTexte)
+        // Le texte reste lu ; c'est l'affichage qui est conditionné au drapeau.
+        assertEquals("<p>Chapitre 2</p>", s.journées.first { it.jour == 5 }.créneaux.single().cahierTexte)
     }
 
     @Test

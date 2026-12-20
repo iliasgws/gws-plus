@@ -23,12 +23,12 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material3.Button
+import school.greenwood.plus.ui.components.GlassButton as Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import school.greenwood.plus.ui.components.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import school.greenwood.plus.ui.components.GlassSurface as Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,6 +59,8 @@ import school.greenwood.plus.ui.components.ErrorInline
 import school.greenwood.plus.ui.components.GwsCard
 import school.greenwood.plus.ui.components.GwsLoadingIndicator
 import school.greenwood.plus.ui.components.EcranBanniere
+import school.greenwood.plus.ui.components.DispositionAdaptative
+import school.greenwood.plus.ui.components.cartesEnColonnes
 import school.greenwood.plus.ui.components.Puce
 import school.greenwood.plus.ui.components.SectionLabel
 import school.greenwood.plus.ui.components.SqueletteDocuments
@@ -92,9 +94,16 @@ fun DocumentsScreen(
     val bannièreActivée by container.session.bannièreDocumentsActivée.collectAsStateWithLifecycle(initialValue = true)
     val liste = rememberLazyListState()
     val context = LocalContext.current
+<<<<<<< HEAD
+    DispositionAdaptative { largeur ->
+    val colonnes = (largeur.value / 440f).toInt().coerceIn(1, 3)
     EcranBanniere(R.drawable.documents_banner, bannièreActivée, padding, liste) {
         item(key = "entete") {
         Column {
+=======
+    EcranBanniere(R.drawable.documents_banner, bannièreActivée, padding, liste, fixedHeader = {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+>>>>>>> origin/main
             Text(
                 text = "Documents",
                 style = MaterialTheme.typography.displayLarge,
@@ -119,8 +128,7 @@ fun DocumentsScreen(
                 onChange = vm::choisirFiltre,
             )
         }
-        }
-
+    }) {
         when {
             état.chargement -> item(key = "chargement") { SqueletteDocuments(défilable = false) }
             état.erreur != null && état.ressources.isEmpty() && état.bibliotheque.isEmpty() -> item(key = "erreur-initiale") { Column(
@@ -197,8 +205,10 @@ fun DocumentsScreen(
                                 item(key = "section-$matiere") {
                                     SectionLabel(matiere)
                                 }
-                                groupesFiches[matiere].orEmpty().forEach { fiche ->
-                                    item(key = "fiche-$matiere-${fiche.id}") {
+                                cartesEnColonnes(
+                                    groupesFiches[matiere].orEmpty(), colonnes,
+                                    clé = { "fiche-$matiere-${it.id}" },
+                                ) { fiche ->
                                         LigneFiche(
                                             fiche,
                                             enCours = état.téléchargementsFiche[fiche.id] == true,
@@ -215,15 +225,13 @@ fun DocumentsScreen(
                                                 }
                                             },
                                         )
-                                    }
                                 }
-                                val items = groupesRessources[matiere].orEmpty()
-                                items(
-                                    items.size,
-                                    key = { i -> "$matiere-${items[i].id}-$i" },
-                                ) { i ->
+                                cartesEnColonnes(
+                                    groupesRessources[matiere].orEmpty().withIndex().toList(), colonnes,
+                                    clé = { "ressource-$matiere-${it.value.id}-${it.index}" },
+                                ) { (_, ressource) ->
                                     LigneRessource(
-                                        items[i],
+                                        ressource,
                                         ouvrirQuiz = onOuvrirQuiz,
                                     )
                                 }
@@ -231,6 +239,7 @@ fun DocumentsScreen(
                     }
             }
         }
+    }
     }
 }
 
@@ -263,10 +272,11 @@ private fun PuceFiltre(
 ) {
     val accent = RegistreTheme.accent
     Surface(
+        floating = true,
         shape = ControlShape,
         color = if (sélectionné) accent.conteneur else RegistreTheme.colors.page,
         border = if (sélectionné) null else BorderStroke(1.dp, RegistreTheme.colors.sage),
-        modifier = Modifier.clickable(onClick = onClick),
+        onClick = onClick,
     ) {
         Text(
             text = label,
@@ -284,6 +294,7 @@ private fun ChampRecherche(
     onChange: (String) -> Unit,
 ) {
     Surface(
+        floating = true,
         shape = ControlShape,
         color = RegistreTheme.colors.page,
         border = BorderStroke(1.dp, RegistreTheme.colors.sage),

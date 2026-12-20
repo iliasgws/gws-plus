@@ -1,7 +1,19 @@
+import java.net.URI
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
+}
+
+val gwsMcpPublicUrl = providers.gradleProperty("gwsMcpPublicUrl").orElse("").get().trimEnd('/')
+if (gwsMcpPublicUrl.isNotBlank()) {
+    val mcpUri = URI(gwsMcpPublicUrl)
+    require(mcpUri.scheme == "https" && mcpUri.host != null && mcpUri.userInfo == null &&
+        mcpUri.query == null && mcpUri.fragment == null &&
+        (mcpUri.path.isNullOrEmpty() || mcpUri.path == "/")) {
+        "gwsMcpPublicUrl must be an HTTPS origin without path, query, or credentials"
+    }
 }
 
 android {
@@ -12,12 +24,32 @@ android {
         applicationId = "school.greenwood.plus"
         minSdk = 26
         targetSdk = 36
-        versionCode = 124
-        versionName = "0.10.1-beta.4"
+<<<<<<< HEAD
+        versionCode = 112
+        versionName = "0.9.13-beta.1"
+=======
+<<<<<<< HEAD
+        versionCode = 133
+        versionName = "0.10.4-beta.2"
+        buildConfigField("String", "GWS_MCP_PUBLIC_URL", "\"$gwsMcpPublicUrl\"")
+=======
+<<<<<<< HEAD
+        versionCode = 120
+        versionName = "0.10.0"
+        buildConfigField("String", "GWS_MCP_PUBLIC_URL", "\"$gwsMcpPublicUrl\"")
+=======
+        versionCode = 131
+        versionName = "0.10.3-beta.1"
+>>>>>>> origin/main
+>>>>>>> origin/main
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // L'application réelle est la variante par défaut ; la variante
         // « eleve » (voir buildTypes) est une démonstration hors ligne.
         buildConfigField("boolean", "DEMO_ELEVE", "false")
+<<<<<<< HEAD
+=======
+>>>>>>> origin/main
+>>>>>>> origin/main
     }
 
     signingConfigs {
@@ -80,8 +112,13 @@ android {
 androidComponents {
     onVariants(selector().withBuildType("eleve")) { variante ->
         variante.outputs.forEach { sortie ->
+<<<<<<< HEAD
             sortie.versionCode.set(125)
             sortie.versionName.set("0.11.0-eleve")
+=======
+            sortie.versionCode.set(128)
+            sortie.versionName.set("0.14.0-eleve")
+>>>>>>> origin/main
         }
     }
 }
@@ -93,6 +130,8 @@ dependencies {
 
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("io.github.kyant0:backdrop:1.0.0")
+    implementation("io.github.kyant0:capsule:2.1.1")
     // Expressive loading indicators are not exposed by the stable BOM version.
     implementation("androidx.compose.material3:material3:1.5.0-alpha29")
     // Icônes : ensemble étendu, gelé par AndroidX depuis 1.7.8 — hors BOM.
@@ -121,4 +160,9 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test:core:1.7.0")
+    androidTestImplementation(composeBom)
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    // Keep the tested app's strict runtime constraints compatible with AndroidX Test 1.7.
+    debugImplementation("androidx.concurrent:concurrent-futures:1.2.0")
 }
