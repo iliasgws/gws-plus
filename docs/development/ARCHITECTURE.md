@@ -84,7 +84,25 @@ elle émet un signal (`retoursPérimés`) que chaque ViewModel de données
 écoute pour relancer son `charger` — le contenu connu reste affiché
 (`rafraîchissement`), aucun écran n'est remis à zéro. Le quiz en jeu, le
 composeur et la connexion ne s'abonnent pas ; l'Actualités passe par
-`rafraîchir()` pour garder sa profondeur de pagination.
+`rafraîchir()` pour garder sa profondeur de pagination. Au démarrage à froid,
+aucun arrêt n'est en attente : `MainActivity.onStart` ne lit pas les
+préférences et ne lance pas de coroutine de veille.
+
+## Orchestration du registre (`ui/AppViewModels.kt`)
+
+Le registre charge ses quatre sources en parallèle (issue #145) derrière une
+garde en vol (`GardeRafraîchissement`) : un geste, un signal ou un retour au
+premier plan pendant un chargement rejoint celui en cours. La session non
+encore validée dans le processus appelle `acces_check` avant toute requête
+Boti ; une session déjà validée charge d'abord les données, puis renouvelle
+la session (photos signées) après la fin des requêtes — jamais pendant. Les
+données connues (base locale, cache mémoire, instantané scellé) sont posées
+avant tout appel réseau. Le rafraîchissement des examens ne s'annule plus
+pour repartir et attend la validation ; le chauffage global n'est déclenché
+qu'à l'ouverture et au geste tirer-pour-rafraîchir, pas au retour au premier
+plan. Le contrôle GitHub des mises à jour est unique par portée d'activité ;
+le contrôle explicite des Paramètres reste direct. Détail et procédure de
+mesure : [`PERFORMANCE.md`](PERFORMANCE.md).
 
 ## Médias signés (`data/api/MediaUrls.kt`, `util/Fichiers.kt`)
 

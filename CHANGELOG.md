@@ -18,6 +18,7 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ### Performances
 
+- Regroupe les rafraîchissements de l'accueil et des examens, lance les données avant `acces_check` sur une session déjà validée, n'exécute le contrôle des mises à jour qu'une fois par ouverture et construit les dépendances non critiques à la demande.
 - Allège le rendu du verre sur les appareils intermédiaires et modestes
   (surfaces teintées sans couche graphique, boutons et interrupteurs sans
   échantillonnage du fond), décode les illustrations WebP hors du thread

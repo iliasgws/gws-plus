@@ -2,8 +2,12 @@ package school.greenwood.plus.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -179,14 +183,95 @@ data class RegistreÉtat(
     val déconnexionEnCours: Boolean = false,
 )
 
+/**
+ * Garde un seul chargement à la fois : les appels reçus pendant qu'il tourne
+ * sont fusionnés dans le chargement en cours (aucune annulation, aucun second
+ * appel réseau). Pur état, testable sans Android.
+ */
+internal class GardeRafraîchissement {
+    private var enCours = false
+    val actif: Boolean get() = enCours
+
+    /** true si l'appelant démarre le chargement ; false s'il rejoint celui en cours. */
+    fun démarrer(): Boolean {
+        if (enCours) return false
+        enCours = true
+        return true
+    }
+
+    fun terminer() {
+        enCours = false
+    }
+
+    /** Libère après annulation (purge de session, changement d'enfant). */
+    fun annuler() {
+        enCours = false
+    }
+}
+
+/** Déclenche au plus une fois par portée (contrôle des mises à jour par VM). */
+internal class DéclencheurUnique {
+    private var déjàDéclenché = false
+
+    fun déclencher(): Boolean {
+        if (déjàDéclenché) return false
+        déjàDéclenché = true
+        return true
+    }
+}
+
+/**
+ * Ordre des phases d'un chargement du registre, testable sans Android :
+ * - session jamais validée dans ce processus : `acces_check` d'abord, puis
+ *   examens + données (aucune requête avec une clé en cours de renouvellement) ;
+ * - session déjà validée : les données d'abord — l'accueil ne reste pas bloqué
+ *   par `acces_check` —, puis le renouvellement de session une fois les requêtes
+ *   terminées ; les examens repartent après validation ;
+ * - le chauffage des caches ne démarre qu'après validation ;
+ * - un callback qui rend false (session changée) arrête la suite sans écrire
+ *   sur l'écran du compte ou de l'enfant suivant.
+ */
+internal suspend fun ordonnerChargement(
+    sessionDéjàValidée: Boolean,
+    annulerChauffage: () -> Unit,
+    validerSession: suspend () -> Boolean,
+    chargerDonnées: suspend () -> Boolean,
+    rafraîchirExamens: () -> Unit,
+    chauffer: () -> Unit,
+): Boolean {
+    currentCoroutineContext().ensureActive()
+    annulerChauffage()
+    if (!sessionDéjàValidée) {
+        if (!validerSession()) return false
+        currentCoroutineContext().ensureActive()
+        rafraîchirExamens()
+        if (!chargerDonnées()) return false
+    } else {
+        if (!chargerDonnées()) return false
+        currentCoroutineContext().ensureActive()
+        if (!validerSession()) return false
+        currentCoroutineContext().ensureActive()
+        rafraîchirExamens()
+    }
+    chauffer()
+    return true
+}
+
 class RegistreViewModel(private val container: AppContainer) : ViewModel() {
     private val _état = MutableStateFlow(RegistreÉtat())
     val état: StateFlow<RegistreÉtat> = _état.asStateFlow()
+
+    private val garde = GardeRafraîchissement()
+    private var chargementJob: Job? = null
     private var examenJob: Job? = null
+    /** Clé `userId/eleveId` validée par `acces_check` dans ce processus —
+     *  null avant la première validation, à la purge ou au changement d'enfant. */
+    private var validéeClé: String? = null
+    private val misesÀJourDéclenchées = DéclencheurUnique()
 
     init {
         viewModelScope.launch {
-            container.devoirsModifiés.collect { charger(force = true) }
+            container.devoirsModifiés.collect { charger(force = true, chauffer = false) }
         }
         viewModelScope.launch {
             appliquerSession(container.session.state.first())
@@ -202,7 +287,7 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
                 if (s == null) {
                     if (!purgée) {
                         purgée = true
-                        examenJob?.cancel()
+                        annulerTravaux()
                         _état.value = RegistreÉtat(chargement = true)
                     }
                 } else if (purgée) {
@@ -212,10 +297,29 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
                 }
             }
         }
-        // Retour après une absence longue : rafraîchir en silence (data/session/Veille.kt).
+        // Retour après une absence longue : rafraîchir le registre en silence
+        // sans relancer le chauffage global — les écrans vivants se
+        // rafraîchissent déjà eux-mêmes (data/session/Veille.kt).
         viewModelScope.launch {
-            container.veille.retoursPérimés.collect { charger(force = true) }
+            container.veille.retoursPérimés.collect { charger(force = true, chauffer = false) }
         }
+    }
+
+    private fun cléSession(s: SessionState): String = "${s.userId}/${s.eleveId}"
+
+    /** Annule tout travail en vol et oublie la validation de session. */
+    private fun annulerTravaux() {
+        garde.annuler()
+        chargementJob?.cancel()
+        chargementJob = null
+        examenJob?.cancel()
+        examenJob = null
+        validéeClé = null
+    }
+
+    private suspend fun sessionCouranteEst(clé: String): Boolean {
+        val s = container.session.state.first() ?: return false
+        return cléSession(s) == clé
     }
 
     /** Adopte la session courante — ou rien du tout si elle a été purgée. */
@@ -232,125 +336,181 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun charger(force: Boolean = false) {
-        viewModelScope.launch {
-            // Hors session (issue #101) : rien à charger, pas d'erreur à
-            // projeter sur un écran qui n'est plus le sien.
-            if (container.session.state.first() == null) return@launch
-            // Brique « Examens » (issue #180) : les examens déjà en base
-            // s'affichent tout de suite, puis la base est rafraîchie depuis
-            // les sources de l'issue #181 en parallèle du registre.
-            if (!force) {
-                val connus = runCatching { container.etudiant.lireExamens() }.getOrDefault(emptyList())
-                if (connus.isNotEmpty()) {
-                    _état.update { it.copy(examens = connus) }
+    fun charger(force: Boolean = false, chauffer: Boolean = true) {
+        // Un seul chargement à la fois : un geste, un signal ou un retour au
+        // premier plan pendant qu'il tourne rejoint celui en cours au lieu de
+        // l'annuler ou d'empiler un second appel réseau.
+        if (!garde.démarrer()) return
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            try {
+                chargerInterne(force = force, chauffer = chauffer)
+            } finally {
+                if (chargementJob === coroutineContext[Job]) {
+                    chargementJob = null
+                    garde.terminer()
                 }
             }
-            rafraichirExamens()
-            // issue #21 : préremplissage depuis le cache (lecture silencieuse,
-            // jamais d'erreur projetée dans l'UI) — le squelette cède la place
-            // aux dernières données connues, puis le réseau rafraîchit en fond.
-            if (!force) {
-                val enCache = runCatching { container.registre.registreEnCache() }.getOrNull()
-                val derniereCache = runCatching { container.nouveautes.listeEnCache()?.let(Normalizers::dernière) }.getOrNull()
-                if (enCache != null || derniereCache != null) {
+        }
+        chargementJob = job
+        job.start()
+    }
+
+    private suspend fun chargerInterne(force: Boolean, chauffer: Boolean) {
+        val sessionDépart = container.session.state.first() ?: return
+        val cléDépart = cléSession(sessionDépart)
+        // Brique « Examens » (issue #180) : les examens déjà en base
+        // s'affichent tout de suite, puis la base est rafraîchie après
+        // validation de session, en parallèle du registre.
+        if (!force) {
+            val connus = runCatching { container.etudiant.lireExamens() }.getOrDefault(emptyList())
+            if (connus.isNotEmpty()) {
+                _état.update { it.copy(examens = connus) }
+            }
+        }
+        // issue #21 : préremplissage depuis le cache (lecture silencieuse,
+        // jamais d'erreur projetée dans l'UI) — le squelette cède la place
+        // aux dernières données connues, puis le réseau rafraîchit en fond.
+        if (!force) {
+            val enCache = runCatching { container.registre.registreEnCache() }.getOrNull()
+            val derniereCache = runCatching { container.nouveautes.listeEnCache()?.let(Normalizers::dernière) }.getOrNull()
+            if (enCache != null || derniereCache != null) {
+                _état.update { st ->
+                    st.copy(
+                        registre = st.registre ?: enCache,
+                        derniereActualite = st.derniereActualite ?: derniereCache,
+                        // Mémoire = déjà affiché cette session : rien à signaler.
+                        restauréDuDisque = false,
+                    )
+                }
+            }
+            // Mémoire vide (redémarrage du processus) : l'instantané disque
+            // (issue #145) ouvre l'accueil sans attendre le réseau. La clé de
+            // session y est portée — un autre compte ou un autre enfant le
+            // rend introuvable, comme le cache mémoire (issue #21).
+            if (_état.value.registre == null) {
+                val instantané = runCatching { container.caches.clé() }.getOrNull()
+                    ?.let { clé -> runCatching { container.snapshots.lire(clé) }.getOrNull() }
+                val jour = instantané?.let { runCatching { it.versRegistre() }.getOrNull() }
+                if (jour != null) {
                     _état.update { st ->
                         st.copy(
-                            registre = st.registre ?: enCache,
-                            derniereActualite = st.derniereActualite ?: derniereCache,
-                            // Mémoire = déjà affiché cette session : rien à signaler.
-                            restauréDuDisque = false,
+                            registre = st.registre ?: jour,
+                            derniereActualite =
+                                st.derniereActualite ?: instantané?.versDerniereActualite(),
+                            restauréDuDisque = st.registre == null,
                         )
                     }
                 }
-                // Mémoire vide (redémarrage du processus) : l'instantané disque
-                // (issue #145) ouvre l'accueil sans attendre le réseau. La clé de
-                // session y est portée — un autre compte ou un autre enfant le
-                // rend introuvable, comme le cache mémoire (issue #21).
-                if (_état.value.registre == null) {
-                    val instantané = runCatching { container.caches.clé() }.getOrNull()
-                        ?.let { clé -> runCatching { container.snapshots.lire(clé) }.getOrNull() }
-                    val jour = instantané?.let { runCatching { it.versRegistre() }.getOrNull() }
-                    if (jour != null) {
-                        _état.update { st ->
-                            st.copy(
-                                registre = st.registre ?: jour,
-                                derniereActualite =
-                                    st.derniereActualite ?: instantané?.versDerniereActualite(),
-                                restauréDuDisque = st.registre == null,
-                            )
-                        }
-                    }
-                }
             }
-            // chargement = rien à montrer (squelette) ; sinon rafraîchissement
-            // en fond, le contenu affiché reste en place.
-            _état.update {
-                it.copy(
-                    chargement = it.registre == null,
-                    rafraîchissement = it.registre != null,
-                )
-            }
-            try {
-                // Les photos de profil stockées à la connexion sont signées
-                // et expirent. Renouveler les liens sans masquer le contenu
-                // connu ; hors réseau, garder la session et ses caches.
-                container.auth.validerSession()?.let { s ->
-                    appliquerSession(s, _état.value.eleve?.id ?: s.eleveId)
-                }
-                if (container.session.state.first() == null) return@launch
-                // Une section hors ligne garde son contenu connu (le registre
-                // le signale) : l'écran doit le dire plutôt que laisser croire
-                // que tout est à jour.
-                var sectionsEnÉchec: List<String> = emptyList()
-                val registre = container.registre.charger(
-                    connu = _état.value.registre,
-                    surÉchecs = { sectionsEnÉchec = it },
-                )
-                val derniere = runCatching { container.nouveautes.dernière() }.getOrNull()
-                val àMontrer = derniere ?: _état.value.derniereActualite
-                _état.update {
-                    it.copy(
-                        chargement = false,
-                        rafraîchissement = false,
-                        registre = registre,
-                        derniereActualite = àMontrer,
-                        // Réseau à jour : ce qui s'affiche est frais.
-                        restauréDuDisque = false,
-                        erreur = if (sectionsEnÉchec.isEmpty()) {
-                            null
-                        } else {
-                            "Actualisation incomplète — sections non actualisées : " +
-                                sectionsEnÉchec.joinToString(", ")
-                        },
-                    )
-                }
-                // Toutes les sections se rafraîchissent en arrière-plan :
-                // ouvrir l'application (ou tirer vers le bas) remplit les
-                // caches de tous les onglets, réglage des Paramètres.
-                container.chauffage.chauffer()
+        }
+        // chargement = rien à montrer (squelette) ; sinon rafraîchissement
+        // en fond, le contenu affiché reste en place.
+        _état.update {
+            it.copy(
+                chargement = it.registre == null,
+                rafraîchissement = it.registre != null,
+            )
+        }
 
-                // Instantané du résultat frais (issue #145) — jamais quand
-                // « Rester connecté » est décoché : la session ne touche alors
-                // rien du disque (issue #140). Échec = silencieux, le cache
-                // mémoire et la prochaine ouverture suffiront.
-                val retenir = runCatching { container.session.retenir.first() }.getOrDefault(true)
-                if (retenir) {
-                    runCatching {
-                        container.caches.clé()?.let { clé ->
-                            container.snapshots.écrire(
-                                SnapshotRegistre.de(registre, clé, àMontrer),
-                            )
-                        }
+        val examenÉtaitActif = examenJob?.isActive == true
+        var registreChargé: RegistreDuJour? = null
+        var àMontrer: Post? = null
+        try {
+            val terminé = ordonnerChargement(
+                sessionDéjàValidée = validéeClé == cléDépart,
+                annulerChauffage = { container.chauffage.annuler() },
+                validerSession = valider@{
+                    // Une base locale en cours de rafraîchissement peut encore
+                    // émettre des requêtes avec l'ancienne clé : laisser finir
+                    // avant de renouveler la session, jamais en parallèle.
+                    if (examenÉtaitActif) examenJob?.join()
+                    val rafraîchi = container.auth.validerSession()
+                    val courante = container.session.state.first()
+                    if (courante == null || cléSession(courante) != cléDépart) {
+                        return@valider false
+                    }
+                    if (rafraîchi != null) {
+                        validéeClé = cléDépart
+                        // Les photos de profil stockées à la connexion sont
+                        // signées et expirent : renouveler les liens sans
+                        // masquer le contenu connu.
+                        appliquerSession(rafraîchi, _état.value.eleve?.id ?: rafraîchi.eleveId)
+                    }
+                    true
+                },
+                chargerDonnées = données@{
+                    // Une section hors ligne garde son contenu connu (le
+                    // registre le signale) : l'écran doit le dire plutôt que
+                    // laisser croire que tout est à jour.
+                    var sectionsEnÉchec: List<String> = emptyList()
+                    val registre = container.registre.charger(
+                        connu = _état.value.registre,
+                        surÉchecs = { sectionsEnÉchec = it },
+                    )
+                    val courante = container.session.state.first()
+                    if (courante == null || cléSession(courante) != cléDépart) {
+                        return@données false
+                    }
+                    val derniere = runCatching { container.nouveautes.dernière() }.getOrNull()
+                    val àMontrerLocal = derniere ?: _état.value.derniereActualite
+                    registreChargé = registre
+                    àMontrer = àMontrerLocal
+                    _état.update {
+                        it.copy(
+                            chargement = false,
+                            rafraîchissement = false,
+                            registre = registre,
+                            derniereActualite = àMontrerLocal,
+                            // Réseau à jour : ce qui s'affiche est frais.
+                            restauréDuDisque = false,
+                            erreur = if (sectionsEnÉchec.isEmpty()) {
+                                null
+                            } else {
+                                "Actualisation incomplète — sections non actualisées : " +
+                                    sectionsEnÉchec.joinToString(", ")
+                            },
+                        )
+                    }
+                    true
+                },
+                rafraîchirExamens = {
+                    if (!examenÉtaitActif) lancerRafraichissementExamens()
+                },
+                chauffer = {
+                    // Ouvrir l'application ou tirer vers le bas rafraîchit
+                    // aussi les caches des autres onglets en arrière-plan.
+                    if (chauffer) container.chauffage.chauffer()
+                },
+            )
+            if (!terminé) return
+
+            // Instantané du résultat frais (issue #145) — jamais quand
+            // « Rester connecté » est décoché : la session ne touche alors
+            // rien du disque (issue #140). Échec = silencieux, le cache
+            // mémoire et la prochaine ouverture suffiront.
+            val registreFrais = registreChargé ?: return
+            val retenir = runCatching { container.session.retenir.first() }.getOrDefault(true)
+            if (retenir && sessionCouranteEst(cléDépart)) {
+                runCatching {
+                    container.caches.clé()?.let { clé ->
+                        container.snapshots.écrire(
+                            SnapshotRegistre.de(registreFrais, clé, àMontrer),
+                        )
                     }
                 }
-            } catch (err: BotiErreur) {
-                // Échec : le contenu connu reste affiché, l'erreur est toujours
-                // signalée (bannière non bloquante, issue #21).
+            }
+        } catch (annulation: CancellationException) {
+            throw annulation
+        } catch (err: BotiErreur) {
+            // Échec : le contenu connu reste affiché, l'erreur est toujours
+            // signalée (bannière non bloquante, issue #21).
+            if (sessionCouranteEst(cléDépart)) {
                 _état.update {
                     it.copy(chargement = false, rafraîchissement = false, erreur = err.messageUtilisateur)
                 }
-            } catch (err: Exception) {
+            }
+        } catch (err: Exception) {
+            if (sessionCouranteEst(cléDépart)) {
                 _état.update {
                     it.copy(
                         chargement = false,
@@ -362,28 +522,53 @@ class RegistreViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    /** Rafraîchit la base locale de l'issue #181 puis relit les examens. */
-    private fun rafraichirExamens() {
-        examenJob?.cancel()
-        examenJob = viewModelScope.launch {
-            runCatching { container.etudiant.rafraichir() }
-            if (!isActive) return@launch
-            if (container.session.state.first() == null) return@launch
-            val examens = runCatching { container.etudiant.lireExamens() }.getOrDefault(emptyList())
-            if (!isActive) return@launch
-            _état.update { it.copy(examens = examens) }
+    /** Rafraîchit la base locale de l'issue #181 puis relit les examens.
+     *  Jamais deux rafraîchissements en même temps : un appel pendant un
+     *  rafraîchissement en cours est absorbé au lieu de l'annuler. */
+    private fun lancerRafraichissementExamens() {
+        if (examenJob?.isActive == true) return
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            try {
+                val départ = container.session.state.first() ?: return@launch
+                val clé = cléSession(départ)
+                container.etudiant.rafraichir()
+                currentCoroutineContext().ensureActive()
+                if (container.session.state.first()?.let(::cléSession) != clé) return@launch
+                if (examenJob !== coroutineContext[Job]) return@launch
+                val examens = runCatching { container.etudiant.lireExamens() }.getOrDefault(emptyList())
+                currentCoroutineContext().ensureActive()
+                if (examenJob !== coroutineContext[Job]) return@launch
+                val courante = container.session.state.first()
+                if (courante == null || cléSession(courante) != clé) return@launch
+                _état.update { it.copy(examens = examens) }
+            } finally {
+                if (examenJob === coroutineContext[Job]) examenJob = null
+            }
         }
+        examenJob = job
+        job.start()
     }
 
     /** Geste « tirer vers le bas » de l'accueil (issue #104) : toujours un
      *  chargement réseau — la lecture mémoire ne peut pas répondre à la place
      *  de l'utilisateur. Le contenu connu reste affiché pendant l'opération. */
-    fun rafraîchir() = charger(force = true)
+    fun rafraîchir() = charger(force = true, chauffer = true)
+
+    /** Contrôle GitHub des mises à jour : une fois par portée d'activité
+     *  (ouverture de l'app), plus à chaque entrée d'onglet ni à chaque geste.
+     *  Le contrôle explicite des Paramètres et le canal bêta restent directs. */
+    fun vérifierMisesÀJourSilencieusement() {
+        if (!misesÀJourDéclenchées.déclencher()) return
+        viewModelScope.launch {
+            runCatching { container.misesÀJour.vérifierAuBesoin() }
+        }
+    }
 
     fun choisirEleve(eleve: Eleve) {
         viewModelScope.launch {
             val s = container.session.state.first() ?: return@launch
             val index = s.eleves.indexOfFirst { it.id == eleve.id }.takeIf { it >= 0 } ?: 0
+            annulerTravaux()
             container.session.choisirEleve(index)
             _état.update { it.copy(eleve = eleve) }
             charger()
