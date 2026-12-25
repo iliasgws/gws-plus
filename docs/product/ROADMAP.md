@@ -4,6 +4,31 @@ Living checklist for the first application milestone. Agent-facing doc (English)
 Probe findings are distilled into `docs/api/BOTI-API.md` and `docs/api/ENDPOINT-MAP.md`;
 raw probe responses stay out of the repository (personal data).
 
+## Documents — fiche, consigne et plusieurs pièces jointes (issue #239)
+
+Une fiche de la Bibliothèque contient souvent plusieurs documents et un
+texte d'affectation. GWS+ n'ouvrait pas le détail : le bouton prenait
+`files.first()` et `description` restait cachée.
+
+- [x] Modèle : `FicheBibliotheque.description` (liste, via `description` ou
+      `intro`) et `FicheBibliothequeDetail.titre` ; le détail garde
+      `description` et tous les `fichiers: List<Attachment>`.
+- [x] ViewModel : `ouvrirFiche` / `rechargerFiche` / `fermerFiche` avec
+      préremplissage par le cache scellé `fiche-<id>`, rafraîchissement en
+      fond sans effacer le détail connu ; `téléchargerPièce` par fichier et
+      `téléchargerPièces` pour « Tout télécharger » (sans ouvrir les fichiers).
+- [x] UI : la carte ouvre `FicheDocumentFeuille.kt` (feuille modale) qui
+      affiche titre, matière, date, enseignant, la consigne HTML aplatie et
+      chaque pièce jointe avec son état (en cours, échec, déjà vue) ; dès
+      deux fichiers, « Tout télécharger (N) » avec compte d'avancement et
+      d'échecs. Un échec réseau montre « Réessayer » sans masquer le détail.
+- [x] Tests : `BibliothequeTest` couvre la description de liste (`description`
+      et `intro`), le titre du détail et trois fichiers signés — tests
+      unitaires et `assembleDebug` verts.
+- [ ] Vérification sur appareil réel : ouvrir une fiche à plusieurs fichiers,
+      lire la consigne, télécharger un fichier puis « Tout télécharger »,
+      couper le réseau et rouvrir le détail en cache.
+
 ## Hosted MCP entry in settings (issue #161)
 
 - [x] Replace the generic MCP link with a dedicated Liquid Glass settings
