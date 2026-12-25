@@ -298,10 +298,12 @@ see `docs/api/ENDPOINT-MAP.md`): `data.justifiees[]`,
       when it fails with no known content. The disk snapshot keeps the counts
       and lists (`SnapshotRegistreTest`, `RegistreParallèleTest`).
 - [x] Parent-only section (hidden in student mode): collapsed by default
-      to the single totals card, with a chevron in the section header that
-      expands the « Absences justifiées », « Absences non justifiées » and
-      « Retards » lists with date, justification motif, séance count, séances
-      (matière, enseignant, séance) and status.
+      to the single totals card, captioned « Total enregistré » because the
+      API exposes no day/week period for these counts. A chevron in the
+      section header expands the « Absences justifiées », « Absences non
+      justifiées » and « Retards » lists with date, justification motif,
+      séance count, séances (matière, enseignant, séance) and status; the
+      detail cards animate in together, scaling from behind the totals card.
 - [x] `:app:assembleDebug` + `:app:testDebugUnitTest` green.
 - [ ] On-device check: the section appears in parent mode, stays hidden in
       student mode, and the counts/lists match the server.
