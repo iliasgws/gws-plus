@@ -34,7 +34,7 @@ Current contents (update this section whenever files are added or removed):
 | `CONTRIBUTING.md`, `CHANGELOG.md`, `LICENSE` | Standard project files (MIT) |
 | `AGENTS.md` | This file — rules for AI agents |
 | `docs/README.md` | Documentation index — start any doc dive here |
-| `docs/product/` | `OVERVIEW.md` (what & why), `DESIGN.md` (« Le registre » design system), `ROADMAP.md` (living milestone + roadmap checklist) |
+| `docs/product/` | `OVERVIEW.md` (what & why), `FONCTIONNALITES.md` (full delivered feature inventory with PR references), `DESIGN.md` (« Le registre » design system), `ROADMAP.md` (living milestone + roadmap checklist) |
 | `docs/development/` | `SETUP.md` (toolchain), `ARCHITECTURE.md` (layers), `NAVIGATION.md` (back-stack contract), `REGISTRE-BANNER.md` (banner scroll/pin threshold, fade, layering, status bar) |
 | `docs/api/` | `BOTI-API.md` (protocol), `ENDPOINT-MAP.md` (observed shapes), `ENDPOINTS.md` (100-endpoint inventory) |
 | `docs/security/` | `SECURITY-NOTES.md` |

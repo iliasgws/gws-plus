@@ -8,6 +8,7 @@ la racine reste la porte d'entrée ; tout le reste vit ici.
 | Doc | Contenu |
 | --- | --- |
 | [`product/OVERVIEW.md`](product/OVERVIEW.md) | Ce que l'app fait, pour qui, ce qui est vérifié ou non |
+| [`product/FONCTIONNALITES.md`](product/FONCTIONNALITES.md) | Inventaire complet des fonctionnalités livrées, avec renvois aux PR |
 | [`product/DESIGN.md`](product/DESIGN.md) | Direction visuelle « Le registre », contrat de navigation, périmètre |
 | [`product/ROADMAP.md`](product/ROADMAP.md) | Checklist vivante : milestone en cours + feuille de route |
 
