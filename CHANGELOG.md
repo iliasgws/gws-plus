@@ -14,6 +14,7 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   toutes les pièces jointes signées (`files[]`), avec téléchargement par
   fichier et « Tout télécharger » dès deux fichiers. Auparavant, seul le
   premier fichier était téléchargé et le texte était ignoré.
+- La classification IA des devoirs, actualités et événements est mise en cache par session et par contenu, parallèle avec une limite, annulable, et un proxy Jev injoignable ne bloque plus chaque élément.
 
 ### Performances
 

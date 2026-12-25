@@ -1,6 +1,8 @@
 package school.greenwood.plus.data.ai
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -12,13 +14,53 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import school.greenwood.plus.util.extractDate
+import java.io.IOException
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+
+/** Exécute un appel en convertissant erreur en null, mais jamais une annulation. */
+private suspend inline fun <T> essayer(bloc: suspend () -> T): T? =
+    try {
+        bloc()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
+/**
+ * Appel HTTP OkHttp annulable : l'annulation de la coroutine annule la
+ * requête en vol au lieu d'attendre le timeout de lecture.
+ */
+private suspend fun OkHttpClient.appelerOuNull(requête: Request): Response? =
+    suspendCancellableCoroutine { continuation ->
+        val appel = newCall(requête)
+        continuation.invokeOnCancellation { runCatching { appel.cancel() } }
+        appel.enqueue(
+            object : Callback {
+                override fun onFailure(call: Call, e: IOException) {
+                    if (continuation.isActive) continuation.resume(null)
+                }
+
+                override fun onResponse(call: Call, response: Response) {
+                    if (continuation.isActive) {
+                        continuation.resume(response)
+                    } else {
+                        runCatching { response.close() }
+                    }
+                }
+            },
+        )
+    }
 
 /*
  * Classification IA de l'espace élève.
@@ -179,13 +221,13 @@ class ProxyJev(
                 .header("Accept", "application/json")
                 .post(corps.toRequestBody("application/json; charset=utf-8".toMediaType()))
                 .build()
-            runCatching {
-                http.newCall(requête).execute().use { rep ->
-                    if (!rep.isSuccessful) return@use null
-                    val texte = rep.body?.string() ?: return@use null
-                    parseRéponseJev(json.parseToJsonElement(texte).jsonObject)
-                }
-            }.getOrNull()
+            val réponse = essayer { http.appelerOuNull(requête) }
+                ?: return@withContext null
+            réponse.use { rep ->
+                if (!rep.isSuccessful) return@use null
+                val texte = rep.body?.string() ?: return@use null
+                runCatching { parseRéponseJev(json.parseToJsonElement(texte).jsonObject) }.getOrNull()
+            }
         }
 
     companion object {
@@ -261,7 +303,7 @@ class OpenAiCompatibleLlm(
             Heuristiques.extraireDate(contenu)
         }
 
-    private fun demander(r: RéglagesIA, prompt: String): String? {
+    private suspend fun demander(r: RéglagesIA, prompt: String): String? {
         val base = r.base.trimEnd('/')
         val corps = buildJsonObject {
             put("model", r.modèle)
@@ -279,15 +321,20 @@ class OpenAiCompatibleLlm(
             .header("Content-Type", "application/json")
             .post(corps.toRequestBody("application/json; charset=utf-8".toMediaType()))
             .build()
-        return runCatching {
-            http.newCall(requête).execute().use { rep ->
+        val réponse = essayer { http.appelerOuNull(requête) } ?: return null
+        return try {
+            réponse.use { rep ->
                 if (!rep.isSuccessful) return@use null
                 val racine = json.parseToJsonElement(rep.body?.string() ?: return@use null).jsonObject
                 val texte = racine["choices"]?.jsonArrayOrNull()?.firstOrNull()?.jsonObject
                     ?.get("message")?.jsonObject?.get("content")?.jsonPrimitive?.content
                 texte?.trim()?.takeIf { it.isNotEmpty() }
             }
-        }.getOrNull()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun kotlinx.serialization.json.JsonElement.jsonArrayOrNull(): JsonArray? = this as? JsonArray
@@ -298,14 +345,45 @@ class OpenAiCompatibleLlm(
 class ClassifieurIA(
     private val jev: JevTransport? = null,
     private val llm: LlmTransport? = null,
+    private val échecsAvantPauseJev: Int = 2,
+    private val pauseJevMs: Long = 60_000L,
 ) : AiClassifier {
+
+    private val verrouJev = Any()
+    private var échecsJevConsécutifs = 0
+    private var repriseJevÀ = 0L
+
+    /**
+     * Appelle Jev sauf pendant la courte pause ouverte après des échecs
+     * consécutifs : un proxy injoignable ne doit pas provoquer un timeout par
+     * élément (issue #232). Une annulation n'est jamais comptée ni avalée.
+     */
+    private suspend fun décisionJev(état: String, question: String, choix: List<String>): RéponseJev? {
+        val transport = jev ?: return null
+        val maintenant = System.currentTimeMillis()
+        synchronized(verrouJev) {
+            if (maintenant < repriseJevÀ) return null
+        }
+        val réponse = essayer { transport.décision(état, question, choix) }
+        synchronized(verrouJev) {
+            if (réponse == null) {
+                échecsJevConsécutifs++
+                if (échecsJevConsécutifs >= échecsAvantPauseJev) {
+                    repriseJevÀ = System.currentTimeMillis() + pauseJevMs
+                    échecsJevConsécutifs = 0
+                }
+            } else {
+                échecsJevConsécutifs = 0
+                repriseJevÀ = 0L
+            }
+        }
+        return réponse
+    }
 
     override suspend fun classifierDevoir(titre: String, description: String?, matière: String): DécisionDevoir {
         val état = "Titre : $titre\nMatière : $matière\nDescription : ${description.orEmpty().take(800)}"
         val choix = listOf(TypeDevoir.Devoir.name, TypeDevoir.Examen.name)
-        val décisionJev = jev?.let { t ->
-            runCatching { t.décision(état, "Ce travail scolaire est-il un devoir ordinaire ou un examen ?", choix) }.getOrNull()
-        }
+        val décisionJev = décisionJev(état, "Ce travail scolaire est-il un devoir ordinaire ou un examen ?", choix)
         if (décisionJev != null) {
             val type = TypeDevoir.entries.firstOrNull { it.name.equals(décisionJev.label, ignoreCase = true) }
             if (type != null && décisionJev.confiance >= SEUIL_CONFIANCE_JEV) {
@@ -313,7 +391,7 @@ class ClassifieurIA(
             }
             // Confiance faible : le LLM tranche s'il est configuré, sinon heuristique.
             val labelLlm = llm?.let { l ->
-                runCatching { l.choisir("Ce travail scolaire est-il un Devoir ordinaire ou un Examen ?", choix, état) }.getOrNull()
+                essayer { l.choisir("Ce travail scolaire est-il un Devoir ordinaire ou un Examen ?", choix, état) }
             }
             val typeLlm = TypeDevoir.entries.firstOrNull { it.name.equals(labelLlm, ignoreCase = true) }
             if (typeLlm != null) return DécisionDevoir(typeLlm, 0.8, OrigineClassification.Llm)
@@ -326,16 +404,14 @@ class ClassifieurIA(
     override suspend fun classifierÉvénement(titre: String, description: String?, dateBrute: String?): DécisionÉvénement {
         val état = "Titre : $titre\nDescription : ${description.orEmpty().take(800)}\nDate : ${dateBrute.orEmpty()}"
         val choix = CatégorieÉvénement.entries.map { it.libellé }
-        val décisionJev = jev?.let { t ->
-            runCatching { t.décision(état, "Dans quelle catégorie classer cet événement scolaire ?", choix) }.getOrNull()
-        }
+        val décisionJev = décisionJev(état, "Dans quelle catégorie classer cet événement scolaire ?", choix)
         if (décisionJev != null) {
             val cat = CatégorieÉvénement.entries.firstOrNull { it.libellé.equals(décisionJev.label, ignoreCase = true) }
             if (cat != null && décisionJev.confiance >= SEUIL_CONFIANCE_JEV) {
                 return DécisionÉvénement(cat, décisionJev.confiance, dateÉvénement(titre, description, dateBrute), OrigineClassification.Jev)
             }
             val labelLlm = llm?.let { l ->
-                runCatching { l.choisir("Catégorie de cet événement scolaire ?", choix, état) }.getOrNull()
+                essayer { l.choisir("Catégorie de cet événement scolaire ?", choix, état) }
             }
             val catLlm = CatégorieÉvénement.entries.firstOrNull { it.libellé.equals(labelLlm, ignoreCase = true) }
             if (catLlm != null) {
@@ -353,6 +429,6 @@ class ClassifieurIA(
         val texte = listOfNotNull(dateBrute, titre, description).joinToString(" ")
         Heuristiques.extraireDate(dateBrute)?.let { return it }
         Heuristiques.extraireDate(texte)?.let { return it }
-        return llm?.let { l -> runCatching { l.extraireDate(texte.take(600)) }.getOrNull() }
+        return llm?.let { l -> essayer { l.extraireDate(texte.take(600)) } }
     }
 }
