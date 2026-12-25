@@ -1,7 +1,17 @@
 package school.greenwood.plus.ui.screens.registre
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,6 +60,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -613,6 +624,14 @@ private fun LigneExamenAccueil(examen: TravailÉtudiant) {
 @Composable
 internal fun SectionAbsencesRetards(bilan: BilanAbsences) {
     var ouvert by rememberSaveable { mutableStateOf(false) }
+    val rotationChevron by animateFloatAsState(
+        targetValue = if (ouvert) 180f else 0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "chevron-absences-retards",
+    )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             modifier = Modifier
@@ -644,7 +663,7 @@ internal fun SectionAbsencesRetards(bilan: BilanAbsences) {
                     tint = RegistreTheme.colors.chalk,
                     modifier = Modifier
                         .size(22.dp)
-                        .rotate(if (ouvert) 180f else 0f),
+                        .rotate(rotationChevron),
                 )
             }
         }
@@ -652,39 +671,78 @@ internal fun SectionAbsencesRetards(bilan: BilanAbsences) {
             modifier = Modifier.fillMaxWidth(),
             relief = 1.dp,
         ) {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                BlocBilan(
-                    titre = "Absences",
-                    total = bilan.total,
-                    justifiés = bilan.absencesJustifiees,
-                    nonJustifiés = bilan.absencesNonJustifiees,
-                    accordFéminin = true,
-                    modifier = Modifier.weight(1f),
+                Text(
+                    text = "Total enregistré",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = RegistreTheme.colors.chalk,
                 )
-                BlocBilan(
-                    titre = "Retards",
-                    total = bilan.retards,
-                    justifiés = bilan.retardsJustifies,
-                    nonJustifiés = bilan.retardsNonJustifies,
-                    accordFéminin = false,
-                    modifier = Modifier.weight(1f),
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    BlocBilan(
+                        titre = "Absences",
+                        total = bilan.total,
+                        justifiés = bilan.absencesJustifiees,
+                        nonJustifiés = bilan.absencesNonJustifiees,
+                        accordFéminin = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    BlocBilan(
+                        titre = "Retards",
+                        total = bilan.retards,
+                        justifiés = bilan.retardsJustifies,
+                        nonJustifiés = bilan.retardsNonJustifies,
+                        accordFéminin = false,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
-        if (ouvert) {
-            if (bilan.justifiees.isNotEmpty()) {
-                GroupeAbsences(titre = "Absences justifiées", absences = bilan.justifiees)
-            }
-            if (bilan.nonJustifiees.isNotEmpty()) {
-                GroupeAbsences(titre = "Absences non justifiées", absences = bilan.nonJustifiees)
-            }
-            if (bilan.listeRetards.isNotEmpty()) {
-                GroupeAbsences(titre = "Retards", absences = bilan.listeRetards)
+        AnimatedVisibility(
+            visible = ouvert,
+            enter = expandVertically(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow,
+                ),
+                expandFrom = Alignment.Top,
+            ) + fadeIn(tween(220)) + scaleIn(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessMediumLow,
+                ),
+                initialScale = 0.92f,
+                transformOrigin = TransformOrigin(0.5f, 0f),
+            ),
+            exit = shrinkVertically(
+                animationSpec = tween(200),
+                shrinkTowards = Alignment.Top,
+            ) + fadeOut(tween(140)) + scaleOut(
+                animationSpec = tween(180),
+                targetScale = 0.92f,
+                transformOrigin = TransformOrigin(0.5f, 0f),
+            ),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (bilan.justifiees.isNotEmpty()) {
+                    GroupeAbsences(titre = "Absences justifiées", absences = bilan.justifiees)
+                }
+                if (bilan.nonJustifiees.isNotEmpty()) {
+                    GroupeAbsences(titre = "Absences non justifiées", absences = bilan.nonJustifiees)
+                }
+                if (bilan.listeRetards.isNotEmpty()) {
+                    GroupeAbsences(titre = "Retards", absences = bilan.listeRetards)
+                }
             }
         }
     }
