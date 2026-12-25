@@ -262,4 +262,41 @@ class CacheDécisionsIATest {
         assertEquals(4, appels.size)
         assertEquals("DS de maths", appels.last())
     }
+
+    @Test
+    fun `lot serveur - contenus identiques classes une fois et absents seulement envoyes`() = runBlocking {
+        val cache = CacheDécisionsIA()
+        val a = DevoirÀClasser("DS de maths", "Chapitre 1", "Mathématiques")
+        val b = DevoirÀClasser("Exercices", "Chapitre 2", "SVT")
+        val décisionB = DécisionDevoir(TypeDevoir.Devoir, 0.8, OrigineClassification.Heuristique)
+        val lots = mutableListOf<List<DevoirÀClasser>>()
+        val classerLot: suspend (List<DevoirÀClasser>) -> List<DécisionDevoir> = { lot ->
+            lots += lot
+            lot.map { d -> if (d.titre.startsWith("DS")) décisionDevoir else décisionB }
+        }
+
+        val premier = cache.classerDevoirsEnLot("u1/e1/0", listOf(a, b, a), classerLot)
+        assertEquals(listOf(a, b), lots.single())
+        assertEquals(listOf(décisionDevoir, décisionB, décisionDevoir), premier)
+
+        val deuxième = cache.classerDevoirsEnLot("u1/e1/0", listOf(a, b), classerLot)
+        assertEquals("aucun nouvel appel pour un contenu déjà classé", 1, lots.size)
+        assertEquals(listOf(décisionDevoir, décisionB), deuxième)
+    }
+
+    @Test
+    fun `lot serveur - un resultat indisponible n'est pas mis en cache`() = runBlocking {
+        val cache = CacheDécisionsIA()
+        val a = DevoirÀClasser("DS de maths", "Chapitre 1", "Mathématiques")
+        val neutre = DécisionDevoir(TypeDevoir.Devoir, 0.0, OrigineClassification.Indisponible)
+        var appels = 0
+        suspend fun classerLot(lot: List<DevoirÀClasser>): List<DécisionDevoir> {
+            appels++
+            return lot.map { neutre }
+        }
+
+        assertEquals(listOf(neutre), cache.classerDevoirsEnLot("u1/e1/0", listOf(a)) { classerLot(it) })
+        assertEquals(listOf(neutre), cache.classerDevoirsEnLot("u1/e1/0", listOf(a)) { classerLot(it) })
+        assertEquals("le serveur est réessayé au rafraîchissement suivant", 2, appels)
+    }
 }
