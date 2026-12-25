@@ -131,12 +131,12 @@ Current contents (update this section whenever files are added or removed):
 1. **Verify, don't invent.** Base every statement and change on the actual repository state. If something isn't in the repo yet, say so instead of guessing.
 2. **Respect the language rules above.** French content keeps its accents; agent-facing docs stay in English.
 3. **Naming.** The project is called « Greenwood School » (renamed from the legacy name in commit `2c372fc`). Use the current name everywhere.
-4. **Branch + pull request workflow.** Make every change on a feature branch and open a pull request — this matches the existing history (PRs #1, #2, #3). Never commit directly to `main`.
+4. **Branch + pull request workflow.** Make every change on a feature branch and open a pull request — this matches the existing history (PRs #1, #2, #3). Never commit directly to `main`. A finished thread merges its verified pull request into `main`; it does not wait for another prompt.
 5. **Commit and PR style.** Short, imperative messages, consistently in one language per commit (French or English), e.g. « Corriger la navigation par geste de retour Android » or "Fix Android back-gesture navigation".
 6. **No secrets.** Never commit credentials, API keys, tokens, or other sensitive data.
 7. **Stay surgical.** Make precise, complete changes that fully address the task; avoid unrelated changes and do not fix unrelated pre-existing issues.
 8. **Keep documentation in sync.** When you add or change features, update `docs/product/ROADMAP.md` (living checklist), `CHANGELOG.md`, and this file's structure section in the same PR.
-9. **Never merge, publish, or release without explicit user confirmation.** Branch + PR + beta as above, but the actual `gh pr merge` (and any stable release) waits for the user's explicit go-ahead — a beta `--prerelease` from the feature branch is the only publication that may happen as part of the requested work itself.
+9. **Finish and settle work threads.** When the requested work is complete and all required checks pass, merge the pull request into `main` without waiting for another prompt. In T3 Code, mark the current thread settled before the final reply (call `t3_thread_organize` with `action: "settle"`, omitting `threadId`). Never publish a stable release without explicit user confirmation; betas follow the releasing rules below.
 
 ## How to verify work
 
@@ -179,13 +179,13 @@ including hotfixes.** Every change intended for a stable release must be
 included in a published beta of that version. If new changes land after the
 latest beta, publish another beta before preparing the stable. A hotfix
 request starts with `X.Y.Z-beta.1`; publishing the beta does not authorize
-publishing the stable or merging its PR.
+publishing the stable.
 
 **Scoped exception (2026-10-19):** the user explicitly authorized a different
 signature for `0.10.2-beta.1` in PR #156 after the historical-key mismatch was
 reported. This beta may use the local `4ff056a3…` certificate, with a prominent
 uninstall/local-session-and-cache-loss warning. This is not blanket permission
-to change future signing keys, merge the PR, or publish a stable release.
+to change future signing keys or publish a stable release.
 Follow-up `0.10.2` betas retain this same local identity so they update beta.1
 without another uninstall; this does not authorize any additional key change.
 
