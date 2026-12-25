@@ -12,17 +12,22 @@ import android.content.Context
  * ces passes saturent le processeur graphique et l'interface saccade.
  *
  * Trois niveaux, décidés une seule fois au démarrage :
- * - Plat : Android « low RAM » ou 4 Gio et moins. Aucun flou, aucune lentille,
- *   aucun échantillonnage du fond ; les surfaces restent teintées et lisibles.
- * - Intermédiaire : plus de 4 Gio mais 6 Gio ou moins. Les contrôles clés
- *   (barre d'onglets, boutons, icônes) gardent le verre, mais les surfaces de
- *   contenu (cartes, panneaux) deviennent des teintes opaques sans couche GPU.
+ * - Plat : Android « low RAM » ou 4 Gio et moins. Aucun effet de verre.
+ * - Intermédiaire : plus de 4 Gio mais 6 Gio ou moins. Aucun effet de verre
+ *   non plus : rendu plat comme Plat, sans flou, sans lentille et sans
+ *   déformation, pour préserver les téléphones modestes.
  * - Complet : plus de 6 Gio. Le rendu verre complet est conservé.
  *
  * La décision est prise une seule fois au démarrage et ne dépend pas de la
  * composition : elle ne peut donc pas changer pendant qu'un écran s'affiche.
  */
 internal enum class NiveauVerre { Plat, Intermediaire, Complet }
+
+internal fun effetsVerreActifsPour(niveau: NiveauVerre): Boolean =
+    niveau == NiveauVerre.Complet
+
+internal fun surfacesVerreActivesPour(niveau: NiveauVerre): Boolean =
+    niveau == NiveauVerre.Complet
 
 internal fun niveauVerre(lowRam: Boolean, memoireTotaleOctets: Long): NiveauVerre = when {
     lowRam || memoireTotaleOctets <= CapaciteVerre.SeuilMémoireFaibleOctets -> NiveauVerre.Plat
@@ -40,13 +45,13 @@ internal object CapaciteVerre {
     @Volatile
     private var niveau = NiveauVerre.Complet
 
-    /** Vrai quand le rendu complet (flou + lentille) est raisonnable. */
+    /** Vrai quand le rendu complet (flou + lentille + mouvement) est raisonnable. */
     val effetsActifs: Boolean
-        get() = niveau != NiveauVerre.Plat
+        get() = effetsVerreActifsPour(niveau)
 
     /** Vrai quand les surfaces de contenu peuvent aussi échantillonner le fond. */
     val surfacesVerreActives: Boolean
-        get() = niveau == NiveauVerre.Complet
+        get() = surfacesVerreActivesPour(niveau)
 
     /** À appeler une fois au démarrage, avant toute composition. */
     fun initialiser(context: Context) {

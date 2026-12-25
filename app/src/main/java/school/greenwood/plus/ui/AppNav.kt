@@ -99,6 +99,7 @@ import school.greenwood.plus.ui.screens.messages.NouveauMessageScreen
 import school.greenwood.plus.ui.screens.cours.CoursScreen
 import school.greenwood.plus.ui.screens.parametres.ParametresScreen
 import school.greenwood.plus.ui.screens.plus.PlusScreen
+import school.greenwood.plus.ui.screens.registre.NotesParentScreen
 import school.greenwood.plus.ui.screens.registre.PostDetailScreen
 import school.greenwood.plus.ui.screens.registre.RegistreScreen
 import school.greenwood.plus.ui.theme.FonduCouleur
@@ -416,7 +417,13 @@ fun Shell(container: AppContainer) {
             }
             écran("examens") { ExamensÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
             écran("notes") { NotesÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
-            écran("notes-parent") { NotesÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
+            écran("notes-parent") {
+                NotesParentScreen(
+                    container = container,
+                    padding = padding,
+                    retour = { navController.popBackStack() },
+                )
+            }
             écran("evenements") { EvenementsÉtudiantScreen(container = container, padding = padding, ouvrirParametres = { navController.allerDétail("parametres") }) }
             écran("plus") {
                 PlusScreen(

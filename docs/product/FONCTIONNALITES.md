@@ -116,9 +116,11 @@ thème sombre.
   verre arrondie avec une capsule d'accent et un rebond à l'appui. Le verre
   est plus opaque avant Android 12, et l'effet de lentille demande Android 13
   ou plus récent (PR 154 et 156).
-- Sur un appareil modeste (mémoire vive faible ou 4 Go et moins), le flou et
-  la lentille sont désactivés et remplacés par des surfaces teintées opaques,
-  sans changer les destinations ni l'état sélectionné (PR 168).
+- Sur un appareil modeste (mémoire vive faible, 4 Go et moins, ou 6 Go et
+  moins), le flou, la lentille et les déformations du verre sont désactivés
+  et remplacés par des surfaces teintées opaques et des boutons plats, sans
+  changer les destinations ni l'état sélectionné (PR 168, PR 241 et issue
+  #251). Seuls les appareils de plus de 6 Go gardent le verre complet.
 - Bannières illustrées du **Registre**, des **Cours**, des **Devoirs**, des
   **Documents** et des **Actualités** : l'image défile d'abord avec le
   contenu, puis sa bande inférieure reste fixée en haut, avec un fondu
@@ -856,8 +858,8 @@ thème sombre.
   ne sont pas enregistrées. Les PDF, XLSX et PPTX restent externes (PR 158).
 - **Liquid Glass** : validation visuelle, TalkBack et performances sur
   téléphone réel encore requises. L'effet de lentille ne fonctionne que sur
-  Android 13 ou plus récent et il est désactivé sur les appareils modestes
-  (PR 156 et 168).
+  Android 13 ou plus récent et il est désactivé, ainsi que toute déformation,
+  sur les appareils de 6 Go ou moins (PR 156, PR 168 et issue #251).
 - **Mises en page pour tablette et mode élève** : plusieurs comportements sont
   couverts par des tests automatiques, mais pas tous validés sur appareil
   réel (PR 135, 203, 204, 205, 208, 209, 211, 213, 214, 215, 216, 218, 219,

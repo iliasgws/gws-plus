@@ -327,9 +327,8 @@ fun GlassPicker(title: String, modifier: Modifier = Modifier, content: @Composab
     val highlight = remember(scope) { InteractiveHighlight(scope) }
     BackHandler(enabled = expanded) { expanded = false }
     val radius by animateFloatAsState(if (expanded) 24f else 32f, spring(), label = "glassPickerRadius")
-    GlassSurface(
-        modifier = modifier
-            .semantics { stateDescription = if (expanded) "Développé" else "Réduit" }
+    val mouvement = if (CapaciteVerre.effetsActifs) {
+        Modifier
             .graphicsLayer {
                 val bound = 6.dp.toPx()
                 translationX = bound * tanh(highlight.offset.x / (bound * 10f))
@@ -345,7 +344,14 @@ fun GlassPicker(title: String, modifier: Modifier = Modifier, content: @Composab
                 }
             }
             .then(highlight.modifier)
-            .then(highlight.gestureModifier),
+            .then(highlight.gestureModifier)
+    } else {
+        Modifier
+    }
+    GlassSurface(
+        modifier = modifier
+            .semantics { stateDescription = if (expanded) "Développé" else "Réduit" }
+            .then(mouvement),
         shape = ContinuousRoundedRectangle(radius.dp),
     ) {
         Column(Modifier.animateContentSize(spring())) {

@@ -4,6 +4,24 @@ Living checklist for the first application milestone. Agent-facing doc (English)
 Probe findings are distilled into `docs/api/BOTI-API.md` and `docs/api/ENDPOINT-MAP.md`;
 raw probe responses stay out of the repository (personal data).
 
+## Notes parent et verre liquide sur appareils modestes (issue #251)
+
+- [x] Mode parent : l'accès rapide « Notes » ouvre `NotesParentScreen` avec
+      l'en-tête des autres sous-écrans parents (bouton Retour, titre, trait
+      d'accent), les mêmes cartes que l'onglet élève et des états de
+      chargement, d'erreur et de vide honnêtes. Le retour système revient
+      toujours sur l'accueil parent.
+- [x] `CapaciteVerre` : `Plat` (low RAM ou ≤ 4 Gio) et `Intermediaire`
+      (4–6 Gio) utilisent le rendu plat, sans flou, lentille, `drawBackdrop`,
+      bouton liquide ni déformation (`rememberGlassStretch`, sélecteur et menu
+      de démonstration). Seul `Complet` (> 6 Gio) garde le verre complet.
+- [x] `GlassPolicyTest` couvre les trois niveaux et vérifie qu'aucun effet
+      n'est actif hors `Complet`.
+- [x] `:app:assembleDebug`, `:app:testDebugUnitTest` et `:app:assembleEleve`
+      verts.
+- [ ] Vérification sur téléphone réel modeste : aucun bouton en verre liquide
+      et bouton Retour visible sur l'écran Notes parent.
+
 ## Documents — fiche, consigne et plusieurs pièces jointes (issue #239)
 
 Une fiche de la Bibliothèque contient souvent plusieurs documents et un
@@ -338,9 +356,10 @@ The parent home now offers the student's notes directly from the
 
 - [x] `SectionAccèsRapides`: new « Notes » card (grade icon, notes accent,
       subtitle « Les résultats par matière et la moyenne générale »).
-- [x] `AppNav`: new `notes-parent` detail route showing `NotesÉtudiantScreen`
-      with the notes accent; Android back returns to the parent Registre
-      without touching the student-mode root-tab guard.
+- [x] `AppNav`: new `notes-parent` detail route now showing
+      `NotesParentScreen` with the back button and the notes accent; Android
+      back returns to the parent Registre without touching the student-mode
+      root-tab guard (updated by issue #251).
 - [x] `:app:assembleDebug` + `:app:testDebugUnitTest` green.
 - [ ] On-device check: the « Notes » card opens the notes screen and the
       back gesture returns to the parent home.

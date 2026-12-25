@@ -149,16 +149,16 @@ low-RAM phone.
 `CapaciteVerre` decides once at start-up, in `GwsApplication.onCreate`, using
 `ActivityManager.isLowRamDevice` and total memory. It has three levels:
 `Plat` (low-RAM device or 4 GiB and less), `Intermediaire` (more than 4 GiB
-but 6 GiB or less), and `Complet` (more than 6 GiB). On `Plat`, `glassPolicy`
-reports no blur and no lens on every API, and every surface uses the 97% tint
-already used below API 31. On `Intermediaire`, controls keep their chrome
-glass, but content `GlassSurface` cards and panels use that flat tint without
-a backdrop or shader. `Modifier.glassChrome` paints the fallback tint directly
-instead of sampling a backdrop; `GlassButton` and `GlassSwitch` also skip
-`LiquidButton`/`LiquidToggle` and `drawBackdrop` completely when the policy has
-no effects (including below API 31). `LiquidBottomTabs` skips its hidden
-backdrop-capture row and extra sampling pass in the same case. Strong devices
-keep the full effect.
+but 6 GiB or less), and `Complet` (more than 6 GiB). Both `Plat` and
+`Intermediaire` use flat rendering: `glassPolicy` reports no blur and no lens
+on every API, every surface uses the 97% tint already used below API 31, and
+no liquid controls or motion run. `Modifier.glassChrome` and `glassPanel`
+paint the fallback tint directly instead of sampling a backdrop;
+`GlassButton` and `GlassSwitch` skip `LiquidButton`/`LiquidToggle` and
+`drawBackdrop`; `rememberGlassStretch` skips button deformation; `GlassPicker`
+skips its layer animation and `LiquidBottomTabs` skips its hidden
+backdrop-capture row and extra sampling pass. Only `Complet` devices keep the
+full effect.
 
 Other rendering-cost reductions:
 
@@ -175,7 +175,8 @@ Other rendering-cost reductions:
 The choice is read once and never changes while a screen is shown, so no
 surface switches renderer mid-frame. A device that reports 8 GiB on slow
 silicon still gets the full effect; the policy follows the memory class only.
-`GlassPolicyTest` covers the three-level memory classification.
+`GlassPolicyTest` covers the three-level memory classification and verifies
+that only `Complet` enables effects.
 
 ## Verification
 

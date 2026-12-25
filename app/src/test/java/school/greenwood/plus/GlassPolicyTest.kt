@@ -5,7 +5,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import school.greenwood.plus.ui.components.CapaciteVerre
+import school.greenwood.plus.ui.components.effetsVerreActifsPour
 import school.greenwood.plus.ui.components.glassPolicy
+import school.greenwood.plus.ui.components.surfacesVerreActivesPour
 import school.greenwood.plus.ui.components.GlassBlurDp
 import school.greenwood.plus.ui.components.GlassRefractionDp
 import school.greenwood.plus.ui.components.NiveauVerre
@@ -62,7 +64,7 @@ class GlassPolicyTest {
         assertEquals(4294967296L, CapaciteVerre.SeuilMémoireFaibleOctets)
     }
 
-    @Test fun midRangePhonesDisableContentSurfaceGlassButKeepChrome() {
+    @Test fun lowAndMidRangePhonesDisableAllGlassEffects() {
         val faible = CapaciteVerre.SeuilMémoireFaibleOctets
         val confortable = CapaciteVerre.SeuilMémoireConfortableOctets
         assertEquals(6L * 1024L * 1024L * 1024L, confortable)
@@ -72,5 +74,12 @@ class GlassPolicyTest {
         assertEquals(NiveauVerre.Intermediaire, niveauVerre(lowRam = false, memoireTotaleOctets = faible + 1))
         assertEquals(NiveauVerre.Intermediaire, niveauVerre(lowRam = false, memoireTotaleOctets = confortable))
         assertEquals(NiveauVerre.Complet, niveauVerre(lowRam = false, memoireTotaleOctets = confortable + 1))
+
+        assertFalse(effetsVerreActifsPour(NiveauVerre.Plat))
+        assertFalse(surfacesVerreActivesPour(NiveauVerre.Plat))
+        assertFalse(effetsVerreActifsPour(NiveauVerre.Intermediaire))
+        assertFalse(surfacesVerreActivesPour(NiveauVerre.Intermediaire))
+        assertTrue(effetsVerreActifsPour(NiveauVerre.Complet))
+        assertTrue(surfacesVerreActivesPour(NiveauVerre.Complet))
     }
 }
