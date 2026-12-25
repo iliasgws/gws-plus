@@ -15,10 +15,15 @@ raw probe responses stay out of the repository (personal data).
       (4–6 Gio) utilisent le rendu plat, sans flou, lentille, `drawBackdrop`,
       bouton liquide ni déformation (`rememberGlassStretch`, sélecteur et menu
       de démonstration). Seul `Complet` (> 6 Gio) garde le verre complet.
+- [x] `GlassFloatingScaffold` : les panneaux d'en-tête et de pied prennent
+      toute la largeur, aussi en rendu plat (vérifié sur émulateur 2 Gio).
 - [x] `GlassPolicyTest` couvre les trois niveaux et vérifie qu'aucun effet
       n'est actif hors `Complet`.
 - [x] `:app:assembleDebug`, `:app:testDebugUnitTest` et `:app:assembleEleve`
-      verts.
+      verts ; `GlassControlsTest` passe sur émulateurs Android 15 connectés.
+- [x] Émulateur Android 15 (2 Gio) : bouton Retour de Notes parent, retour
+      système, panneau d'en-tête pleine largeur et rendu plat des onglets,
+      cartes et menu de démonstration vérifiés.
 - [ ] Vérification sur téléphone réel modeste : aucun bouton en verre liquide
       et bouton Retour visible sur l'écran Notes parent.
 

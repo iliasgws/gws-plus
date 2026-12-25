@@ -43,6 +43,9 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 - Verre liquide : les appareils intermédiaires (4–6 Go) passent aussi en rendu
   plat, sans flou, lentille, déformation ni boutons liquides ; seuls les
   appareils de plus de 6 Go gardent les effets complets (issue #251).
+- Les panneaux d'en-tête et de pied de `GlassFloatingScaffold` occupent
+  désormais toute la largeur, y compris sur les appareils en rendu plat
+  (issue #251).
 
 ### Performances
 

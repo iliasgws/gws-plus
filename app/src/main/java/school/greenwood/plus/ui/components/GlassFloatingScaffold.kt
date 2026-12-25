@@ -3,6 +3,7 @@ package school.greenwood.plus.ui.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -67,6 +68,7 @@ fun GlassFloatingScaffold(
         CompositionLocalProvider(LocalGlassScene provides GlassSceneOwner(LocalView.current, backdrop)) {
             Box(
                 Modifier.align(Alignment.TopStart)
+                    .fillMaxWidth()
                     .zIndex(1f)
                     .padding(
                         top = padding.calculateTopPadding() + headerTopInset,
@@ -81,6 +83,7 @@ fun GlassFloatingScaffold(
             if (footer != null) {
                 Box(
                     Modifier.align(Alignment.BottomStart)
+                        .fillMaxWidth()
                         .zIndex(1f)
                         .padding(bottom = padding.calculateBottomPadding(), start = start, end = end)
                         .onSizeChanged { footerHeight = it.height },
