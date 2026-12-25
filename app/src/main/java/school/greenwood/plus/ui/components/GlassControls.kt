@@ -8,15 +8,21 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ButtonColors
@@ -35,11 +41,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
@@ -80,10 +90,13 @@ fun GlassSurface(
 ): Unit = WithGlassScene {
     val backdrop = LocalGlassScene.current!!.backdrop
     val glassShape = continuousShape(shape)
-    val policy = glassPolicy(Build.VERSION.SDK_INT, CapaciteVerre.effetsActifs)
+    val policy = glassPolicy(Build.VERSION.SDK_INT, CapaciteVerre.surfacesVerreActives)
     val tint = color.copy(alpha = color.alpha * if (floating) policy.chromeOpacity else policy.surfaceOpacity)
     androidx.compose.material3.Surface(
-        modifier = modifier.glassChrome(backdrop, glassShape, tint, LocalGlassBlur.current),
+        modifier = modifier.glassChrome(
+            backdrop, glassShape, tint, LocalGlassBlur.current,
+            effetsActifs = CapaciteVerre.surfacesVerreActives,
+        ),
         shape = glassShape,
         color = Color.Transparent,
         contentColor = contentColor,
@@ -107,7 +120,7 @@ fun GlassSurface(
     content: @Composable () -> Unit,
 ): Unit = WithGlassScene {
     val glassShape = continuousShape(shape)
-    val policy = glassPolicy(Build.VERSION.SDK_INT, CapaciteVerre.effetsActifs)
+    val policy = glassPolicy(Build.VERSION.SDK_INT, CapaciteVerre.surfacesVerreActives)
     androidx.compose.material3.Surface(
         onClick = onClick,
         enabled = enabled,
@@ -115,6 +128,7 @@ fun GlassSurface(
             LocalGlassScene.current!!.backdrop, glassShape,
             color.copy(alpha = color.alpha * if (floating) policy.chromeOpacity else policy.surfaceOpacity),
             LocalGlassBlur.current,
+            effetsActifs = CapaciteVerre.surfacesVerreActives,
         ),
         shape = glassShape,
         color = Color.Transparent,
@@ -135,24 +149,47 @@ fun GlassButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     blurRadius: Dp = LocalGlassBlur.current.dp,
     content: @Composable RowScope.() -> Unit,
-): Unit = WithGlassScene {
+) {
+    val policy = glassPolicy(Build.VERSION.SDK_INT, CapaciteVerre.effetsActifs)
+    val surfaceColor = (if (enabled) colors.containerColor else colors.disabledContainerColor)
+        .let { it.copy(alpha = it.alpha * 0.94f) }
     CompositionLocalProvider(
         LocalContentColor provides if (enabled) colors.contentColor else colors.disabledContentColor,
     ) {
         ProvideTextStyle(MaterialTheme.typography.labelLarge) {
-            LiquidButton(
-                onClick = onClick,
-                backdrop = LocalGlassScene.current!!.backdrop,
-                modifier = modifier,
-                enabled = enabled,
-                shape = continuousShape(shape),
-                // Keep filled-action contrast, including destructive actions and disabled states.
-                surfaceColor = (if (enabled) colors.containerColor else colors.disabledContainerColor)
-                    .let { it.copy(alpha = it.alpha * 0.94f) },
-                contentPadding = contentPadding,
-                blurRadius = blurRadius,
-                content = content,
-            )
+            if (!policy.blur && !policy.lens) {
+                Row(
+                    modifier = modifier
+                        .background(surfaceColor, continuousShape(shape))
+                        .clickable(
+                            interactionSource = null,
+                            indication = null,
+                            enabled = enabled,
+                            role = Role.Button,
+                            onClick = onClick,
+                        )
+                        .heightIn(min = 48.dp)
+                        .padding(contentPadding),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = content,
+                )
+            } else {
+                WithGlassScene {
+                    LiquidButton(
+                        onClick = onClick,
+                        backdrop = LocalGlassScene.current!!.backdrop,
+                        modifier = modifier,
+                        enabled = enabled,
+                        shape = continuousShape(shape),
+                        // Keep filled-action contrast, including destructive actions and disabled states.
+                        surfaceColor = surfaceColor,
+                        contentPadding = contentPadding,
+                        blurRadius = blurRadius,
+                        content = content,
+                    )
+                }
+            }
         }
     }
 }
@@ -200,7 +237,12 @@ fun GlassIconButton(
 
 /** Settings already expose one toggleable row: the visual switch must not steal taps or semantics. */
 @Composable
-fun GlassSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier): Unit =
+fun GlassSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier) {
+    val policy = glassPolicy(Build.VERSION.SDK_INT, CapaciteVerre.effetsActifs)
+    if (!policy.blur && !policy.lens) {
+        InterrupteurPlat(checked, modifier)
+        return
+    }
     WithGlassScene {
         LiquidToggle(
             selected = { checked },
@@ -211,6 +253,33 @@ fun GlassSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifie
             accentColor = RegistreTheme.accent.teinte,
         )
     }
+}
+
+/** Repli sans couche graphique : même géométrie, même état visuel, aucun échantillonnage. */
+@Composable
+private fun InterrupteurPlat(checked: Boolean, modifier: Modifier = Modifier) {
+    val clair = !isSystemInDarkTheme()
+    val piste = if (clair) Color(0xFF787878).copy(0.2f) else Color(0xFF787880).copy(0.36f)
+    Box(
+        modifier = modifier.heightIn(min = 48.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Box(
+            Modifier
+                .clearAndSetSemantics {}
+                .size(64.dp, 28.dp)
+                .clip(ContinuousCapsule)
+                .background(if (checked) RegistreTheme.accent.teinte else piste),
+        ) {
+            Box(
+                Modifier
+                    .padding(start = if (checked) 22.dp else 2.dp, top = 2.dp)
+                    .size(40.dp, 24.dp)
+                    .background(Color.White, ContinuousCapsule),
+            )
+        }
+    }
+}
 
 /** A fresh scene inside this Dialog's window, not a cross-window backdrop. */
 @OptIn(ExperimentalMaterial3Api::class)

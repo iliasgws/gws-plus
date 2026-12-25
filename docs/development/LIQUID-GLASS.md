@@ -139,17 +139,36 @@ On API 33+ every visible card also runs the refraction and chromatic
 aberration shader. That is fine on a recent flagship and drops frames on a
 low-RAM phone.
 
-`CapaciteVerre` decides once at start-up, in `GwsApplication.onCreate`:
-`ActivityManager.isLowRamDevice`, or total memory at or below 4 GiB, marks a
-modest device. `glassPolicy(api, effetsActifs)` then reports no blur and no
-lens on every API, and every surface uses the 97% tint already used below
-API 31. `Modifier.glassChrome` paints that tint directly instead of sampling
-a backdrop; the catalog buttons, bottom tabs and toggles skip their effect
-blocks. Strong devices are unchanged.
+`CapaciteVerre` decides once at start-up, in `GwsApplication.onCreate`, using
+`ActivityManager.isLowRamDevice` and total memory. It has three levels:
+`Plat` (low-RAM device or 4 GiB and less), `Intermediaire` (more than 4 GiB
+but 6 GiB or less), and `Complet` (more than 6 GiB). On `Plat`, `glassPolicy`
+reports no blur and no lens on every API, and every surface uses the 97% tint
+already used below API 31. On `Intermediaire`, controls keep their chrome
+glass, but content `GlassSurface` cards and panels use that flat tint without
+a backdrop or shader. `Modifier.glassChrome` paints the fallback tint directly
+instead of sampling a backdrop; `GlassButton` and `GlassSwitch` also skip
+`LiquidButton`/`LiquidToggle` and `drawBackdrop` completely when the policy has
+no effects (including below API 31). `LiquidBottomTabs` skips its hidden
+backdrop-capture row and extra sampling pass in the same case. Strong devices
+keep the full effect.
+
+Other rendering-cost reductions:
+
+- `ParametresScreen` uses a `LazyColumn` split by section, and the inner
+  controls of `PanneauIA` use plain Material surfaces while its outer panel
+  keeps the glass surface.
+- Large bundled illustrations are compressed WebP (`drawable-nodpi`) and
+  decoded off the main thread by `IllustrationRessource`, capped to the screen
+  width (with a `BitmapFactory` sampling fallback below API 28).
+- `VisualiseurImages` reads zoom and pan state inside `graphicsLayer` instead
+  of during composition, and derives pager scroll lock separately; pointer
+  moves no longer recompose the page.
 
 The choice is read once and never changes while a screen is shown, so no
 surface switches renderer mid-frame. A device that reports 8 GiB on slow
 silicon still gets the full effect; the policy follows the memory class only.
+`GlassPolicyTest` covers the three-level memory classification.
 
 ## Verification
 

@@ -215,7 +215,7 @@ class GlassControlsTest {
         var calls = 0
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val images = listOf(R.drawable.cours_banner, R.drawable.registre_banner).map { resource ->
-            File.createTempFile("glass-viewer-", ".png", context.cacheDir).also { file ->
+            File.createTempFile("glass-viewer-", ".webp", context.cacheDir).also { file ->
                 context.resources.openRawResource(resource).use { input ->
                     file.outputStream().use { output -> input.copyTo(output) }
                 }
