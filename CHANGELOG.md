@@ -21,6 +21,10 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   le seuil de confiance, l'heuristique de repli, l'extraction des dates et le
   cache mémoire vivent sur le serveur ; l'app ne porte plus de clé, de LLM de
   repli ni d'heuristique locale pour le classement.
+- Changement d'onglet : glissement horizontal directionnel fondé sur l'ordre
+  des onglets (parent et élève), au lieu d'une entrée verticale en fondu
+  (issue #248). Les transitions de détail et le retour prédictif restent
+  inchangés.
 - Serveur communautaire verrouillé sur `http://192.168.1.136:8090` : le champ
   d'URL disparaît des Paramètres et une ancienne valeur enregistrée est
   ignorée ; la communauté et la classification utilisent toujours cette
@@ -50,6 +54,9 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   échantillonnage du fond), décode les illustrations WebP hors du thread
   principal, passe Paramètres et le panneau IA en composition paresseuse et
   évite les recompositions pendant le zoom des images.
+- Changement d'onglet : la coquille réutilise le fond d'écran déjà enregistré
+  au lieu d'empiler une seconde scène de verre, et l'animation des coins est
+  désactivée pendant le glissement horizontal (issue #248).
 
 ## [0.11.0] — 2026-12-25
 
