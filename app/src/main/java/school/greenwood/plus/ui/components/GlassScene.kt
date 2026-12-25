@@ -77,8 +77,9 @@ internal fun Modifier.glassChrome(
     shape: Shape,
     tint: Color,
     blurDp: Float = GlassBlurDp,
+    effetsActifs: Boolean = CapaciteVerre.effetsActifs,
 ): Modifier {
-    val policy = glassPolicy(Build.VERSION.SDK_INT, CapaciteVerre.effetsActifs)
+    val policy = glassPolicy(Build.VERSION.SDK_INT, effetsActifs)
     // Appareil modeste : aucune couche hors écran ni shader. La teinte opaque
     // dessinée directement garde le même contraste, sans passe graphique.
     if (!policy.blur && !policy.lens) return background(tint, shape)

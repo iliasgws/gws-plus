@@ -15,6 +15,14 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   fichier et « Tout télécharger » dès deux fichiers. Auparavant, seul le
   premier fichier était téléchargé et le texte était ignoré.
 
+### Performances
+
+- Allège le rendu du verre sur les appareils intermédiaires et modestes
+  (surfaces teintées sans couche graphique, boutons et interrupteurs sans
+  échantillonnage du fond), décode les illustrations WebP hors du thread
+  principal, passe Paramètres et le panneau IA en composition paresseuse et
+  évite les recompositions pendant le zoom des images.
+
 ## [0.11.0] — 2026-12-25
 
 Version stable après les préversions 0.11.0-beta.1 et 0.11.0-beta.2,
