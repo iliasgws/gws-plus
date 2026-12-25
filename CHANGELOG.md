@@ -7,6 +7,14 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ## [0.9.13-beta.1] — 2026-10-06
 ## [Non publié]
 
+### Corrigé
+
+- Onglet Documents : une fiche de la Bibliothèque s'ouvre désormais sur une
+  feuille de détail qui affiche le texte de consigne (`description`) et
+  toutes les pièces jointes signées (`files[]`), avec téléchargement par
+  fichier et « Tout télécharger » dès deux fichiers. Auparavant, seul le
+  premier fichier était téléchargé et le texte était ignoré.
+
 ## [0.11.0-beta.2] — 2026-12-25
 
 ### Préversion (bêta)

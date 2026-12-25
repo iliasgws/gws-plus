@@ -18,7 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Search
@@ -26,15 +26,11 @@ import androidx.compose.material.icons.rounded.SearchOff
 import school.greenwood.plus.ui.components.GlassButton as Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import school.greenwood.plus.ui.components.GlassIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import school.greenwood.plus.ui.components.GlassSurface as Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,7 +53,6 @@ import school.greenwood.plus.ui.components.BandeauErreur
 import school.greenwood.plus.ui.components.EmptyState
 import school.greenwood.plus.ui.components.ErrorInline
 import school.greenwood.plus.ui.components.GwsCard
-import school.greenwood.plus.ui.components.GwsLoadingIndicator
 import school.greenwood.plus.ui.components.EcranBanniere
 import school.greenwood.plus.ui.components.DispositionAdaptative
 import school.greenwood.plus.ui.components.cartesEnColonnes
@@ -67,20 +62,17 @@ import school.greenwood.plus.ui.components.SqueletteDocuments
 import school.greenwood.plus.ui.theme.AnnotationShape
 import school.greenwood.plus.ui.theme.ControlShape
 import school.greenwood.plus.ui.theme.RegistreTheme
-import school.greenwood.plus.util.Fichiers
 import school.greenwood.plus.util.htmlToPlainSingleLine
-import java.io.File
 
 /*
  * L'espace documents (docs/product/DESIGN.md §4). Deux sources (issue #43) :
- * la Bibliothèque des enseignants (GET `bibliotheque` — documents datés,
- * téléchargeables) et les exercices interactifs (GET `ressources_v2` —
- * souvent des quiz). Liste groupée par matière, recherche locale, filtre par
- * nature — quiz ou documents (issue #17). Les quiz s'ouvrent sur l'écran de
- * quiz (GET `quiz` vérifié le 19/09/2026) ; les autres ressources restent
- * inertes. Les fiches de la Bibliothèque se téléchargent via leur détail
- * (GET `ressource_details?ressource=<id>` vérifié le 22/09/2026) qui porte
- * l'URL média signée.
+ * la Bibliothèque des enseignants (GET `bibliotheque` — documents datés) et
+ * les exercices interactifs (GET `ressources_v2` — souvent des quiz). Liste
+ * groupée par matière, recherche locale, filtre par nature — quiz ou
+ * documents (issue #17). Les quiz s'ouvrent sur l'écran de quiz (GET `quiz`
+ * vérifié le 19/09/2026) ; les fiches de la Bibliothèque ouvrent leur feuille
+ * de détail (issue #239 — GET `ressource_details?ressource=<id>`) qui porte
+ * le texte de consigne et toutes les pièces jointes signées.
  */
 
 @Composable
@@ -205,19 +197,7 @@ fun DocumentsScreen(
                                 ) { fiche ->
                                         LigneFiche(
                                             fiche,
-                                            enCours = état.téléchargementsFiche[fiche.id] == true,
-                                            onTélécharger = { résultat ->
-                                                vm.téléchargerFiche(fiche, context) { fichier ->
-                                                    if (fichier != null) {
-                                                        Fichiers.intentionOuvrir(context, fichier)?.let {
-                                                            context.startActivity(it)
-                                                        }
-                                                        résultat(true)
-                                                    } else {
-                                                        résultat(false)
-                                                    }
-                                                }
-                                            },
+                                            onOuvrir = { vm.ouvrirFiche(fiche) },
                                         )
                                 }
                                 cartesEnColonnes(
@@ -234,6 +214,19 @@ fun DocumentsScreen(
             }
         }
     }
+    }
+    // Feuille de détail de la fiche (issue #239) : consigne et toutes les
+    // pièces jointes du détail `ressource_details`.
+    état.ficheOuverte?.let { ouverte ->
+        FicheDocumentFeuille(
+            ouverte = ouverte,
+            onFermer = vm::fermerFiche,
+            onRéessayer = vm::rechargerFiche,
+            onTélécharger = { pièce, onFait -> vm.téléchargerPièce(pièce, context) { onFait(it) } },
+            onToutTélécharger = { pièces, onÉtat, onFini ->
+                vm.téléchargerPièces(pièces, context, onÉtat, onFini)
+            },
+        )
     }
 }
 
@@ -400,85 +393,76 @@ private fun LigneRessource(
 }
 
 /** Une fiche de la Bibliothèque (issue #43) : document mis en ligne par un
- *  enseignant, daté et signé. Le bouton passe par le détail
- *  (`ressource_details`) qui porte l'URL média signée, puis télécharge et
- *  ouvre dans le lecteur du système. */
+ *  enseignant, daté et signé. Toute la carte ouvre le détail
+ *  (`ressource_details`) qui porte le texte de consigne et toutes les pièces
+ *  jointes signées (issue #239). */
 @Composable
 private fun LigneFiche(
     fiche: FicheBibliotheque,
-    enCours: Boolean,
-    onTélécharger: (résultat: (Boolean) -> Unit) -> Unit,
+    onOuvrir: () -> Unit,
 ) {
-    var échec by remember(fiche.id) { mutableStateOf(false) }
-    GwsCard(modifier = Modifier.fillMaxWidth()) {
-        Column {
-            Row(
-                modifier = Modifier.padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+    GwsCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onOuvrir),
+    ) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            // Badge du type sur l'accent de l'onglet — monogramme de la
+            // matière, même gabarit que les ressources.
+            Surface(
+                shape = AnnotationShape,
+                color = RegistreTheme.accent.conteneur,
+                modifier = Modifier.size(48.dp),
             ) {
-                // Badge du type sur l'accent de l'onglet — monogramme de la
-                // matière, même gabarit que les ressources.
-                Surface(
-                    shape = AnnotationShape,
-                    color = RegistreTheme.accent.conteneur,
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = fiche.matiere.take(1).uppercase().ifEmpty { "•" },
-                            style = MaterialTheme.typography.titleMedium,
-                            color = RegistreTheme.accent.surConteneur,
-                        )
-                    }
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Box(contentAlignment = Alignment.Center) {
                     Text(
-                        text = fiche.titre,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = RegistreTheme.colors.ink,
+                        text = fiche.matiere.take(1).uppercase().ifEmpty { "•" },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = RegistreTheme.accent.surConteneur,
+                    )
+                }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = fiche.titre,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = RegistreTheme.colors.ink,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val sousTitre = listOfNotNull(
+                    fiche.date,
+                    fiche.par?.takeIf { it.isNotBlank() }?.let { "Par $it" },
+                ).joinToString(" · ")
+                if (sousTitre.isNotBlank()) {
+                    Text(
+                        text = sousTitre,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = RegistreTheme.colors.chalk,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                fiche.description?.takeIf { it.isNotBlank() }?.let { texte ->
+                    Text(
+                        text = texte.htmlToPlainSingleLine(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = RegistreTheme.colors.chalk,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    val sousTitre = listOfNotNull(
-                        fiche.date,
-                        fiche.par?.takeIf { it.isNotBlank() }?.let { "Par $it" },
-                    ).joinToString(" · ")
-                    if (sousTitre.isNotBlank()) {
-                        Text(
-                            text = sousTitre,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = RegistreTheme.colors.chalk,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-                Puce("Bibliothèque")
-                if (enCours) {
-                    GwsLoadingIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = RegistreTheme.colors.chalk,
-                    )
-                } else {
-                    IconButton(onClick = {
-                        échec = false
-                        onTélécharger { réussi -> if (!réussi) échec = true }
-                    }) {
-                        Icon(
-                            imageVector = Icons.Rounded.Download,
-                            contentDescription = "Télécharger",
-                            tint = RegistreTheme.colors.chalk,
-                        )
-                    }
                 }
             }
-            if (échec) {
-                ErrorInline(
-                    message = "Fichier indisponible pour le moment",
-                    modifier = Modifier.padding(start = 72.dp, end = 12.dp, bottom = 8.dp),
-                )
-            }
+            Puce("Bibliothèque")
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = "Ouvrir le document",
+                tint = RegistreTheme.colors.chalk,
+            )
         }
     }
 }

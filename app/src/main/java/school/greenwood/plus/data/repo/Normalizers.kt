@@ -696,6 +696,7 @@ object Normalizers {
             par = str(raw, "by"),
             couleur = str(raw, "color"),
             image = MediaUrls.lienRéel(str(raw, "image"))?.takeIf { it.startsWith("http") },
+            description = str(raw, "description") ?: str(raw, "intro"),
         )
     }
 
@@ -708,6 +709,7 @@ object Normalizers {
         val id = str(data, "id") ?: return null
         return FicheBibliothequeDetail(
             id = id,
+            titre = str(data, "title"),
             matiere = str(data, "matiere"),
             description = str(data, "description"),
             fichiers = arr(data, "files").mapNotNull { f ->

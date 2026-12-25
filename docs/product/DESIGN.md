@@ -185,8 +185,12 @@ lecture-seule (19/09/2026), décompte par question, bonne réponse affichée
 aussitôt (le serveur porte les drapeaux), score enregistré à la fin par le
 POST du flux officiel — lu dans le bundle et validé en réel le 19/09/2026
 (le serveur score et enregistre la partie lui-même) ; en échec, le score
-local reste affiché. `ressource_details` reste hors v1
-(forme non vérifiée).
+local reste affiché. Une fiche de la Bibliothèque ouvre une feuille de
+détail (`ressource_details`, vérifié le 22/09/2026 — issue #239) : titre,
+matière, date, enseignant, texte de consigne (`description`, rendu depuis
+le HTML) et liste complète des pièces jointes signées (`files[]`), chacune
+téléchargeable, avec « Tout télécharger » dès deux fichiers. Le détail
+déjà vu reste affiché hors connexion depuis le cache scellé.
 
 ### Messages et contact admin
 Fil avec l'administration (GET `messages`, POST `nouveau-message`,

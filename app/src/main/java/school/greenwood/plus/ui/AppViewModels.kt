@@ -42,6 +42,8 @@ import school.greenwood.plus.model.DevoirSuggéré
 import school.greenwood.plus.logic.NuméroTéléphoneMarocain
 import school.greenwood.plus.model.Eleve
 import school.greenwood.plus.model.FicheBibliotheque
+import school.greenwood.plus.model.FicheBibliothequeDetail
+import school.greenwood.plus.model.Attachment
 import school.greenwood.plus.model.FiltreHoraire
 import school.greenwood.plus.model.Mentions
 import school.greenwood.plus.model.ProblèmeHoraire
@@ -561,6 +563,16 @@ enum class FiltreDocuments(val label: String) {
 fun estQuiz(ressource: Ressource): Boolean =
     ressource.type.equals("quiz", ignoreCase = true)
 
+/** Fiche de la Bibliothèque ouverte dans la feuille de détail (issue #239) :
+ *  le texte de consigne et toutes les pièces jointes viennent du détail
+ *  `ressource_details`, déjà mis en cache scellé par `détailFiche`. */
+data class FicheOuverte(
+    val fiche: FicheBibliotheque,
+    val détail: FicheBibliothequeDetail? = null,
+    val chargement: Boolean = true,
+    val erreur: String? = null,
+)
+
 data class DocumentsÉtat(
     val chargement: Boolean = true,
     val erreur: String? = null,
@@ -571,13 +583,16 @@ data class DocumentsÉtat(
     val filtre: FiltreDocuments = FiltreDocuments.Tout,
     /** Un rafraîchissement réseau tourne pendant que le contenu connu reste affiché. */
     val rafraîchissement: Boolean = false,
-    /** Fiches en cours de téléchargement — id → en cours (issue #43). */
-    val téléchargementsFiche: Map<String, Boolean> = emptyMap(),
+    /** Détail ouvert d'une fiche (issue #239) — null = feuille fermée. */
+    val ficheOuverte: FicheOuverte? = null,
 )
 
 class DocumentsViewModel(private val container: AppContainer) : ViewModel() {
     private val _état = MutableStateFlow(DocumentsÉtat())
     val état: StateFlow<DocumentsÉtat> = _état.asStateFlow()
+
+    /** Chargement du détail de la fiche ouverte — un autre choix l'annule. */
+    private var travailFiche: Job? = null
 
     init {
         charger()
@@ -645,26 +660,82 @@ class DocumentsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /**
-     * Télécharge une fiche de la Bibliothèque et l'ouvre dans le lecteur du
-     * système (issue #43). Deux temps : le détail (`ressource_details`) porte
-     * l'URL média signée — la fiche de liste n'a qu'un nom de fichier — puis
-     * le téléchargement classique (Fichiers). En échec : onFait(null), l'écran
-     * montre l'état d'échec.
+     * Ouvre la feuille de détail d'une fiche (issue #239) : le détail
+     * `ressource_details` s'affiche depuis le cache scellé s'il a déjà été vu,
+     * puis le réseau le rafraîchit sans vider l'écran. Un échec laisse le
+     * contenu connu (ou vide avec « Réessayer »).
      */
-    fun téléchargerFiche(fiche: FicheBibliotheque, context: android.content.Context, onFait: (java.io.File?) -> Unit) {
-        viewModelScope.launch {
-            _état.update { it.copy(téléchargementsFiche = it.téléchargementsFiche + (fiche.id to true)) }
-            val fichier = try {
-                // Hors connexion : le détail déjà vu porte encore l'URL signée.
-                val détail = runCatching { container.documents.détailFiche(fiche.id) }.getOrNull()
-                    ?: container.documents.détailFicheEnCache(fiche.id)
-                val pièce = détail?.fichiers?.firstOrNull() ?: error("aucune pièce jointe signée")
-                school.greenwood.plus.util.Fichiers.télécharger(context, pièce.url, pièce.name)
-            } catch (err: Exception) {
-                null
+    fun ouvrirFiche(fiche: FicheBibliotheque) {
+        travailFiche?.cancel()
+        _état.update { it.copy(ficheOuverte = FicheOuverte(fiche = fiche)) }
+        travailFiche = viewModelScope.launch {
+            val enCache = runCatching { container.documents.détailFicheEnCache(fiche.id) }.getOrNull()
+            if (enCache != null) {
+                _état.update { st ->
+                    val ouverte = st.ficheOuverte
+                    if (ouverte?.fiche?.id != fiche.id) st
+                    else st.copy(ficheOuverte = ouverte.copy(détail = enCache))
+                }
             }
-            _état.update { it.copy(téléchargementsFiche = it.téléchargementsFiche - fiche.id) }
+            val résultat = runCatching { container.documents.détailFiche(fiche.id) }
+            _état.update { st ->
+                val ouverte = st.ficheOuverte
+                if (ouverte?.fiche?.id != fiche.id) st
+                else st.copy(
+                    ficheOuverte = ouverte.copy(
+                        détail = résultat.getOrNull() ?: ouverte.détail,
+                        chargement = false,
+                        erreur = if (résultat.isSuccess) null
+                        else messageÉchec(résultat, "Détail du document indisponible pour le moment"),
+                    ),
+                )
+            }
+        }
+    }
+
+    fun rechargerFiche() {
+        _état.value.ficheOuverte?.fiche?.let(::ouvrirFiche)
+    }
+
+    fun fermerFiche() {
+        travailFiche?.cancel()
+        travailFiche = null
+        _état.update { it.copy(ficheOuverte = null) }
+    }
+
+    /** Une pièce jointe du détail (issue #239) : téléchargée puis ouverte
+     *  dans le lecteur du système par l'appelant. */
+    fun téléchargerPièce(
+        pièce: Attachment,
+        context: android.content.Context,
+        forcer: Boolean = false,
+        onFait: (java.io.File?) -> Unit,
+    ) {
+        viewModelScope.launch {
+            val fichier = runCatching {
+                school.greenwood.plus.util.Fichiers.télécharger(context, pièce.url, pièce.name, forcer)
+            }.getOrNull()
             onFait(fichier)
+        }
+    }
+
+    /** Toutes les pièces jointes du détail, l'une après l'autre (issue #239)
+     *  — un échec n'arrête pas le lot, l'état de chaque fichier est remonté. */
+    fun téléchargerPièces(
+        pièces: List<Attachment>,
+        context: android.content.Context,
+        onÉtat: (Attachment, Boolean, java.io.File?) -> Unit,
+        onFini: () -> Unit = {},
+    ) {
+        viewModelScope.launch {
+            pièces.forEach { pièce ->
+                onÉtat(pièce, true, null)
+                val fichier = runCatching {
+                    school.greenwood.plus.util.Fichiers.télécharger(context, pièce.url, pièce.name)
+                }.getOrNull()
+                onÉtat(pièce, false, fichier)
+            }
+            onFini()
         }
     }
 
