@@ -77,11 +77,13 @@ class RegistreRepository(
         // Sections qui n'ont pas répondu (« devoirs », « actualités »…) —
         // vide quand tout a réussi. L'écran en a besoin pour prévenir.
         surÉchecs: (List<String>) -> Unit = {},
-    ): RegistreDuJour =
+    ): RegistreDuJour = horsThreadPrincipal {
         chargerRegistre(
             aujourdhui = aujourdhui,
             devoirs = { devoirs.liste() },
-            posts = { nouveautes.liste() },
+            // Même page que l'espace élève : une seule requête partagée au
+            // démarrage pour Actualités, Registre et chauffage.
+            posts = { nouveautes.liste(départ = 0, limite = 30) },
             absences = { absences.liste() },
             messages = { messagesRepo.conversations().conversations },
             connu = connu,
@@ -90,12 +92,13 @@ class RegistreRepository(
             // Dernier registre connu (issue #21), estampillé session.
             caches.clé()?.let { clé -> caches.registre.écrire(clé, jour) }
         }
+    }
 
     /** Dernier registre construit, estampillé session — null si rien en cache
      *  ou si la session a changé depuis l'écriture. */
-    suspend fun registreEnCache(): RegistreDuJour? {
-        val clé = caches.clé() ?: return null
-        return caches.registre.lire(clé)
+    suspend fun registreEnCache(): RegistreDuJour? = horsThreadPrincipal {
+        val clé = caches.clé() ?: return@horsThreadPrincipal null
+        caches.registre.lire(clé)
     }
 }
 
@@ -217,5 +220,7 @@ class AbsencesRepository(private val client: BotiClient) {
     /** data{justifiees[], non_justifiees[]} + stats vérifiés. Items jamais
      *  observés : normalisation défensive, tolérante aux champs manquants. */
     suspend fun liste(): BilanAbsences =
-        Normalizers.bilanAbsences(client.get("absences", mapOf("page" to "1")))
+        horsThreadPrincipal {
+            Normalizers.bilanAbsences(client.get("absences", mapOf("page" to "1")))
+        }
 }

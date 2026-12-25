@@ -163,8 +163,10 @@ open class CommunApi(
         val réponse = appeler(Request.Builder().url(url).get().build())
         val corps = réponse.corps
         if (corps.isBlank()) throw CommunErreur(500, "Réponse vide du serveur communautaire")
-        val élément = runCatching { json.parseToJsonElement(corps) }.getOrElse {
-            throw CommunErreur(500, "Réponse illisible du serveur communautaire")
+        val élément = withContext(Dispatchers.Default) {
+            runCatching { json.parseToJsonElement(corps) }.getOrElse {
+                throw CommunErreur(500, "Réponse illisible du serveur communautaire")
+            }
         }
         return Lecture(élément, réponse.total)
     }
@@ -198,7 +200,9 @@ open class CommunApi(
         }.build()
         val réponse = appeler(requête)
         if (réponse.corps.isBlank()) return null
-        return runCatching { json.parseToJsonElement(réponse.corps) }.getOrNull()
+        return withContext(Dispatchers.Default) {
+            runCatching { json.parseToJsonElement(réponse.corps) }.getOrNull()
+        }
     }
 
     /** Upload multipart d'une pièce jointe, authentifié, borné à 5 Mio. */
@@ -211,7 +215,9 @@ open class CommunApi(
             .header("Authorization", "Bearer $jeton").post(corps).build()
         val réponse = appeler(requête)
         if (réponse.corps.isBlank()) return null
-        return runCatching { json.parseToJsonElement(réponse.corps) }.getOrNull()
+        return withContext(Dispatchers.Default) {
+            runCatching { json.parseToJsonElement(réponse.corps) }.getOrNull()
+        }
     }
 
     /** Transforme un chemin relatif renvoyé par l'API en URL absolue. */
@@ -238,9 +244,9 @@ open class CommunApi(
 
     private data class RéponseHttp(val code: Int, val corps: String, val total: Int?)
 
-    private suspend fun appeler(requête: Request): RéponseHttp {
+    private suspend fun appeler(requête: Request): RéponseHttp = withContext(Dispatchers.IO) {
         val réponse = try {
-            withContext(Dispatchers.IO) { client.newCall(requête).execute() }
+            client.newCall(requête).execute()
         } catch (err: IOException) {
             throw err // réseau coupé : message générique géré par l'appelant
         }
@@ -249,7 +255,7 @@ open class CommunApi(
             if (!r.isSuccessful) {
                 traiterÉchec(r.code, corps, r.header("Retry-After"))
             }
-            return RéponseHttp(r.code, corps, r.header("X-Total-Count")?.toIntOrNull())
+            RéponseHttp(r.code, corps, r.header("X-Total-Count")?.toIntOrNull())
         }
     }
 
