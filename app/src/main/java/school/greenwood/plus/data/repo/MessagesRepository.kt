@@ -1,6 +1,12 @@
 package school.greenwood.plus.data.repo
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -51,13 +57,15 @@ class MessagesRepository(
      * estampillée session (issue #21) : changer de compte ou d'enfant la
      * rend mécaniquement introuvable.
      */
-    suspend fun conversations(fraîche: Boolean = false): MessagesPage {
+    suspend fun conversations(fraîche: Boolean = false): MessagesPage = horsThreadPrincipal {
         val clé = caches.clé()
         val cache = clé?.let { caches.messages.lire(it) }
         val maintenant = System.currentTimeMillis()
-        if (!fraîche && cache != null && maintenant - cacheÉpoque < TtlCacheMs) return cache
-        val rep = client.get("messages", mapOf("page" to "1"))
-        return parserPage(rep).also { page ->
+        if (!fraîche && cache != null && maintenant - cacheÉpoque < TtlCacheMs) {
+            return@horsThreadPrincipal cache
+        }
+        val rep = client.get("messages", mapOf("page" to "1"), frais = fraîche)
+        parserPage(rep).also { page ->
             clé?.let { caches.messages.écrire(it, page) }
             caches.écrireDisque("messages", rep)
             cacheÉpoque = maintenant
@@ -76,20 +84,21 @@ class MessagesRepository(
     /** Dernière page connue, estampillée session, SANS condition de TTL —
      *  pour servir du contenu malgré un échec serveur au lieu d'un mur
      *  d'erreur (lecture « stale-while-revalidate »). */
-    suspend fun conversationsEnCache(): MessagesPage? {
-        val clé = caches.clé() ?: return null
-        caches.messages.lire(clé)?.let { return it }
+    suspend fun conversationsEnCache(): MessagesPage? = horsThreadPrincipal {
+        val clé = caches.clé() ?: return@horsThreadPrincipal null
+        caches.messages.lire(clé)?.let { return@horsThreadPrincipal it }
         // Redémarrage hors connexion : la page scellée repeuple la mémoire.
-        val brut = caches.lireDisque("messages") as? JsonObject ?: return null
+        val brut = caches.lireDisque("messages") as? JsonObject ?: return@horsThreadPrincipal null
         val page = parserPage(brut)
         caches.messages.écrire(clé, page)
-        return page
+        page
     }
 
     /** Un fil de la dernière page connue (sans refetch) — null sinon. */
     suspend fun conversationEnCache(id: String): Conversation? =
         conversationsEnCache()?.conversations?.firstOrNull { it.id == id }
 
+    @Volatile
     private var cacheÉpoque: Long = 0
 
     internal companion object {
@@ -102,13 +111,13 @@ class MessagesRepository(
      * (URLs signées rajeunies, docs/api/BOTI-API.md) — sauf si une page de
      * moins de 45 s traîne, alors elle suffit.
      */
-    suspend fun conversation(id: String): Conversation? {
+    suspend fun conversation(id: String): Conversation? = horsThreadPrincipal {
         val clé = caches.clé()
         val cache = clé?.let { caches.messages.lire(it) }
         if (cache != null && System.currentTimeMillis() - cacheÉpoque < TtlCacheMs) {
-            return cache.conversations.firstOrNull { it.id == id }
+            return@horsThreadPrincipal cache.conversations.firstOrNull { it.id == id }
         }
-        return conversations(fraîche = true).conversations.firstOrNull { it.id == id }
+        conversations(fraîche = true).conversations.firstOrNull { it.id == id }
     }
 
     /** Réponse dans un fil existant. Retourne le message tel que le serveur
@@ -121,7 +130,7 @@ class MessagesRepository(
         theme: String? = null,
         pièces: List<File> = emptyList(),
         audio: File? = null,
-    ): Message? {
+    ): Message? = horsThreadPrincipal {
         val s = session.state.first() ?: error("Session absente")
         val parties = buildList {
             pièces.forEach { add(partiePièce(it)) }
@@ -140,7 +149,7 @@ class MessagesRepository(
             ),
             partiesMultiples = parties,
         )
-        return (rep["message"] as? JsonObject)?.let(Normalizers::message)
+        (rep["message"] as? JsonObject)?.let(Normalizers::message)
     }
 
     /** Nouveau fil. Miroir du `send()` officiel : `file` part en "null"
@@ -152,7 +161,7 @@ class MessagesRepository(
         theme: String,
         pièces: List<File> = emptyList(),
         audio: File? = null,
-    ) {
+    ) = horsThreadPrincipal {
         val s = session.state.first() ?: error("Session absente")
         val eleve = s.eleves.firstOrNull { it.id == s.eleveId } ?: s.eleves.firstOrNull()
         val parties = buildList {
@@ -172,6 +181,7 @@ class MessagesRepository(
             ) + champsÉlèveImbriqués(eleve),
             partiesMultiples = parties,
         )
+        Unit
     }
 
     /** eleve[clé]=valeur — la sérialisation imbriquée de l'objet eleve par
@@ -205,10 +215,10 @@ class MessagesRepository(
         mime = mimeDe(fichier.extension.ifBlank { "m4a" }),
     )
 
-    suspend fun contact(): ContactEcole {
+    suspend fun contact(): ContactEcole = horsThreadPrincipal {
         val rep = client.get("contact")
         caches.écrireDisque("contact", rep)
-        return ContactEcole(
+        ContactEcole(
             titre = Normalizers.str(rep, "title"),
             texte = Normalizers.str(rep, "text"),
             tel = Normalizers.str(rep, "tel"),
@@ -228,9 +238,9 @@ class MessagesRepository(
     }
 
     /** Contact de l'école déjà vu, relu hors connexion. */
-    suspend fun contactEnCache(): ContactEcole? {
-        val brut = caches.lireDisque("contact") as? JsonObject ?: return null
-        return ContactEcole(
+    suspend fun contactEnCache(): ContactEcole? = horsThreadPrincipal {
+        val brut = caches.lireDisque("contact") as? JsonObject ?: return@horsThreadPrincipal null
+        ContactEcole(
             titre = Normalizers.str(brut, "title"),
             texte = Normalizers.str(brut, "text"),
             tel = Normalizers.str(brut, "tel"),
@@ -271,13 +281,13 @@ class DemandesRepository(
     private val caches: CachesSession,
 ) {
 
-    suspend fun liste(): List<Demande> {
+    suspend fun liste(): List<Demande> = horsThreadPrincipal {
         val rep = client.get("demandes", mapOf("page" to "1"))
         val résultat = parserListe(rep)
         // Dernière liste connue (issue #21) — une liste vide est un état valide.
         caches.clé()?.let { clé -> caches.demandes.écrire(clé, résultat) }
         caches.écrireDisque("demandes", rep)
-        return résultat
+        résultat
     }
 
     private fun parserListe(rep: JsonObject): List<Demande> =
@@ -287,14 +297,14 @@ class DemandesRepository(
 
     /** Dernière liste connue, estampillée session — null si rien en cache ou
      *  si la session a changé depuis l'écriture. */
-    suspend fun listeEnCache(): List<Demande>? {
-        val clé = caches.clé() ?: return null
-        caches.demandes.lire(clé)?.let { return it }
+    suspend fun listeEnCache(): List<Demande>? = horsThreadPrincipal {
+        val clé = caches.clé() ?: return@horsThreadPrincipal null
+        caches.demandes.lire(clé)?.let { return@horsThreadPrincipal it }
         // Redémarrage hors connexion : la réponse scellée repeuple la mémoire.
-        val brut = caches.lireDisque("demandes") as? JsonObject ?: return null
+        val brut = caches.lireDisque("demandes") as? JsonObject ?: return@horsThreadPrincipal null
         val liste = parserListe(brut)
         caches.demandes.écrire(clé, liste)
-        return liste
+        liste
     }
 }
 
@@ -307,34 +317,37 @@ class DocumentsRepository(
     /** Ressources pédagogiques, groupées par matière côté UI. L'appel sans
      *  recherche est aussi l'écriture du cache de dernière liste connue
      *  (issue #21) ; une recherche ne l'alimente pas. */
-    suspend fun ressources(recherche: String? = null): List<school.greenwood.plus.model.Ressource> {
-        val rep = client.get(
-            "ressources_v2",
-            buildMap {
-                put("search", recherche ?: "")
-            },
-        )
-        val résultat = Normalizers.arr(rep, "data")
-            .mapNotNull { (it as? JsonObject)?.let(Normalizers::ressource) }
-        if (recherche == null) {
-            caches.clé()?.let { clé -> caches.documents.écrire(clé, résultat) }
-            caches.écrireDisque("documents", rep)
+    suspend fun ressources(recherche: String? = null): List<school.greenwood.plus.model.Ressource> =
+        horsThreadPrincipal {
+            val rep = client.get(
+                "ressources_v2",
+                buildMap {
+                    put("search", recherche ?: "")
+                },
+            )
+            val résultat = Normalizers.arr(rep, "data")
+                .mapNotNull { (it as? JsonObject)?.let(Normalizers::ressource) }
+            if (recherche == null) {
+                caches.clé()?.let { clé -> caches.documents.écrire(clé, résultat) }
+                caches.écrireDisque("documents", rep)
+            }
+            résultat
         }
-        return résultat
-    }
 
     /** Dernière liste complète connue, estampillée session — null si rien en
      *  cache ou si la session a changé depuis l'écriture. */
-    suspend fun ressourcesEnCache(): List<school.greenwood.plus.model.Ressource>? {
-        val clé = caches.clé() ?: return null
-        caches.documents.lire(clé)?.let { return it }
-        // Redémarrage hors connexion : la réponse scellée repeuple la mémoire.
-        val brut = caches.lireDisque("documents") as? JsonObject ?: return null
-        val liste = Normalizers.arr(brut, "data")
-            .mapNotNull { (it as? JsonObject)?.let(Normalizers::ressource) }
-        caches.documents.écrire(clé, liste)
-        return liste
-    }
+    suspend fun ressourcesEnCache(): List<school.greenwood.plus.model.Ressource>? =
+        horsThreadPrincipal {
+            val clé = caches.clé() ?: return@horsThreadPrincipal null
+            caches.documents.lire(clé)?.let { return@horsThreadPrincipal it }
+            // Redémarrage hors connexion : la réponse scellée repeuple la mémoire.
+            val brut = caches.lireDisque("documents") as? JsonObject
+                ?: return@horsThreadPrincipal null
+            val liste = Normalizers.arr(brut, "data")
+                .mapNotNull { (it as? JsonObject)?.let(Normalizers::ressource) }
+            caches.documents.écrire(clé, liste)
+            liste
+        }
 
     /** Bibliothèque — documents mis en ligne par les enseignants, rangés en
      *  unités (matières). Formes vérifiées en sonde lecture-seule le
@@ -345,19 +358,22 @@ class DocumentsRepository(
      *  Fusionne ici le tout en une liste plate pour l'UI (groupage par
      *  matière côté écran). Une unité vide ou un échec sur une unité ne
      *  masque pas les autres. */
-    suspend fun bibliotheque(): List<school.greenwood.plus.model.FicheBibliotheque> {
-        val unites = unitesBibliotheque()
-        if (unites.isEmpty()) return emptyList()
-        val brutes: List<BruteBibliotheque> = unites.map { unite ->
-            runCatching { fichesBrutes(unite) }.getOrElse { emptyList() }
-        }.flatten()
-        val fiches = brutes.mapNotNull { b ->
-            Normalizers.ficheBibliotheque(b.objet, b.uniteId, b.matiere)
+    suspend fun bibliotheque(): List<school.greenwood.plus.model.FicheBibliotheque> =
+        horsThreadPrincipal {
+            val unites = unitesBibliotheque()
+            if (unites.isEmpty()) return@horsThreadPrincipal emptyList()
+            val brutes: List<BruteBibliotheque> = collecterAvecConcurrenceBornée(
+                éléments = unites,
+                concurrence = CONCURRENCE_BIBLIOTHEQUE,
+                source = { unite -> fichesBrutes(unite) },
+            )
+            val fiches = brutes.mapNotNull { b ->
+                Normalizers.ficheBibliotheque(b.objet, b.uniteId, b.matiere)
+            }
+            caches.clé()?.let { clé -> caches.bibliotheque.écrire(clé, fiches) }
+            caches.écrireDisque("bibliotheque", enveloppeBibliotheque(brutes))
+            fiches
         }
-        caches.clé()?.let { clé -> caches.bibliotheque.écrire(clé, fiches) }
-        caches.écrireDisque("bibliotheque", enveloppeBibliotheque(brutes))
-        return fiches
-    }
 
     /** Une fiche brute, avec l'unité qui la porte — ce qu'il faut pour
      *  reconstruire la liste depuis le disque sans re-appeler le serveur. */
@@ -385,49 +401,60 @@ class DocumentsRepository(
 
     /** Les matières de la Bibliothèque — sert aussi à l'UI pour compter les
      *  unités vides. */
-    suspend fun unitesBibliotheque(): List<school.greenwood.plus.model.UniteBibliotheque> {
-        val rep = client.get("bibliotheque")
-        return Normalizers.arr(rep, "unites")
-            .mapNotNull { (it as? JsonObject)?.let(Normalizers::uniteBibliotheque) }
-    }
+    suspend fun unitesBibliotheque(): List<school.greenwood.plus.model.UniteBibliotheque> =
+        horsThreadPrincipal {
+            val rep = client.get("bibliotheque")
+            Normalizers.arr(rep, "unites")
+                .mapNotNull { (it as? JsonObject)?.let(Normalizers::uniteBibliotheque) }
+        }
 
     /** Dernière liste de fiches connue, estampillée session — null si rien en
      *  cache ou si la session a changé depuis l'écriture (issue #21). */
-    suspend fun bibliothequeEnCache(): List<school.greenwood.plus.model.FicheBibliotheque>? {
-        val clé = caches.clé() ?: return null
-        caches.bibliotheque.lire(clé)?.let { return it }
-        // Redémarrage hors connexion : les fiches scellées repeuplent la mémoire.
-        val brut = caches.lireDisque("bibliotheque") as? JsonObject ?: return null
-        val liste = (brut["fiches"] as? kotlinx.serialization.json.JsonArray)
-            ?.filterIsInstance<JsonObject>()
-            ?.mapNotNull { e ->
-                val uniteId = (e["u"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: return@mapNotNull null
-                val matiere = (e["m"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: return@mapNotNull null
-                (e["f"] as? JsonObject)?.let { Normalizers.ficheBibliotheque(it, uniteId, matiere) }
-            }
-            ?: return null
-        caches.bibliotheque.écrire(clé, liste)
-        return liste
-    }
+    suspend fun bibliothequeEnCache(): List<school.greenwood.plus.model.FicheBibliotheque>? =
+        horsThreadPrincipal {
+            val clé = caches.clé() ?: return@horsThreadPrincipal null
+            caches.bibliotheque.lire(clé)?.let { return@horsThreadPrincipal it }
+            // Redémarrage hors connexion : les fiches scellées repeuplent la mémoire.
+            val brut = caches.lireDisque("bibliotheque") as? JsonObject
+                ?: return@horsThreadPrincipal null
+            val liste = (brut["fiches"] as? JsonArray)
+                ?.filterIsInstance<JsonObject>()
+                ?.mapNotNull { e ->
+                    val uniteId = (e["u"] as? JsonPrimitive)?.content ?: return@mapNotNull null
+                    val matiere = (e["m"] as? JsonPrimitive)?.content ?: return@mapNotNull null
+                    (e["f"] as? JsonObject)?.let { Normalizers.ficheBibliotheque(it, uniteId, matiere) }
+                }
+                ?: return@horsThreadPrincipal null
+            caches.bibliotheque.écrire(clé, liste)
+            liste
+        }
 
-    suspend fun fichesDeUnite(uniteId: String, matiere: String): List<school.greenwood.plus.model.FicheBibliotheque> {
+    suspend fun fichesDeUnite(
+        uniteId: String,
+        matiere: String,
+    ): List<school.greenwood.plus.model.FicheBibliotheque> = horsThreadPrincipal {
         val rep = client.get("bibliotheque", mapOf("unite" to uniteId))
-        return Normalizers.arr(rep, "data")
+        Normalizers.arr(rep, "data")
             .mapNotNull { (it as? JsonObject)?.let { f -> Normalizers.ficheBibliotheque(f, uniteId, matiere) } }
     }
 
     /** Détail d'une fiche : les pièces jointes y portent enfin leur URL média
      *  signée (le `file.link` de la liste n'est qu'un nom de fichier). */
-    suspend fun détailFiche(ressourceId: String): school.greenwood.plus.model.FicheBibliothequeDetail? {
+    suspend fun détailFiche(
+        ressourceId: String,
+    ): school.greenwood.plus.model.FicheBibliothequeDetail? = horsThreadPrincipal {
         val rep = client.get("ressource_details", mapOf("ressource" to ressourceId))
         caches.écrireDisque("fiche-$ressourceId", rep)
-        return Normalizers.détailBibliotheque(rep)
+        Normalizers.détailBibliotheque(rep)
     }
 
     /** Détail déjà vu, relu hors connexion (URLs signées comprises). */
-    suspend fun détailFicheEnCache(ressourceId: String): school.greenwood.plus.model.FicheBibliothequeDetail? {
-        val brut = caches.lireDisque("fiche-$ressourceId") as? JsonObject ?: return null
-        return Normalizers.détailBibliotheque(brut)
+    suspend fun détailFicheEnCache(
+        ressourceId: String,
+    ): school.greenwood.plus.model.FicheBibliothequeDetail? = horsThreadPrincipal {
+        val brut = caches.lireDisque("fiche-$ressourceId") as? JsonObject
+            ?: return@horsThreadPrincipal null
+        Normalizers.détailBibliotheque(brut)
     }
 
     /**
@@ -436,11 +463,11 @@ class DocumentsRepository(
      * liste paginée (`start`/`limit`) et le score de la dernière tentative
      * (`lastPlay`) ; l'espace documents suffit à l'un comme à l'autre.
      */
-    suspend fun quiz(quizId: String): QuizChargé {
+    suspend fun quiz(quizId: String): QuizChargé = horsThreadPrincipal {
         val rep = client.get("quiz", mapOf("quiz_id" to quizId))
         val détail = Normalizers.quiz(rep) ?: error("Quiz illisible")
         val data = (rep["data"] as? JsonObject) ?: rep
-        return QuizChargé(détail, Normalizers.arr(data, "questions"))
+        QuizChargé(détail, Normalizers.arr(data, "questions"))
     }
 
     /**
@@ -455,7 +482,7 @@ class DocumentsRepository(
         quiz: school.greenwood.plus.model.QuizDetail,
         brutes: JsonArray,
         jouées: Map<Int, school.greenwood.plus.model.RéponseJouée>,
-    ): school.greenwood.plus.model.QuizRésultat {
+    ): school.greenwood.plus.model.QuizRésultat = horsThreadPrincipal {
         val s = session.state.first() ?: error("Session absente")
         val rep = client.post(
             endpoint = "quiz",
@@ -467,8 +494,36 @@ class DocumentsRepository(
                 "parent_id" to s.parentId,
             ),
         )
-        return Normalizers.quizRésultat(rep)
+        Normalizers.quizRésultat(rep)
     }
+}
+
+/** Nombre de requêtes Bibliothèque simultanées : les matières partent par
+ *  petits groupes au lieu d'une N+1 séquentielle, sans inonder le serveur. */
+internal const val CONCURRENCE_BIBLIOTHEQUE = 4
+
+/** Interroge [éléments] avec au plus [concurrence] appels en vol, dans
+ *  l'ordre d'entrée ; l'échec d'un élément rend une liste vide sans priver
+ *  les autres de leur résultat. L'annulation remonte intacte. */
+internal suspend fun <U, T> collecterAvecConcurrenceBornée(
+    éléments: List<U>,
+    concurrence: Int,
+    source: suspend (U) -> List<T>,
+): List<T> = coroutineScope {
+    val sémaphore = Semaphore(concurrence.coerceAtLeast(1))
+    éléments.map { élément ->
+        async {
+            sémaphore.withPermit {
+                try {
+                    source(élément)
+                } catch (annulation: CancellationException) {
+                    throw annulation
+                } catch (_: Exception) {
+                    emptyList()
+                }
+            }
+        }
+    }.awaitAll().flatten()
 }
 
 /**

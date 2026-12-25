@@ -62,45 +62,73 @@ internal object ChiffreurKeystore : Chiffreur {
     // Double-checked : la création est sérialisée, les lectures courantes non.
     private val verrou = Any()
 
+    // Référence locale de la clé Keystore : évite KeyStore.load() + getKey()
+    // à chaque chiffrement/déchiffrement. Une erreur cryptographique l'oublie
+    // pour recharger (ou régénérer) la clé au prochain essai.
+    @Volatile
+    private var cléEnCache: SecretKey? = null
+
     fun clé(): SecretKey {
-        val magasin = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (magasin.getKey(ALIAS, null) as? SecretKey)?.let { return it }
+        cléEnCache?.let { return it }
         synchronized(verrou) {
-            // Un autre thread (ou une autre instance) a pu la créer entre-temps.
-            (magasin.getKey(ALIAS, null) as? SecretKey)?.let { return it }
-            val générateur =
-                KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
-            générateur.init(
-                KeyGenParameterSpec.Builder(
-                    ALIAS,
-                    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
-                )
-                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                    .setKeySize(256)
-                    // L'IV est généré par Keystore à chaque opération : jamais réutilisé.
-                    .setRandomizedEncryptionRequired(true)
-                    .build(),
-            )
-            return générateur.generateKey()
+            cléEnCache?.let { return it }
+            val magasin = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+            val clé = (magasin.getKey(ALIAS, null) as? SecretKey)
+                ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
+                    init(
+                        KeyGenParameterSpec.Builder(
+                            ALIAS,
+                            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+                        )
+                            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                            .setKeySize(256)
+                            // L'IV est généré par Keystore à chaque opération : jamais réutilisé.
+                            .setRandomizedEncryptionRequired(true)
+                            .build(),
+                    )
+                    generateKey()
+                }
+            cléEnCache = clé
+            return clé
         }
     }
 
-    override fun chiffrer(clair: ByteArray): ByteArray {
+    private inline fun <T> avecClé(bloc: (SecretKey) -> T): T {
+        val première = clé()
+        return try {
+            bloc(première)
+        } catch (échec: Exception) {
+            synchronized(verrou) { if (cléEnCache === première) cléEnCache = null }
+            // Une seule nouvelle tentative : une clé supprimée/invalidée est
+            // régénérée, un payload corrompu échoue de nouveau.
+            val seconde = clé()
+            try {
+                bloc(seconde)
+            } catch (secondÉchec: Exception) {
+                synchronized(verrou) { if (cléEnCache === seconde) cléEnCache = null }
+                throw secondÉchec
+            }
+        }
+    }
+
+    override fun chiffrer(clair: ByteArray): ByteArray = avecClé { clé ->
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, clé())
-        return cipher.iv + cipher.doFinal(clair)
+        cipher.init(Cipher.ENCRYPT_MODE, clé)
+        cipher.iv + cipher.doFinal(clair)
     }
 
     override fun déchiffrer(payload: ByteArray): ByteArray {
         require(payload.size > IV_OCTETS) { "payload trop court" }
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(
-            Cipher.DECRYPT_MODE,
-            clé(),
-            GCMParameterSpec(128, payload.copyOfRange(0, IV_OCTETS)),
-        )
-        return cipher.doFinal(payload.copyOfRange(IV_OCTETS, payload.size))
+        return avecClé { clé ->
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(
+                Cipher.DECRYPT_MODE,
+                clé,
+                GCMParameterSpec(128, payload.copyOfRange(0, IV_OCTETS)),
+            )
+            cipher.doFinal(payload.copyOfRange(IV_OCTETS, payload.size))
+        }
     }
 
     private const val ALIAS = "gws_plus_session_v1"

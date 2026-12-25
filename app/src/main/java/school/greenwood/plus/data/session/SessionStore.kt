@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import school.greenwood.plus.data.ai.PresetsFournisseurs
+import school.greenwood.plus.data.api.SessionBoti
 import school.greenwood.plus.data.api.normaliserUrlServeur
 import school.greenwood.plus.data.ai.RéglagesIA
 import school.greenwood.plus.data.ai.TonIA
@@ -34,6 +35,15 @@ import school.greenwood.plus.model.ParentInfo
 const val URL_COMMUNAUTAIRE_DÉFAUT = "http://192.168.1.136:8090"
 
 private val Context.dataStore by preferencesDataStore(name = "gws_session")
+
+/** URL communautaire effective (pure, testée sans Android) : une URL réglée
+ *  (même vide) fait foi ; sinon le serveur par défaut n'est servi que si un
+ *  compte communautaire (jeton scellé) est déjà enregistré. */
+internal fun urlCommunautaireDepuis(urlStockée: String?, jetonStocké: String?): String = when {
+    urlStockée != null -> urlStockée
+    !jetonStocké.isNullOrBlank() -> URL_COMMUNAUTAIRE_DÉFAUT
+    else -> ""
+}
 
 /** État de session persistant (hors mots de passe — jamais stockés). */
 data class SessionState(
@@ -201,7 +211,7 @@ internal fun MutablePreferences.écrireSessionÉcole(
     this[Clefs.retenir] = retenir
 }
 
-class SessionStore(private val context: Context) : CompteCommunautaire {
+class SessionStore(private val context: Context) : CompteCommunautaire, SessionBoti {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val secrets = SessionSecrets()
@@ -233,7 +243,7 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
 
     /** État de session : la session mémoire (« ne pas retenir ») prime sur
      *  la persistée ; déchiffrement déporté sur IO (issue #140). */
-    val state: Flow<SessionState?> = combine(
+    override val state: Flow<SessionState?> = combine(
         context.dataStore.data.map { p -> sessionPersistante(p) },
         éphémère,
     ) { persistante, mémoire -> mémoire ?: persistante }
@@ -405,11 +415,14 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
 
     // — Serveur communautaire (issue #88) ----------------------------------
 
-    /** URL du serveur communautaire — serveur par défaut déployé sur le LAN
-     *  (http://192.168.1.136:8090, CT 195), sinon celle réglée dans les
-     *  Paramètres. Une valeur vide enregistrée désactive la communauté. */
+    /** URL du serveur communautaire — celle réglée dans les Paramètres, ou le
+     *  serveur déployé par défaut uniquement quand un compte communautaire
+     *  existe déjà (jeton en stock). Sans réglage ni compte, la valeur est
+     *  vide : aucune requête de fond ne part vers une adresse par défaut. */
     val urlCommunautaire: Flow<String> =
-        context.dataStore.data.map { it[Clefs.commUrl] ?: URL_COMMUNAUTAIRE_DÉFAUT }
+        context.dataStore.data.map { p ->
+            urlCommunautaireDepuis(p[Clefs.commUrl], p[Clefs.commJeton])
+        }.flowOn(Dispatchers.IO)
 
     suspend fun définirUrlCommunautaire(brut: String) {
         context.dataStore.edit { it[Clefs.commUrl] = normaliserUrlServeur(brut) }
@@ -559,7 +572,7 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
      * la session mémoire meurt en même temps que la persistée ; le compte
      * communautaire indépendant et les préférences d'app sont conservés.
      */
-    suspend fun effacer() {
+    override suspend fun effacer() {
         éphémère.value = null
         context.dataStore.edit { p ->
             p.purgerSessionÉcole()
@@ -567,7 +580,7 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
         }
     }
 
-    suspend fun signalerExpiration() {
+    override suspend fun signalerExpiration() {
         events.emit(SessionEvent.Expirée)
     }
 }

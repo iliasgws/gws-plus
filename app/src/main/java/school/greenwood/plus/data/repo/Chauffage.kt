@@ -5,6 +5,7 @@ import coil3.request.ImageRequest
 import coil3.SingletonImageLoader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -13,6 +14,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import school.greenwood.plus.data.session.SessionStore
 import school.greenwood.plus.model.Conversation
 import school.greenwood.plus.model.Post
@@ -48,7 +51,9 @@ class ChauffageTout(
     private val discipline: DisciplineRepository? = null,
 ) {
     private val portée = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val verrou = Any()
     private var enCours: Job? = null
+    private var dernièreFin: Long = 0L
 
     init {
         // Purge de session (déconnexion) : plus rien à préparer pour ce compte.
@@ -57,55 +62,90 @@ class ChauffageTout(
         }
     }
 
-    /** Relance le chauffage — jamais deux en même temps. */
+    /**
+     * Relance le chauffage — jamais deux en même temps, et pas à nouveau dans
+     * la minute qui suit une passe complète : les gestes rapprochés (registre,
+     * actualités, cours) ne relancent pas les douze sources à chaque fois.
+     * Un appel pendant une passe en cours est fusionné avec elle, jamais
+     * annulé puis relancé.
+     */
     fun chauffer() {
-        enCours?.cancel()
-        enCours = portée.launch {
-            if (!session.chauffageToutActivé.first()) return@launch
-            if (session.state.first() == null) return@launch
-            val données = chaufferSections(
-                semaine = { cours.semaine() },
-                devoirs = { devoirs.liste() },
-                documents = { documents.ressources() },
-                bibliotheque = { documents.bibliotheque() },
-                demandes = { demandes.liste() },
-                conversations = { messages.conversations().conversations },
-                posts = { nouveautes.liste() },
-                boutique = { boutique.catalogue("-1") },
-                repas = { boutique.catalogue("2") },
-                historique = { boutique.historique() },
-                contact = { messages.contact() },
-                discipline = { discipline?.liste() },
-                communaute = {
-                    // URL non réglée : rien à tenter (sinon appels inutiles).
-                    if (session.urlCommunautaire.first().isNotBlank()) {
-                        communaute?.devoirs()
-                        communaute?.problèmes()
-                        communaute?.corrections()
-                        communaute?.signalements()
-                    }
-                },
-            )
-            préparerMédias(données)
+        synchronized(verrou) {
+            if (enCours != null) return
+            val maintenant = System.currentTimeMillis()
+            if (dernièreFin != 0L && maintenant - dernièreFin < FENÊTRE_CHAUFFAGE_MS) return
+            val nouveau = portée.launch(start = CoroutineStart.LAZY) {
+                if (!session.chauffageToutActivé.first()) return@launch
+                if (session.state.first() == null) return@launch
+                val données = chaufferSections(
+                    semaine = { cours.semaine() },
+                    devoirs = { devoirs.liste() },
+                    documents = { documents.ressources() },
+                    bibliotheque = { documents.bibliotheque() },
+                    demandes = { demandes.liste() },
+                    conversations = { messages.conversations().conversations },
+                    posts = { nouveautes.liste(départ = 0, limite = 30) },
+                    boutique = { boutique.catalogue("-1") },
+                    repas = { boutique.catalogue("2") },
+                    historique = { boutique.historique() },
+                    contact = { messages.contact() },
+                    discipline = { discipline?.liste() },
+                    communaute = {
+                        // URL non réglée : rien à tenter (sinon appels inutiles).
+                        if (session.urlCommunautaire.first().isNotBlank()) {
+                            communaute?.devoirs()
+                            communaute?.problèmes()
+                            communaute?.corrections()
+                            communaute?.signalements()
+                        }
+                    },
+                )
+                préparerMédias(données)
+                synchronized(verrou) { dernièreFin = System.currentTimeMillis() }
+            }
+            nouveau.invokeOnCompletion {
+                synchronized(verrou) { if (enCours === nouveau) enCours = null }
+            }
+            enCours = nouveau
+            nouveau.start()
         }
     }
 
     fun annuler() {
-        enCours?.cancel()
+        synchronized(verrou) {
+            enCours?.cancel()
+            enCours = null
+            dernièreFin = 0L
+        }
     }
 
     /** Images, pièces jointes et messages vocaux déjà visibles dans les
-     *  listes — chaque échec est muet, l'annulation non. */
+     *  listes — chaque échec est muet, l'annulation non. Les téléchargements
+     *  sont bornés en parallèle (jamais 36 fichiers l'un après l'autre). */
     private suspend fun préparerMédias(données: Chauffé) {
         val chargeur = SingletonImageLoader.get(context)
         données.imagesÀPréparer().forEach { url ->
             silencieux { chargeur.enqueue(ImageRequest.Builder(context).data(url).build()) }
         }
-        données.piecesÀTélécharger().forEach { (url, nom) ->
-            silencieux { Fichiers.télécharger(context, url, nom) }
-        }
-        données.voixÀPréparer().forEach { url ->
-            silencieux { CacheAudio.préparer(context, url) }
+        val pièces = données.piecesÀTélécharger()
+        val voix = données.voixÀPréparer()
+        if (pièces.isEmpty() && voix.isEmpty()) return
+        val sémaphore = Semaphore(CONCURRENCE_MÉDIAS)
+        coroutineScope {
+            pièces.forEach { (url, nom) ->
+                launch {
+                    sémaphore.withPermit {
+                        silencieux { Fichiers.télécharger(context, url, nom) }
+                    }
+                }
+            }
+            voix.forEach { url ->
+                launch {
+                    sémaphore.withPermit {
+                        silencieux { CacheAudio.préparer(context, url) }
+                    }
+                }
+            }
         }
     }
 
@@ -129,6 +169,12 @@ internal class Chauffé(
 internal const val LIMITE_IMAGES = 12
 internal const val LIMITE_PIÈCES = 24
 internal const val LIMITE_VOIX = 12
+
+/** Fenêtre de fraîcheur d'un chauffage complet terminé (ms). */
+internal const val FENÊTRE_CHAUFFAGE_MS = 60_000L
+
+/** Téléchargements de médias simultanés au maximum pendant le chauffage. */
+internal const val CONCURRENCE_MÉDIAS = 3
 
 /** Couvertures d'actualités — le cache image de Coil les garde sous leur
  *  clé stable, donc une URL signée d'aujourd'hui sert demain. */

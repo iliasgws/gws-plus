@@ -7,6 +7,10 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ## [0.9.13-beta.1] — 2026-10-06
 ## [Non publié]
 
+### Corrigé
+
+- Accélération de la couche de données : décodage JSON hors thread principal, requêtes et chauffage dédupliqués, caches disque inchangés non réécrits, médias bornés et repli des actualités allégé.
+
 ## [0.11.0-beta.2] — 2026-12-25
 
 ### Préversion (bêta)

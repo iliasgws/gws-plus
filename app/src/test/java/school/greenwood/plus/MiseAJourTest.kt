@@ -139,5 +139,24 @@ class MiseAJourTest {
         assertTrue(résumé.length <= 220)
     }
 
+    @Test
+    fun `throttle de mise à jour - douze heures, jamais un futur`() {
+        val maintenant = 1_800_000_000_000L
+        assertFalse(UpdatesRepository.vérificationRécente(null, maintenant))
+        assertTrue(
+            UpdatesRepository.vérificationRécente(
+                maintenant - UpdatesRepository.INTERVALLE_VÉRIFICATION_MS + 1,
+                maintenant,
+            ),
+        )
+        assertFalse(
+            UpdatesRepository.vérificationRécente(
+                maintenant - UpdatesRepository.INTERVALLE_VÉRIFICATION_MS,
+                maintenant,
+            ),
+        )
+        assertFalse(UpdatesRepository.vérificationRécente(maintenant + 60_000, maintenant))
+    }
+
     private fun VersionGws.toStringCorrectif(): String = "$majeur.$mineur.$correctif"
 }
