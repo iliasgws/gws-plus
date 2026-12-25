@@ -30,6 +30,10 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 - La classification IA est mise en cache localement par session et par
   contenu (empreinte SHA-256) : seuls les contenus absents du cache partent
   au serveur, en lots parallèles et annulables.
+- Verre liquide : les en-têtes et pieds de page en verre sont désormais
+  peints sur un panneau de verre dépoli explicitement au-dessus du contenu
+  défilant. Le texte de la page ne traverse plus les titres, la recherche,
+  les catégories ni le composeur (issue #235).
 
 ### Performances
 

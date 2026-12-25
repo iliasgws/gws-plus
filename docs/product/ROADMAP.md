@@ -29,6 +29,17 @@ texte d'affectation. GWS+ n'ouvrait pas le détail : le bouton prenait
       lire la consigne, télécharger un fichier puis « Tout télécharger »,
       couper le réseau et rouvrir le détail en cache.
 
+## Liquid Glass layering fix (issue #235)
+
+- [x] Paint frosted glass panels behind `GlassFloatingScaffold` headers and
+  footers with an explicit `zIndex` above scrolling content; controls inherit
+  the stronger blur; `headerTopInset` preserves the reduced banner strip.
+- [x] Instrumented pixel test checks that header/footer panels cover content
+  behind (`GlassControlsTest.glassHeaderAndFooterPanelsStayAboveScrollingContent`).
+- [x] Emulator visual check with full glass enabled: Documents header and
+  Conversation header/footer no longer show raw text over glass labels.
+- [ ] Real-device check on strong and modest phones before a stable release.
+
 ## Hosted MCP entry in settings (issue #161)
 
 - [x] Replace the generic MCP link with a dedicated Liquid Glass settings

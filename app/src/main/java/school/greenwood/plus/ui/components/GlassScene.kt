@@ -72,6 +72,34 @@ internal fun WithGlassScene(content: @Composable () -> Unit) {
     }
 }
 
+/** Frosted panel behind fixed glass headers/footers that overlays scrolling content. */
+internal const val GlassPanelBlurDp = 24f
+
+/**
+ * Full-width frosted panel for glass overlays (header, footer, bars) placed above
+ * scrolling content. It samples the sibling content backdrop with a strong blur and
+ * a surface tint so raw text from the content can never show through or overlap the
+ * overlay labels. No lens shader: a full-width panel does not need refraction.
+ */
+internal fun Modifier.glassPanel(
+    backdrop: Backdrop,
+    color: Color,
+    blurDp: Float = GlassPanelBlurDp,
+): Modifier {
+    val policy = glassPolicy(Build.VERSION.SDK_INT, CapaciteVerre.effetsActifs)
+    val tint = color.copy(alpha = color.alpha * policy.surfaceOpacity)
+    if (!policy.blur) return background(tint, RectangleShape)
+    return drawBackdrop(
+        backdrop = backdrop,
+        shape = { RectangleShape },
+        effects = {
+            vibrancy()
+            blur(blurDp.dp.toPx())
+        },
+        onDrawSurface = { drawRect(tint) },
+    )
+}
+
 internal fun Modifier.glassChrome(
     backdrop: Backdrop,
     shape: Shape,
