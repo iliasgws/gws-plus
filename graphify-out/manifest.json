@@ -1,0 +1,2198 @@
+{
+  ".github/workflows/opencode.yml": {
+    "mtime": 1797888782.8135893,
+    "seen": 1798195558.3679984,
+    "ast_hash": "eb380bf3723189f5e3ce35613a16c671",
+    "semantic_hash": ""
+  },
+  "app/build.gradle.kts": {
+    "mtime": 1797888783.5242896,
+    "seen": 1798195558.368005,
+    "ast_hash": "262bf1cff4475d6399263690f697c365",
+    "semantic_hash": ""
+  },
+  "app/src/androidTest/java/school/greenwood/plus/GlassControlsTest.kt": {
+    "mtime": 1797888783.5302896,
+    "seen": 1798195558.368008,
+    "ast_hash": "d561638f8b430e715e39435c4874b5c0",
+    "semantic_hash": ""
+  },
+  "app/src/androidTest/java/school/greenwood/plus/SessionSecretsKeystoreTest.kt": {
+    "mtime": 1792446271.4461539,
+    "seen": 1797799993.4017437,
+    "ast_hash": "4f44dde189605bf15b2f41e8e1718d8b",
+    "semantic_hash": ""
+  },
+  "app/src/androidTest/java/school/greenwood/plus/SessionStoreTest.kt": {
+    "mtime": 1792446271.4462128,
+    "seen": 1797799993.4017444,
+    "ast_hash": "c310d9f0bb0403b1f46444f47aa473c4",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidBottomTab.kt": {
+    "mtime": 1797888783.5657902,
+    "seen": 1798195558.3680217,
+    "ast_hash": "25147a32b3064cd97f7073baffb844ab",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidBottomTabs.kt": {
+    "mtime": 1797888783.5658534,
+    "seen": 1798195558.3680239,
+    "ast_hash": "5bc6d5d93597148657c1cb84c5d47d26",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidButton.kt": {
+    "mtime": 1797888783.5658534,
+    "seen": 1798195558.3680255,
+    "ast_hash": "285c54afde3be7d512e04212602e8c31",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/kyant/backdrop/catalog/components/LiquidToggle.kt": {
+    "mtime": 1797888783.5658534,
+    "seen": 1798195558.368027,
+    "ast_hash": "92eada8bde722006380dbeabc197ab4e",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/kyant/backdrop/catalog/utils/DampedDragAnimation.kt": {
+    "mtime": 1797888783.5658534,
+    "seen": 1798195558.3680286,
+    "ast_hash": "0d5a6ba15a1385a3a650c80eede40f04",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/kyant/backdrop/catalog/utils/DragGestureInspector.kt": {
+    "mtime": 1797888783.5659897,
+    "seen": 1798195558.3680303,
+    "ast_hash": "8e23f644d9291b4bc9a945f3f620d239",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/kyant/backdrop/catalog/utils/InteractiveHighlight.kt": {
+    "mtime": 1797888783.5659897,
+    "seen": 1798195558.3680317,
+    "ast_hash": "c32bd308c052626d229bd509388a0535",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/GwsApplication.kt": {
+    "mtime": 1797888783.5659897,
+    "seen": 1798195558.368033,
+    "ast_hash": "1ef0793b2bd6b6da1ed051a66c514edb",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/MainActivity.kt": {
+    "mtime": 1797888783.5659897,
+    "seen": 1798195558.3680344,
+    "ast_hash": "19cd7f40dab9eb6755e9e3a3924ef701",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/ai/AiClassifier.kt": {
+    "mtime": 1797888783.5659897,
+    "seen": 1798195558.3680356,
+    "ast_hash": "a19e61712e88af945154cd8fa1085ee0",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/ai/ComposeurIA.kt": {
+    "mtime": 1792446271.446523,
+    "seen": 1797799993.4017518,
+    "ast_hash": "2852e8ae26761911e896933ad894947c",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/api/BotiApi.kt": {
+    "mtime": 1792446271.446523,
+    "seen": 1797799993.4017525,
+    "ast_hash": "3ed2db7a1c69e192e3c5fd99172205a5",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/api/BotiClient.kt": {
+    "mtime": 1797888783.5659897,
+    "seen": 1798195558.368041,
+    "ast_hash": "65f2df6246cebc25fe0b67692a857076",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/api/BotiEnvelope.kt": {
+    "mtime": 1797888783.5659897,
+    "seen": 1798195558.3680422,
+    "ast_hash": "c07fef7e275965aa1834040383c0f19e",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/api/CommunApi.kt": {
+    "mtime": 1792446271.4466238,
+    "seen": 1797799993.4017544,
+    "ast_hash": "3448f47d3d7194f06e0dad5d1f058682",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/api/MediaUrls.kt": {
+    "mtime": 1792446271.4466238,
+    "seen": 1797799993.4017549,
+    "ast_hash": "b8bfd19b2f7a9004439202744cce26c8",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/cache/CacheDisque.kt": {
+    "mtime": 1792446271.4466238,
+    "seen": 1797799993.4017556,
+    "ast_hash": "a975c1306b0d894e24117f48b8ebc6cb",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/cache/CachesSession.kt": {
+    "mtime": 1797888783.5659897,
+    "seen": 1798195558.3680477,
+    "ast_hash": "19f24267f8e373ae0d092d05ed3f5353",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/cache/ConfigImages.kt": {
+    "mtime": 1792446271.446818,
+    "seen": 1797799993.401757,
+    "ast_hash": "f54c4fff901fd6507f603eb6cb96f535",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/cache/MemoireSession.kt": {
+    "mtime": 1792446271.446818,
+    "seen": 1797799993.4017577,
+    "ast_hash": "a630ef70df6cffb8d8079dcdb4a9dcd2",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/cache/PurgeMedias.kt": {
+    "mtime": 1792446271.446818,
+    "seen": 1797799993.4017582,
+    "ast_hash": "b8a661b4489bd551dd92ed612f0b9078",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/cache/SnapshotRegistre.kt": {
+    "mtime": 1797888783.5659897,
+    "seen": 1798195558.3680532,
+    "ast_hash": "dddac7a74ac4c4d06cf7f16474d7ff9a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/local/StudentDb.kt": {
+    "mtime": 1797888783.5659897,
+    "seen": 1798195558.3680549,
+    "ast_hash": "b561b537ee9d55ed7445cd5d81794258",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/local/StudentRepository.kt": {
+    "mtime": 1797888783.5664766,
+    "seen": 1798195558.3680563,
+    "ast_hash": "34b51d042ecb9813b2f7ec48cb45f58f",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/repo/AuthRepository.kt": {
+    "mtime": 1797888783.5664766,
+    "seen": 1798195558.3680575,
+    "ast_hash": "437593b25e2c846f0c2b10e9f014cc75",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/repo/BoutiqueRepository.kt": {
+    "mtime": 1792446271.447016,
+    "seen": 1797799993.4017615,
+    "ast_hash": "1dd6ff6f995d855841f6effbe315fbee",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/repo/Chauffage.kt": {
+    "mtime": 1797888783.5664766,
+    "seen": 1798195558.368061,
+    "ast_hash": "6a4c227655526dd2a7cce402c00a6464",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/repo/CommunauteNormalizers.kt": {
+    "mtime": 1797888783.5664766,
+    "seen": 1798195558.3680625,
+    "ast_hash": "efd21c7e434bea3579e51b99b241aeec",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/repo/CommunauteRepository.kt": {
+    "mtime": 1797888783.5664766,
+    "seen": 1798195558.3680634,
+    "ast_hash": "4f3a051015ee1dd7f95d3fdba0cd01a0",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/repo/CoursRepository.kt": {
+    "mtime": 1792446271.447016,
+    "seen": 1797799993.401764,
+    "ast_hash": "dbe4ed6a6b358e4fd337684aeb0f5756",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/repo/DevoirsRepository.kt": {
+    "mtime": 1797888783.5664766,
+    "seen": 1798195558.3680663,
+    "ast_hash": "9c04e291db89b5df0c5f8681419f9311",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/repo/MessagesRepository.kt": {
+    "mtime": 1792446271.447016,
+    "seen": 1797799993.4017649,
+    "ast_hash": "0eeb5947fbb7686117b52395e7df6dee",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/repo/Normalizers.kt": {
+    "mtime": 1797888783.5664766,
+    "seen": 1798195558.3680708,
+    "ast_hash": "b525c69e2e8c70c43c6c455ee2e54f9c",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/repo/NouveautesRepository.kt": {
+    "mtime": 1792446271.447016,
+    "seen": 1797799993.401766,
+    "ast_hash": "2c9785460ae8558cdb832ebfd7fdc38c",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/repo/RegistreRepository.kt": {
+    "mtime": 1797888783.5664766,
+    "seen": 1798195558.3680742,
+    "ast_hash": "99e4c654832b551bbce9f91703456d4d",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/repo/UpdatesRepository.kt": {
+    "mtime": 1792446271.447016,
+    "seen": 1797799993.4017675,
+    "ast_hash": "44c9b67d0a6c9eebd785b1c4eccad285",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/session/CompteCommunautaire.kt": {
+    "mtime": 1792446271.447016,
+    "seen": 1797799993.401768,
+    "ast_hash": "f64abb8bbf89433a527bdcb3dc35f60c",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/session/SessionSecrets.kt": {
+    "mtime": 1792446271.4476726,
+    "seen": 1797799993.4017684,
+    "ast_hash": "8c8dd6e97fca7076a85d1e9cd42b7428",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt": {
+    "mtime": 1797888783.5664766,
+    "seen": 1798195558.3680797,
+    "ast_hash": "82845d6af86f6fc0a6991e827eb4667a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/session/Veille.kt": {
+    "mtime": 1792446271.4476726,
+    "seen": 1797799993.4017708,
+    "ast_hash": "550fad105115f1d32314e725e7ec6cee",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/CeSoir.kt": {
+    "mtime": 1792446271.4476726,
+    "seen": 1797799993.4017715,
+    "ast_hash": "15c70e25597d0ec832d1f7fda83baffe",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/FusionDevoirs.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3681066,
+    "ast_hash": "8391412dedda574f08c16f36517ea0c7",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/Fusion\u00c9tudiant.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3681083,
+    "ast_hash": "4303884b32721f9ee8758aa02afb30f2",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/GalerieImages.kt": {
+    "mtime": 1792446271.4478266,
+    "seen": 1797799993.401774,
+    "ast_hash": "4975bdc3f1266b57fe3c11915a58a3a5",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/ParseursScolaires.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3681128,
+    "ast_hash": "61520dc421086693871882bae71f8e8a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/TitresDuJour.kt": {
+    "mtime": 1792446271.4478266,
+    "seen": 1797799993.4017751,
+    "ast_hash": "79b075cce150e0d966d41159b433615e",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/TitresDuSoir.kt": {
+    "mtime": 1792446271.4478266,
+    "seen": 1797799993.4017758,
+    "ast_hash": "241666adcdace63ea8669002d9efb184",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/model/Models.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.368121,
+    "ast_hash": "bf7801829c8bfbe2b3b73d9c40d6b3c1",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/model/StudentModels.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.368122,
+    "ast_hash": "94017d5524387a916a1ae838b6f2cec7",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/AppNav.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.368124,
+    "ast_hash": "548413050fa24374a54a0addcab7146a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3681254,
+    "ast_hash": "e6b23bf494ee45b3c46fbf53d68ef195",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/BadgeIA.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3681278,
+    "ast_hash": "2b8adda84b3248586d9cf1981ba72a6b",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/BanniereOnglet.kt": {
+    "mtime": 1792446271.4484212,
+    "seen": 1797799993.4017794,
+    "ast_hash": "c8ff8a0d3e67f83bd9f224bc4247529a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/BarreOnglets.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3681302,
+    "ast_hash": "cca4a2cc4744a4b2384e15b9e541eea1",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/CarteActualite.kt": {
+    "mtime": 1792446271.4484212,
+    "seen": 1797799993.4017808,
+    "ast_hash": "30c6e71597e495fee7e3834f47ebb2f5",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/CarteMiseAJour.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.368137,
+    "ast_hash": "a9ac8d5be71db34990cb10b54b944679",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/Components.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3681386,
+    "ast_hash": "cdb48477503ca78c9286ad4541fffec0",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/DialogueD\u00e9connexion.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3681402,
+    "ast_hash": "d6f115987c804e8bfc22673b50c1ddd9",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/DialogueOublierCompte.kt": {
+    "mtime": 1797888783.5682895,
+    "seen": 1798195558.3681417,
+    "ast_hash": "e793ddb62ca20584443aa934e7a3f0ba",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/EcranBanniere.kt": {
+    "mtime": 1797888783.5682895,
+    "seen": 1798195558.3681438,
+    "ast_hash": "bd41ffac574428a0bd85a662ad38df15",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/GlassControls.kt": {
+    "mtime": 1797888783.5682895,
+    "seen": 1798195558.3681452,
+    "ast_hash": "6d94418ab0d09a0c0973d497570af5c1",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/GlassFloatingScaffold.kt": {
+    "mtime": 1797888783.5682895,
+    "seen": 1798195558.3681464,
+    "ast_hash": "db2872c3b0eba8722ce2edecd988df27",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/GlassMotion.kt": {
+    "mtime": 1797888783.5682895,
+    "seen": 1798195558.3681479,
+    "ast_hash": "aca8993485c4f0713f593cc283297898",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/GlassPolicy.kt": {
+    "mtime": 1797888783.5682895,
+    "seen": 1798195558.368149,
+    "ast_hash": "e40c62d71386cf3d797048ecc5b0cc6e",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/GlassScene.kt": {
+    "mtime": 1797888783.5682895,
+    "seen": 1798195558.36815,
+    "ast_hash": "ba3f6c732f37f38ac0bce74d007f34ab",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/GwsLoadingIndicator.kt": {
+    "mtime": 1792446271.4484212,
+    "seen": 1797799993.4017894,
+    "ast_hash": "6db9490ba63affe3dc3b47309e83b55e",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/VisualiseurImages.kt": {
+    "mtime": 1797888783.5682895,
+    "seen": 1798195558.3681526,
+    "ast_hash": "2163ca3a8fcf68565b636ceb22cc43be",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/ChoixModeScreen.kt": {
+    "mtime": 1797888783.5682895,
+    "seen": 1798195558.3681536,
+    "ast_hash": "86efb578b4181431ba5961e59df9f15e",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/LoginScreen.kt": {
+    "mtime": 1797888783.5682895,
+    "seen": 1798195558.3681548,
+    "ast_hash": "930d7b3fd3c7b3767ee761bed4c942ab",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/OnboardingScreen.kt": {
+    "mtime": 1797888783.5682895,
+    "seen": 1798195558.3681564,
+    "ast_hash": "48a2c2387200515273964717c0397ee7",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/actualites/ActualitesScreen.kt": {
+    "mtime": 1797888783.5682895,
+    "seen": 1798195558.3681576,
+    "ast_hash": "e14806a437391b7eeaeac811c7599953",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/boutique/BoutiqueHistoriqueScreen.kt": {
+    "mtime": 1797888783.5682895,
+    "seen": 1798195558.3681593,
+    "ast_hash": "bdcf33844491c31fd9f047600b6ef1dc",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/boutique/BoutiqueItemScreen.kt": {
+    "mtime": 1797888783.5692894,
+    "seen": 1798195558.3681605,
+    "ast_hash": "69bc42ddb27d83427c895456fe8bffb1",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/boutique/BoutiqueScreen.kt": {
+    "mtime": 1797888783.5692894,
+    "seen": 1798195558.3681617,
+    "ast_hash": "6780a0f403a0a1aeeee88b705ec350bf",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/boutique/PlanningCantine.kt": {
+    "mtime": 1797888783.5692894,
+    "seen": 1798195558.368163,
+    "ast_hash": "a52a89df9e7b31b48b03ba0c310bc61b",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/boutique/RepasInviteScreen.kt": {
+    "mtime": 1797888783.5692894,
+    "seen": 1798195558.368164,
+    "ast_hash": "6cf2aa72a6dc10121294fc15015bb844",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/communaute/CommunauteDialogues.kt": {
+    "mtime": 1797888783.5692894,
+    "seen": 1798195558.3681655,
+    "ast_hash": "efdfef4d609f704820922e9deb7aee48",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/communaute/CommunauteScreen.kt": {
+    "mtime": 1797888783.5692894,
+    "seen": 1798195558.3681667,
+    "ast_hash": "dc64364e2ab59e63489e40557220bd83",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/cours/CoursScreen.kt": {
+    "mtime": 1797888783.5692894,
+    "seen": 1798195558.3681679,
+    "ast_hash": "4bcbffb8ec6f8155cae6a0beeb0af5b7",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/demandes/DemandesScreen.kt": {
+    "mtime": 1797888783.5692894,
+    "seen": 1798195558.3681698,
+    "ast_hash": "e4b4854134d79ddb1ae5b6aefab06e53",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/devoirs/CalendrierDevoirs.kt": {
+    "mtime": 1797888783.5702896,
+    "seen": 1798195558.3681707,
+    "ast_hash": "91de0419ded91652bc410a2aad8de76a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/devoirs/DevoirDetailScreen.kt": {
+    "mtime": 1797888783.5702896,
+    "seen": 1798195558.3681717,
+    "ast_hash": "9b48bf46f7da8756a4bb99fd2dfd14b3",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/devoirs/DevoirsScreen.kt": {
+    "mtime": 1797888783.5702896,
+    "seen": 1798195558.3681731,
+    "ast_hash": "cc71adf56f6704f71c4cb791ac19793b",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/documents/DocumentsScreen.kt": {
+    "mtime": 1797888783.5702896,
+    "seen": 1798195558.3681762,
+    "ast_hash": "e1706db8a942406c11aba6b7c7ebfe88",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/documents/QuizScreen.kt": {
+    "mtime": 1797888783.5702896,
+    "seen": 1798195558.3681774,
+    "ast_hash": "8825f53655ee3a12fb10be3f393f3ae3",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/etudiant/Composants\u00c9tudiant.kt": {
+    "mtime": 1797888783.5702896,
+    "seen": 1798195558.3681788,
+    "ast_hash": "aa9950b0bc59135c7facd91a8906d36f",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/etudiant/\u00c9crans\u00c9tudiant.kt": {
+    "mtime": 1797888783.571811,
+    "seen": 1798195558.3681805,
+    "ast_hash": "9388390ef8de0fa5467e0701350250bf",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/messages/Cat\u00e9gories.kt": {
+    "mtime": 1797888783.571811,
+    "seen": 1798195558.368182,
+    "ast_hash": "5b4ed30b1447399aa15c8e5d6cc924e0",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/messages/Composeur.kt": {
+    "mtime": 1797888783.571811,
+    "seen": 1798195558.3681831,
+    "ast_hash": "f7fcce14dc37b1ce1db887b273820272",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/messages/ConversationScreen.kt": {
+    "mtime": 1797888783.571811,
+    "seen": 1798195558.3681846,
+    "ast_hash": "16cb7b59661148bb42f72683546ceda6",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/messages/MessagesScreen.kt": {
+    "mtime": 1797888783.571811,
+    "seen": 1798195558.3681858,
+    "ast_hash": "790926f0a67ef52a42d285af03500baa",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/messages/NouveauMessageScreen.kt": {
+    "mtime": 1797888783.571811,
+    "seen": 1798195558.3681877,
+    "ast_hash": "0f5eff792a632c71e05b924f3a9d27f4",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/messages/PanneauIA.kt": {
+    "mtime": 1797888783.571811,
+    "seen": 1798195558.3681889,
+    "ast_hash": "e6a00a7eff450d2993278604a4501114",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/parametres/ParametresScreen.kt": {
+    "mtime": 1797888783.571811,
+    "seen": 1798195558.3681903,
+    "ast_hash": "b09a55d961ea26536496f708240cd4e6",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/plus/PlusScreen.kt": {
+    "mtime": 1797888783.571811,
+    "seen": 1798195558.3681912,
+    "ast_hash": "a28e775176c17a4ac311b60e50b3c87c",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/registre/Apercu.kt": {
+    "mtime": 1797888783.571811,
+    "seen": 1798195558.3681924,
+    "ast_hash": "0d78b910c06bd6d55b0a873d4ad1b6e0",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/registre/BanniereRegistre.kt": {
+    "mtime": 1792446271.4508266,
+    "seen": 1797799993.4018102,
+    "ast_hash": "3f08ce828f799829f573589fc852fe18",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/registre/PostDetailScreen.kt": {
+    "mtime": 1797888783.571811,
+    "seen": 1798195558.368195,
+    "ast_hash": "c46a6ae3b481ac0d66550b6d22ccb559",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt": {
+    "mtime": 1798195230.2191515,
+    "seen": 1798195558.3681962,
+    "ast_hash": "18a0ac9818d537d7ca526cd10b29cf99",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreScreen.kt": {
+    "mtime": 1797888783.571811,
+    "seen": 1798195558.3681977,
+    "ast_hash": "d60c72e52ba32de80e3ed2d0616f2db0",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/theme/Color.kt": {
+    "mtime": 1792446271.4508266,
+    "seen": 1797799993.401816,
+    "ast_hash": "731ca26bffa9311ff511da20ab21bc01",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/theme/Mouvement.kt": {
+    "mtime": 1792446271.4512703,
+    "seen": 1797799993.401817,
+    "ast_hash": "24df48c41c8b4b3e779bf33042cf46b7",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/theme/Shape.kt": {
+    "mtime": 1792446271.4512703,
+    "seen": 1797799993.4018185,
+    "ast_hash": "97dc868ef490bd313a034c706ee96ae3",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/theme/Theme.kt": {
+    "mtime": 1792446271.4512703,
+    "seen": 1797799993.4018195,
+    "ast_hash": "2f39cc3728f00a38819ab2dc9fadfcc3",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/theme/Tokens.kt": {
+    "mtime": 1797888783.571811,
+    "seen": 1798195558.3682048,
+    "ast_hash": "73d9e6bad78b10baac36e6374656858b",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/theme/Type.kt": {
+    "mtime": 1792446271.4512703,
+    "seen": 1797799993.4018207,
+    "ast_hash": "43e68b29986366305ac5c2b3ff64a5cc",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/\u00c9tudiantViewModel.kt": {
+    "mtime": 1797888783.571811,
+    "seen": 1798195558.3682077,
+    "ast_hash": "da0cfb73447934e7e76bb2e566225486",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/util/Audio.kt": {
+    "mtime": 1792446271.4512703,
+    "seen": 1797799993.401822,
+    "ast_hash": "e659ab6e6315458a63d46dce7b7e119a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/util/CacheAudio.kt": {
+    "mtime": 1792446271.4514477,
+    "seen": 1797799993.401823,
+    "ast_hash": "5ea69368cc69974c7816cb2df42926f5",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/util/Dates.kt": {
+    "mtime": 1792446271.4514477,
+    "seen": 1797799993.4018235,
+    "ast_hash": "7fea0cc3e089621b45cc3bc3af4538b2",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/util/EnregistreurAudio.kt": {
+    "mtime": 1792446271.4514477,
+    "seen": 1797799993.4018245,
+    "ast_hash": "fb9f80b08a15ea27404a533416a7d699",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/util/Fichiers.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682148,
+    "ast_hash": "f9c58803038bcf0a756b1fd5af9c950a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/util/Html.kt": {
+    "mtime": 1792446271.4514477,
+    "seen": 1797799993.401826,
+    "ast_hash": "1cf2b0e4dfac32daa34d4fa02cf0d5c4",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/util/IdentiteMedias.kt": {
+    "mtime": 1792446271.4514477,
+    "seen": 1797799993.4018266,
+    "ast_hash": "7b4e1d78871bbdc099a1d6339b16cd5a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/util/RegistrePublics.kt": {
+    "mtime": 1792446271.4514477,
+    "seen": 1797799993.4018273,
+    "ast_hash": "5ef2b578b7cd5e22a4d79191fb27e443",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/util/TexteDevoir.kt": {
+    "mtime": 1792446271.4514477,
+    "seen": 1797799993.401828,
+    "ast_hash": "ce7cb8c644880508ce5b94dddb3593ca",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/AiClassifierTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682296,
+    "ast_hash": "9d6434418a38639ba63e82912e357500",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/ApercuTest.kt": {
+    "mtime": 1792446271.469476,
+    "seen": 1797799993.4018302,
+    "ast_hash": "67e3f2a4722eb01338a623a3a55ac9c3",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/BibliothequeTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.401831,
+    "ast_hash": "70a7592e1796c4d92bb58692dbba06c5",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/BotiEnvelopeTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018314,
+    "ast_hash": "6ae806969206c8058ca1bd966879e49f",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/BoutiqueTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682384,
+    "ast_hash": "ce91332d14f199989cc66eee3bb76bde",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/CacheAudioTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.401833,
+    "ast_hash": "238c9d1ba388c2d4dfb6fb9b2ff3abe7",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/CacheDisqueTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018338,
+    "ast_hash": "ca3151457eb18a22bd8faa9a9bbc7044",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/CacheSessionTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018345,
+    "ast_hash": "8d2f69c47d8fe23cb865f11f213388f7",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/CalendrierDevoirsTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.401835,
+    "ast_hash": "2ef0f6141623d71d9a688c448e44aaf3",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/Cat\u00e9goriesMessageTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.401836,
+    "ast_hash": "f907dbb97519363bee265d3ce016229e",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/CeSoirTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018366,
+    "ast_hash": "0040112e42e2b6e64b7d6a050799708f",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/ChauffageTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018373,
+    "ast_hash": "a9fa9ed9314c715fbd0320ceab90be4e",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/CommunApiTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.401838,
+    "ast_hash": "a30e287dcb2df0cdef00733602aca31d",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/CommunParamsTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018385,
+    "ast_hash": "bbd91bd6bd7e4b7d0de209ada80ebb49",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/CommunauteNormalizersTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682547,
+    "ast_hash": "f61bfbe027c939a1a9d4c58b4a1ebbf6",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/ComposeurDonn\u00e9esTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018404,
+    "ast_hash": "d49fa75050bd093c1351585700f59514",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/CompteCommunautaireTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.401841,
+    "ast_hash": "35459d498ba368f2a909e8c2f0e20bdb",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/DatesTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018416,
+    "ast_hash": "3880492ab7b4241b48def0da085bdb54",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/DevoirsDetailTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018424,
+    "ast_hash": "ebb00fa152fa4d54bb1b5ca378b55923",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/DevoirsFaitLocalTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018428,
+    "ast_hash": "4573654cf3b698a0b9f64fb135aca960",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/DevoirsTexte\u00c0CopierTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.401844,
+    "ast_hash": "bf54c6cabb671df35d5512e36cdcc54a",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/DocumentsFiltreTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018447,
+    "ast_hash": "b4e6b21f4769e2baacb1d60159a60d5f",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/FusionDevoirsTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682728,
+    "ast_hash": "ee0631b598b195d6a515c22f8a9a2547",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/Fusion\u00c9tudiantTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682747,
+    "ast_hash": "5d66fbd7223f47f5f859a6e9de5d7ef8",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/GalerieImagesTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018471,
+    "ast_hash": "20b0b90e57387750f5a03a88098c0b21",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/GlassMotionTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682775,
+    "ast_hash": "dc00cc05ead1a61d2e48f7e32e38a071",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/GlassPolicyTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.368279,
+    "ast_hash": "7152edf4a548a0e5b3355c4db0efa419",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/IdentiteMediasTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018493,
+    "ast_hash": "f462444f2cdd79ee2088c5bdd3343059",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/MediaUrlsTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018497,
+    "ast_hash": "ad66470e7aa92803c8985ebb7fb9c36d",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/MessagesNormalizerTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018507,
+    "ast_hash": "6a62892210e771f0fae8cf6dfc396ad1",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/MiseAJourTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018514,
+    "ast_hash": "ebcb3aecf217c6f8fedbff25a3a278e7",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/ModeCompteTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682866,
+    "ast_hash": "c4248e919cfd3ec4c49c79f5a5d77501",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/NormalizersCoursTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.368288,
+    "ast_hash": "5f255df90d54a8ba24a51f76e67a0b11",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/NormalizersPostTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018533,
+    "ast_hash": "79845feb5238c174d3cdcec89a723a22",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/QuizNormalizerTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018543,
+    "ast_hash": "733beb74681d5da6e68ae2df93471e83",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/RegistreAccueilTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.368297,
+    "ast_hash": "94bd7bfa509b315de7cadee964b518e9",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/RegistreParall\u00e8leTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682988,
+    "ast_hash": "e4aac45258b6936dfabf5eecc2536b6b",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/RegistrePublicsTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018564,
+    "ast_hash": "88519d8112f740337a381ece8bf9144b",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/R\u00e8glesSauvegardeTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018576,
+    "ast_hash": "641048c748bd4e1f1c9b81511a7df0c0",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/SecretsSessionTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018583,
+    "ast_hash": "152cc86b8fca9f13e647117d7eb6c19f",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/Session\u00c9coleTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.401859,
+    "ast_hash": "a474f1735561ef617a69361890a14c4e",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/SnapshotRegistreTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.368306,
+    "ast_hash": "d6c62bda050c64ddeaaa744b4c365708",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/TitresDuJourTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018602,
+    "ast_hash": "0a93f25b7d15d0f5cd48ab86ff357422",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/TitresDuSoirTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018612,
+    "ast_hash": "538f3641bfd8dbfe121291bc7ae6404d",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/T\u00e9l\u00e9chargementBorn\u00e9Test.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.401862,
+    "ast_hash": "593c1f40fbe8e7bb9216a8229e6b1667",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/T\u00e9l\u00e9chargementHttpTest.kt": {
+    "mtime": 1797888782.8332913,
+    "seen": 1798195558.3683116,
+    "ast_hash": "e9adc6aa8e2acebbb3ad744f180514ea",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/VeilleSessionTest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018633,
+    "ast_hash": "8ae020a7a0d703fe58a5e09128250c93",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/ia/ComposeurIATest.kt": {
+    "mtime": 1792446271.4695425,
+    "seen": 1797799993.4018645,
+    "ast_hash": "40e31c3f8eaa1bfcd15b3da86d8f3dfa",
+    "semantic_hash": ""
+  },
+  "build.gradle.kts": {
+    "mtime": 1797888783.5732894,
+    "seen": 1798195558.3683176,
+    "ast_hash": "2270b11ad7464974df0ebf7ddf63b14c",
+    "semantic_hash": ""
+  },
+  "gradlew": {
+    "mtime": 1792446271.471887,
+    "seen": 1797799993.401867,
+    "ast_hash": "a43be8432bac3ffd05b3769aa42fe996",
+    "semantic_hash": ""
+  },
+  "settings.gradle.kts": {
+    "mtime": 1797888783.5775354,
+    "seen": 1798195558.3683567,
+    "ast_hash": "678fd55b923fb100b5a92641e420d85d",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1798155526.445318,
+    "seen": 1798195558.3683882,
+    "ast_hash": "00e593de2d1e54cc53a5e943670bfae2",
+    "semantic_hash": ""
+  },
+  "CHANGELOG.md": {
+    "mtime": 1798195252.2104068,
+    "seen": 1798195558.3683894,
+    "ast_hash": "a8dfd38e2a6d57c7a0a6e4902ce402de",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1792446271.4455044,
+    "seen": 1797799993.4018698,
+    "ast_hash": "a9107bb46172b94b98b5e3d2d4290beb",
+    "semantic_hash": ""
+  },
+  "CONTRIBUTING.md": {
+    "mtime": 1792446271.4455044,
+    "seen": 1797799993.4018705,
+    "ast_hash": "e781b3e6530eb1107972294004deb1b7",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1798195553.7418869,
+    "seen": 1798195558.3683946,
+    "ast_hash": "f92e6d3c00672a12dd2709f7247bce1e",
+    "semantic_hash": ""
+  },
+  "app/fonts-licenses/OFL-bricolagegrotesque.txt": {
+    "mtime": 1792446271.4459915,
+    "seen": 1797799993.401872,
+    "ast_hash": "ca124d9da1494f1d3c650b05144c8ceb",
+    "semantic_hash": ""
+  },
+  "app/fonts-licenses/OFL-publicsans.txt": {
+    "mtime": 1792446271.4460447,
+    "seen": 1797799993.4018726,
+    "ast_hash": "6c7a59073b7b657f78cb8df70552c9a3",
+    "semantic_hash": ""
+  },
+  "docs/README.md": {
+    "mtime": 1798195553.740887,
+    "seen": 1798195558.368401,
+    "ast_hash": "c8dc18f10691b0c256e61a049e4991c5",
+    "semantic_hash": ""
+  },
+  "docs/api/AI-CLASSIFIER.md": {
+    "mtime": 1797888783.5732894,
+    "seen": 1798195558.3684025,
+    "ast_hash": "73af126d88f856fca6994eba7f29cb2a",
+    "semantic_hash": ""
+  },
+  "docs/api/BOTI-API.md": {
+    "mtime": 1792446271.4708066,
+    "seen": 1797799993.4018748,
+    "ast_hash": "7997fcff6c9a0af19e58e175853ab233",
+    "semantic_hash": ""
+  },
+  "docs/api/ENDPOINT-MAP.md": {
+    "mtime": 1797888783.5732894,
+    "seen": 1798195558.368405,
+    "ast_hash": "bbd2173a2e38d0bcd2830587aa1b5f6d",
+    "semantic_hash": ""
+  },
+  "docs/api/ENDPOINTS.md": {
+    "mtime": 1792446271.4708629,
+    "seen": 1797799993.4018762,
+    "ast_hash": "4c59919c32c9eb2adfab4ad9c86479b9",
+    "semantic_hash": ""
+  },
+  "docs/development/ARCHITECTURE.md": {
+    "mtime": 1792446271.4708629,
+    "seen": 1797799993.4018767,
+    "ast_hash": "917eb1c57302cbc96d380606dd113c6c",
+    "semantic_hash": ""
+  },
+  "docs/development/LIQUID-GLASS.md": {
+    "mtime": 1797888783.5732894,
+    "seen": 1798195558.368409,
+    "ast_hash": "dcf51bbaadc0f27c751fcc3bb48f37fc",
+    "semantic_hash": ""
+  },
+  "docs/development/NAVIGATION.md": {
+    "mtime": 1797888783.5732894,
+    "seen": 1798195558.36841,
+    "ast_hash": "0f7e6486e882df23bbb8667d85717d92",
+    "semantic_hash": ""
+  },
+  "docs/development/REGISTRE-BANNER.md": {
+    "mtime": 1792446271.4711595,
+    "seen": 1797799993.4018788,
+    "ast_hash": "ce0e807f0853dc00a1701a8e14be6a34",
+    "semantic_hash": ""
+  },
+  "docs/development/SETUP.md": {
+    "mtime": 1797888783.5732894,
+    "seen": 1798195558.3684125,
+    "ast_hash": "46d654d45d28e7f039c2a2c863b20242",
+    "semantic_hash": ""
+  },
+  "docs/product/COMPTE_RENDU.md": {
+    "mtime": 1792446271.4711595,
+    "seen": 1797799993.4018803,
+    "ast_hash": "3b30ed23fcda5747ee8270cd18175b92",
+    "semantic_hash": ""
+  },
+  "docs/product/DESIGN.md": {
+    "mtime": 1797888783.5732894,
+    "seen": 1798195558.3684163,
+    "ast_hash": "1a4c7e477f7d8f39f86b58c31651eea2",
+    "semantic_hash": ""
+  },
+  "docs/product/OVERVIEW.md": {
+    "mtime": 1792446271.471328,
+    "seen": 1797799993.401882,
+    "ast_hash": "8e803bc7a19be480505234156bf2cd52",
+    "semantic_hash": ""
+  },
+  "docs/product/PLAN-NOUVEAUTES.md": {
+    "mtime": 1792446271.471328,
+    "seen": 1797799993.4018824,
+    "ast_hash": "2a28464d87e328f197d5e65cf67b9a59",
+    "semantic_hash": ""
+  },
+  "docs/product/ROADMAP.md": {
+    "mtime": 1798195553.729388,
+    "seen": 1798195558.368421,
+    "ast_hash": "c4f9af4ed3340164a8ffc52c9d59911e",
+    "semantic_hash": ""
+  },
+  "docs/security/SECURITY-NOTES.md": {
+    "mtime": 1797888783.5742896,
+    "seen": 1798195558.3684227,
+    "ast_hash": "48bba7599a1a8d80f1d49257858413d2",
+    "semantic_hash": ""
+  },
+  "third_party/kyant-backdrop/README.md": {
+    "mtime": 1797888784.0196555,
+    "seen": 1798195558.3684337,
+    "ast_hash": "5c384736fd543bd4c687db2bcd3bf60f",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/drawable-nodpi/actualites_banner.png": {
+    "mtime": 1792446271.4519887,
+    "seen": 1797799993.4018853,
+    "ast_hash": "d5b0a93ed525aa128e55631f9cab584c",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/drawable-nodpi/cours_banner.png": {
+    "mtime": 1792446271.4549887,
+    "seen": 1797799993.4018874,
+    "ast_hash": "68a542f90575c80089cb946a6b9089fc",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/drawable-nodpi/devoirs_banner.png": {
+    "mtime": 1792446271.4559886,
+    "seen": 1797799993.401888,
+    "ast_hash": "40524ec0677a1290f25b93eb809c5247",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/drawable-nodpi/documents_banner.png": {
+    "mtime": 1792446271.4569886,
+    "seen": 1797799993.401889,
+    "ast_hash": "d1481547a39ec7427ca46eabd3266beb",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/drawable-nodpi/login_background.png": {
+    "mtime": 1792446271.4579885,
+    "seen": 1797799993.4018896,
+    "ast_hash": "77cf161d94b968ef7f441bd518ad26a0",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/drawable-nodpi/registre_banner.png": {
+    "mtime": 1792446271.4659886,
+    "seen": 1797799993.4018903,
+    "ast_hash": "9e832441ed71b5a7b3e37e0bb86e59ea",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/mipmap-hdpi/ic_launcher_background.png": {
+    "mtime": 1792446271.468464,
+    "seen": 1797799993.401891,
+    "ast_hash": "379bf360c87a4d0a759af03148f49455",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png": {
+    "mtime": 1792446271.4685237,
+    "seen": 1797799993.4018915,
+    "ast_hash": "2be429348b279cedf927c434f5fe8953",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/mipmap-mdpi/ic_launcher_background.png": {
+    "mtime": 1792446271.4685237,
+    "seen": 1797799993.4018924,
+    "ast_hash": "6f0ffb25dc14a85424f1aad3ca31da8e",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png": {
+    "mtime": 1792446271.4686396,
+    "seen": 1797799993.4018931,
+    "ast_hash": "be4e4536d513dfc2800eca536daa8380",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/mipmap-xhdpi/ic_launcher_background.png": {
+    "mtime": 1792446271.4686396,
+    "seen": 1797799993.4018936,
+    "ast_hash": "f74e904591b04ece6824672d80677e63",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png": {
+    "mtime": 1792446271.4687212,
+    "seen": 1797799993.4018943,
+    "ast_hash": "046d23e894ee69d793dcf0b0b43efbb4",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/mipmap-xxhdpi/ic_launcher_background.png": {
+    "mtime": 1792446271.4687212,
+    "seen": 1797799993.4018953,
+    "ast_hash": "996acb6c28b9b0276f79412c25edf807",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png": {
+    "mtime": 1792446271.4688292,
+    "seen": 1797799993.401896,
+    "ast_hash": "69a62d7f359bcb8a1e6316514592089e",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png": {
+    "mtime": 1792446271.4688292,
+    "seen": 1797799993.4018965,
+    "ast_hash": "288744f18e55920cc94c7295e4dddbe6",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png": {
+    "mtime": 1792446271.4689674,
+    "seen": 1797799993.4018972,
+    "ast_hash": "c788ea2baa4d9edd327b9f59dcbe2bf3",
+    "semantic_hash": ""
+  },
+  "docs/app-description.png": {
+    "mtime": 1792446271.4708629,
+    "seen": 1797799993.401898,
+    "ast_hash": "32bc839d8112c1a8c0ae220885a3d51d",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/choix-mode-premier-lancement.png": {
+    "mtime": 1797888783.5742896,
+    "seen": 1798195558.3684888,
+    "ast_hash": "1550b53f5c180b1cc5a74096225096e9",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/repo/DisciplineRepository.kt": {
+    "mtime": 1797888783.5664766,
+    "seen": 1798195558.368068,
+    "ast_hash": "f6aff9948df457c9e4336058c2630ce8",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/screens/discipline/DisciplineScreen.kt": {
+    "mtime": 1797888783.5702896,
+    "seen": 1798195558.3681748,
+    "ast_hash": "4c16b761a23d335cbbc23128557ddf98",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/DisciplineTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682666,
+    "ast_hash": "62e2d8b36d7e50e527c3a2da88e508bf",
+    "semantic_hash": ""
+  },
+  ".github/workflows/android.yml": {
+    "mtime": 1797888783.5162897,
+    "seen": 1798195558.367916,
+    "ast_hash": "d09bc6a599a64206730ce2147b0fb828",
+    "semantic_hash": ""
+  },
+  "app/src/androidTest/java/school/greenwood/plus/WordcraftViewerTest.kt": {
+    "mtime": 1797888783.5302896,
+    "seen": 1798195558.3680155,
+    "ast_hash": "f7a97f657cb15832d906a7e51a6d52fb",
+    "semantic_hash": ""
+  },
+  "app/src/main/assets/wordcraft/engine/wordcraft.js": {
+    "mtime": 1797888783.5362897,
+    "seen": 1798195558.3680182,
+    "ast_hash": "f4d6fcd213bce573e0323882fc19749a",
+    "semantic_hash": ""
+  },
+  "app/src/main/assets/wordcraft/preview.js": {
+    "mtime": 1797888783.5642896,
+    "seen": 1798195558.3680198,
+    "ast_hash": "43d8dfa11730aa21548f4982d9217669",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/data/repo/ChatGPTRepository.kt": {
+    "mtime": 1797888782.8135893,
+    "seen": 1798195558.3680599,
+    "ast_hash": "47662056834d17d26ace703ac6e49584",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/demo/App\u00c9l\u00e8veD\u00e9mo.kt": {
+    "mtime": 1797888783.5664766,
+    "seen": 1798195558.368083,
+    "ast_hash": "9b2a175a7bb4acbb392ec5547bda1bcc",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/demo/DonneesDemo.kt": {
+    "mtime": 1797888783.5672839,
+    "seen": 1798195558.3680842,
+    "ast_hash": "1caa44a3fcb67afb2b0ecb25493e5158",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/demo/D\u00e9tailsD\u00e9mo.kt": {
+    "mtime": 1797888783.5672839,
+    "seen": 1798195558.368086,
+    "ast_hash": "86cd8e5b18c2c36d8b98eb00722240cb",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/demo/MenuLiquideD\u00e9mo.kt": {
+    "mtime": 1797888783.5672839,
+    "seen": 1798195558.3680875,
+    "ast_hash": "db5662aaecc093fd98075352946a0fa7",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/demo/\u00c9cransD\u00e9mo.kt": {
+    "mtime": 1797888783.5672839,
+    "seen": 1798195558.3680887,
+    "ast_hash": "f6b1e2a44aeac324d878e9f502269c7e",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/documents/WordcraftActivity.kt": {
+    "mtime": 1797888783.5672839,
+    "seen": 1798195558.36809,
+    "ast_hash": "bb640d84454ca9082bd3bf82dfde9259",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/documents/WordcraftIntents.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.368091,
+    "ast_hash": "d4a5dc2741634ef441242dfee6e89538",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/documents/WordcraftPolicy.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3680928,
+    "ast_hash": "ec3f03f04190d690eae6a3030a7cf503",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/documents/WordcraftSandbox.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3680937,
+    "ast_hash": "cec81b0dcb2aa052e948f6972aa004fd",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/documents/WordcraftSettings.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.368095,
+    "ast_hash": "af7e0a6cf32b01739eb594c8970c70a7",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/AlerteDevoirDatePassee.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.368096,
+    "ast_hash": "a9509dd65ec9ff4b6f0d0a8a2e7eb528",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/AnnoncesExamens.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.368097,
+    "ast_hash": "05f6739a396392c86a59d8ceb93048ac",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/Calendrier\u00c9tudiant.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3680985,
+    "ast_hash": "ffb4016edcab70a07db6f657ac159357",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/DemandeCr\u00e9ationDevoir.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.368102,
+    "ast_hash": "c876b88408838c595eda88d78222cc65",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/DroitsCommunaute.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3681037,
+    "ast_hash": "acf9d723b1d26abb76ea9905525e8b2a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/Examens\u00c0Venir.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.368105,
+    "ast_hash": "2e4f86f4c64269bd80255fb737d7809f",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/Num\u00e9roT\u00e9l\u00e9phoneMarocain.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3681111,
+    "ast_hash": "f7792faa0e9887f89ee01273b66ae57f",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/PlanningR\u00e9vision.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.368114,
+    "ast_hash": "47b2f4f2a7856080a88f4129196a2dc7",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/ProchainJourCours.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.368115,
+    "ast_hash": "77c32019c9aa85308864972a00597c9c",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/logic/VacancesScolairesMaroc.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3681192,
+    "ast_hash": "1ed7e415fe5d95cf709d209f5cb860c9",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/BoutonOuvrirChatGPT.kt": {
+    "mtime": 1797888782.8142915,
+    "seen": 1798195558.3681316,
+    "ast_hash": "1ddacde8a5244c122e308b7134635cee",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/CapaciteVerre.kt": {
+    "mtime": 1797888783.5675466,
+    "seen": 1798195558.3681338,
+    "ast_hash": "f9588347f47cde03a01bd7804540f012",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/ui/components/DispositionAdaptative.kt": {
+    "mtime": 1797888783.5682895,
+    "seen": 1798195558.3681428,
+    "ast_hash": "98800ce7d72f6ad018984a61954b2f8e",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/util/MediasPartag\u00e9s.kt": {
+    "mtime": 1797888782.8322914,
+    "seen": 1798195558.368219,
+    "ast_hash": "07fac6382362bd3dfe79ddbf2b5786b5",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/util/OuvrirChatGPT.kt": {
+    "mtime": 1797888782.8322914,
+    "seen": 1798195558.36822,
+    "ast_hash": "0d044cb6c6247c1ebc63f356766ce140",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/util/TexteActualite.kt": {
+    "mtime": 1797888782.8322914,
+    "seen": 1798195558.368223,
+    "ast_hash": "a25be42b73d2307e1fb3fb502ff80834",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/school/greenwood/plus/util/TexteChatGPT.kt": {
+    "mtime": 1797888782.8322914,
+    "seen": 1798195558.368224,
+    "ast_hash": "4020e3ba4d1dcce062ee242b31cf773c",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/AbsencesBilanTest.kt": {
+    "mtime": 1798195241.3392744,
+    "seen": 1798195558.3682268,
+    "ast_hash": "19f5ea6230aae90d9c822fd80e630a2d",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/ActualitesTexte\u00c0CopierTest.kt": {
+    "mtime": 1797888782.8322914,
+    "seen": 1798195558.3682284,
+    "ast_hash": "5c34082fbf8e13c587cca015903230ec",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/AlerteDevoirDatePasseeTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682306,
+    "ast_hash": "dbdbe635b8751108aa4d4798fd8329f1",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/AnnoncesExamensTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.368232,
+    "ast_hash": "a48d81b21c4def2023129062cfb7d0ec",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/Calendrier\u00c9tudiantTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682456,
+    "ast_hash": "bd7b344c832fd39927783aa622827666",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/ChatGPTTexteTest.kt": {
+    "mtime": 1797888782.8322914,
+    "seen": 1798195558.3682497,
+    "ast_hash": "51651056265654a5690d26587ed280e2",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/DemandeCr\u00e9ationDevoirTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682604,
+    "ast_hash": "316bc24e014452fed3622da37f46039f",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/DonneesDemoTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682697,
+    "ast_hash": "84daaeee769881e53201b699931cb806",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/DroitsCommunauteTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682706,
+    "ast_hash": "ec300212c90ad3d382135fd92b7b06fa",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/ExamensAccueilTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682716,
+    "ast_hash": "fdcf9904f9d53e54ac3f712d1c3992ad",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/MediasPartag\u00e9sTest.kt": {
+    "mtime": 1797888782.8322914,
+    "seen": 1798195558.3682828,
+    "ast_hash": "210a6175477f76ec4ec48282fcc95001",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/Num\u00e9roT\u00e9l\u00e9phoneMarocainTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682911,
+    "ast_hash": "a019cd26481de2d5bb3207cb6a5ffcc7",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/PlanningR\u00e9visionTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682926,
+    "ast_hash": "b19f9d600209086ca73bab71740dda5a",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/ProchainJourCoursTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3682945,
+    "ast_hash": "77770c9dab36883ffd94afa565fe0726",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/VacancesScolairesMarocTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3683128,
+    "ast_hash": "46d5d7fdc887dd78dbc78e307257be3b",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/school/greenwood/plus/WordcraftPolicyTest.kt": {
+    "mtime": 1797888783.5722895,
+    "seen": 1798195558.3683152,
+    "ast_hash": "265a9540d4562d78df20fdae1ca6d5c0",
+    "semantic_hash": ""
+  },
+  "mcp-server/ops/backup.mjs": {
+    "mtime": 1797888783.5760784,
+    "seen": 1798195558.36832,
+    "ast_hash": "cbeabff25b4ea5bcc0329bd7cf69f8d0",
+    "semantic_hash": ""
+  },
+  "mcp-server/ops/crypto-format.mjs": {
+    "mtime": 1797888783.5760784,
+    "seen": 1798195558.3683212,
+    "ast_hash": "a59cb2f524b51548c122b9fd7f369caa",
+    "semantic_hash": ""
+  },
+  "mcp-server/ops/health-check.mjs": {
+    "mtime": 1797888783.5760784,
+    "seen": 1798195558.3683226,
+    "ast_hash": "867735bae47e4f1f260a040f4f3cd29b",
+    "semantic_hash": ""
+  },
+  "mcp-server/ops/restore-verify.mjs": {
+    "mtime": 1797888783.5760784,
+    "seen": 1798195558.3683236,
+    "ast_hash": "32a408af32da9eb0cdf9b0019f5758a4",
+    "semantic_hash": ""
+  },
+  "mcp-server/ops/test/ops.test.mjs": {
+    "mtime": 1797888783.5762496,
+    "seen": 1798195558.3683245,
+    "ast_hash": "409a1bc57deff07374addcc7c9d0e384",
+    "semantic_hash": ""
+  },
+  "mcp-server/package.json": {
+    "mtime": 1797888783.5762496,
+    "seen": 1798195558.3683264,
+    "ast_hash": "22e4a909d0c8ba618aad265e84e1b427",
+    "semantic_hash": ""
+  },
+  "mcp-server/public/site.css": {
+    "mtime": 1797888783.5765195,
+    "seen": 1798195558.3683283,
+    "ast_hash": "2c57f157aec0c2c247438792cc41e9b5",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/action-confirmation.ts": {
+    "mtime": 1797888783.5765195,
+    "seen": 1798195558.368331,
+    "ast_hash": "b91ea8aba56c10828270bc4ed46f1204",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/agent-instructions.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.368333,
+    "ast_hash": "6dc2530056d509d693ef9e350d34f1e9",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/boti.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.3683343,
+    "ast_hash": "ab26b8100567e26aaaa0afd4783155db",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/document-tools.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.3683352,
+    "ast_hash": "d75b0c238468e0eaedd637e2eec59ed6",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/homework-write-tools.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.3683367,
+    "ast_hash": "1ff5c47ab402553cfd3febcb5bc06f90",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/index.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.3683376,
+    "ast_hash": "b377a076288c655c61bbb8c0547622c0",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/media-download.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.368339,
+    "ast_hash": "5cb69075d0c90ff236b5a3e475d402f9",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/message-tools.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.3683403,
+    "ast_hash": "e205a709ec33bfc178685b4d968d7a4d",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/notices.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.3683414,
+    "ast_hash": "b3f8c6e4af282306bdda51bdf0132cbf",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/pages.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.3683426,
+    "ast_hash": "82d4fac14c5026e3fd272fbdb370553c",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/quiz-write-tools.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.3683436,
+    "ast_hash": "f5165d4bcc22a345b0ea5283a0fbec29",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/read-tools.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.3683448,
+    "ast_hash": "7cb3b7ee069625c6f55dc33680731d55",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/reminder-tools.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.3683457,
+    "ast_hash": "60524b5599470d611b05d5e52dc32feb",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/shop-write-tools.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.3683472,
+    "ast_hash": "796102fdfce7a13aece5ae55c591c06a",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/store.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.3683481,
+    "ast_hash": "2a07fcb6c8c69c6ef087fad1da85f480",
+    "semantic_hash": ""
+  },
+  "mcp-server/src/tool-metadata.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.368349,
+    "ast_hash": "338c2f1232a37a0cc3f30e54348da1be",
+    "semantic_hash": ""
+  },
+  "mcp-server/test/action-confirmation.test.ts": {
+    "mtime": 1797888783.5769935,
+    "seen": 1798195558.3683503,
+    "ast_hash": "f6d08d617b6c1f9635e12bdf7ceac62d",
+    "semantic_hash": ""
+  },
+  "mcp-server/test/boti-response.test.ts": {
+    "mtime": 1797888783.5775354,
+    "seen": 1798195558.3683515,
+    "ast_hash": "ca41f1f518c82266faedff5d0efe6830",
+    "semantic_hash": ""
+  },
+  "mcp-server/test/browser-fixture.mjs": {
+    "mtime": 1797888783.5775354,
+    "seen": 1798195558.3683522,
+    "ast_hash": "7f8dd4b5d3b9809cc553f6dcf769b752",
+    "semantic_hash": ""
+  },
+  "mcp-server/test/media-download.test.ts": {
+    "mtime": 1797888783.5775354,
+    "seen": 1798195558.3683536,
+    "ast_hash": "999e89bd412bc6796c3dc209ab233833",
+    "semantic_hash": ""
+  },
+  "mcp-server/test/oauth-integration.test.ts": {
+    "mtime": 1797888783.5775354,
+    "seen": 1798195558.3683546,
+    "ast_hash": "4e094f9f60f3b65580726e220748cf27",
+    "semantic_hash": ""
+  },
+  "mcp-server/tsconfig.json": {
+    "mtime": 1797888783.5775354,
+    "seen": 1798195558.3683555,
+    "ast_hash": "5b2d8e9135d0df3b06473297296a7034",
+    "semantic_hash": ""
+  },
+  "site/.astro/content-assets.mjs": {
+    "mtime": 1797888783.577733,
+    "seen": 1798195558.368358,
+    "ast_hash": "8aeea624d36ca2b4c7d0e0748b76ba28",
+    "semantic_hash": ""
+  },
+  "site/.astro/content-modules.mjs": {
+    "mtime": 1797888783.5777655,
+    "seen": 1798195558.3683589,
+    "ast_hash": "8aeea624d36ca2b4c7d0e0748b76ba28",
+    "semantic_hash": ""
+  },
+  "site/.astro/content.d.ts": {
+    "mtime": 1797888783.5777655,
+    "seen": 1798195558.36836,
+    "ast_hash": "ed843d8d6f86bdd4b78d3a4f7bc81532",
+    "semantic_hash": ""
+  },
+  "site/.astro/data-store.json": {
+    "mtime": 1797888783.5777655,
+    "seen": 1798195558.368361,
+    "ast_hash": "9b7530b5d3ee2713b5849e7d6fab6027",
+    "semantic_hash": ""
+  },
+  "site/.astro/settings.json": {
+    "mtime": 1797888783.5777655,
+    "seen": 1798195558.368362,
+    "ast_hash": "7863cec00f18364521d8bbca817ff98a",
+    "semantic_hash": ""
+  },
+  "site/.astro/types.d.ts": {
+    "mtime": 1797888783.5777655,
+    "seen": 1798195558.368363,
+    "ast_hash": "f3d48b2aa569815a445d3509aa161559",
+    "semantic_hash": ""
+  },
+  "site/astro.config.mjs": {
+    "mtime": 1797888783.5777655,
+    "seen": 1798195558.368364,
+    "ast_hash": "d53e117f55aa8748f43884dcf6eabd88",
+    "semantic_hash": ""
+  },
+  "site/capture.tmp.mjs": {
+    "mtime": 1797888783.5777655,
+    "seen": 1798195558.3683655,
+    "ast_hash": "1d51b855673337cecbcbca785e0df8df",
+    "semantic_hash": ""
+  },
+  "site/measure.tmp.mjs": {
+    "mtime": 1797888783.580511,
+    "seen": 1798195558.3683662,
+    "ast_hash": "8633333c7dbb40b6e1f9c54440c7dcba",
+    "semantic_hash": ""
+  },
+  "site/package.json": {
+    "mtime": 1797888784.0177314,
+    "seen": 1798195558.3683677,
+    "ast_hash": "dfe0393bcbde089ffb24320a78bdab17",
+    "semantic_hash": ""
+  },
+  "site/src/content.config.ts": {
+    "mtime": 1797888784.0189211,
+    "seen": 1798195558.3683686,
+    "ast_hash": "1231666b5b6834834627ac6b14e6ffc1",
+    "semantic_hash": ""
+  },
+  "site/src/layouts/Base.astro": {
+    "mtime": 1797888784.019244,
+    "seen": 1798195558.3683698,
+    "ast_hash": "1519257ebfba88e819cf4da93d8f927c",
+    "semantic_hash": ""
+  },
+  "site/src/layouts/Doc.astro": {
+    "mtime": 1797888784.0192778,
+    "seen": 1798195558.368371,
+    "ast_hash": "c289d61640abf314698e0fc781c73257",
+    "semantic_hash": ""
+  },
+  "site/src/lib/docs.ts": {
+    "mtime": 1797888784.0192778,
+    "seen": 1798195558.3683722,
+    "ast_hash": "7af37cb5e7fe7cb893a4c066e91d178c",
+    "semantic_hash": ""
+  },
+  "site/src/lib/heading-ids.mjs": {
+    "mtime": 1797888784.0193355,
+    "seen": 1798195558.3683732,
+    "ast_hash": "8d2aebddd88a6e860f0c6d6556435434",
+    "semantic_hash": ""
+  },
+  "site/src/lib/links.mjs": {
+    "mtime": 1797888784.0193355,
+    "seen": 1798195558.3683743,
+    "ast_hash": "30aff716856103341ccf2a0c1bfb8d92",
+    "semantic_hash": ""
+  },
+  "site/src/lib/loader.mjs": {
+    "mtime": 1797888784.0193355,
+    "seen": 1798195558.3683753,
+    "ast_hash": "253e51635bccd79e6f1ef92484fca178",
+    "semantic_hash": ""
+  },
+  "site/src/pages/docs/[...slug].astro": {
+    "mtime": 1797888784.019407,
+    "seen": 1798195558.3683763,
+    "ast_hash": "2a5d61d67f20547b7696f8dc49992dbe",
+    "semantic_hash": ""
+  },
+  "site/src/pages/docs/index.astro": {
+    "mtime": 1797888784.019441,
+    "seen": 1798195558.3683774,
+    "ast_hash": "a70319a0b959c39eaba626e461dafb12",
+    "semantic_hash": ""
+  },
+  "site/src/pages/index.astro": {
+    "mtime": 1797888784.019441,
+    "seen": 1798195558.3683786,
+    "ast_hash": "f69010002e6cd97ecb80cceda07bac25",
+    "semantic_hash": ""
+  },
+  "site/src/styles/global.css": {
+    "mtime": 1797888784.019441,
+    "seen": 1798195558.3683798,
+    "ast_hash": "5161523461d7b8f7bde4636dffbda8dc",
+    "semantic_hash": ""
+  },
+  "site/tsconfig.json": {
+    "mtime": 1797888784.019441,
+    "seen": 1798195558.3683813,
+    "ast_hash": "07348a6635ab5032e9c380c7c090d92b",
+    "semantic_hash": ""
+  },
+  "web/liquid-glass-playground/build.gradle.kts": {
+    "mtime": 1797888784.0199587,
+    "seen": 1798195558.3683822,
+    "ast_hash": "00e5fdc9b828b9d7c987e6b3bb38fded",
+    "semantic_hash": ""
+  },
+  "web/liquid-glass-playground/src/wasmJsMain/kotlin/school/greenwood/playground/GlassContrast.kt": {
+    "mtime": 1797888784.0200245,
+    "seen": 1798195558.3683832,
+    "ast_hash": "052de4616cc12c427f4dc3ddb03d3fe3",
+    "semantic_hash": ""
+  },
+  "web/liquid-glass-playground/src/wasmJsMain/kotlin/school/greenwood/playground/LiquidGlass.kt": {
+    "mtime": 1797888784.0200696,
+    "seen": 1798195558.3683846,
+    "ast_hash": "691d1b5d776f01807e518b43cedb8f12",
+    "semantic_hash": ""
+  },
+  "web/liquid-glass-playground/src/wasmJsMain/kotlin/school/greenwood/playground/Main.kt": {
+    "mtime": 1797888784.0200696,
+    "seen": 1798195558.3683858,
+    "ast_hash": "cc1d00fb62e8d9d6b6653eb908c6f676",
+    "semantic_hash": ""
+  },
+  ".impeccable/surfaces/site.md": {
+    "mtime": 1797888783.5222898,
+    "seen": 1798195558.3683867,
+    "ast_hash": "7b7c6bbe90e6541c814bbe20dd7d3f25",
+    "semantic_hash": ""
+  },
+  "PRODUCT.md": {
+    "mtime": 1797888783.5232897,
+    "seen": 1798195558.3683932,
+    "ast_hash": "d82747fa36263862f6bf4b4255431e2d",
+    "semantic_hash": ""
+  },
+  "app/src/main/assets/wordcraft/engine/ATTRIBUTION.md": {
+    "mtime": 1797888783.5318255,
+    "seen": 1798195558.3683984,
+    "ast_hash": "6ea7cd5d4b10beeded59d46f8f5d93bf",
+    "semantic_hash": ""
+  },
+  "app/src/main/assets/wordcraft/index.html": {
+    "mtime": 1797888783.5642896,
+    "seen": 1798195558.3683999,
+    "ast_hash": "c0896b35cf4f9376e9889ca59f08178d",
+    "semantic_hash": ""
+  },
+  "docs/development/WORDCRAFT.md": {
+    "mtime": 1797888783.5732894,
+    "seen": 1798195558.3684134,
+    "ast_hash": "01c89839729f3569b69033dfb4431bdd",
+    "semantic_hash": ""
+  },
+  "docs/product/PLAN-AMELIORATION.md": {
+    "mtime": 1798195537.9576313,
+    "seen": 1798195558.3684185,
+    "ast_hash": "e0d3af89c45d5411e5f9ee0acacb7a28",
+    "semantic_hash": ""
+  },
+  "mcp-server/README.md": {
+    "mtime": 1797888783.5759215,
+    "seen": 1798195558.3684237,
+    "ast_hash": "6be7893f2f2612a5727180f38ea3fe15",
+    "semantic_hash": ""
+  },
+  "mcp-server/ops/README.md": {
+    "mtime": 1797888783.5759215,
+    "seen": 1798195558.368425,
+    "ast_hash": "3f79ca2a4cc691a38f1865c61f618eee",
+    "semantic_hash": ""
+  },
+  "mcp-server/public/fonts/OFL-bricolagegrotesque.txt": {
+    "mtime": 1797888783.5764735,
+    "seen": 1798195558.368426,
+    "ast_hash": "ca124d9da1494f1d3c650b05144c8ceb",
+    "semantic_hash": ""
+  },
+  "mcp-server/public/fonts/OFL-publicsans.txt": {
+    "mtime": 1797888783.5765195,
+    "seen": 1798195558.368427,
+    "ast_hash": "6c7a59073b7b657f78cb8df70552c9a3",
+    "semantic_hash": ""
+  },
+  "site/PLAN.md": {
+    "mtime": 1797888783.5777655,
+    "seen": 1798195558.3684323,
+    "ast_hash": "0ff87011ab24622ab6336ffb83312fda",
+    "semantic_hash": ""
+  },
+  "third_party/wordcraft/ATTRIBUTION.md": {
+    "mtime": 1797888784.0196555,
+    "seen": 1798195558.3684347,
+    "ast_hash": "6ea7cd5d4b10beeded59d46f8f5d93bf",
+    "semantic_hash": ""
+  },
+  "third_party/wordcraft/README.md": {
+    "mtime": 1797888784.01973,
+    "seen": 1798195558.3684359,
+    "ast_hash": "b9052cf291a52276713154cf12603acd",
+    "semantic_hash": ""
+  },
+  "web/README.md": {
+    "mtime": 1797888784.01973,
+    "seen": 1798195558.368437,
+    "ast_hash": "0524f82660b6705c685ea5323c304a8d",
+    "semantic_hash": ""
+  },
+  "web/liquid-glass-playground/README.md": {
+    "mtime": 1797888784.0198798,
+    "seen": 1798195558.3684385,
+    "ast_hash": "e3887fbae23754c0952ca99a7b309794",
+    "semantic_hash": ""
+  },
+  "web/liquid-glass-playground/src/wasmJsMain/resources/index.html": {
+    "mtime": 1797888784.0200696,
+    "seen": 1798195558.36844,
+    "ast_hash": "ad90d9cce2bc472c7cf3f53d25a5eb91",
+    "semantic_hash": ""
+  },
+  "web/skills/gws-web-liquid-glass/SKILL.md": {
+    "mtime": 1797888784.0238774,
+    "seen": 1798195558.3684409,
+    "ast_hash": "c407fd9e1e5115950a6b5885e69cb630",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/desktop-dark.png": {
+    "mtime": 1797888783.5171525,
+    "seen": 1798195558.368442,
+    "ast_hash": "1bf7d76960fac86c6d054ccc75abd8db",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/desktop-fold.png": {
+    "mtime": 1797888783.5180366,
+    "seen": 1798195558.3684437,
+    "ast_hash": "e180ef3a71bd6b8348514f27be264dd0",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/desktop.png": {
+    "mtime": 1797888783.5180366,
+    "seen": 1798195558.368445,
+    "ast_hash": "2b456d5f6a6163106aa060edd6b5d6f6",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/docs-desktop.png": {
+    "mtime": 1797888783.5212896,
+    "seen": 1798195558.3684459,
+    "ast_hash": "0fbbcd612fd79bd167774f457247be83",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/docs-index-desktop.png": {
+    "mtime": 1797888783.5212896,
+    "seen": 1798195558.368447,
+    "ast_hash": "ddc4a87718c151fbfc80b154731c3e34",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/docs-index-mobile.png": {
+    "mtime": 1797888783.5212896,
+    "seen": 1798195558.368452,
+    "ast_hash": "6906356f3c83690bf681bf7603d7a5cf",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/docs-mobile.png": {
+    "mtime": 1797888783.5222898,
+    "seen": 1798195558.3684533,
+    "ast_hash": "853bf2f42a1d265d164efc02d5ec6c53",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/mobile.png": {
+    "mtime": 1797888783.5222898,
+    "seen": 1798195558.3684545,
+    "ast_hash": "25e5f0a95703c61766356f5cc364282b",
+    "semantic_hash": ""
+  },
+  "docs/remarques/2026-12-20/01-choix-espace.jpeg": {
+    "mtime": 1797888782.8349082,
+    "seen": 1798195558.3684785,
+    "ast_hash": "8bc08c9bbf2f423d978c8f26e25dbe52",
+    "semantic_hash": ""
+  },
+  "docs/remarques/2026-12-20/02-confirmer-espace.jpeg": {
+    "mtime": 1797888782.8350036,
+    "seen": 1798195558.3684795,
+    "ast_hash": "f52a7bbcf015ac0eef16232b775a5f4f",
+    "semantic_hash": ""
+  },
+  "docs/remarques/2026-12-20/03-registre-du-jour.jpeg": {
+    "mtime": 1797888782.8350036,
+    "seen": 1798195558.3684804,
+    "ast_hash": "6c97cebdc12f216d07d4a5bcc7f8d0b5",
+    "semantic_hash": ""
+  },
+  "docs/remarques/2026-12-20/04-accueil-devoirs-jour.jpeg": {
+    "mtime": 1797888782.8350036,
+    "seen": 1798195558.3684816,
+    "ast_hash": "f96840f195991512d41d927b4b56b4d0",
+    "semantic_hash": ""
+  },
+  "docs/remarques/2026-12-20/05-accueil.jpeg": {
+    "mtime": 1797888782.8350036,
+    "seen": 1798195558.3684826,
+    "ast_hash": "0104fd7181cea8c52e4103866cbad358",
+    "semantic_hash": ""
+  },
+  "docs/remarques/2026-12-20/06-accueil-variante.jpeg": {
+    "mtime": 1797888782.8350036,
+    "seen": 1798195558.3684835,
+    "ast_hash": "2922ef366ea5c4f06d5d2ce9842e5a5c",
+    "semantic_hash": ""
+  },
+  "docs/remarques/2026-12-20/07-mes-commandes.jpeg": {
+    "mtime": 1797888782.8350036,
+    "seen": 1798195558.368485,
+    "ast_hash": "e2298b0f0df7248cbd961d5b4b1db507",
+    "semantic_hash": ""
+  },
+  "docs/remarques/2026-12-20/08-apercu-examens.jpeg": {
+    "mtime": 1797888782.8350036,
+    "seen": 1798195558.368486,
+    "ast_hash": "988f2ef3bbd887c5133d8315e936aac0",
+    "semantic_hash": ""
+  },
+  "docs/remarques/2026-12-20/09-devoirs-liste.jpeg": {
+    "mtime": 1797888782.8352914,
+    "seen": 1798195558.3684874,
+    "ast_hash": "c79f4140ec638e423745a9e106c5e0fd",
+    "semantic_hash": ""
+  },
+  "mcp-server/public/icon-512.png": {
+    "mtime": 1797888783.5765195,
+    "seen": 1798195558.3684897,
+    "ast_hash": "a113dba06c183656dc35a920f5e82f0b",
+    "semantic_hash": ""
+  },
+  "mcp-server/public/login-background.webp": {
+    "mtime": 1797888783.5765195,
+    "seen": 1798195558.368491,
+    "ast_hash": "11f5ca81362e2e04e52d4e6abb37f975",
+    "semantic_hash": ""
+  },
+  "mcp-server/public/logo.png": {
+    "mtime": 1797888783.5765195,
+    "seen": 1798195558.3684921,
+    "ast_hash": "d84039cefa03da2a72eeccfb08f6aeb2",
+    "semantic_hash": ""
+  },
+  "site/public/apple-touch-icon.png": {
+    "mtime": 1797888784.0177314,
+    "seen": 1798195558.368493,
+    "ast_hash": "894bc44fb726d77d4dde498a720ab3f1",
+    "semantic_hash": ""
+  },
+  "site/public/favicon-16.png": {
+    "mtime": 1797888784.0180461,
+    "seen": 1798195558.368494,
+    "ast_hash": "58bf6cf26918afd6885c368b6d1b739a",
+    "semantic_hash": ""
+  },
+  "site/public/favicon-32.png": {
+    "mtime": 1797888784.0180461,
+    "seen": 1798195558.368495,
+    "ast_hash": "e07e8d465f1278176872d4735949ff7c",
+    "semantic_hash": ""
+  },
+  "site/public/favicon.svg": {
+    "mtime": 1797888784.0180461,
+    "seen": 1798195558.3684962,
+    "ast_hash": "8e83ce73aecabb229d1e4e1f64946cb2",
+    "semantic_hash": ""
+  },
+  "site/public/icon.png": {
+    "mtime": 1797888784.0189211,
+    "seen": 1798195558.3684971,
+    "ast_hash": "c62aca5423b26c0f5d6fd8b7d1683f58",
+    "semantic_hash": ""
+  },
+  "web/liquid-glass-playground/src/wasmJsMain/resources/wallpaper.png": {
+    "mtime": 1797888784.0222883,
+    "seen": 1798195558.368498,
+    "ast_hash": "1e381a8ee62947a2cce730047c2b5485",
+    "semantic_hash": ""
+  },
+  "mcp-server/package-lock.json": {
+    "mtime": 1797888783.5762496,
+    "seen": 1798195558.3684995,
+    "ast_hash": "1d00bec77353169996e12782179fb7cf",
+    "semantic_hash": ""
+  },
+  "site/package-lock.json": {
+    "mtime": 1797888784.0177314,
+    "seen": 1798195558.3685007,
+    "ast_hash": "bcb314313bfc5b4a3876faf3e9827d82",
+    "semantic_hash": ""
+  },
+  "web/kotlin-js-store/wasm/yarn.lock": {
+    "mtime": 1797888784.0198798,
+    "seen": 1798195558.3685017,
+    "ast_hash": "4d00704d3d698ea6f7f925388fb24899",
+    "semantic_hash": ""
+  }
+}

@@ -40,12 +40,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.lerp
@@ -603,15 +605,49 @@ private fun LigneExamenAccueil(examen: TravailÉtudiant) {
 }
 
 /**
- * Les absences et les retards du compte parent (issue #194) : les décomptes
- * vérifiés de `stats_absences` / `stats_retards`, puis les listes
- * `justifiees`, `non_justifiees` et les items d'`actions` où `retard` est
- * vrai. Seuls les champs vérifiés sont affichés.
+ * Les absences et les retards du compte parent (issue #194) : sur l'accueil,
+ * seule la carte de synthèse reste visible. Le chevron de l'en-tête déplie à
+ * la demande les listes `justifiees`, `non_justifiees` et les items
+ * d'`actions` où `retard` est vrai. Seuls les champs vérifiés sont affichés.
  */
 @Composable
 internal fun SectionAbsencesRetards(bilan: BilanAbsences) {
+    var ouvert by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel(text = "Absences et retards")
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clip(ControlShape)
+                .semantics {
+                    stateDescription = if (ouvert) "Développé" else "Replié"
+                }
+                .clickable { ouvert = !ouvert },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SectionLabel(
+                text = "Absences et retards",
+                modifier = Modifier.weight(1f),
+            )
+            Box(
+                modifier = Modifier
+                    .width(72.dp)
+                    .height(36.dp)
+                    .clip(ControlShape)
+                    .background(RegistreTheme.colors.page)
+                    .border(1.dp, RegistreTheme.colors.sage, ControlShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.ExpandMore,
+                    contentDescription = if (ouvert) "Replier le détail" else "Déplier le détail",
+                    tint = RegistreTheme.colors.chalk,
+                    modifier = Modifier
+                        .size(22.dp)
+                        .rotate(if (ouvert) 180f else 0f),
+                )
+            }
+        }
         GwsCard(
             modifier = Modifier.fillMaxWidth(),
             relief = 1.dp,
@@ -640,14 +676,16 @@ internal fun SectionAbsencesRetards(bilan: BilanAbsences) {
                 )
             }
         }
-        if (bilan.justifiees.isNotEmpty()) {
-            GroupeAbsences(titre = "Absences justifiées", absences = bilan.justifiees)
-        }
-        if (bilan.nonJustifiees.isNotEmpty()) {
-            GroupeAbsences(titre = "Absences non justifiées", absences = bilan.nonJustifiees)
-        }
-        if (bilan.listeRetards.isNotEmpty()) {
-            GroupeAbsences(titre = "Retards", absences = bilan.listeRetards)
+        if (ouvert) {
+            if (bilan.justifiees.isNotEmpty()) {
+                GroupeAbsences(titre = "Absences justifiées", absences = bilan.justifiees)
+            }
+            if (bilan.nonJustifiees.isNotEmpty()) {
+                GroupeAbsences(titre = "Absences non justifiées", absences = bilan.nonJustifiees)
+            }
+            if (bilan.listeRetards.isNotEmpty()) {
+                GroupeAbsences(titre = "Retards", absences = bilan.listeRetards)
+            }
         }
     }
 }

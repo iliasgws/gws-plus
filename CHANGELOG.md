@@ -9,6 +9,9 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ### Modifié
 
+- Accueil (mode parent) : la section « Absences et retards » garde une
+  seule carte de synthèse. Un chevron dans l'en-tête déplie les listes
+  détaillées à la demande et indique l'état replié ou déplié (issue #194).
 - Classification IA de l'espace élève désormais **100 % côté serveur**
   communautaire : l'app appelle `POST /ia/classer` par lots bornés et reçoit
   les décisions finales (type, catégorie, confiance, origine, date). Jev,
