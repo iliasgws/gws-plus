@@ -7,6 +7,13 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ## [0.9.13-beta.1] — 2026-10-06
 ## [Non publié]
 
+## [0.11.0-beta.2] — 2026-12-25
+
+### Préversion (bêta)
+
+- Corrige l'ouverture d'« Actualités » depuis « Plus » ou le Registre en mode
+  parent.
+
 ### Corrigé
 
 - En mode parent, « Actualités » ouvert depuis Plus ou depuis le Registre
