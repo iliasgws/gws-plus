@@ -9,10 +9,9 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ### Modifié
 
-- Accueil (mode parent) : la section « Absences et retards » est repliée
-  par défaut dans une seule pilule qui résume les décomptes vérifiés. Un
-  appui sur la pilule déplie le bilan et les listes détaillées, avec un
-  chevron qui indique l'état (issue #194).
+- Accueil (mode parent) : la section « Absences et retards » garde une
+  seule carte de synthèse. Un chevron dans l'en-tête déplie les listes
+  détaillées à la demande et indique l'état replié ou déplié (issue #194).
 
 ## [0.11.0-beta.1] — 2026-12-20
 

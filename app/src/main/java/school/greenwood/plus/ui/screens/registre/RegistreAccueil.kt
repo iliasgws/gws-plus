@@ -604,23 +604,11 @@ private fun LigneExamenAccueil(examen: TravailÉtudiant) {
     }
 }
 
-/** Résumé de la pilule repliée : uniquement les décomptes vérifiés. */
-internal fun résuméAbsences(bilan: BilanAbsences): String {
-    if (bilan.total <= 0 && bilan.retards <= 0) return "Aucune absence ni retard"
-    val absences = if (bilan.total <= 1) "${bilan.total} absence" else "${bilan.total} absences"
-    val retards = if (bilan.retards <= 1) "${bilan.retards} retard" else "${bilan.retards} retards"
-    return listOfNotNull(
-        absences.takeIf { bilan.total > 0 },
-        retards.takeIf { bilan.retards > 0 },
-    ).joinToString(" · ")
-}
-
 /**
- * Les absences et les retards du compte parent (issue #194), repliés dans
- * une seule pilule sur l'accueil : le chevron ouvre à la demande les décomptes
- * vérifiés de `stats_absences` / `stats_retards`, puis les listes
- * `justifiees`, `non_justifiees` et les items d'`actions` où `retard` est
- * vrai. Seuls les champs vérifiés sont affichés.
+ * Les absences et les retards du compte parent (issue #194) : sur l'accueil,
+ * seule la carte de synthèse reste visible. Le chevron de l'en-tête déplie à
+ * la demande les listes `justifiees`, `non_justifiees` et les items
+ * d'`actions` où `retard` est vrai. Seuls les champs vérifiés sont affichés.
  */
 @Composable
 internal fun SectionAbsencesRetards(bilan: BilanAbsences) {
@@ -630,70 +618,65 @@ internal fun SectionAbsencesRetards(bilan: BilanAbsences) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .clip(PiluleShape)
-                .background(RegistreTheme.colors.page)
-                .border(1.dp, RegistreTheme.colors.sage, PiluleShape)
+                .clip(ControlShape)
                 .semantics {
                     stateDescription = if (ouvert) "Développé" else "Replié"
                 }
-                .clickable { ouvert = !ouvert }
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .clickable { ouvert = !ouvert },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(
+            SectionLabel(
+                text = "Absences et retards",
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+            )
+            Box(
+                modifier = Modifier
+                    .width(72.dp)
+                    .height(36.dp)
+                    .clip(ControlShape)
+                    .background(RegistreTheme.colors.page)
+                    .border(1.dp, RegistreTheme.colors.sage, ControlShape),
+                contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = "Absences et retards",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = RegistreTheme.colors.ink,
-                )
-                Text(
-                    text = résuméAbsences(bilan),
-                    style = MaterialTheme.typography.bodySmall.tabulaire(),
-                    color = RegistreTheme.colors.chalk,
+                Icon(
+                    imageVector = Icons.Rounded.ExpandMore,
+                    contentDescription = if (ouvert) "Replier le détail" else "Déplier le détail",
+                    tint = RegistreTheme.colors.chalk,
+                    modifier = Modifier
+                        .size(22.dp)
+                        .rotate(if (ouvert) 180f else 0f),
                 )
             }
-            Icon(
-                imageVector = Icons.Rounded.ExpandMore,
-                contentDescription = null,
-                tint = RegistreTheme.colors.chalk,
+        }
+        GwsCard(
+            modifier = Modifier.fillMaxWidth(),
+            relief = 1.dp,
+        ) {
+            Row(
                 modifier = Modifier
-                    .size(22.dp)
-                    .rotate(if (ouvert) 180f else 0f),
-            )
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                BlocBilan(
+                    titre = "Absences",
+                    total = bilan.total,
+                    justifiés = bilan.absencesJustifiees,
+                    nonJustifiés = bilan.absencesNonJustifiees,
+                    accordFéminin = true,
+                    modifier = Modifier.weight(1f),
+                )
+                BlocBilan(
+                    titre = "Retards",
+                    total = bilan.retards,
+                    justifiés = bilan.retardsJustifies,
+                    nonJustifiés = bilan.retardsNonJustifies,
+                    accordFéminin = false,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
         if (ouvert) {
-            GwsCard(
-                modifier = Modifier.fillMaxWidth(),
-                relief = 1.dp,
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    BlocBilan(
-                        titre = "Absences",
-                        total = bilan.total,
-                        justifiés = bilan.absencesJustifiees,
-                        nonJustifiés = bilan.absencesNonJustifiees,
-                        accordFéminin = true,
-                        modifier = Modifier.weight(1f),
-                    )
-                    BlocBilan(
-                        titre = "Retards",
-                        total = bilan.retards,
-                        justifiés = bilan.retardsJustifies,
-                        nonJustifiés = bilan.retardsNonJustifies,
-                        accordFéminin = false,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
             if (bilan.justifiees.isNotEmpty()) {
                 GroupeAbsences(titre = "Absences justifiées", absences = bilan.justifiees)
             }
