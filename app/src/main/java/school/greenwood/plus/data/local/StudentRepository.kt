@@ -6,7 +6,12 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import school.greenwood.plus.data.ai.AiClassifier
 import school.greenwood.plus.data.ai.CatégorieÉvénement
+import school.greenwood.plus.data.ai.DemandeDevoir
+import school.greenwood.plus.data.ai.DemandeÉvénement
 import school.greenwood.plus.data.ai.DécisionDevoir
+import school.greenwood.plus.data.ai.OrigineClassification
+import school.greenwood.plus.data.ai.RésultatClassification
+import school.greenwood.plus.data.ai.TypeDevoir
 import school.greenwood.plus.data.api.BotiClient
 import school.greenwood.plus.data.repo.CommunauteRepository
 import school.greenwood.plus.data.repo.DevoirsRepository
@@ -61,13 +66,31 @@ class StudentRepository(
             val notesBrutes = runCatching { boti.get("examens_dynamic") }.getOrNull()?.let { parserNotes(it.toString()) } ?: emptyList()
             val examensBruts = runCatching { boti.get("examens_v2") }.getOrNull()?.let { parserExamens(it.toString()) } ?: emptyList()
 
-            val décisionsOfficielles = mutableMapOf<String, DécisionDevoir>()
-            devoirsOfficiels.forEach { d ->
-                décisionsOfficielles[d.id] = classifieur.classifierDevoir(d.title, d.description, d.matiere)
+            // Classification IA : un seul lot par le serveur communautaire
+            // (Jev + replis + dates côté serveur). Sans serveur, aucune
+            // décision inventée localement : type neutre « Devoir » et
+            // origine « Indisponible ».
+            val demandesDevoirs = buildList {
+                devoirsOfficiels.forEach { d ->
+                    add(DemandeDevoir("o:${d.id}", d.title, d.description, d.matiere))
+                }
+                suggestions.forEach { s ->
+                    add(DemandeDevoir("s:${s.id}", s.contenu.take(120), s.contenu, s.matière))
+                }
             }
-            val décisionsSuggestions = mutableMapOf<Long, DécisionDevoir>()
-            suggestions.forEach { s ->
-                décisionsSuggestions[s.id] = classifieur.classifierDevoir(s.contenu.take(120), s.contenu, s.matière)
+            val demandesÉvénements = posts.map { post ->
+                DemandeÉvénement("a:${post.id}", post.title, post.intro ?: post.description, null)
+            }
+            val résultat = runCatching {
+                classifieur.classifier(demandesDevoirs, demandesÉvénements)
+            }.getOrDefault(RésultatClassification())
+            val décisionsOfficielles = devoirsOfficiels.associate { d ->
+                d.id to (résultat.devoirs["o:${d.id}"]
+                    ?: DécisionDevoir(TypeDevoir.Devoir, 0.0, OrigineClassification.Indisponible))
+            }
+            val décisionsSuggestions = suggestions.associate { s ->
+                s.id to (résultat.devoirs["s:${s.id}"]
+                    ?: DécisionDevoir(TypeDevoir.Devoir, 0.0, OrigineClassification.Indisponible))
             }
 
             val travauxÉcole = fusionnerTravaux(
@@ -78,11 +101,11 @@ class StudentRepository(
                 typeSuggestion = { s -> décisionsSuggestions[s.id]?.let(::typeTravail) ?: TypeTravail.Devoir },
                 confianceOfficiel = { d ->
                     val dé = décisionsOfficielles[d.id]
-                    (dé?.confiance ?: 0.0) to (dé?.origine?.name ?: "Heuristique")
+                    (dé?.confiance ?: 0.0) to (dé?.origine?.name ?: "Indisponible")
                 },
                 confianceSuggestion = { s ->
                     val dé = décisionsSuggestions[s.id]
-                    (dé?.confiance ?: 0.0) to (dé?.origine?.name ?: "Heuristique")
+                    (dé?.confiance ?: 0.0) to (dé?.origine?.name ?: "Indisponible")
                 },
             )
 
@@ -102,10 +125,11 @@ class StudentRepository(
                 )
             }
 
-            // Annonces d'examens : actualités classées « Examens » par l'IA
-            // (Jev/LLM/heuristique) et événements communautaires de même catégorie.
-            val postsClassés = posts.map { post ->
-                post to classifieur.classifierÉvénement(post.title, post.intro ?: post.description, null)
+            // Annonces d'examens : actualités classées « Examens » par le
+            // serveur (Jev/heuristique) et événements communautaires de même
+            // catégorie. Une actualité sans décision serveur n'est pas classée.
+            val postsClassés = posts.mapNotNull { post ->
+                résultat.événements["a:${post.id}"]?.let { dé -> post to dé }
             }
             val examensAnnoncésÉcole = postsClassés.mapNotNull { (post, dé) ->
                 examenDepuisAnnonceÉcole(

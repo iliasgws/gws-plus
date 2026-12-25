@@ -7,6 +7,19 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ## [0.9.13-beta.1] — 2026-10-06
 ## [Non publié]
 
+### Modifié
+
+- Classification IA de l'espace élève désormais **100 % côté serveur**
+  communautaire : l'app appelle `POST /ia/classer` par lots bornés et reçoit
+  les décisions finales (type, catégorie, confiance, origine, date). Jev,
+  le seuil de confiance, l'heuristique de repli, l'extraction des dates et le
+  cache mémoire vivent sur le serveur ; l'app ne porte plus de clé, de LLM de
+  repli ni d'heuristique locale pour le classement.
+- Serveur communautaire verrouillé sur `http://192.168.1.136:8090` : le champ
+  d'URL disparaît des Paramètres et une ancienne valeur enregistrée est
+  ignorée ; la communauté et la classification utilisent toujours cette
+  adresse fixe.
+
 ## [0.11.0] — 2026-12-25
 
 Version stable après les préversions 0.11.0-beta.1 et 0.11.0-beta.2,

@@ -43,10 +43,10 @@ class DépassementDébit(val attenteSecondes: Long?) : CommunErreur(
         ?: "Trop de requêtes — réessaie dans un instant",
 )
 
-/** URL de base absente ou sans schéma : réglée dans les Paramètres (issue #88). */
+/** URL de base invalide ou absente (défaut fixe normalement toujours valide). */
 class ServeurNonConfiguré : CommunErreur(
     0,
-    "Serveur communautaire à régler dans les Paramètres",
+    "Serveur communautaire indisponible",
 )
 
 /** Corps écrit plus gros que la limite serveur (10 Ko) : tronqué côté client,
@@ -54,11 +54,11 @@ class ServeurNonConfiguré : CommunErreur(
 class CorpsTropLourd : CommunErreur(413, "Message trop long — raccourcis-le avant l'envoi")
 
 /**
- * Normalise l'URL saisie dans les Paramètres : espaces et « /» de fin
- * retirés, schéma ajouté quand il manque (`http://` pour les hôtes locaux —
- * serveur de test sur la machine ou l'émulateur —, `https://` ailleurs).
- * Renvoie "" si l'entrée est vide ou inexploitable : laissée vide, l'app
- * affiche « serveur à régler » au lieu d'essayer de se connecter.
+ * Normalise l'URL du serveur communautaire : espaces et « /» de fin retirés,
+ * schéma ajouté quand il manque (`http://` pour les hôtes locaux — serveur de
+ * test sur la machine ou l'émulateur —, `https://` ailleurs). Renvoie "" si
+ * l'entrée est vide ou inexploitable. L'app de production utilise l'adresse
+ * fixe `URL_COMMUNAUTAIRE_DÉFAUT` ; cette fonction sert aux tests et au client.
  */
 fun normaliserUrlServeur(brut: String): String {
     val entrée = brut.trim()

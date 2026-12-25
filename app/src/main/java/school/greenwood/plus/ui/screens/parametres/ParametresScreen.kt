@@ -57,6 +57,7 @@ import school.greenwood.plus.data.ai.PresetsFournisseurs
 import school.greenwood.plus.data.ai.TonIA
 import school.greenwood.plus.data.repo.UpdatesRepository
 import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.data.session.URL_COMMUNAUTAIRE_DÉFAUT
 import school.greenwood.plus.BuildConfig
 import school.greenwood.plus.ui.MiseÀJourViewModel
 import school.greenwood.plus.ui.ParametresViewModel
@@ -487,13 +488,13 @@ fun ParametresScreen(
             SectionLabel("Serveur communautaire")
 
             Text(
-                text = "La section Communauté échange avec un serveur que tu choisis toi-même : " +
-                    "les listes publiques y sont ouvertes à tous, les écritures passent par un " +
-                    "compte anonyme créé sur cet appareil. Ce compte communautaire est " +
-                    "INDÉPENDANT du compte de l'école : il lui survit, y compris si un autre " +
-                    "compte scolaire se connecte ensuite sur cet appareil — il appartient à " +
-                    "l'appareil, jamais à une famille en particulier. Sans URL, la section " +
-                    "reste fermée.",
+                text = "La section Communauté et la classification IA de l'espace élève " +
+                    "utilisent un serveur fixe, verrouillé dans l'application. Les listes " +
+                    "publiques y sont ouvertes à tous, les écritures passent par un compte " +
+                    "anonyme créé sur cet appareil. Ce compte communautaire est INDÉPENDANT " +
+                    "du compte de l'école : il lui survit, y compris si un autre compte " +
+                    "scolaire se connecte ensuite sur cet appareil — il appartient à " +
+                    "l'appareil, jamais à une famille en particulier.",
                 style = MaterialTheme.typography.bodySmall,
                 color = RegistreTheme.colors.chalk,
                 modifier = Modifier.padding(top = 2.dp, start = 4.dp, end = 4.dp, bottom = 6.dp),
@@ -501,10 +502,17 @@ fun ParametresScreen(
 
             GwsCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    ChampRéglage(
-                        valeur = état.urlCommunautaire,
-                        surChangement = vm::définirUrlCommunautaire,
-                        indicé = "URL du serveur (ex. https://communaute…)",
+                    Text(
+                        text = "Serveur fixe : $URL_COMMUNAUTAIRE_DÉFAUT",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = RegistreTheme.colors.ink,
+                    )
+                    Text(
+                        text = "Les devoirs et événements sont classés côté serveur (Jev et repli " +
+                            "serveur) : aucune clé ni logique de classement ne réside dans l'app.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = RegistreTheme.colors.chalk,
+                        modifier = Modifier.padding(top = 4.dp),
                     )
                     // Test silencieux : GET /health, sans compte ni jeton.
                     Row(
@@ -583,7 +591,7 @@ fun ParametresScreen(
                     modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),
                 )
                 false -> ErrorInline(
-                    message = "Serveur injoignable — vérifie l'URL.",
+                    message = "Serveur injoignable — vérifie ta connexion.",
                     modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),
                 )
                 null -> Unit

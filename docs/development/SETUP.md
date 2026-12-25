@@ -34,16 +34,18 @@ de préproduction ou non validée dans un APK destiné aux familles.
 
 ## Serveur communautaire sur le réseau local
 
-Une variante **debug** peut joindre un serveur communautaire HTTP depuis un
-téléphone connecté au même Wi-Fi. Dans Paramètres → Serveur communautaire,
-saisissez explicitement `http://<adresse-LAN>:<port>` (par exemple
-`http://192.168.1.20:8080`) ; sans schéma, l'application choisit HTTPS pour
-les adresses qui ne sont pas locales à l'appareil. Vérifiez que le pare-feu
-de la machine autorise les connexions depuis le réseau local.
+L'application utilise une adresse de serveur communautaire **fixe et
+verrouillée** : `http://192.168.1.136:8090` (constante
+`URL_COMMUNAUTAIRE_DÉFAUT`). Aucun champ d'URL n'est éditable dans les
+Paramètres ; l'écran affiche l'adresse fixe et propose seulement de tester la
+connexion. Une ancienne URL enregistrée par une version précédente est
+ignorée. Le serveur sert la communauté (`/devoirs`, `/evenements`) et la
+classification IA côté serveur (`/ia/classer`).
 
-Cette autorisation HTTP est réservée aux variantes debug. Les variantes
-release gardent la configuration réseau HTTPS de `src/main` et ne peuvent
-pas joindre un serveur HTTP sur le LAN.
+La politique réseau de `src/main` autorise le clair uniquement pour cette
+adresse LAN ; tout le reste (API Boti, GitHub, serveur MCP) reste en HTTPS.
+La variante debug autorise aussi un serveur HTTP local pour le développement
+(issue #94).
 
 ## Avant toute PR
 

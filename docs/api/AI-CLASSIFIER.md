@@ -1,7 +1,8 @@
-# Classification IA de l'espace élève (Jev + replis)
+# Classification IA de l'espace élève (100 % serveur)
 
-> Ce que l'app envoie et reçoit pour classer devoirs/examens et événements.
-> La clé OpenCode Go (Jev) ne quitte jamais le serveur communautaire.
+> L'app n'embarque ni clé, ni prompt, ni seuil, ni heuristique, ni appel LLM
+> pour classer les devoirs et les événements : tout vit sur le serveur
+> communautaire, à l'adresse fixe `http://192.168.1.136:8090`.
 
 ## Pourquoi Jev
 
@@ -13,73 +14,98 @@ probabilités en quelques centaines de millisecondes. OpenCode Go l'expose sur
 ## Architecture
 
 ```
-Écran élève (VM) ──> StudentRepository ──> AiClassifier (ClassifieurIA)
-                                              ├─ 1. Jev  (via proxy serveur communautaire)
-                                              ├─ 2. LLM  (OpenAI-compatible, réglages IA de l'app)
-                                              └─ 3. Heuristique locale (aucune clé, aucun réseau)
+Écran élève (VM) ──> StudentRepository ──> ClassifieurIA (client mince)
+                                                 │ POST {serveur}/ia/classer (lots bornés)
+                                                 ▼
+                              Serveur communautaire (gws-community-server)
+                              ├─ 1. Jev / System One (clé OPENCODE_API_KEY du serveur)
+                              ├─ 2. Heuristique serveur si confiance < 0,75 ou Jev absent
+                              ├─ 3. Extraction des dates côté serveur
+                              └─ 4. Cache mémoire borné des décisions
 ```
 
-- **Jev** est le classifieur primaire pour : `devoirs` → Devoir vs Examen, et
-  `événements` → catégorie (8 libellés : Réunion, Sortie, Vacances, Examens,
-  Sport, Culture, Administration, Autre).
-- **LLM de repli** (BYOK, réglages « Assistant IA » existants) : utilisé
-  uniquement quand la confiance Jev est **< 0,75**, ou pour extraire une date
-  que l'extraction locale n'a pas su lire. Jamais appelé si Jev est simplement
-  indisponible (pas de clé / hors ligne) : on passe directement à l'heuristique.
-- **Heuristique locale** : mots-clés (examen/contrôle/DS/interro… → Examen ;
-  réunion/sortie/vacances/examen/sport/culture/administration → catégorie) et
-  dates ISO, `jj/mm/aaaa`, « 15 janvier 2027 ». C'est aussi le mode par défaut
-  tant qu'aucune clé Jev n'est configurée.
-- **Dates** : jamais envoyées à Jev. Extraction locale d'abord, LLM si
-  configuré et date illisible.
+- **Aucune logique de classement dans l'APK** : plus de clé Jev, plus de
+  relais `POST /ia/decisions` appelé par l'app, plus de LLM BYOK pour la
+  classification, plus d'heuristique locale.
+- **Ordre serveur** : Jev/System One d'abord ; si la réponse est valide et sa
+  confiance atteint **0,75**, elle est retenue (`origine: "Jev"`). Sinon, ou
+  si Jev est indisponible (clé absente, erreur réseau, upstream en panne), le
+  serveur applique son heuristique déterministe (`origine: "Heuristique"`).
+- **Dates** : extraites côté serveur (ISO, `jj/mm/aaaa`, « 15 janvier 2027 »)
+  et renvoyées dans la décision de l'événement ; elles ne partent jamais vers
+  Jev.
+- **Lots** : l'app regroupe jusqu'à 40 éléments par requête et envoie les lots
+  en parallèle ; le serveur parallélise aussi ses appels Jev (six au plus en
+  même temps) et met les décisions en cache. Un rafraîchissement ne déclenche
+  plus des centaines d'appels séquentiels.
+- **Serveur indisponible** : l'app ne classe rien localement. Les devoirs
+  gardent le type neutre `Devoir` avec l'origine `Indisponible`, les
+  actualités non classées ne deviennent ni événement ni annonce d'examen.
 
-## Proxy Jev (clé côté serveur)
+## Contrat `POST {serveur}/ia/classer`
 
-L'app n'embarque **aucune** clé OpenCode. Elle appelle le proxy du serveur
-communautaire :
+Route publique, corps JSON limité à **256 Ko** et **300 éléments** au total.
+Les textes sont tronqués côté app et côté serveur.
 
-```
-POST {serveur_communautaire}/ia/decisions
-Content-Type: application/json
-
-{"state":"Titre : …\nMatière : …","question":"…","choices":["Devoir","Examen"]}
-```
-
-Le serveur traduit cette demande en question System One de type `choice`,
-ajoute `Authorization: Bearer $OPENCODE_API_KEY` et appelle
-`https://opencode.ai/inference/go/systemone/v1/systemone` (modèle `jev-1.14`,
-surchargeable par `OPENCODE_JEV_MODEL`). Il renvoie à l'app le format simplifié
-`{"label":…,"confidence":…,"probabilities":{…}}`. Sans `OPENCODE_API_KEY` dans
-`/etc/gws/gws.env`, le proxy répond `503` et l'app retombe sur l'heuristique
-locale. L'ancien relais `iajev.com` avec `JEV_API_KEY` reste accepté en repli.
-
-Réponse attendue (transmise telle quelle) :
+Requête :
 
 ```json
 {
-  "label": "Examen",
-  "confidence": 0.93,
-  "probabilities": {"Devoir": 0.07, "Examen": 0.93}
+  "devoirs": [
+    {"id": "o:42", "titre": "DS n°3", "description": "Devoir surveillé", "matiere": "Mathématiques"}
+  ],
+  "evenements": [
+    {"id": "a:17", "titre": "Réunion parents", "description": "Le 15 janvier 2027", "date": null}
+  ]
 }
 ```
 
-Le parseur de l'app accepte aussi `choice`, `chosen`, `decision`, `selected`
-pour le libellé, et un tableau `probabilities`/`probabilités`
-(`[{"label":"…","probability":0.93}]`). Sans `confidence`, la probabilité du
-libellé choisi sert de confiance.
+Réponse :
 
-## Ce qu'il faut configurer pour activer Jev
+```json
+{
+  "devoirs": [
+    {"id": "o:42", "type": "Examen", "confiance": 0.91, "origine": "Jev"}
+  ],
+  "evenements": [
+    {"id": "a:17", "categorie": "Réunion", "confiance": 0.9, "date": "2027-01-15", "origine": "Jev"}
+  ]
+}
+```
+
+- `devoirs[].type` : `Devoir` ou `Examen`.
+- `evenements[].categorie` : `Réunion`, `Sortie`, `Vacances`, `Examens`,
+  `Sport`, `Culture`, `Administration` ou `Autre`.
+- `origine` : `Jev`, `Llm` (réservé à une évolution serveur) ou `Heuristique`.
+- `evenements[].date` : date ISO `AAAA-MM-JJ` ou `null` si illisible.
+- Un corps invalide ou un `id`/`titre` vide répond `400` ; un corps trop lourd
+  répond `413`. Le serveur répond `200` même sans clé Jev (heuristique seule).
+
+## Configuration serveur
 
 1. Utiliser la clé OpenCode Go du workspace (`OPENCODE_API_KEY`) ou une clé
    API Jev historique (`JEV_API_KEY`).
 2. Sur le serveur communautaire (CT 195, `192.168.1.136:8090`) :
    ajouter `OPENCODE_API_KEY=…` dans `/etc/gws/gws.env`, puis
    `systemctl restart gws-community-server`.
-3. Vérifier : `curl -X POST http://192.168.1.136:8090/ia/decisions -H 'Content-Type: application/json' -d '{"state":"DS de maths","question":"Devoir ou examen ?","choices":["Devoir","Examen"]}'`
-   doit renvoyer `{"label":…,"confidence":…,"probabilities":{…}}`.
+3. Vérifier :
 
-Tant que la clé manque, tout fonctionne : la classification passe par
-l'heuristique locale (origine `Heuristique` visible sur les cartes).
+```bash
+curl -X POST http://192.168.1.136:8090/ia/classer \
+  -H 'Content-Type: application/json' \
+  -d '{"devoirs":[{"id":"d1","titre":"DS de maths","description":"","matiere":"Mathématiques"}]}'
+```
+
+doit renvoyer la décision avec `origine: "Jev"` quand la clé est configurée,
+ou `origine: "Heuristique"` sinon.
+
+## Adresse du serveur verrouillée
+
+L'app utilise toujours `URL_COMMUNAUTAIRE_DÉFAUT`
+(`http://192.168.1.136:8090`) pour la communauté et la classification. Aucun
+champ d'URL éditable n'existe plus dans Paramètres ; une ancienne valeur
+enregistrée dans les préférences est ignorée. Le serveur MCP hébergé reste
+configuré séparément par `GWS_MCP_PUBLIC_URL` quand cette option est activée.
 
 ## Sources et stockage
 

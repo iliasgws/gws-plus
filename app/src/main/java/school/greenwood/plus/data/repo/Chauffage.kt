@@ -77,13 +77,10 @@ class ChauffageTout(
                 contact = { messages.contact() },
                 discipline = { discipline?.liste() },
                 communaute = {
-                    // URL non réglée : rien à tenter (sinon appels inutiles).
-                    if (session.urlCommunautaire.first().isNotBlank()) {
-                        communaute?.devoirs()
-                        communaute?.problèmes()
-                        communaute?.corrections()
-                        communaute?.signalements()
-                    }
+                    communaute?.devoirs()
+                    communaute?.problèmes()
+                    communaute?.corrections()
+                    communaute?.signalements()
                 },
             )
             préparerMédias(données)
