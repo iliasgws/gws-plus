@@ -16,13 +16,23 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import school.greenwood.plus.ui.theme.RegistreTheme
 
-/** A stationary, unpainted header sampling only its scrolling sibling, never itself.
+/**
+ * A stationary, frosted glass header and optional footer drawn ABOVE the scrolling
+ * content. Both sample only their scrolling sibling, never themselves, and paint a
+ * full-width glass panel behind their controls so content text can never show through
+ * or overlap the overlay labels.
  * Apply the supplied insets INSIDE the scroll container (contentPadding / after verticalScroll).
  * This keeps the first/last item reachable without placing opaque bands behind the glass.
+ *
+ * [headerTopInset] reserves an unpainted strip above the header (for example the reduced
+ * banner artwork) without putting the frosted panel over that strip.
  */
 @Composable
 fun GlassFloatingScaffold(
@@ -30,11 +40,15 @@ fun GlassFloatingScaffold(
     header: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     footer: (@Composable () -> Unit)? = null,
+    headerTopInset: Dp = 0.dp,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val backdrop = rememberLayerBackdrop()
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
+    val page = RegistreTheme.colors.page
+    // Frost both the overlay panel and its controls; keep stronger scoped blur (messaging).
+    val blurDp = maxOf(LocalGlassBlur.current, GlassPanelBlurDp)
     var headerHeight by remember { mutableIntStateOf(0) }
     var footerHeight by remember { mutableIntStateOf(0) }
     val left = padding.calculateLeftPadding(direction)
@@ -46,24 +60,34 @@ fun GlassFloatingScaffold(
             content(PaddingValues(
                 start = start,
                 end = end,
-                top = padding.calculateTopPadding() + with(density) { headerHeight.toDp() },
+                top = padding.calculateTopPadding() + headerTopInset + with(density) { headerHeight.toDp() },
                 bottom = padding.calculateBottomPadding() + with(density) { footerHeight.toDp() },
             ))
         }
         CompositionLocalProvider(LocalGlassScene provides GlassSceneOwner(LocalView.current, backdrop)) {
             Box(
                 Modifier.align(Alignment.TopStart)
-                    .padding(top = padding.calculateTopPadding(), start = start, end = end)
+                    .zIndex(1f)
+                    .padding(
+                        top = padding.calculateTopPadding() + headerTopInset,
+                        start = start,
+                        end = end,
+                    )
                     .onSizeChanged { headerHeight = it.height },
             ) {
-                header()
+                Box(Modifier.matchParentSize().glassPanel(backdrop, page, blurDp))
+                CompositionLocalProvider(LocalGlassBlur provides blurDp) { header() }
             }
             if (footer != null) {
                 Box(
                     Modifier.align(Alignment.BottomStart)
+                        .zIndex(1f)
                         .padding(bottom = padding.calculateBottomPadding(), start = start, end = end)
                         .onSizeChanged { footerHeight = it.height },
-                ) { footer() }
+                ) {
+                    Box(Modifier.matchParentSize().glassPanel(backdrop, page, blurDp))
+                    CompositionLocalProvider(LocalGlassBlur provides blurDp) { footer() }
+                }
             }
         }
     }

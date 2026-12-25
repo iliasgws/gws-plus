@@ -47,6 +47,7 @@ import school.greenwood.plus.ui.ConnexionViewModel
 import school.greenwood.plus.ui.components.ErrorInline
 import school.greenwood.plus.ui.components.GlassSwitch
 import school.greenwood.plus.ui.components.GwsLoadingIndicator
+import school.greenwood.plus.ui.components.IllustrationRessource
 import school.greenwood.plus.ui.theme.AnnotationShape
 import school.greenwood.plus.ui.theme.ControlShape
 import school.greenwood.plus.ui.theme.PageShape
@@ -72,9 +73,8 @@ fun LoginScreen(
             .fillMaxSize()
             .background(RegistreTheme.colors.paper),
     ) {
-        Image(
-            painter = painterResource(R.drawable.login_background),
-            contentDescription = null,
+        IllustrationRessource(
+            image = R.drawable.login_background,
             contentScale = ContentScale.Crop,
             modifier = Modifier.matchParentSize(),
         )

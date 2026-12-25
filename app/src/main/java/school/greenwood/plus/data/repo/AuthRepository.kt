@@ -40,7 +40,7 @@ class AuthRepository(
         téléphone: String,
         motDePasse: String,
         retenir: Boolean,
-    ): SessionState {
+    ): SessionState = horsThreadPrincipal {
         val rep = client.post(
             "login",
             fields = mapOf(
@@ -80,18 +80,18 @@ class AuthRepository(
             eleves = eleves,
             retenir = retenir,
         )
-        return SessionState(keyToken, userId, parentId, eleveChoisi, role, parent, eleves)
+        SessionState(keyToken, userId, parentId, eleveChoisi, role, parent, eleves)
     }
 
     /** Rappel du mot de passe par l'école. L'app ne crée pas de compte. */
-    suspend fun motDePasseOublié(téléphone: String) {
+    suspend fun motDePasseOublié(téléphone: String) = horsThreadPrincipal {
         client.post(
             "forgot-password",
             fields = mapOf("login" to NuméroTéléphoneMarocain.normaliser(téléphone)),
         )
     }
 
-    suspend fun déconnexion() {
+    suspend fun déconnexion() = horsThreadPrincipal {
         runCatching { client.post("logout") }
         caches.vider()
         purgeMedias()
@@ -103,13 +103,13 @@ class AuthRepository(
      * Démarrage à froid avec une session en stock : acces_check valide la clé
      * et la rafraîchit (le serveur renvoie keyToken + userId + eleves).
      */
-    suspend fun validerSession(): SessionState? {
-        val courant = session.state.firstOrNull() ?: return null
-        val rep = runCatching { client.get("acces_check") }.getOrElse { return null }
+    suspend fun validerSession(): SessionState? = horsThreadPrincipal {
+        val courant = session.state.firstOrNull() ?: return@horsThreadPrincipal null
+        val rep = runCatching { client.get("acces_check", frais = true) }.getOrElse { return@horsThreadPrincipal null }
         // Une déconnexion ou un changement d'élève pendant la requête ne
         // doit jamais être annulé par une réponse arrivée en retard.
         val maintenant = session.state.firstOrNull()
-        if (maintenant != courant) return maintenant
+        if (maintenant != courant) return@horsThreadPrincipal maintenant
         val key = Normalizers.str(rep, "keyToken") ?: courant.keyToken
         val user = Normalizers.str(rep, "userId") ?: courant.userId
         val parentId = Normalizers.str(rep, "parentId").takeUnless { it.isNullOrBlank() } ?: courant.parentId
@@ -135,7 +135,7 @@ class AuthRepository(
                 retenir = session.retenir.firstOrNull() ?: true,
             )
         }
-        return rafraîchi
+        return@horsThreadPrincipal rafraîchi
     }
 
     companion object {

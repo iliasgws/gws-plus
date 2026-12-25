@@ -68,8 +68,37 @@ object Fichiers {
      *  perdraient l'entrée de l'autre (lecture-écriture non atomique). */
     private val verrou = Mutex()
 
+    /** Sérialise l'élagage du cache privé des pièces jointes. */
+    private val verrouDocuments = Mutex()
+
     /** Plafond des documents téléchargés (100 Mio) — issue #141. */
     internal const val LIMITE_DOCUMENT = 100L * 1024 * 1024
+
+    /** Plafond total du cache privé des pièces jointes (200 Mio) : au-delà,
+     *  les fichiers les moins récemment utilisés partent d'abord. */
+    internal const val LIMITE_CACHE_DOCUMENTS = 200L * 1024 * 1024
+
+    /** Une entrée du cache privé des documents pour l'élagage LRU. */
+    data class DocumentEnCache(val fichier: File, val taille: Long, val modifiéLe: Long)
+
+    /** Quels documents évacuer quand le cache dépasse [limite] — logique pure,
+     *  les plus anciens d'abord, [àGarder] protégé (le téléchargement qui
+     *  vient de réussir). */
+    internal fun fichiersDocumentsÀÉvacuer(
+        entrées: List<DocumentEnCache>,
+        limite: Long,
+        àGarder: File?,
+    ): List<File> {
+        var total = entrées.sumOf { it.taille }
+        if (total <= limite) return emptyList()
+        val sacrifiés = mutableListOf<File>()
+        for (entrée in entrées.filter { it.fichier != àGarder }.sortedBy { it.modifiéLe }) {
+            if (total <= limite) break
+            total -= entrée.taille
+            sacrifiés += entrée.fichier
+        }
+        return sacrifiés
+    }
 
     /** Plafond des APK (250 Mio) : une mise à jour ne pèse pas plus lourd. */
     internal const val LIMITE_APK = 250L * 1024 * 1024
@@ -162,7 +191,10 @@ object Fichiers {
         )
         // Réemploi : le fichier complet est déjà là, aucune raison de le
         // retélécharger (forcer passe outre).
-        if (!forcer && cible.exists() && cible.length() > 0) return@withContext cible
+        if (!forcer && cible.exists() && cible.length() > 0) {
+            cible.setLastModified(System.currentTimeMillis())
+            return@withContext cible
+        }
         // Reliquat de l'ancien modèle (nom dérivé de la cible, sans suffixe) :
         // plus personne ne le crée, plus personne ne l'attend.
         File(cible.parentFile, "${cible.name}.part").delete()
@@ -199,7 +231,33 @@ object Fichiers {
             // sur la cible — et ce nettoyage ne trouve rien.
             if (entier.exists()) entier.delete()
         }
+        // Élagage opportuniste : ne doit jamais faire échouer un téléchargement.
+        runCatching {
+            verrouDocuments.withLock { élaguerDocuments(cible.parentFile, cible) }
+        }
         cible
+    }
+
+    /** Élagage du cache privé après un ajout réussi : dépassement du plafond
+     *  total → suppression des pièces les moins récemment utilisées, la
+     *  nouvelle intacte ; les `.part` abandonnés depuis plus d'une heure
+     *  partent aussi (le délai de lecture OkHttp vaut 60 s). */
+    private fun élaguerDocuments(répertoire: File, ajouté: File) {
+        val fichiers = répertoire.listFiles() ?: return
+        val abandonnéAvant = System.currentTimeMillis() - 60L * 60 * 1000
+        for (fichier in fichiers) {
+            if (fichier.isFile && fichier.name.endsWith(".part") &&
+                fichier.lastModified() < abandonnéAvant
+            ) {
+                runCatching { fichier.delete() }
+            }
+        }
+        val entrées = fichiers
+            .filter { it.isFile && !it.name.endsWith(".part") }
+            .map { DocumentEnCache(it, it.length(), it.lastModified()) }
+        fichiersDocumentsÀÉvacuer(entrées, LIMITE_CACHE_DOCUMENTS, ajouté).forEach { perdu ->
+            runCatching { perdu.delete() }
+        }
     }
 
     /**

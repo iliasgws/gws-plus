@@ -67,12 +67,19 @@ last action can always scroll clear of the tabs. Messages and Plus use the same
 trailing-padding contract as the banner-based tabs.
 Ordinary content controls sample their entry's gradient. Since beta.2,
 `GlassFloatingScaffold` gives Boutique and post/homework/product details a
-separate scrolling-content layer and a stationary, unpainted header. Its
+separate scrolling-content layer above which its fixed header and optional
+footer are drawn with an explicit `zIndex`. Since issue #235 each overlay box
+paints a full-width frosted glass panel (`glassPanel`, 24 dp blur plus the
+surface tint, no lens shader) behind its controls, and its controls inherit
+that stronger blur. Page text can therefore never show through or overlap the
+header/footer labels, search fields, categories or composer. Its
 search/categories/actions sample that sibling's real content. Header height is
 measured, and initial/trailing padding lives inside the scroll container, not
-outside its viewport. Thus products/posts can pass behind both header controls
-and bottom navigation without leaving the last item inaccessible. This is
-local to the entry, not a cross-screen overlay or a new Back handler.
+outside its viewport. `headerTopInset` reserves the reduced banner artwork
+strip above the panel without frosting it. Thus products/posts can pass behind
+both header controls and bottom navigation without leaving the last item
+inaccessible. This is local to the entry, not a cross-screen overlay or a new
+Back handler.
 
 The fullscreen viewer similarly records its pager in its own dialog window,
 then draws the close button above it. A dark translucent tint preserves the
@@ -139,17 +146,36 @@ On API 33+ every visible card also runs the refraction and chromatic
 aberration shader. That is fine on a recent flagship and drops frames on a
 low-RAM phone.
 
-`CapaciteVerre` decides once at start-up, in `GwsApplication.onCreate`:
-`ActivityManager.isLowRamDevice`, or total memory at or below 4 GiB, marks a
-modest device. `glassPolicy(api, effetsActifs)` then reports no blur and no
-lens on every API, and every surface uses the 97% tint already used below
-API 31. `Modifier.glassChrome` paints that tint directly instead of sampling
-a backdrop; the catalog buttons, bottom tabs and toggles skip their effect
-blocks. Strong devices are unchanged.
+`CapaciteVerre` decides once at start-up, in `GwsApplication.onCreate`, using
+`ActivityManager.isLowRamDevice` and total memory. It has three levels:
+`Plat` (low-RAM device or 4 GiB and less), `Intermediaire` (more than 4 GiB
+but 6 GiB or less), and `Complet` (more than 6 GiB). On `Plat`, `glassPolicy`
+reports no blur and no lens on every API, and every surface uses the 97% tint
+already used below API 31. On `Intermediaire`, controls keep their chrome
+glass, but content `GlassSurface` cards and panels use that flat tint without
+a backdrop or shader. `Modifier.glassChrome` paints the fallback tint directly
+instead of sampling a backdrop; `GlassButton` and `GlassSwitch` also skip
+`LiquidButton`/`LiquidToggle` and `drawBackdrop` completely when the policy has
+no effects (including below API 31). `LiquidBottomTabs` skips its hidden
+backdrop-capture row and extra sampling pass in the same case. Strong devices
+keep the full effect.
+
+Other rendering-cost reductions:
+
+- `ParametresScreen` uses a `LazyColumn` split by section, and the inner
+  controls of `PanneauIA` use plain Material surfaces while its outer panel
+  keeps the glass surface.
+- Large bundled illustrations are compressed WebP (`drawable-nodpi`) and
+  decoded off the main thread by `IllustrationRessource`, capped to the screen
+  width (with a `BitmapFactory` sampling fallback below API 28).
+- `VisualiseurImages` reads zoom and pan state inside `graphicsLayer` instead
+  of during composition, and derives pager scroll lock separately; pointer
+  moves no longer recompose the page.
 
 The choice is read once and never changes while a screen is shown, so no
 surface switches renderer mid-frame. A device that reports 8 GiB on slow
 silicon still gets the full effect; the policy follows the memory class only.
+`GlassPolicyTest` covers the three-level memory classification.
 
 ## Verification
 
@@ -157,7 +183,8 @@ Run the ordinary debug assembly and JVM suite, `:app:lintDebug`, and
 `:app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=school.greenwood.plus.GlassControlsTest`.
 `GlassPolicyTest` pins compatibility thresholds; `GlassControlsTest` covers
 disabled actions, current callbacks, one-action switch semantics, picker Back,
-external tab synchronization and dialog actions in another window.
+external tab synchronization, dialog actions in another window and issue #235's
+pixel check that the frosted header and footer panels cover scrolling content.
 
 Verification on 2026-10-19: debug assembly and all 320 JVM tests pass; all eight
 glass component tests pass on an API 36 AOSP ATD emulator (including refused

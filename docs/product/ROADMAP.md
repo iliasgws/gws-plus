@@ -4,6 +4,42 @@ Living checklist for the first application milestone. Agent-facing doc (English)
 Probe findings are distilled into `docs/api/BOTI-API.md` and `docs/api/ENDPOINT-MAP.md`;
 raw probe responses stay out of the repository (personal data).
 
+## Documents — fiche, consigne et plusieurs pièces jointes (issue #239)
+
+Une fiche de la Bibliothèque contient souvent plusieurs documents et un
+texte d'affectation. GWS+ n'ouvrait pas le détail : le bouton prenait
+`files.first()` et `description` restait cachée.
+
+- [x] Modèle : `FicheBibliotheque.description` (liste, via `description` ou
+      `intro`) et `FicheBibliothequeDetail.titre` ; le détail garde
+      `description` et tous les `fichiers: List<Attachment>`.
+- [x] ViewModel : `ouvrirFiche` / `rechargerFiche` / `fermerFiche` avec
+      préremplissage par le cache scellé `fiche-<id>`, rafraîchissement en
+      fond sans effacer le détail connu ; `téléchargerPièce` par fichier et
+      `téléchargerPièces` pour « Tout télécharger » (sans ouvrir les fichiers).
+- [x] UI : la carte ouvre `FicheDocumentFeuille.kt` (feuille modale) qui
+      affiche titre, matière, date, enseignant, la consigne HTML aplatie et
+      chaque pièce jointe avec son état (en cours, échec, déjà vue) ; dès
+      deux fichiers, « Tout télécharger (N) » avec compte d'avancement et
+      d'échecs. Un échec réseau montre « Réessayer » sans masquer le détail.
+- [x] Tests : `BibliothequeTest` couvre la description de liste (`description`
+      et `intro`), le titre du détail et trois fichiers signés — tests
+      unitaires et `assembleDebug` verts.
+- [ ] Vérification sur appareil réel : ouvrir une fiche à plusieurs fichiers,
+      lire la consigne, télécharger un fichier puis « Tout télécharger »,
+      couper le réseau et rouvrir le détail en cache.
+
+## Liquid Glass layering fix (issue #235)
+
+- [x] Paint frosted glass panels behind `GlassFloatingScaffold` headers and
+  footers with an explicit `zIndex` above scrolling content; controls inherit
+  the stronger blur; `headerTopInset` preserves the reduced banner strip.
+- [x] Instrumented pixel test checks that header/footer panels cover content
+  behind (`GlassControlsTest.glassHeaderAndFooterPanelsStayAboveScrollingContent`).
+- [x] Emulator visual check with full glass enabled: Documents header and
+  Conversation header/footer no longer show raw text over glass labels.
+- [ ] Real-device check on strong and modest phones before a stable release.
+
 ## Hosted MCP entry in settings (issue #161)
 
 - [x] Replace the generic MCP link with a dedicated Liquid Glass settings
@@ -372,10 +408,10 @@ pasted international Moroccan number to the local `0` format.
       « Un devoir vient d'être ajouté à une date passée » appears at the top
       of Devoirs. Detection compares official homework ids with the previous
       cached list, so known past homework never re-alerts (`AlerteDevoirDatePasseeTest`).
-- [ ] Community server URL still has no default deployment: until an URL is
-      entered in Paramètres → « Serveur communautaire », the community side
-      of the merge is simply empty (no error), and only official homework
-      appears.
+- [x] Community server URL is locked to `http://192.168.1.136:8090`
+      (`URL_COMMUNAUTAIRE_DÉFAUT`): no editable URL field remains in
+      Paramètres and an old stored value is ignored. Community lists and
+      server-side AI classification use that fixed address.
 - [x] Issue #182: parent mode hides the « Proposer un devoir manquant »
       shortcut on the Devoirs tab; student mode keeps it on its own Devoirs
       screen. The visibility rule is unit-tested in `ModeCompteTest`.
@@ -443,22 +479,23 @@ pasted international Moroccan number to the local `0` format.
       à 1), affiché devant chaque note et dans l'en-tête de matière quand il
       est commun. La moyenne affichée est une estimation pondérée par les
       coefficients, chaque examen compté une seule fois (`FusionÉtudiantTest`).
-- [x] `AiClassifier` : Jev primaire via le proxy du serveur communautaire
-      (`POST /ia/decisions`, clé `JEV_API_KEY` côté serveur) → LLM de repli si
-      confiance < 0,75 ou date illisible → heuristique locale sans clé
-      (`AiClassifierTest`, 11 tests). Formes JSON dans
-      `docs/api/AI-CLASSIFIER.md`.
-- [x] Serveur communautaire déployé (LXC 195, `http://192.168.1.136:8090`,
-      URL par défaut de l'app) avec `/evenements` et `/ia/decisions` ;
+- [x] `AiClassifier` : classification IA **100 % côté serveur** via
+      `POST /ia/classer` (l'app envoie des lots bornés de contenus bruts et
+      reçoit les décisions finales). Le serveur porte Jev/System One avec sa
+      clé, le seuil 0,75, son heuristique de repli, l'extraction des dates et
+      un cache mémoire borné. Plus de LLM BYOK ni d'heuristique dans l'APK ;
+      serveur indisponible → type neutre `Devoir` / origine `Indisponible`
+      (`AiClassifierTest`). Formes JSON dans `docs/api/AI-CLASSIFIER.md`.
+- [x] Serveur communautaire verrouillé sur `http://192.168.1.136:8090` (LXC
+      195) : URL non éditable dans Paramètres, ancienne valeur ignorée, avec
+      `/evenements`, `/ia/decisions` (compatibilité) et `/ia/classer` ;
       données d'exemple publiées (3 devoirs, 3 événements).
-- [ ] `JEV_API_KEY` pas encore fournie : le proxy répond 503 et la
-      classification reste sur l'heuristique locale. `examens_v2` et le
-      parseur générique restent jamais testés contre le vrai serveur
-      (connexion école refusée — mot de passe erroné). La forme parent
-      `examens_dynamic` vient du bundle officiel, pas d'une sonde live.
-      classification reste sur l'heuristique locale. `note_matieres` et
-      `examens_v2` sont parsés de façon tolérante mais jamais testés contre
-      le vrai serveur (connexion école refusée — mot de passe erroné).
+- [ ] `OPENCODE_API_KEY` (ou `JEV_API_KEY`) absente sur un déploiement : le
+      serveur répond `200` avec l'heuristique serveur, et l'app reste
+      fonctionnelle. `examens_v2` et le parseur générique restent jamais
+      testés contre le vrai serveur (connexion école refusée — mot de passe
+      erroné). La forme parent `examens_dynamic` vient du bundle officiel,
+      pas d'une sonde live.
 - [x] Tri des listes de l'espace élève (issue #183) : Devoirs, Examens et
       Actualités du plus récent au plus ancien (sans date en dernier,
       `trierTravauxRécents` / `trierActualitésRécentes`), « Prochains

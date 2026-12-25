@@ -21,6 +21,10 @@ class VeilleSession {
         dernierArrêt = horodatage
     }
 
+    /** Vrai si un arrêt non encore repris est enregistré. Au démarrage à
+     *  froid, aucun arrêt : la reprise n'a pas à lire les préférences. */
+    fun aUnArrêtEnAttente(): Boolean = dernierArrêt != null
+
     /** Retour au premier plan : true si l'absence a dépassé la durée choisie
      *  en minutes (0 = « jamais ») et que le signal a été émis — une seule
      *  fois par reprise, l'arrêt est oublié. */

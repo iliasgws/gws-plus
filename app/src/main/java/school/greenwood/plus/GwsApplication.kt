@@ -3,10 +3,7 @@ package school.greenwood.plus
 import android.app.Application
 import android.content.Context
 import coil3.SingletonImageLoader
-import kotlinx.coroutines.flow.first
 import school.greenwood.plus.data.ai.ClassifieurIA
-import school.greenwood.plus.data.ai.OpenAiCompatibleLlm
-import school.greenwood.plus.data.ai.ProxyJev
 import school.greenwood.plus.data.api.BotiClient
 import school.greenwood.plus.data.api.BotiHttp
 import school.greenwood.plus.data.api.CommunApi
@@ -32,6 +29,7 @@ import school.greenwood.plus.data.repo.NouveautesRepository
 import school.greenwood.plus.data.repo.RegistreRepository
 import school.greenwood.plus.data.repo.UpdatesRepository
 import school.greenwood.plus.data.session.SessionStore
+import school.greenwood.plus.data.session.URL_COMMUNAUTAIRE_DÉFAUT
 import school.greenwood.plus.data.session.VeilleSession
 import school.greenwood.plus.ui.components.CapaciteVerre
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -42,12 +40,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
  */
 class AppContainer(context: Context) {
     val session = SessionStore(context)
-    private val api = BotiHttp.api()
-    private val client = BotiClient(api, session)
+
+    // Les dépendances réseau, disque et dépôts sont construites à la demande
+    // (issue #232) : l'écran de connexion n'ouvre ni OkHttp, ni Keystore, ni
+    // base locale, et la variante élève ne construit jamais le chauffage.
+    // `lazy` est synchronisé : la première utilisation hors fil principal
+    // (IO des dépôts) reste sûre.
+    private val api by lazy { BotiHttp.api() }
+    private val client by lazy { BotiClient(api, session) }
 
     // Caches de dernière donnée connue, isolés par session (issue #21) :
     // mémoire + dernière réponse JSON scellée sur disque (hors-ligne).
-    val caches = CachesSession(session, CacheDisque(context))
+    val caches by lazy { CachesSession(session, CacheDisque(context)) }
 
     // Signal « un quiz est en cours de jeu » (issue #17) : piloté par le
     // QuizViewModel, observé par la coquille — sortie d'un quiz en jeu
@@ -70,62 +74,71 @@ class AppContainer(context: Context) {
 
     // Instantané disque du registre (issue #145) : dernier écran affiché,
     // chiffré, hors sauvegardes, purgé comme les caches de session.
-    internal val snapshots = SnapshotsRegistre(context)
+    internal val snapshots by lazy { SnapshotsRegistre(context) }
 
-    val auth = AuthRepository(client, session, caches, { PurgeMedias(context).purger() }) {
-        snapshots.vider()
+    val auth by lazy {
+        AuthRepository(client, session, caches, { PurgeMedias(context).purger() }) {
+            snapshots.vider()
+        }
     }
-    val registre = RegistreRepository(client, session, caches)
-    val cours = CoursRepository(client, caches)
-    val devoirs = DevoirsRepository(client, caches, session)
-    val nouveautes = NouveautesRepository(client, session, caches)
-    val messages = MessagesRepository(client, session, caches)
-    val demandes = DemandesRepository(client, caches)
-    val discipline = DisciplineRepository(client, caches)
-    val documents = DocumentsRepository(client, session, caches)
-    val boutique = BoutiqueRepository(client, session, caches)
+    val registre by lazy { RegistreRepository(client, session, caches) }
+    val cours by lazy { CoursRepository(client, caches) }
+    val devoirs by lazy { DevoirsRepository(client, caches, session) }
+    val nouveautes by lazy { NouveautesRepository(client, session, caches) }
+    val messages by lazy { MessagesRepository(client, session, caches) }
+    val demandes by lazy { DemandesRepository(client, caches) }
+    val discipline by lazy { DisciplineRepository(client, caches) }
+    val documents by lazy { DocumentsRepository(client, session, caches) }
+    val boutique by lazy { BoutiqueRepository(client, session, caches) }
 
     // Chauffage des caches (prefetch) : à l'ouverture et à chaque
     // actualisation, toutes les sections se rafraîchissent en arrière-plan
     // — réglage des Paramètres, activé par défaut.
-    // Serveur communautaire (issue #88) — URL réglée dans les Paramètres,
-    // relue à chaque appel ; le jeton du compte vit dans la session.
-    val communaute = CommunauteRepository(
-        CommunApi(base = { session.urlCommunautaire.first() }),
-        session,
-        caches,
-    )
+    // Serveur communautaire (issue #88) — adresse fixe (voir
+    // URL_COMMUNAUTAIRE_DÉFAUT), non réglable dans l'app ; le jeton du
+    // compte vit dans la session.
+    val communaute by lazy {
+        CommunauteRepository(
+            CommunApi(base = { URL_COMMUNAUTAIRE_DÉFAUT }),
+            session,
+            caches,
+        )
+    }
 
-    // Espace élève : classifieur Jev (via le proxy du serveur communautaire,
-    // clé côté serveur) → LLM de repli (réglages IA) → heuristique locale ;
-    // toutes les données passent par la base SQLite locale.
-    private val classifieurIA = ClassifieurIA(
-        jev = ProxyJev(base = { session.urlCommunautaire.first() }),
-        llm = OpenAiCompatibleLlm(réglages = { session.réglagesIA.first() }),
-    )
+    // Espace élève : classification IA 100 % côté serveur communautaire
+    // (`POST /ia/classer` : Jev/System One, seuil, heuristique, dates et
+    // cache vivent là-bas) ; l'app ne porte aucune clé ni logique IA.
+    private val classifieurIA by lazy {
+        ClassifieurIA(base = { URL_COMMUNAUTAIRE_DÉFAUT })
+    }
 
-    val etudiant = StudentRepository(
-        db = StudentDb(context),
-        session = session,
-        boti = client,
-        devoirs = devoirs,
-        nouveautes = nouveautes,
-        communaute = communaute,
-        classifieur = classifieurIA,
-    )
+    val etudiant by lazy {
+        StudentRepository(
+            db = StudentDb(context),
+            session = session,
+            boti = client,
+            devoirs = devoirs,
+            nouveautes = nouveautes,
+            communaute = communaute,
+            classifieur = classifieurIA,
+            caches = caches,
+        )
+    }
 
-    val chauffage = ChauffageTout(
-        context, session, cours, devoirs, documents, demandes, messages, nouveautes,
-        boutique = boutique, communaute = communaute, discipline = discipline,
-    )
+    val chauffage by lazy {
+        ChauffageTout(
+            context, session, cours, devoirs, documents, demandes, messages, nouveautes,
+            boutique = boutique, communaute = communaute, discipline = discipline,
+        )
+    }
 
     // Partage vers ChatGPT (issue #150) : prompt bâti à la volée (élément
     // complet + index complets) et pièces jointes téléchargées pour partir
     // en flux Android.
-    val chatgpt = ChatGPTRepository(context.applicationContext, devoirs, nouveautes)
+    val chatgpt by lazy { ChatGPTRepository(context.applicationContext, devoirs, nouveautes) }
 
     // Mises à jour de l'app — GitHub Releases, sans serveur (issue #46).
-    val misesÀJour = UpdatesRepository(context, session)
+    val misesÀJour by lazy { UpdatesRepository(context, session) }
 }
 
 class GwsApplication : Application() {

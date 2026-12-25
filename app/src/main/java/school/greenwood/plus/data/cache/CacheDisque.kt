@@ -8,6 +8,14 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import school.greenwood.plus.data.session.SessionSecrets
 import java.io.File
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
+
+/** Empreinte SHA-256 d'un texte clair (jamais persistée en clair) — compare
+ *  une nouvelle écriture à la dernière connue pour éviter de rechiffrer et
+ *  réécrire un contenu inchangé. */
+internal fun empreinteTexte(texte: String): ByteArray =
+    MessageDigest.getInstance("SHA-256").digest(texte.toByteArray(Charsets.UTF_8))
 
 /*
  * Cache de données sur disque (hors-ligne) : la dernière réponse JSON utile
@@ -38,20 +46,35 @@ class CacheDisque(private val dossier: File) {
 
     constructor(context: Context) : this(File(context.noBackupFilesDir, DOSSIER))
 
+    private data class ÉcritureConnue(val clé: String, val empreinte: ByteArray)
+
+    /** Dernière empreinte écrite ou relue par nom — une écriture identique
+     *  (même clé de session, même contenu) est sautée : pas de Keystore, pas
+     *  de Base64, pas de fichier temporaire. */
+    private val écrituresConnues = ConcurrentHashMap<String, ÉcritureConnue>()
+
     /** Écriture atomique ; un échec (disque plein, chiffreur) est muet. */
     suspend fun écrire(nom: String, clé: String, données: JsonElement) = withContext(Dispatchers.IO) {
         runCatching {
-            val scellé = secrets.seal(
-                json.encodeToString(Enveloppe.serializer(), Enveloppe(NOM_VERSION, nom, clé, données)),
-            )
-            dossier.mkdirs()
+            val clair = json.encodeToString(Enveloppe.serializer(), Enveloppe(NOM_VERSION, nom, clé, données))
+            val empreinte = empreinteTexte(clair)
             val cible = fichier(nom)
+            val connue = écrituresConnues[nom]
+            if (connue != null && connue.clé == clé &&
+                connue.empreinte.contentEquals(empreinte) &&
+                cible.isFile && cible.length() > 0
+            ) {
+                return@withContext
+            }
+            val scellé = secrets.seal(clair)
+            dossier.mkdirs()
             val temporaire = File(cible.parentFile, cible.name + ".tmp")
             temporaire.writeText(scellé, Charsets.UTF_8)
             if (!temporaire.renameTo(cible)) {
                 cible.delete()
                 temporaire.renameTo(cible)
             }
+            écrituresConnues[nom] = ÉcritureConnue(clé, empreinte)
         }
         Unit
     }
@@ -65,14 +88,17 @@ class CacheDisque(private val dossier: File) {
         if (brut.isEmpty()) return@withContext null
         val ouvert = secrets.open(brut)
         if (ouvert.isEmpty()) return@withContext null
-        runCatching { json.decodeFromString(Enveloppe.serializer(), ouvert) }
+        val enveloppe = runCatching { json.decodeFromString(Enveloppe.serializer(), ouvert) }
             .getOrNull()
             ?.takeIf { it.version == NOM_VERSION && it.nom == nom && it.clé == clé }
-            ?.données
+            ?: return@withContext null
+        écrituresConnues[nom] = ÉcritureConnue(clé, empreinteTexte(ouvert))
+        enveloppe.données
     }
 
     /** Purge totale — appelée avec les caches mémoire (connexion/déconnexion). */
     suspend fun vider() = withContext(Dispatchers.IO) {
+        écrituresConnues.clear()
         runCatching { dossier.deleteRecursively() }
         Unit
     }

@@ -43,10 +43,10 @@ class DépassementDébit(val attenteSecondes: Long?) : CommunErreur(
         ?: "Trop de requêtes — réessaie dans un instant",
 )
 
-/** URL de base absente ou sans schéma : réglée dans les Paramètres (issue #88). */
+/** URL de base invalide ou absente (défaut fixe normalement toujours valide). */
 class ServeurNonConfiguré : CommunErreur(
     0,
-    "Serveur communautaire à régler dans les Paramètres",
+    "Serveur communautaire indisponible",
 )
 
 /** Corps écrit plus gros que la limite serveur (10 Ko) : tronqué côté client,
@@ -54,11 +54,11 @@ class ServeurNonConfiguré : CommunErreur(
 class CorpsTropLourd : CommunErreur(413, "Message trop long — raccourcis-le avant l'envoi")
 
 /**
- * Normalise l'URL saisie dans les Paramètres : espaces et « /» de fin
- * retirés, schéma ajouté quand il manque (`http://` pour les hôtes locaux —
- * serveur de test sur la machine ou l'émulateur —, `https://` ailleurs).
- * Renvoie "" si l'entrée est vide ou inexploitable : laissée vide, l'app
- * affiche « serveur à régler » au lieu d'essayer de se connecter.
+ * Normalise l'URL du serveur communautaire : espaces et « /» de fin retirés,
+ * schéma ajouté quand il manque (`http://` pour les hôtes locaux — serveur de
+ * test sur la machine ou l'émulateur —, `https://` ailleurs). Renvoie "" si
+ * l'entrée est vide ou inexploitable. L'app de production utilise l'adresse
+ * fixe `URL_COMMUNAUTAIRE_DÉFAUT` ; cette fonction sert aux tests et au client.
  */
 fun normaliserUrlServeur(brut: String): String {
     val entrée = brut.trim()
@@ -163,8 +163,10 @@ open class CommunApi(
         val réponse = appeler(Request.Builder().url(url).get().build())
         val corps = réponse.corps
         if (corps.isBlank()) throw CommunErreur(500, "Réponse vide du serveur communautaire")
-        val élément = runCatching { json.parseToJsonElement(corps) }.getOrElse {
-            throw CommunErreur(500, "Réponse illisible du serveur communautaire")
+        val élément = withContext(Dispatchers.Default) {
+            runCatching { json.parseToJsonElement(corps) }.getOrElse {
+                throw CommunErreur(500, "Réponse illisible du serveur communautaire")
+            }
         }
         return Lecture(élément, réponse.total)
     }
@@ -198,7 +200,9 @@ open class CommunApi(
         }.build()
         val réponse = appeler(requête)
         if (réponse.corps.isBlank()) return null
-        return runCatching { json.parseToJsonElement(réponse.corps) }.getOrNull()
+        return withContext(Dispatchers.Default) {
+            runCatching { json.parseToJsonElement(réponse.corps) }.getOrNull()
+        }
     }
 
     /** Upload multipart d'une pièce jointe, authentifié, borné à 5 Mio. */
@@ -211,7 +215,9 @@ open class CommunApi(
             .header("Authorization", "Bearer $jeton").post(corps).build()
         val réponse = appeler(requête)
         if (réponse.corps.isBlank()) return null
-        return runCatching { json.parseToJsonElement(réponse.corps) }.getOrNull()
+        return withContext(Dispatchers.Default) {
+            runCatching { json.parseToJsonElement(réponse.corps) }.getOrNull()
+        }
     }
 
     /** Transforme un chemin relatif renvoyé par l'API en URL absolue. */
@@ -238,9 +244,9 @@ open class CommunApi(
 
     private data class RéponseHttp(val code: Int, val corps: String, val total: Int?)
 
-    private suspend fun appeler(requête: Request): RéponseHttp {
+    private suspend fun appeler(requête: Request): RéponseHttp = withContext(Dispatchers.IO) {
         val réponse = try {
-            withContext(Dispatchers.IO) { client.newCall(requête).execute() }
+            client.newCall(requête).execute()
         } catch (err: IOException) {
             throw err // réseau coupé : message générique géré par l'appelant
         }
@@ -249,7 +255,7 @@ open class CommunApi(
             if (!r.isSuccessful) {
                 traiterÉchec(r.code, corps, r.header("Retry-After"))
             }
-            return RéponseHttp(r.code, corps, r.header("X-Total-Count")?.toIntOrNull())
+            RéponseHttp(r.code, corps, r.header("X-Total-Count")?.toIntOrNull())
         }
     }
 
