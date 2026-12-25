@@ -67,12 +67,19 @@ last action can always scroll clear of the tabs. Messages and Plus use the same
 trailing-padding contract as the banner-based tabs.
 Ordinary content controls sample their entry's gradient. Since beta.2,
 `GlassFloatingScaffold` gives Boutique and post/homework/product details a
-separate scrolling-content layer and a stationary, unpainted header. Its
+separate scrolling-content layer above which its fixed header and optional
+footer are drawn with an explicit `zIndex`. Since issue #235 each overlay box
+paints a full-width frosted glass panel (`glassPanel`, 24 dp blur plus the
+surface tint, no lens shader) behind its controls, and its controls inherit
+that stronger blur. Page text can therefore never show through or overlap the
+header/footer labels, search fields, categories or composer. Its
 search/categories/actions sample that sibling's real content. Header height is
 measured, and initial/trailing padding lives inside the scroll container, not
-outside its viewport. Thus products/posts can pass behind both header controls
-and bottom navigation without leaving the last item inaccessible. This is
-local to the entry, not a cross-screen overlay or a new Back handler.
+outside its viewport. `headerTopInset` reserves the reduced banner artwork
+strip above the panel without frosting it. Thus products/posts can pass behind
+both header controls and bottom navigation without leaving the last item
+inaccessible. This is local to the entry, not a cross-screen overlay or a new
+Back handler.
 
 The fullscreen viewer similarly records its pager in its own dialog window,
 then draws the close button above it. A dark translucent tint preserves the
@@ -157,7 +164,8 @@ Run the ordinary debug assembly and JVM suite, `:app:lintDebug`, and
 `:app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=school.greenwood.plus.GlassControlsTest`.
 `GlassPolicyTest` pins compatibility thresholds; `GlassControlsTest` covers
 disabled actions, current callbacks, one-action switch semantics, picker Back,
-external tab synchronization and dialog actions in another window.
+external tab synchronization, dialog actions in another window and issue #235's
+pixel check that the frosted header and footer panels cover scrolling content.
 
 Verification on 2026-10-19: debug assembly and all 320 JVM tests pass; all eight
 glass component tests pass on an API 36 AOSP ATD emulator (including refused

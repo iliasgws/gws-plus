@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "app/src/androidTest/java/school/greenwood/plus/GlassControlsTest.kt": {
-    "mtime": 1797888783.5302896,
-    "seen": 1798195558.368008,
-    "ast_hash": "d561638f8b430e715e39435c4874b5c0",
+    "mtime": 1798197096.5969923,
+    "seen": 1798197310.852514,
+    "ast_hash": "202bfdd5fc4b6e9bed0b183c02f42208",
     "semantic_hash": ""
   },
   "app/src/androidTest/java/school/greenwood/plus/SessionSecretsKeystoreTest.kt": {
@@ -384,9 +384,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/school/greenwood/plus/ui/components/EcranBanniere.kt": {
-    "mtime": 1797888783.5682895,
-    "seen": 1798195558.3681438,
-    "ast_hash": "bd41ffac574428a0bd85a662ad38df15",
+    "mtime": 1798196631.6255207,
+    "seen": 1798197310.8526042,
+    "ast_hash": "735d7b7796f5a04ca70630b97e76e60d",
     "semantic_hash": ""
   },
   "app/src/main/java/school/greenwood/plus/ui/components/GlassControls.kt": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/school/greenwood/plus/ui/components/GlassFloatingScaffold.kt": {
-    "mtime": 1797888783.5682895,
-    "seen": 1798195558.3681464,
-    "ast_hash": "db2872c3b0eba8722ce2edecd988df27",
+    "mtime": 1798196659.5351944,
+    "seen": 1798197310.852606,
+    "ast_hash": "49826bfaa3f16c447792a7818385447d",
     "semantic_hash": ""
   },
   "app/src/main/java/school/greenwood/plus/ui/components/GlassMotion.kt": {
@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/school/greenwood/plus/ui/components/GlassScene.kt": {
-    "mtime": 1797888783.5682895,
-    "seen": 1798195558.36815,
-    "ast_hash": "ba3f6c732f37f38ac0bce74d007f34ab",
+    "mtime": 1798196614.0694337,
+    "seen": 1798197310.8526087,
+    "ast_hash": "d9984a3746ee25ba11bfc210657ab2d8",
     "semantic_hash": ""
   },
   "app/src/main/java/school/greenwood/plus/ui/components/GwsLoadingIndicator.kt": {
@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798195252.2104068,
-    "seen": 1798195558.3683894,
-    "ast_hash": "a8dfd38e2a6d57c7a0a6e4902ce402de",
+    "mtime": 1798197181.8272986,
+    "seen": 1798197310.8527806,
+    "ast_hash": "50e7e4c4bdcee0202c2d580c879435f6",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -1056,9 +1056,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798195553.7418869,
-    "seen": 1798195558.3683946,
-    "ast_hash": "f92e6d3c00672a12dd2709f7247bce1e",
+    "mtime": 1798195590.9904978,
+    "seen": 1798197310.8527844,
+    "ast_hash": "50c7ad5c13a1f2e4b9885ef59e37b153",
     "semantic_hash": ""
   },
   "app/fonts-licenses/OFL-bricolagegrotesque.txt": {
@@ -1074,9 +1074,9 @@
     "semantic_hash": ""
   },
   "docs/README.md": {
-    "mtime": 1798195553.740887,
-    "seen": 1798195558.368401,
-    "ast_hash": "c8dc18f10691b0c256e61a049e4991c5",
+    "mtime": 1798195590.9904978,
+    "seen": 1798197310.852789,
+    "ast_hash": "99e2686a0490b26501e39fafba9bd6d7",
     "semantic_hash": ""
   },
   "docs/api/AI-CLASSIFIER.md": {
@@ -1110,9 +1110,9 @@
     "semantic_hash": ""
   },
   "docs/development/LIQUID-GLASS.md": {
-    "mtime": 1797888783.5732894,
-    "seen": 1798195558.368409,
-    "ast_hash": "dcf51bbaadc0f27c751fcc3bb48f37fc",
+    "mtime": 1798197181.8318594,
+    "seen": 1798197310.8527944,
+    "ast_hash": "b80571de0aa65b4bcb21e0b87a3275a0",
     "semantic_hash": ""
   },
   "docs/development/NAVIGATION.md": {
@@ -1158,9 +1158,9 @@
     "semantic_hash": ""
   },
   "docs/product/ROADMAP.md": {
-    "mtime": 1798195553.729388,
-    "seen": 1798195558.368421,
-    "ast_hash": "c4f9af4ed3340164a8ffc52c9d59911e",
+    "mtime": 1798197181.8272986,
+    "seen": 1798197310.8528028,
+    "ast_hash": "87a43f69f5bc8a19ef9864a86c0197ab",
     "semantic_hash": ""
   },
   "docs/security/SECURITY-NOTES.md": {
@@ -1947,12 +1947,6 @@
     "mtime": 1797888783.5732894,
     "seen": 1798195558.3684134,
     "ast_hash": "01c89839729f3569b69033dfb4431bdd",
-    "semantic_hash": ""
-  },
-  "docs/product/PLAN-AMELIORATION.md": {
-    "mtime": 1798195537.9576313,
-    "seen": 1798195558.3684185,
-    "ast_hash": "e0d3af89c45d5411e5f9ee0acacb7a28",
     "semantic_hash": ""
   },
   "mcp-server/README.md": {

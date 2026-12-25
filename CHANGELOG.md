@@ -14,6 +14,13 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   appui sur la pilule déplie le bilan et les listes détaillées, avec un
   chevron qui indique l'état (issue #194).
 
+### Corrigé
+
+- Verre liquide : les en-têtes et pieds de page en verre sont désormais
+  peints sur un panneau de verre dépoli explicitement au-dessus du contenu
+  défilant. Le texte de la page ne traverse plus les titres, la recherche,
+  les catégories ni le composeur (issue #235).
+
 ## [0.11.0-beta.1] — 2026-12-20
 
 ### Préversion (bêta)

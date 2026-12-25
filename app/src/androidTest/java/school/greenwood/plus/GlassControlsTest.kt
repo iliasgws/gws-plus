@@ -1,6 +1,7 @@
 package school.greenwood.plus
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -209,6 +210,39 @@ class GlassControlsTest {
         assertTrue(last.bottom <= viewport.bottom - insetPx + 1f)
         compose.onNodeWithTag("floating-back").performClick()
         compose.runOnIdle { assertEquals(1, calls) }
+    }
+
+    @Test fun glassHeaderAndFooterPanelsStayAboveScrollingContent() {
+        compose.setContent {
+            GwsPlusTheme { GlassScene {
+                GlassFloatingScaffold(
+                    padding = PaddingValues(top = 24.dp, bottom = 24.dp),
+                    headerTopInset = 16.dp,
+                    header = { Box(Modifier.fillMaxWidth().height(64.dp).testTag("glass-header")) },
+                    footer = { Box(Modifier.fillMaxWidth().height(64.dp).testTag("glass-footer")) },
+                ) { insets ->
+                    Column(Modifier.fillMaxSize().testTag("scroll-content")
+                        .verticalScroll(rememberScrollState()).padding(insets)) {
+                        Box(Modifier.fillMaxWidth().height(4000.dp).background(Color.Red))
+                    }
+                }
+            } }
+        }
+        compose.waitForIdle()
+        val headerTop = compose.onNodeWithTag("glass-header").fetchSemanticsNode().boundsInRoot.top
+        val topInsetPx = with(compose.density) { (24.dp + 16.dp).toPx() }
+        assertEquals(topInsetPx, headerTop, 1f)
+        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val headerY = with(compose.density) { (24.dp + 16.dp + 32.dp).toPx() }.toInt()
+        val footerY = with(compose.density) { (24.dp + 32.dp).toPx() }.toInt()
+        val headerPixel = Color(bitmap.getPixel(bitmap.width / 2, headerY))
+        val footerPixel = Color(bitmap.getPixel(bitmap.width / 2, bitmap.height - footerY))
+        // The red content behind must be frosted/tinted by the glass panel, never raw red.
+        assertTrue("header glass missing: $headerPixel", headerPixel.green > 0.3f || headerPixel.blue > 0.3f)
+        assertTrue("footer glass missing: $footerPixel", footerPixel.green > 0.3f || footerPixel.blue > 0.3f)
+        val contentY = with(compose.density) { (24.dp + 16.dp + 64.dp + 40.dp).toPx() }.toInt()
+        val contentPixel = Color(bitmap.getPixel(bitmap.width / 2, contentY))
+        assertTrue("content should remain visible between panels: $contentPixel", contentPixel.red > 0.8f)
     }
 
     @Test fun imageCloseButtonStaysAboveSwipingPages() {
