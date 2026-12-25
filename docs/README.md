@@ -10,6 +10,7 @@ la racine reste la porte d'entrée ; tout le reste vit ici.
 | [`product/OVERVIEW.md`](product/OVERVIEW.md) | Ce que l'app fait, pour qui, ce qui est vérifié ou non |
 | [`product/DESIGN.md`](product/DESIGN.md) | Direction visuelle « Le registre », contrat de navigation, périmètre |
 | [`product/ROADMAP.md`](product/ROADMAP.md) | Checklist vivante : milestone en cours + feuille de route |
+| [`product/PLAN-AMELIORATION.md`](product/PLAN-AMELIORATION.md) | Plan d'amélioration en quatre axes : priorité, étapes et critères d'acceptation |
 
 ## Development — comment c'est construit
 
