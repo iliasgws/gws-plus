@@ -7,7 +7,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import school.greenwood.plus.data.repo.Normalizers
+import school.greenwood.plus.model.BilanAbsences
 import school.greenwood.plus.ui.screens.registre.dateAbsence
+import school.greenwood.plus.ui.screens.registre.résuméAbsences
 import java.time.LocalDate
 
 /*
@@ -192,5 +194,25 @@ class AbsencesBilanTest {
         assertNull(absence.du)
         assertEquals("demain", absence.dateServeur)
         assertEquals("demain", dateAbsence(absence))
+    }
+
+    @Test
+    fun `la pilule repliée résume les absences et les retards`() {
+        assertEquals(
+            "2 absences · 1 retard",
+            résuméAbsences(BilanAbsences(total = 2, retards = 1)),
+        )
+        assertEquals(
+            "1 absence",
+            résuméAbsences(BilanAbsences(total = 1, retards = 0)),
+        )
+        assertEquals(
+            "2 retards",
+            résuméAbsences(BilanAbsences(total = 0, retards = 2)),
+        )
+        assertEquals(
+            "Aucune absence ni retard",
+            résuméAbsences(BilanAbsences()),
+        )
     }
 }
