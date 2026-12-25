@@ -7,6 +7,8 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ## [0.9.13-beta.1] — 2026-10-06
 ## [Non publié]
 
+- Regroupe les rafraîchissements de l'accueil et des examens, lance les données avant `acces_check` sur une session déjà validée, n'exécute le contrôle des mises à jour qu'une fois par ouverture et construit les dépendances non critiques à la demande.
+
 ## [0.11.0-beta.2] — 2026-12-25
 
 ### Préversion (bêta)

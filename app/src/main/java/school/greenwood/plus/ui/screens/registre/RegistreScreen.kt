@@ -151,11 +151,11 @@ fun RegistreScreen(
     val bannièreActivée by container.session.bannièreRegistreActivée.collectAsStateWithLifecycle(initialValue = true)
     val hauteurBannière = if (bannièreActivée) HauteurBannièreComplète else 0.dp
 
-    // Mise à jour de l'app (issue #46) : contrôle à chaque ouverture
-    // (échec silencieux) et carte en tête du flux quand une publication
-    // plus récente existe.
+    // Mise à jour de l'app (issue #46) : un seul contrôle silencieux par
+    // ouverture d'activité (échec muet), plus à chaque entrée d'onglet ni à
+    // chaque geste de rafraîchissement.
     val majÉtat by container.misesÀJour.état.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { container.misesÀJour.vérifierAuBesoin() }
+    LaunchedEffect(Unit) { vm.vérifierMisesÀJourSilencieusement() }
 
     var feuilleOuverte by remember { mutableStateOf(false) }
     var apercu by remember { mutableStateOf<ApercuOuverte?>(null) }
@@ -245,15 +245,12 @@ fun RegistreScreen(
         )
         }
         // L'actualisation se fait au geste (issue #104) : plus de bouton dans
-        // l'en-tête. Le geste reprend exactement les deux effets de l'ancien
-        // bouton — le registre, puis le contrôle silencieux des mises à jour
-        // (échec muet, jamais de blocage).
+        // l'en-tête. Le geste ne relance que le registre — le contrôle
+        // silencieux des mises à jour reste unique par ouverture d'activité
+        // (jamais un appel GitHub ni deux écritures DataStore à chaque geste).
         GwsPullToRefreshBox(
             isRefreshing = état.rafraîchissement,
-            onRefresh = {
-                vm.rafraîchir()
-                portée.launch { container.misesÀJour.vérifier(manuel = false) }
-            },
+            onRefresh = { vm.rafraîchir() },
             modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
             indicatorTopInset = hauteurBannière,
         ) {
