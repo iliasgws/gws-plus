@@ -4,6 +4,25 @@ Living checklist for the first application milestone. Agent-facing doc (English)
 Probe findings are distilled into `docs/api/BOTI-API.md` and `docs/api/ENDPOINT-MAP.md`;
 raw probe responses stay out of the repository (personal data).
 
+## Changement d'onglet fluide (issue #248)
+
+Le changement d'onglet utilisait une entrée verticale en fondu et empilait
+plusieurs scènes de verre pendant la transition.
+
+- [x] Glissement horizontal directionnel : l'onglet d'arrivée à droite fait
+      entrer le nouvel écran par la droite et sortir l'ancien vers la gauche ;
+      l'inverse à gauche. Le sens suit l'ordre des onglets parent et élève.
+- [x] `TransitionOnglet` retient la direction quand on quitte une sous-page
+      (conversation, post) et l'efface après 300 ms ; les transitions de détail,
+      le retour prédictif et les piles par onglet ne changent pas.
+- [x] Rendement : `ShellGlassScene` réutilise le fond déjà enregistré de la
+      coquille au lieu d'ajouter une scène de verre, et les coins arrondis ne
+      s'animent pas pendant un glissement d'onglet.
+- [x] Tests : `NavigationRoutesTest` couvre le sens parent/élève, le même
+      onglet et la sortie d'une sous-page.
+- [ ] Vérification sur appareil réel du glissement et de la fluidité avant
+      une version stable.
+
 ## Documents — fiche, consigne et plusieurs pièces jointes (issue #239)
 
 Une fiche de la Bibliothèque contient souvent plusieurs documents et un

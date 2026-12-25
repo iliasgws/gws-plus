@@ -62,6 +62,26 @@ fun GlassScene(
     }
 }
 
+/** Shell wallpaper: same gradient as [GlassScene], but reuses the screen backdrop instead of adding another sibling layer. */
+@Composable
+internal fun ShellGlassScene(
+    modifier: Modifier = Modifier,
+    backdrop: Backdrop,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val colors = RegistreTheme.colors
+    val accent = RegistreTheme.accent
+    Box(
+        modifier.background(
+            Brush.linearGradient(listOf(colors.paper, accent.conteneur, colors.page, colors.paper)),
+        ),
+    ) {
+        CompositionLocalProvider(LocalGlassScene provides GlassSceneOwner(LocalView.current, backdrop)) {
+            content()
+        }
+    }
+}
+
 /** Dialogs, sheets and popups have a different owner; never reuse window coordinates. */
 @Composable
 internal fun WithGlassScene(content: @Composable () -> Unit) {
