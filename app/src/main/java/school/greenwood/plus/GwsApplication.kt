@@ -112,6 +112,7 @@ class AppContainer(context: Context) {
         nouveautes = nouveautes,
         communaute = communaute,
         classifieur = classifieurIA,
+        caches = caches,
     )
 
     val chauffage = ChauffageTout(

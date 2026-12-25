@@ -33,6 +33,29 @@ probabilités en quelques centaines de millisecondes. OpenCode Go l'expose sur
 - **Dates** : jamais envoyées à Jev. Extraction locale d'abord, LLM si
   configuré et date illisible.
 
+## Cache, parallélisme et annulation (issue #232)
+
+- **Cache de décisions** : `CacheDécisionsIA` mémorise chaque décision
+  (`DécisionDevoir` / `DécisionÉvénement`) sous une clé de type + empreinte
+  SHA-256 du contenu (titre, description, matière ou date). Deux éléments de
+  contenu identique ne sont classés qu'une fois, et un rafraîchissement
+  inchangé ne rappelle pas le classifieur.
+- **Isolation de session** : les entrées sont estampillées par la session
+  école (`userId/eleveId/index d'enfant`), vidées à la connexion et à la
+  déconnexion (`CachesSession.vider()`), et une bascule de compte ou d'enfant
+  rend l'ancienne session introuvable. L'export disque utilise le cache
+  chiffré existant (`classements-ia`, `noBackupFilesDir`, jamais écrit quand
+  « Rester connecté » est décoché) et ne contient aucun texte scolaire brut.
+- **Parallélisme borné** : les classifications d'un rafraîchissement tournent
+  en parallèle avec au plus 4 appels simultanés (`Semaphore`), au lieu d'une
+  boucle séquentielle ; les sources de l'espace élève sont aussi chargées en
+  parallèle. Les appels HTTP OkHttp sont annulables et une annulation traverse
+  le classifieur sans être convertie en heuristique ni mise en cache.
+- **Disjoncteur Jev** : après deux échecs consécutifs du proxy, Jev est mis en
+  pause 60 secondes et l'heuristique locale prend le relais ; un proxy
+  injoignable ne provoque donc pas un timeout par élément. Un succès remet le
+  compteur à zéro.
+
 ## Proxy Jev (clé côté serveur)
 
 L'app n'embarque **aucune** clé OpenCode. Elle appelle le proxy du serveur

@@ -7,6 +7,10 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ## [0.9.13-beta.1] — 2026-10-06
 ## [Non publié]
 
+### Corrigé
+
+- La classification IA des devoirs, actualités et événements est mise en cache par session et par contenu, parallèle avec une limite, annulable, et un proxy Jev injoignable ne bloque plus chaque élément.
+
 ## [0.11.0-beta.2] — 2026-12-25
 
 ### Préversion (bêta)

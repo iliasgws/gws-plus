@@ -1,5 +1,8 @@
 package school.greenwood.plus
 
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -16,6 +19,7 @@ import school.greenwood.plus.data.ai.OrigineClassification
 import school.greenwood.plus.data.ai.ProxyJev
 import school.greenwood.plus.data.ai.RéponseJev
 import school.greenwood.plus.data.ai.TypeDevoir
+import java.io.IOException
 import java.time.LocalDate
 
 class AiClassifierTest {
@@ -122,5 +126,36 @@ class AiClassifierTest {
         val c = ClassifieurIA()
         assertEquals(CatégorieÉvénement.Examens, c.classifierÉvénement("Épreuve blanche du bac", null, null).catégorie)
         assertEquals(CatégorieÉvénement.Culture, c.classifierÉvénement("Théâtre : représentation", null, null).catégorie)
+    }
+
+    @Test fun `Jev en panne - disjoncteur, pas un appel par element`() = runBlocking {
+        var appels = 0
+        val jevEnPanne = JevTransport { _, _, _ ->
+            appels++
+            throw IOException("hors ligne")
+        }
+        val c = ClassifieurIA(jev = jevEnPanne)
+        repeat(5) { i ->
+            val d = c.classifierDevoir("Devoir $i", null, "Mathématiques")
+            assertEquals(OrigineClassification.Heuristique, d.origine)
+        }
+        assertEquals("deux essais puis pause, pas cinq appels", 2, appels)
+    }
+
+    @Test fun `annulation pendant Jev - traverse le classifieur sans heuristique`() = runBlocking {
+        val c = ClassifieurIA(
+            jev = JevTransport { _, _, _ ->
+                kotlinx.coroutines.delay(10_000)
+                null
+            },
+        )
+        var résultat: school.greenwood.plus.data.ai.DécisionDevoir? = null
+        val travail = launch {
+            résultat = c.classifierDevoir("Contrôle", null, "SVT")
+        }
+        delay(50)
+        travail.cancelAndJoin()
+        assertTrue(travail.isCancelled)
+        assertNull(résultat)
     }
 }
