@@ -2213,9 +2213,8 @@ data class ParamètresÉtat(
     /** Minutes d'absence déclenchant l'actualisation au retour ; 0 = « jamais ». */
     val minutesRetour: Int = 5,
 
-    /** Serveur communautaire (issue #88) : URL réglée (vide = non configuré),
-     *  compte local existant, test de disponibilité et révocation. */
-    val urlCommunautaire: String = "",
+    /** Serveur communautaire (issue #88) : l'adresse est fixe dans l'app,
+     *  le compte local existant, le test de disponibilité et la révocation. */
     val compteCommunautaire: Boolean = false,
     val testEnCours: Boolean = false,
     /** null = pas encore testé. */
@@ -2275,11 +2274,6 @@ class ParametresViewModel(private val container: AppContainer) : ViewModel() {
             }
         }
         viewModelScope.launch {
-            container.session.urlCommunautaire.collect { url ->
-                _état.update { it.copy(urlCommunautaire = url, testRéussi = null) }
-            }
-        }
-        viewModelScope.launch {
             container.session.jetonCommunautaire.collect { jeton ->
                 _état.update { it.copy(compteCommunautaire = jeton != null) }
             }
@@ -2322,14 +2316,6 @@ class ParametresViewModel(private val container: AppContainer) : ViewModel() {
 
     fun définirBannièreActualités(actif: Boolean) {
         viewModelScope.launch { container.session.définirBannièreActualités(actif) }
-    }
-
-    /** Normalisée à l'écriture (schéma ajouté, « /» de fin retirés). */
-    fun définirUrlCommunautaire(url: String) {
-        viewModelScope.launch {
-            container.session.définirUrlCommunautaire(url)
-            _état.update { it.copy(testRéussi = null) }
-        }
     }
 
     /** `GET /health` — silencieux, sans compte ni jeton. */

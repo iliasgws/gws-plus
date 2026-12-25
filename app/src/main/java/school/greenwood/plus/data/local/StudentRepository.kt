@@ -9,7 +9,12 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
 import school.greenwood.plus.data.ai.AiClassifier
 import school.greenwood.plus.data.ai.CatégorieÉvénement
+import school.greenwood.plus.data.ai.DemandeDevoir
+import school.greenwood.plus.data.ai.DemandeÉvénement
 import school.greenwood.plus.data.ai.DécisionDevoir
+import school.greenwood.plus.data.ai.DécisionÉvénement
+import school.greenwood.plus.data.ai.OrigineClassification
+import school.greenwood.plus.data.ai.TypeDevoir
 import school.greenwood.plus.data.cache.CachesSession
 import school.greenwood.plus.data.cache.DevoirÀClasser
 import school.greenwood.plus.data.cache.ÉvénementÀClasser
@@ -127,24 +132,52 @@ class StudentRepository(
             }
             val versionCacheAvant = cacheIA.version
 
-            val décisionsOfficielles = cacheIA.classerDevoirs(
+            // Classification IA : 100 % côté serveur communautaire
+            // (`POST /ia/classer`, lots bornés et parallèles). Seuls les
+            // contenus absents du cache local par empreinte sont envoyés ;
+            // sans serveur, aucune décision inventée localement : type neutre
+            // « Devoir » et origine « Indisponible ».
+            suspend fun classerDevoirsServeur(lot: List<DevoirÀClasser>): List<DécisionDevoir> {
+                if (lot.isEmpty()) return emptyList()
+                val demandes = lot.mapIndexed { i, d ->
+                    DemandeDevoir("c:$i", d.titre, d.description, d.matière)
+                }
+                val résultat = tolérer { classifieur.classifier(demandes, emptyList()) }
+                return lot.indices.map { i ->
+                    résultat?.devoirs?.get("c:$i")
+                        ?: DécisionDevoir(TypeDevoir.Devoir, 0.0, OrigineClassification.Indisponible)
+                }
+            }
+            suspend fun classerÉvénementsServeur(lot: List<ÉvénementÀClasser>): List<DécisionÉvénement> {
+                if (lot.isEmpty()) return emptyList()
+                val demandes = lot.mapIndexed { i, e ->
+                    DemandeÉvénement("c:$i", e.titre, e.description, e.dateBrute)
+                }
+                val résultat = tolérer { classifieur.classifier(emptyList(), demandes) }
+                return lot.indices.map { i ->
+                    résultat?.événements?.get("c:$i")
+                        ?: DécisionÉvénement(CatégorieÉvénement.Autre, 0.0, null, OrigineClassification.Indisponible)
+                }
+            }
+
+            val décisionsOfficielles = cacheIA.classerDevoirsEnLot(
                 cléCache,
                 devoirsOfficiels.map { DevoirÀClasser(it.title, it.description, it.matiere) },
-            ) { d -> classifieur.classifierDevoir(d.titre, d.description, d.matière) }
+            ) { lot -> classerDevoirsServeur(lot) }
                 .let { décisions ->
                     devoirsOfficiels.mapIndexed { index, d -> d.id to décisions[index] }.toMap()
                 }
-            val décisionsSuggestions = cacheIA.classerDevoirs(
+            val décisionsSuggestions = cacheIA.classerDevoirsEnLot(
                 cléCache,
                 suggestions.map { DevoirÀClasser(it.contenu.take(120), it.contenu, it.matière) },
-            ) { d -> classifieur.classifierDevoir(d.titre, d.description, d.matière) }
+            ) { lot -> classerDevoirsServeur(lot) }
                 .let { décisions ->
                     suggestions.mapIndexed { index, s -> s.id to décisions[index] }.toMap()
                 }
-            val décisionsPosts = cacheIA.classerÉvénements(
+            val décisionsPosts = cacheIA.classerÉvénementsEnLot(
                 cléCache,
                 posts.map { ÉvénementÀClasser(it.title, it.intro ?: it.description, null) },
-            ) { e -> classifieur.classifierÉvénement(e.titre, e.description, e.dateBrute) }
+            ) { lot -> classerÉvénementsServeur(lot) }
 
             if (cléCache != null && cacheIA.version != versionCacheAvant) {
                 cacheIA.exporter(cléCache)?.let { caches.écrireDisque(NOM_CACHE_CLASSEMENTS, it) }
@@ -158,11 +191,11 @@ class StudentRepository(
                 typeSuggestion = { s -> décisionsSuggestions[s.id]?.let(::typeTravail) ?: TypeTravail.Devoir },
                 confianceOfficiel = { d ->
                     val dé = décisionsOfficielles[d.id]
-                    (dé?.confiance ?: 0.0) to (dé?.origine?.name ?: "Heuristique")
+                    (dé?.confiance ?: 0.0) to (dé?.origine?.name ?: "Indisponible")
                 },
                 confianceSuggestion = { s ->
                     val dé = décisionsSuggestions[s.id]
-                    (dé?.confiance ?: 0.0) to (dé?.origine?.name ?: "Heuristique")
+                    (dé?.confiance ?: 0.0) to (dé?.origine?.name ?: "Indisponible")
                 },
             )
 
@@ -182,9 +215,14 @@ class StudentRepository(
                 )
             }
 
-            // Annonces d'examens : actualités classées « Examens » par l'IA
-            // (Jev/LLM/heuristique) et événements communautaires de même catégorie.
-            val postsClassés = posts.zip(décisionsPosts)
+            // Annonces d'examens : actualités classées « Examens » par le
+            // serveur (Jev/heuristique) et événements communautaires de même
+            // catégorie. Une actualité sans décision serveur n'est pas classée.
+            val postsClassés = posts.mapIndexedNotNull { index, post ->
+                décisionsPosts[index]
+                    .takeIf { it.origine != OrigineClassification.Indisponible }
+                    ?.let { dé -> post to dé }
+            }
             val examensAnnoncésÉcole = postsClassés.mapNotNull { (post, dé) ->
                 examenDepuisAnnonceÉcole(
                     eleveId = eleveId,

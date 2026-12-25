@@ -7,6 +7,19 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ## [0.9.13-beta.1] — 2026-10-06
 ## [Non publié]
 
+### Modifié
+
+- Classification IA de l'espace élève désormais **100 % côté serveur**
+  communautaire : l'app appelle `POST /ia/classer` par lots bornés et reçoit
+  les décisions finales (type, catégorie, confiance, origine, date). Jev,
+  le seuil de confiance, l'heuristique de repli, l'extraction des dates et le
+  cache mémoire vivent sur le serveur ; l'app ne porte plus de clé, de LLM de
+  repli ni d'heuristique locale pour le classement.
+- Serveur communautaire verrouillé sur `http://192.168.1.136:8090` : le champ
+  d'URL disparaît des Paramètres et une ancienne valeur enregistrée est
+  ignorée ; la communauté et la classification utilisent toujours cette
+  adresse fixe.
+
 ### Corrigé
 
 - Onglet Documents : une fiche de la Bibliothèque s'ouvre désormais sur une
@@ -14,7 +27,9 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   toutes les pièces jointes signées (`files[]`), avec téléchargement par
   fichier et « Tout télécharger » dès deux fichiers. Auparavant, seul le
   premier fichier était téléchargé et le texte était ignoré.
-- La classification IA des devoirs, actualités et événements est mise en cache par session et par contenu, parallèle avec une limite, annulable, et un proxy Jev injoignable ne bloque plus chaque élément.
+- La classification IA est mise en cache localement par session et par
+  contenu (empreinte SHA-256) : seuls les contenus absents du cache partent
+  au serveur, en lots parallèles et annulables.
 
 ### Performances
 

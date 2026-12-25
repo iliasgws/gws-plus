@@ -11,7 +11,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import school.greenwood.plus.data.session.purgerSessionÉcole
-import school.greenwood.plus.data.session.urlCommunautaireDepuis
 import school.greenwood.plus.data.session.URL_COMMUNAUTAIRE_DÉFAUT
 import school.greenwood.plus.data.session.écrireSessionÉcole
 
@@ -117,20 +116,7 @@ class SessionÉcoleTest {
     }
 
     @Test
-    fun `URL communautaire - aucune valeur par défaut sans compte ni réglage`() {
-        assertEquals("", urlCommunautaireDepuis(urlStockée = null, jetonStocké = null))
-        assertEquals("", urlCommunautaireDepuis(urlStockée = null, jetonStocké = "  "))
-        assertEquals(
-            URL_COMMUNAUTAIRE_DÉFAUT,
-            urlCommunautaireDepuis(urlStockée = null, jetonStocké = "enc:v1:jeton"),
-        )
-        assertEquals(
-            "https://communaute.ecole.fr",
-            urlCommunautaireDepuis(urlStockée = "https://communaute.ecole.fr", jetonStocké = null),
-        )
-        assertEquals(
-            "",
-            urlCommunautaireDepuis(urlStockée = "", jetonStocké = "enc:v1:jeton"),
-        )
+    fun `URL communautaire - adresse fixe verrouillée dans l'app`() {
+        assertEquals("http://192.168.1.136:8090", URL_COMMUNAUTAIRE_DÉFAUT)
     }
 }

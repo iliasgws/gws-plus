@@ -3,10 +3,7 @@ package school.greenwood.plus
 import android.app.Application
 import android.content.Context
 import coil3.SingletonImageLoader
-import kotlinx.coroutines.flow.first
 import school.greenwood.plus.data.ai.ClassifieurIA
-import school.greenwood.plus.data.ai.OpenAiCompatibleLlm
-import school.greenwood.plus.data.ai.ProxyJev
 import school.greenwood.plus.data.api.BotiClient
 import school.greenwood.plus.data.api.BotiHttp
 import school.greenwood.plus.data.api.CommunApi
@@ -32,6 +29,7 @@ import school.greenwood.plus.data.repo.NouveautesRepository
 import school.greenwood.plus.data.repo.RegistreRepository
 import school.greenwood.plus.data.repo.UpdatesRepository
 import school.greenwood.plus.data.session.SessionStore
+import school.greenwood.plus.data.session.URL_COMMUNAUTAIRE_DÉFAUT
 import school.greenwood.plus.data.session.VeilleSession
 import school.greenwood.plus.ui.components.CapaciteVerre
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -96,24 +94,22 @@ class AppContainer(context: Context) {
     // Chauffage des caches (prefetch) : à l'ouverture et à chaque
     // actualisation, toutes les sections se rafraîchissent en arrière-plan
     // — réglage des Paramètres, activé par défaut.
-    // Serveur communautaire (issue #88) — URL réglée dans les Paramètres,
-    // relue à chaque appel ; le jeton du compte vit dans la session.
+    // Serveur communautaire (issue #88) — adresse fixe (voir
+    // URL_COMMUNAUTAIRE_DÉFAUT), non réglable dans l'app ; le jeton du
+    // compte vit dans la session.
     val communaute by lazy {
         CommunauteRepository(
-            CommunApi(base = { session.urlCommunautaire.first() }),
+            CommunApi(base = { URL_COMMUNAUTAIRE_DÉFAUT }),
             session,
             caches,
         )
     }
 
-    // Espace élève : classifieur Jev (via le proxy du serveur communautaire,
-    // clé côté serveur) → LLM de repli (réglages IA) → heuristique locale ;
-    // toutes les données passent par la base SQLite locale.
+    // Espace élève : classification IA 100 % côté serveur communautaire
+    // (`POST /ia/classer` : Jev/System One, seuil, heuristique, dates et
+    // cache vivent là-bas) ; l'app ne porte aucune clé ni logique IA.
     private val classifieurIA by lazy {
-        ClassifieurIA(
-            jev = ProxyJev(base = { session.urlCommunautaire.first() }),
-            llm = OpenAiCompatibleLlm(réglages = { session.réglagesIA.first() }),
-        )
+        ClassifieurIA(base = { URL_COMMUNAUTAIRE_DÉFAUT })
     }
 
     val etudiant by lazy {

@@ -25,25 +25,16 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import school.greenwood.plus.data.ai.PresetsFournisseurs
 import school.greenwood.plus.data.api.SessionBoti
-import school.greenwood.plus.data.api.normaliserUrlServeur
 import school.greenwood.plus.data.ai.RéglagesIA
 import school.greenwood.plus.data.ai.TonIA
 import school.greenwood.plus.model.Eleve
 import school.greenwood.plus.model.ParentInfo
 
-/** Serveur communautaire par défaut (LXC 195 du nœud Proxmox, port 8090). */
+/** Serveur communautaire fixe (LXC 195 du nœud Proxmox, port 8090). Verrouillé
+ *  dans l'app : aucune URL alternative n'est réglable dans les Paramètres. */
 const val URL_COMMUNAUTAIRE_DÉFAUT = "http://192.168.1.136:8090"
 
 private val Context.dataStore by preferencesDataStore(name = "gws_session")
-
-/** URL communautaire effective (pure, testée sans Android) : une URL réglée
- *  (même vide) fait foi ; sinon le serveur par défaut n'est servi que si un
- *  compte communautaire (jeton scellé) est déjà enregistré. */
-internal fun urlCommunautaireDepuis(urlStockée: String?, jetonStocké: String?): String = when {
-    urlStockée != null -> urlStockée
-    !jetonStocké.isNullOrBlank() -> URL_COMMUNAUTAIRE_DÉFAUT
-    else -> ""
-}
 
 /** État de session persistant (hors mots de passe — jamais stockés). */
 data class SessionState(
@@ -154,14 +145,12 @@ private object Clefs {
 
     /** Serveur communautaire (issue #88) : jeton du compte local (la
      *  clé vaut le compte — jamais envoyé ailleurs que vers ce serveur),
-     *  version de notice servie / acceptée, URL du serveur (réglable
-     *  dans les Paramètres, vide = non configuré) et votes locaux par
+     *  version de notice servie / acceptée et votes locaux par
      *  devoir (JSON, « id » → ±1) affichés en attendant le total serveur.
      *  Préférences d'app : survivent à une purge de session. */
     val commJeton = stringPreferencesKey("communautaire_jeton")
     val commMentionsDemandée = stringPreferencesKey("communautaire_mentions_demandee")
     val commMentionsAcceptée = stringPreferencesKey("communautaire_mentions_acceptee")
-    val commUrl = stringPreferencesKey("communautaire_url")
     val commVotes = stringPreferencesKey("communautaire_votes_json")
 }
 
@@ -414,19 +403,8 @@ class SessionStore(private val context: Context) : CompteCommunautaire, SessionB
     }
 
     // — Serveur communautaire (issue #88) ----------------------------------
-
-    /** URL du serveur communautaire — celle réglée dans les Paramètres, ou le
-     *  serveur déployé par défaut uniquement quand un compte communautaire
-     *  existe déjà (jeton en stock). Sans réglage ni compte, la valeur est
-     *  vide : aucune requête de fond ne part vers une adresse par défaut. */
-    val urlCommunautaire: Flow<String> =
-        context.dataStore.data.map { p ->
-            urlCommunautaireDepuis(p[Clefs.commUrl], p[Clefs.commJeton])
-        }.flowOn(Dispatchers.IO)
-
-    suspend fun définirUrlCommunautaire(brut: String) {
-        context.dataStore.edit { it[Clefs.commUrl] = normaliserUrlServeur(brut) }
-    }
+    // L'adresse est fixe (URL_COMMUNAUTAIRE_DÉFAUT) : aucun réglage d'URL
+    // n'est lu ni écrit dans les préférences.
 
     /** Présence d'un compte (jeton) — observée par les Paramètres. */
     val jetonCommunautaire: Flow<String?> =

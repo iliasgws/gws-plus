@@ -135,6 +135,54 @@ class CacheDécisionsIA(
     )
 
     /**
+     * Variante par lot pour le classifieur serveur (issue #232 + #245) :
+     * seuls les contenus absents du cache sont envoyés à [classerLot], qui
+     * reçoit un élément par contenu distinct et rend les décisions dans le
+     * même ordre. Un résultat « Indisponible » n'est pas mémorisé, afin
+     * qu'un rafraîchissement ultérieur puisse réessayer le serveur.
+     */
+    suspend fun classerDevoirsEnLot(
+        clé: String?,
+        éléments: List<DevoirÀClasser>,
+        classerLot: suspend (List<DevoirÀClasser>) -> List<DécisionDevoir>,
+    ): List<DécisionDevoir> = résoudreEnLot(
+        cléSession = clé,
+        éléments = éléments,
+        cléContenu = { cléDevoir(it.titre, it.description, it.matière) },
+        lireCaché = { synchronized(verrou) { devoirs[it] } },
+        écrireCaché = { cléContenu, décision ->
+            if (décision.origine != OrigineClassification.Indisponible) {
+                synchronized(verrou) {
+                    val ancienne = devoirs.put(cléContenu, décision)
+                    if (ancienne != décision) _version++
+                }
+            }
+        },
+        classerLot = classerLot,
+    )
+
+    /** Variante par lot pour les événements/actualités (classifieur serveur). */
+    suspend fun classerÉvénementsEnLot(
+        clé: String?,
+        éléments: List<ÉvénementÀClasser>,
+        classerLot: suspend (List<ÉvénementÀClasser>) -> List<DécisionÉvénement>,
+    ): List<DécisionÉvénement> = résoudreEnLot(
+        cléSession = clé,
+        éléments = éléments,
+        cléContenu = { cléÉvénement(it.titre, it.description, it.dateBrute) },
+        lireCaché = { synchronized(verrou) { événements[it] } },
+        écrireCaché = { cléContenu, décision ->
+            if (décision.origine != OrigineClassification.Indisponible) {
+                synchronized(verrou) {
+                    val ancienne = événements.put(cléContenu, décision)
+                    if (ancienne != décision) _version++
+                }
+            }
+        },
+        classerLot = classerLot,
+    )
+
+    /**
      * Sérialise les décisions de [clé] pour le cache disque chiffré de la
      * session. Retourne null si la session ne correspond plus (bascule en
      * cours de rafraîchissement) ou s'il n'y a rien à écrire.
@@ -227,6 +275,50 @@ class CacheDécisionsIA(
                         }
                     }
                 }.awaitAll()
+            }
+        }
+        return résultats.map { requireNotNull(it) }
+    }
+
+    private suspend fun <T, D : Any> résoudreEnLot(
+        cléSession: String?,
+        éléments: List<T>,
+        cléContenu: (T) -> String,
+        lireCaché: (String) -> D?,
+        écrireCaché: (String, D) -> Unit,
+        classerLot: suspend (List<T>) -> List<D>,
+    ): List<D> {
+        if (éléments.isEmpty()) return emptyList()
+        préparer(cléSession)
+        val clés = éléments.map(cléContenu)
+        val résultats = MutableList<D?>(éléments.size) { null }
+        val àClasser = LinkedHashMap<String, MutableList<Int>>()
+        synchronized(verrou) {
+            val sessionValide = cléSessionValideLocked(cléSession)
+            clés.forEachIndexed { index, hash ->
+                val enCache = if (sessionValide) lireCaché(hash) else null
+                if (enCache != null) {
+                    résultats[index] = enCache
+                } else {
+                    àClasser.getOrPut(hash) { mutableListOf() }.add(index)
+                }
+            }
+        }
+        if (àClasser.isNotEmpty()) {
+            val clésManquantes = àClasser.keys.toList()
+            val élémentsManquants = clésManquantes.map { hash ->
+                éléments[àClasser.getValue(hash).first()]
+            }
+            val décisions = classerLot(élémentsManquants)
+            require(décisions.size == clésManquantes.size) {
+                "classerLot doit rendre une décision par contenu demandé"
+            }
+            clésManquantes.forEachIndexed { position, hash ->
+                val décision = décisions[position]
+                synchronized(verrou) {
+                    if (cléSessionValideLocked(cléSession)) écrireCaché(hash, décision)
+                    àClasser.getValue(hash).forEach { résultats[it] = décision }
+                }
             }
         }
         return résultats.map { requireNotNull(it) }

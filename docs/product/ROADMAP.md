@@ -397,10 +397,10 @@ pasted international Moroccan number to the local `0` format.
       « Un devoir vient d'être ajouté à une date passée » appears at the top
       of Devoirs. Detection compares official homework ids with the previous
       cached list, so known past homework never re-alerts (`AlerteDevoirDatePasseeTest`).
-- [ ] Community server URL still has no default deployment: until an URL is
-      entered in Paramètres → « Serveur communautaire », the community side
-      of the merge is simply empty (no error), and only official homework
-      appears.
+- [x] Community server URL is locked to `http://192.168.1.136:8090`
+      (`URL_COMMUNAUTAIRE_DÉFAUT`): no editable URL field remains in
+      Paramètres and an old stored value is ignored. Community lists and
+      server-side AI classification use that fixed address.
 - [x] Issue #182: parent mode hides the « Proposer un devoir manquant »
       shortcut on the Devoirs tab; student mode keeps it on its own Devoirs
       screen. The visibility rule is unit-tested in `ModeCompteTest`.
@@ -468,22 +468,23 @@ pasted international Moroccan number to the local `0` format.
       à 1), affiché devant chaque note et dans l'en-tête de matière quand il
       est commun. La moyenne affichée est une estimation pondérée par les
       coefficients, chaque examen compté une seule fois (`FusionÉtudiantTest`).
-- [x] `AiClassifier` : Jev primaire via le proxy du serveur communautaire
-      (`POST /ia/decisions`, clé `JEV_API_KEY` côté serveur) → LLM de repli si
-      confiance < 0,75 ou date illisible → heuristique locale sans clé
-      (`AiClassifierTest`, 11 tests). Formes JSON dans
-      `docs/api/AI-CLASSIFIER.md`.
-- [x] Serveur communautaire déployé (LXC 195, `http://192.168.1.136:8090`,
-      URL par défaut de l'app) avec `/evenements` et `/ia/decisions` ;
+- [x] `AiClassifier` : classification IA **100 % côté serveur** via
+      `POST /ia/classer` (l'app envoie des lots bornés de contenus bruts et
+      reçoit les décisions finales). Le serveur porte Jev/System One avec sa
+      clé, le seuil 0,75, son heuristique de repli, l'extraction des dates et
+      un cache mémoire borné. Plus de LLM BYOK ni d'heuristique dans l'APK ;
+      serveur indisponible → type neutre `Devoir` / origine `Indisponible`
+      (`AiClassifierTest`). Formes JSON dans `docs/api/AI-CLASSIFIER.md`.
+- [x] Serveur communautaire verrouillé sur `http://192.168.1.136:8090` (LXC
+      195) : URL non éditable dans Paramètres, ancienne valeur ignorée, avec
+      `/evenements`, `/ia/decisions` (compatibilité) et `/ia/classer` ;
       données d'exemple publiées (3 devoirs, 3 événements).
-- [ ] `JEV_API_KEY` pas encore fournie : le proxy répond 503 et la
-      classification reste sur l'heuristique locale. `examens_v2` et le
-      parseur générique restent jamais testés contre le vrai serveur
-      (connexion école refusée — mot de passe erroné). La forme parent
-      `examens_dynamic` vient du bundle officiel, pas d'une sonde live.
-      classification reste sur l'heuristique locale. `note_matieres` et
-      `examens_v2` sont parsés de façon tolérante mais jamais testés contre
-      le vrai serveur (connexion école refusée — mot de passe erroné).
+- [ ] `OPENCODE_API_KEY` (ou `JEV_API_KEY`) absente sur un déploiement : le
+      serveur répond `200` avec l'heuristique serveur, et l'app reste
+      fonctionnelle. `examens_v2` et le parseur générique restent jamais
+      testés contre le vrai serveur (connexion école refusée — mot de passe
+      erroné). La forme parent `examens_dynamic` vient du bundle officiel,
+      pas d'une sonde live.
 - [x] Tri des listes de l'espace élève (issue #183) : Devoirs, Examens et
       Actualités du plus récent au plus ancien (sans date en dernier,
       `trierTravauxRécents` / `trierActualitésRécentes`), « Prochains
