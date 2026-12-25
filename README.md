@@ -34,6 +34,9 @@ conditions réelles ; les demandes administratives restent en lecture seule.
 
 Voir la [feuille de route](docs/product/ROADMAP.md).
 
+Plan d'amélioration en cours (rapidité, écrans essentiels, alertes,
+diffusion) : [docs/product/PLAN-AMELIORATION.md](docs/product/PLAN-AMELIORATION.md).
+
 ## Stack technique
 
 Kotlin · Jetpack Compose · Material 3 · Retrofit/OkHttp · DataStore

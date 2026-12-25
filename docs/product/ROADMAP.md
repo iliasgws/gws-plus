@@ -4,6 +4,22 @@ Living checklist for the first application milestone. Agent-facing doc (English)
 Probe findings are distilled into `docs/api/BOTI-API.md` and `docs/api/ENDPOINT-MAP.md`;
 raw probe responses stay out of the repository (personal data).
 
+## Improvement action plan (2026-12-25)
+
+Chosen from the performance audit of issue #232 and the open GitHub issues.
+Full steps and acceptance criteria: [`PLAN-AMELIORATION.md`](PLAN-AMELIORATION.md).
+
+- [ ] **Axis 1 — Speed and fluidity** (issue #232, first): measure on one
+      mid-range phone, then cache the AI classification and remove
+      duplicate requests.
+- [ ] **Axis 2 — Finished core screens**: fix saved grades not showing
+      (#185) and the « + » button that stops working (#196).
+- [ ] **Axis 3 — Background alerts**: decide the events and privacy rule,
+      then add a low-power periodic check with local notifications.
+- [ ] **Axis 4 — Release trust and device coverage**: real-device
+      TalkBack/contrast pass, screenshots, and a stable signing key plan
+      (#136, needs the owner's confirmation).
+
 ## Hosted MCP entry in settings (issue #161)
 
 - [x] Replace the generic MCP link with a dedicated Liquid Glass settings
