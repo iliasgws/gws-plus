@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
@@ -243,6 +244,26 @@ class GlassControlsTest {
         val contentY = with(compose.density) { (24.dp + 16.dp + 64.dp + 40.dp).toPx() }.toInt()
         val contentPixel = Color(bitmap.getPixel(bitmap.width / 2, contentY))
         assertTrue("content should remain visible between panels: $contentPixel", contentPixel.red > 0.8f)
+    }
+
+    @Test fun narrowHeaderStillGetsFullWidthPanel() {
+        compose.setContent {
+            GwsPlusTheme { GlassScene {
+                GlassFloatingScaffold(
+                    padding = PaddingValues(top = 24.dp, bottom = 24.dp),
+                    header = { Box(Modifier.width(64.dp).height(64.dp)) },
+                ) { _ ->
+                    Column(Modifier.fillMaxSize().background(Color.Red)) {}
+                }
+            } }
+        }
+        compose.waitForIdle()
+        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val headerY = with(compose.density) { (24.dp + 32.dp).toPx() }.toInt()
+        val rightPixel = Color(bitmap.getPixel(bitmap.width - 4, headerY))
+        // The glass panel must cover the whole width even when the header content is narrow.
+        assertTrue("narrow header panel missing at right edge: $rightPixel",
+            rightPixel.green > 0.3f || rightPixel.blue > 0.3f)
     }
 
     @Test fun imageCloseButtonStaysAboveSwipingPages() {

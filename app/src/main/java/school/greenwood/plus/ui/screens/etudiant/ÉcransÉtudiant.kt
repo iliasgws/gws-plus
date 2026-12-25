@@ -409,58 +409,63 @@ fun NotesÉtudiantScreen(container: AppContainer, padding: PaddingValues, ouvrir
         if (état.notes.isEmpty()) {
             item(key = "vide") { EmptyState("Aucune note", "Les notes publiées par l'école apparaîtront ici.", icone = Icons.Rounded.Grade) }
         }
-        moyenneGénérale(état.notes)?.let { moyenne ->
-            item(key = "moyenne") {
-                GlassSurface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
-                    Row(
-                        Modifier.padding(16.dp).fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Text(
-                            String.format(Locale.FRENCH, "%.2f", moyenne) + "/20",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = RegistreTheme.accent.teinte,
-                        )
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("Estimation de la moyenne", style = MaterialTheme.typography.bodyMedium, color = RegistreTheme.colors.ink)
-                            Text(
-                                "Moyenne pondérée par les coefficients",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = RegistreTheme.colors.chalk,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        notesParMatière(état.notes).forEach { (matière, notes) ->
-            item(key = "mat-$matière") {
+        contenuNotes(état)
+    }
+}
+
+/** Blocs Notes partagés par l'onglet élève et l'écran de détail parent. */
+internal fun LazyListScope.contenuNotes(état: ÉtudiantÉtat) {
+    moyenneGénérale(état.notes)?.let { moyenne ->
+        item(key = "moyenne") {
+            GlassSurface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
                 Row(
-                    Modifier.fillMaxWidth().padding(top = 6.dp),
+                    Modifier.padding(16.dp).fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Puce(matière, accent = RegistreTheme.accent)
-                    coefficientMatière(notes)?.let { coef ->
+                    Text(
+                        String.format(Locale.FRENCH, "%.2f", moyenne) + "/20",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = RegistreTheme.accent.teinte,
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("Estimation de la moyenne", style = MaterialTheme.typography.bodyMedium, color = RegistreTheme.colors.ink)
                         Text(
-                            text = "coef " + formatCoefficient(coef),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = RegistreTheme.colors.chalk,
-                        )
-                    }
-                    Spacer(Modifier.weight(1f))
-                    moyenneMatière(notes)?.let { moy ->
-                        Text(
-                            text = "moyenne " + String.format(Locale.FRENCH, "%.2f", moy) + "/20",
-                            style = MaterialTheme.typography.labelMedium,
+                            "Moyenne pondérée par les coefficients",
+                            style = MaterialTheme.typography.labelSmall,
                             color = RegistreTheme.colors.chalk,
                         )
                     }
                 }
             }
-            items(notes, key = { "n-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }
         }
+    }
+    notesParMatière(état.notes).forEach { (matière, notes) ->
+        item(key = "mat-$matière") {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Puce(matière, accent = RegistreTheme.accent)
+                coefficientMatière(notes)?.let { coef ->
+                    Text(
+                        text = "coef " + formatCoefficient(coef),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = RegistreTheme.colors.chalk,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                moyenneMatière(notes)?.let { moy ->
+                    Text(
+                        text = "moyenne " + String.format(Locale.FRENCH, "%.2f", moy) + "/20",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = RegistreTheme.colors.chalk,
+                    )
+                }
+            }
+        }
+        items(notes, key = { "n-${it.source.name}-${it.sourceId}" }) { CarteNoteÉtudiante(it) }
     }
 }
 

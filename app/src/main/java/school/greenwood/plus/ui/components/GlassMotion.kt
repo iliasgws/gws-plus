@@ -43,9 +43,9 @@ internal fun glassDeformation(
 
 @Composable
 internal fun rememberGlassStretch(enabled: Boolean): Modifier {
+    if (!enabled || !CapaciteVerre.effetsActifs) return Modifier
     val scope = rememberCoroutineScope()
     val highlight = remember(scope) { InteractiveHighlight(scope) }
-    if (!enabled) return Modifier
     return Modifier.graphicsLayer {
         val motion = glassDeformation(
             highlight.offset.x, highlight.offset.y, size.width, size.height,

@@ -40,6 +40,15 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
   peints sur un panneau de verre dépoli explicitement au-dessus du contenu
   défilant. Le texte de la page ne traverse plus les titres, la recherche,
   les catégories ni le composeur (issue #235).
+- Notes en mode parent : l'accès rapide « Notes » ouvre désormais un écran de
+  détail avec bouton Retour et l'en-tête des autres sous-écrans parents, au
+  lieu de l'écran élève sans retour (issue #251).
+- Verre liquide : les appareils intermédiaires (4–6 Go) passent aussi en rendu
+  plat, sans flou, lentille, déformation ni boutons liquides ; seuls les
+  appareils de plus de 6 Go gardent les effets complets (issue #251).
+- Les panneaux d'en-tête et de pied de `GlassFloatingScaffold` occupent
+  désormais toute la largeur, y compris sur les appareils en rendu plat
+  (issue #251).
 
 ### Performances
 

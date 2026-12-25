@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.catalog.utils.InteractiveHighlight
+import school.greenwood.plus.ui.components.CapaciteVerre
 import school.greenwood.plus.ui.components.GlassSurface
 import school.greenwood.plus.ui.components.glassDeformation
 import school.greenwood.plus.ui.theme.AnnotationShape
@@ -268,6 +269,7 @@ private fun BoutonMenuLiquide(
         label = "liseré",
     )
 
+    val effets = CapaciteVerre.effetsActifs
     Box(
         modifier = modifier
             .size(52.dp)
@@ -275,8 +277,8 @@ private fun BoutonMenuLiquide(
                 scaleX = échelle
                 scaleY = échelle
             }
-            .then(lumière.modifier)
-            .then(lumière.gestureModifier)
+            .then(if (effets) lumière.modifier else Modifier)
+            .then(if (effets) lumière.gestureModifier else Modifier)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -351,12 +353,11 @@ private fun LigneMenu(
     val lumière = remember(portée) { InteractiveHighlight(portée) }
     val interaction = remember { MutableInteractionSource() }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
+    val effets = CapaciteVerre.effetsActifs
+    val mouvement = if (effets) {
+        Modifier
             .graphicsLayer {
-                val mouvement = glassDeformation(
+                val déformation = glassDeformation(
                     x = lumière.offset.x,
                     y = lumière.offset.y,
                     width = size.width,
@@ -364,13 +365,21 @@ private fun LigneMenu(
                     pressure = lumière.pressProgress,
                     density = density,
                 )
-                translationX = mouvement.x
-                translationY = mouvement.y
-                scaleX = mouvement.scaleX
-                scaleY = mouvement.scaleY
+                translationX = déformation.x
+                translationY = déformation.y
+                scaleX = déformation.scaleX
+                scaleY = déformation.scaleY
             }
             .then(lumière.modifier)
             .then(lumière.gestureModifier)
+    } else {
+        Modifier
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .then(mouvement)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
