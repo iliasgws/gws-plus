@@ -66,7 +66,7 @@ class BibliothequeTest {
               "file": {"text": "Télécharger", "link": "cours-exemple.pdf"},
               "image": "https://exemple.test/unites/maths.png",
               "intro": null,
-              "description": null,
+              "description": "Série d'exercices à faire pour lundi",
               "by": "Prof Exemple"
             }
             """.trimIndent(),
@@ -81,6 +81,17 @@ class BibliothequeTest {
         assertEquals("22 Septembre 2026", fiche.date)
         assertEquals("Prof Exemple", fiche.par)
         assertEquals("558c4c", fiche.couleur)
+        assertEquals("Série d'exercices à faire pour lundi", fiche.description)
+    }
+
+    @Test
+    fun `fiche - description portée par intro quand description absente`() {
+        val raw = Json.parseToJsonElement(
+            """{"id": "25836", "title": "Texte", "intro": "<p>Lire le chapitre 3</p>"}""",
+        ).jsonObject
+
+        val fiche = Normalizers.ficheBibliotheque(raw, uniteId = "2", matiere = "Français")!!
+        assertEquals("<p>Lire le chapitre 3</p>", fiche.description)
     }
 
     @Test
@@ -140,6 +151,44 @@ class BibliothequeTest {
             """{"text": "Télécharger", "link": "cours-exemple.pdf", "filename": "cours-exemple.pdf"}""",
         ).jsonObject
         assertNull(Normalizers.fichierRessource(raw))
+    }
+
+    @Test
+    fun `détail - plusieurs fichiers et texte de consigne conservés`() {
+        val rep = Json.parseToJsonElement(
+            """
+            {
+              "title": "ressources",
+              "data": {
+                "id": "25840",
+                "title": "Dossier d'exercices - Mathématiques",
+                "description": "<p>Faire les exercices 1 à 5 du polycopié.</p>",
+                "files": [
+                  {
+                    "link": "https://media.exemple.test/view/TOKEN.1/original/docs/enonce.pdf",
+                    "filename": "enonce.pdf"
+                  },
+                  {
+                    "link": "https://media.exemple.test/view/TOKEN.2/original/docs/corrige.pdf",
+                    "filename": "corrige.pdf"
+                  },
+                  {
+                    "link": "https://media.exemple.test/view/TOKEN.3/original/docs/annexe.docx",
+                    "filename": "annexe.docx"
+                  }
+                ],
+                "matiere": "Mathématiques"
+              }
+            }
+            """.trimIndent(),
+        ).jsonObject
+
+        val détail = Normalizers.détailBibliotheque(rep)!!
+        assertEquals("25840", détail.id)
+        assertEquals("Dossier d'exercices - Mathématiques", détail.titre)
+        assertEquals("<p>Faire les exercices 1 à 5 du polycopié.</p>", détail.description)
+        assertEquals(listOf("enonce.pdf", "corrige.pdf", "annexe.docx"), détail.fichiers.map { it.name })
+        assertTrue(détail.fichiers.all { it.url.startsWith("https://media.exemple.test/") })
     }
 
     @Test

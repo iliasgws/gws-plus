@@ -8,6 +8,7 @@ la racine reste la porte d'entrée ; tout le reste vit ici.
 | Doc | Contenu |
 | --- | --- |
 | [`product/OVERVIEW.md`](product/OVERVIEW.md) | Ce que l'app fait, pour qui, ce qui est vérifié ou non |
+| [`product/FONCTIONNALITES.md`](product/FONCTIONNALITES.md) | Inventaire complet des fonctionnalités livrées, avec renvois aux PR |
 | [`product/DESIGN.md`](product/DESIGN.md) | Direction visuelle « Le registre », contrat de navigation, périmètre |
 | [`product/ROADMAP.md`](product/ROADMAP.md) | Checklist vivante : milestone en cours + feuille de route |
 
@@ -22,6 +23,7 @@ la racine reste la porte d'entrée ; tout le reste vit ici.
 | [`development/REGISTRE-BANNER.md`](development/REGISTRE-BANNER.md) | Fonctionnement de la bannière : défilement, seuil d'épinglage, fondu et barre d'état |
 | [`development/LIQUID-GLASS.md`](development/LIQUID-GLASS.md) | Liquid Glass : couches de rendu, contrôles partagés, compatibilité et vérification |
 | [`development/WORDCRAFT.md`](development/WORDCRAFT.md) | Lecteur WordCraft en bêta : formats, confidentialité, limites et vérification |
+| [`development/PERFORMANCE.md`](development/PERFORMANCE.md) | Démarrage et rafraîchissement : orchestration, mesure JVM et procédure sur appareil (issue #232) |
 
 ## Boti API research — le protocole reconstitué
 

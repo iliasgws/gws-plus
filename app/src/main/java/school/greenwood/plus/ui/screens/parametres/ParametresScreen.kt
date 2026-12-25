@@ -15,14 +15,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -57,6 +56,7 @@ import school.greenwood.plus.data.ai.PresetsFournisseurs
 import school.greenwood.plus.data.ai.TonIA
 import school.greenwood.plus.data.repo.UpdatesRepository
 import school.greenwood.plus.data.session.ModeCompte
+import school.greenwood.plus.data.session.URL_COMMUNAUTAIRE_DÉFAUT
 import school.greenwood.plus.BuildConfig
 import school.greenwood.plus.ui.MiseÀJourViewModel
 import school.greenwood.plus.ui.ParametresViewModel
@@ -271,12 +271,12 @@ fun ParametresScreen(
             )
         }
 
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
         ) {
+            item(key = "experimental") {
             SectionLabel("Fonctionnalités expérimentales")
             GwsCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -304,6 +304,8 @@ fun ParametresScreen(
                 }
             }
             Spacer(Modifier.height(16.dp))
+            }
+            item(key = "type-compte") {
             SectionLabel("Type de compte")
             GwsCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
@@ -350,7 +352,8 @@ fun ParametresScreen(
                 color = RegistreTheme.colors.chalk,
                 modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),
             )
-
+            }
+            item(key = "apparence-registre") {
             SectionLabel("Apparence")
             GwsCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -380,6 +383,8 @@ fun ParametresScreen(
                     Switch(checked = état.bannièreRegistreActivée, onCheckedChange = null)
                 }
             }
+            }
+            item(key = "apparence-cours") {
             GwsCard(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth()
@@ -407,9 +412,17 @@ fun ParametresScreen(
                     Switch(checked = état.bannièreCoursActivée, onCheckedChange = null)
                 }
             }
+            }
+            item(key = "apparence-devoirs") {
             RéglageBannière("Bannière des Devoirs", état.bannièreDevoirsActivée, vm::définirBannièreDevoirs)
+            }
+            item(key = "apparence-documents") {
             RéglageBannière("Bannière des Documents", état.bannièreDocumentsActivée, vm::définirBannièreDocuments)
+            }
+            item(key = "apparence-actualites") {
             RéglageBannière("Bannière des Actualités", état.bannièreActualitésActivée, vm::définirBannièreActualités)
+            }
+            item(key = "actualisation") {
             SectionLabel("Actualisation des données")
 
             GlassPicker(
@@ -459,7 +472,8 @@ fun ParametresScreen(
                 color = RegistreTheme.colors.chalk,
                 modifier = Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp),
             )
-
+            }
+            item(key = "chauffage-arriere-plan") {
             RéglageBannière(
                 "Actualiser toutes les sections en arrière-plan",
                 état.chauffageToutActivé,
@@ -475,36 +489,47 @@ fun ParametresScreen(
                 color = RegistreTheme.colors.chalk,
                 modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp),
             )
-
-            if (BuildConfig.GWS_MCP_PUBLIC_URL.isNotBlank()) {
-                SectionMcp(urlPublique = BuildConfig.GWS_MCP_PUBLIC_URL)
             }
-
+            if (BuildConfig.GWS_MCP_PUBLIC_URL.isNotBlank()) {
+                item(key = "mcp") {
+                SectionMcp(urlPublique = BuildConfig.GWS_MCP_PUBLIC_URL)
+                }
+            }
+            item(key = "ia") {
             SectionLabel("Assistant IA")
 
             SectionIA(vmIA = vmIA)
-
+            }
+            item(key = "communaute-intro") {
             SectionLabel("Serveur communautaire")
 
             Text(
-                text = "La section Communauté échange avec un serveur que tu choisis toi-même : " +
-                    "les listes publiques y sont ouvertes à tous, les écritures passent par un " +
-                    "compte anonyme créé sur cet appareil. Ce compte communautaire est " +
-                    "INDÉPENDANT du compte de l'école : il lui survit, y compris si un autre " +
-                    "compte scolaire se connecte ensuite sur cet appareil — il appartient à " +
-                    "l'appareil, jamais à une famille en particulier. Sans URL, la section " +
-                    "reste fermée.",
+                text = "La section Communauté et la classification IA de l'espace élève " +
+                    "utilisent un serveur fixe, verrouillé dans l'application. Les listes " +
+                    "publiques y sont ouvertes à tous, les écritures passent par un compte " +
+                    "anonyme créé sur cet appareil. Ce compte communautaire est INDÉPENDANT " +
+                    "du compte de l'école : il lui survit, y compris si un autre compte " +
+                    "scolaire se connecte ensuite sur cet appareil — il appartient à " +
+                    "l'appareil, jamais à une famille en particulier.",
                 style = MaterialTheme.typography.bodySmall,
                 color = RegistreTheme.colors.chalk,
                 modifier = Modifier.padding(top = 2.dp, start = 4.dp, end = 4.dp, bottom = 6.dp),
             )
-
+            }
+            item(key = "communaute-carte") {
             GwsCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    ChampRéglage(
-                        valeur = état.urlCommunautaire,
-                        surChangement = vm::définirUrlCommunautaire,
-                        indicé = "URL du serveur (ex. https://communaute…)",
+                    Text(
+                        text = "Serveur fixe : $URL_COMMUNAUTAIRE_DÉFAUT",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = RegistreTheme.colors.ink,
+                    )
+                    Text(
+                        text = "Les devoirs et événements sont classés côté serveur (Jev et repli " +
+                            "serveur) : aucune clé ni logique de classement ne réside dans l'app.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = RegistreTheme.colors.chalk,
+                        modifier = Modifier.padding(top = 4.dp),
                     )
                     // Test silencieux : GET /health, sans compte ni jeton.
                     Row(
@@ -574,7 +599,8 @@ fun ParametresScreen(
                     }
                 }
             }
-
+            }
+            item(key = "communaute-statut") {
             when (état.testRéussi) {
                 true -> Text(
                     text = "Serveur joignable.",
@@ -583,7 +609,7 @@ fun ParametresScreen(
                     modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),
                 )
                 false -> ErrorInline(
-                    message = "Serveur injoignable — vérifie l'URL.",
+                    message = "Serveur injoignable — vérifie ta connexion.",
                     modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),
                 )
                 null -> Unit
@@ -600,7 +626,8 @@ fun ParametresScreen(
                 color = RegistreTheme.colors.chalk,
                 modifier = Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp),
             )
-
+            }
+            item(key = "mises-a-jour") {
             SectionLabel("Mises à jour")
 
             // La même carte que le Registre quand une publication plus
@@ -614,7 +641,8 @@ fun ParametresScreen(
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
             }
-
+            }
+            item(key = "mises-a-jour-carte") {
             GwsCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
                     // Version installée, avec le lien vers la page GitHub —
@@ -735,7 +763,8 @@ fun ParametresScreen(
                     }
                 }
             }
-
+            }
+            item(key = "mises-a-jour-notes") {
             majÉtat.erreur?.let { message ->
                 ErrorInline(
                     message = message,
@@ -752,7 +781,8 @@ fun ParametresScreen(
                 color = RegistreTheme.colors.chalk,
                 modifier = Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp),
             )
-
+            }
+            item(key = "compte") {
             SectionLabel("Compte")
 
             GwsCard(modifier = Modifier.fillMaxWidth()) {
@@ -800,7 +830,8 @@ fun ParametresScreen(
                 color = RegistreTheme.colors.chalk,
                 modifier = Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp),
             )
-
+            }
+        }
             if (oubliCompteDemandé) {
                 DialogueOublierCompte(
                     enCours = état.révocationEnCours,
@@ -819,7 +850,6 @@ fun ParametresScreen(
                     onAnnuler = { déconnexionDemandée = false },
                 )
             }
-        }
     }
 }
 

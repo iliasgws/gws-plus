@@ -11,6 +11,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import school.greenwood.plus.data.session.purgerSessionÉcole
+import school.greenwood.plus.data.session.URL_COMMUNAUTAIRE_DÉFAUT
 import school.greenwood.plus.data.session.écrireSessionÉcole
 
 /*
@@ -112,5 +113,10 @@ class SessionÉcoleTest {
         assertFalse(p.toString().contains("jeton-école"))
         // La communauté d'appareil reste celle de l'appareil (issue #139).
         assertEquals("enc:v1:jeton-commun", p[commJeton])
+    }
+
+    @Test
+    fun `URL communautaire - adresse fixe verrouillée dans l'app`() {
+        assertEquals("http://192.168.1.136:8090", URL_COMMUNAUTAIRE_DÉFAUT)
     }
 }

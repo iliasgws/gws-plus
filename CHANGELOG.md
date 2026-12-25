@@ -12,6 +12,63 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 - Accueil (mode parent) : la section « Absences et retards » garde une
   seule carte de synthèse. Un chevron dans l'en-tête déplie les listes
   détaillées à la demande et indique l'état replié ou déplié (issue #194).
+- Classification IA de l'espace élève désormais **100 % côté serveur**
+  communautaire : l'app appelle `POST /ia/classer` par lots bornés et reçoit
+  les décisions finales (type, catégorie, confiance, origine, date). Jev,
+  le seuil de confiance, l'heuristique de repli, l'extraction des dates et le
+  cache mémoire vivent sur le serveur ; l'app ne porte plus de clé, de LLM de
+  repli ni d'heuristique locale pour le classement.
+- Serveur communautaire verrouillé sur `http://192.168.1.136:8090` : le champ
+  d'URL disparaît des Paramètres et une ancienne valeur enregistrée est
+  ignorée ; la communauté et la classification utilisent toujours cette
+  adresse fixe.
+
+### Corrigé
+
+- Onglet Documents : une fiche de la Bibliothèque s'ouvre désormais sur une
+  feuille de détail qui affiche le texte de consigne (`description`) et
+  toutes les pièces jointes signées (`files[]`), avec téléchargement par
+  fichier et « Tout télécharger » dès deux fichiers. Auparavant, seul le
+  premier fichier était téléchargé et le texte était ignoré.
+- La classification IA est mise en cache localement par session et par
+  contenu (empreinte SHA-256) : seuls les contenus absents du cache partent
+  au serveur, en lots parallèles et annulables.
+- Verre liquide : les en-têtes et pieds de page en verre sont désormais
+  peints sur un panneau de verre dépoli explicitement au-dessus du contenu
+  défilant. Le texte de la page ne traverse plus les titres, la recherche,
+  les catégories ni le composeur (issue #235).
+
+### Performances
+
+- Accélération de la couche de données : décodage JSON hors thread principal, requêtes et chauffage dédupliqués, caches disque inchangés non réécrits, médias bornés et repli des actualités allégé.
+- Regroupe les rafraîchissements de l'accueil et des examens, lance les données avant `acces_check` sur une session déjà validée, n'exécute le contrôle des mises à jour qu'une fois par ouverture et construit les dépendances non critiques à la demande.
+- Allège le rendu du verre sur les appareils intermédiaires et modestes
+  (surfaces teintées sans couche graphique, boutons et interrupteurs sans
+  échantillonnage du fond), décode les illustrations WebP hors du thread
+  principal, passe Paramètres et le panneau IA en composition paresseuse et
+  évite les recompositions pendant le zoom des images.
+
+## [0.11.0] — 2026-12-25
+
+Version stable après les préversions 0.11.0-beta.1 et 0.11.0-beta.2,
+acceptée par l'utilisateur avec sa demande de publication stable. Elle
+regroupe les nouveautés de la vague du 20 décembre 2026 et le correctif de
+navigation « Actualités » en mode parent. Voir les sections bêta ci-dessous
+pour le détail.
+
+## [0.11.0-beta.2] — 2026-12-25
+
+### Préversion (bêta)
+
+- Corrige l'ouverture d'« Actualités » depuis « Plus » ou le Registre en mode
+  parent.
+
+### Corrigé
+
+- En mode parent, « Actualités » ouvert depuis Plus ou depuis le Registre
+  reste un écran de détail : la barre garde l'onglet d'origine (Plus ou
+  Registre) actif et le retour Android revient à l'écran précédent, sans
+  renvoyer vers l'accueil. En mode élève, « Actualités » reste un onglet.
 
 ## [0.11.0-beta.1] — 2026-12-20
 

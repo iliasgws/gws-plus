@@ -40,6 +40,7 @@ data class ÉtudiantÉtat(
 class ÉtudiantViewModel(private val container: AppContainer) : ViewModel() {
     private val _état = MutableStateFlow(ÉtudiantÉtat())
     val état: StateFlow<ÉtudiantÉtat> = _état.asStateFlow()
+    private val garde = GardeRafraîchissement()
 
     init {
         rafraichir()
@@ -59,26 +60,34 @@ class ÉtudiantViewModel(private val container: AppContainer) : ViewModel() {
     fun fermerAlerteDatePassee() = container.caches.fermerAlerteDevoirsDatesPassees()
 
     fun rafraichir() {
+        // Un seul rafraîchissement base + classifieur à la fois : le retour au
+        // premier plan ou un signal pendant qu'il tourne rejoint celui en cours
+        // au lieu de lancer un second travail en parallèle.
+        if (!garde.démarrer()) return
         viewModelScope.launch {
-            _état.update { it.copy(rafraichissement = it.devoirs.isNotEmpty() || it.examens.isNotEmpty(), erreur = null) }
-            // Ouverture à chaud : l'emploi du temps en cache alimente le
-            // planning de révision sans attendre le réseau.
-            runCatching { container.cours.semaineEnCache() }.getOrNull()?.let { semaine ->
-                _état.update { it.copy(semaineCours = semaine) }
-            }
-            val résultat = runCatching { container.etudiant.rafraichir() }.getOrElse { Result.failure(it) }
-            val semaine = runCatching { container.cours.semaine() }.getOrNull()
-            relire()
-            _état.update {
-                it.copy(
-                    chargement = false,
-                    rafraichissement = false,
-                    semaineCours = semaine ?: it.semaineCours,
-                    dernièreSynchroOk = résultat.isSuccess,
-                    erreur = résultat.exceptionOrNull()?.let { err ->
-                        "Certaines données n'ont pas pu être actualisées (${err.message ?: "hors ligne"})"
-                    },
-                )
+            try {
+                _état.update { it.copy(rafraichissement = it.devoirs.isNotEmpty() || it.examens.isNotEmpty(), erreur = null) }
+                // Ouverture à chaud : l'emploi du temps en cache alimente le
+                // planning de révision sans attendre le réseau.
+                runCatching { container.cours.semaineEnCache() }.getOrNull()?.let { semaine ->
+                    _état.update { it.copy(semaineCours = semaine) }
+                }
+                val résultat = runCatching { container.etudiant.rafraichir() }.getOrElse { Result.failure(it) }
+                val semaine = runCatching { container.cours.semaine() }.getOrNull()
+                relire()
+                _état.update {
+                    it.copy(
+                        chargement = false,
+                        rafraichissement = false,
+                        semaineCours = semaine ?: it.semaineCours,
+                        dernièreSynchroOk = résultat.isSuccess,
+                        erreur = résultat.exceptionOrNull()?.let { err ->
+                            "Certaines données n'ont pas pu être actualisées (${err.message ?: "hors ligne"})"
+                        },
+                    )
+                }
+            } finally {
+                garde.terminer()
             }
         }
     }

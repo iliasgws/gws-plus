@@ -19,10 +19,12 @@ The feed continues scrolling behind that strip.
   Cours list state, collapse offset, insets, and status-icon appearance.
 - `app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreScreen.kt`:
   list state, scroll offset, layering, insets, and status-icon appearance.
-- `app/src/main/res/drawable-nodpi/registre_banner.png`: supplied school image.
-- `app/src/main/res/drawable-nodpi/cours_banner.png`: supplied desk illustration.
+- `app/src/main/java/school/greenwood/plus/ui/components/IllustrationRessource.kt`:
+  off-main-thread, screen-width-capped decoding shared by banners and login.
+- `app/src/main/res/drawable-nodpi/registre_banner.webp`: supplied school image.
+- `app/src/main/res/drawable-nodpi/cours_banner.webp`: supplied desk illustration.
   Its printed timetable is decorative artwork, not the server's timetable data.
-- `app/src/main/res/drawable-nodpi/{devoirs,documents,actualites}_banner.png`:
+- `app/src/main/res/drawable-nodpi/{devoirs,documents,actualites}_banner.webp`:
   the other three supplied illustrations, also decorative rather than live data.
 - `app/src/main/java/school/greenwood/plus/MainActivity.kt`: existing
   `enableEdgeToEdge()` setup.

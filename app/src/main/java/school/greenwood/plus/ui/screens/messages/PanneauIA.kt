@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import school.greenwood.plus.ui.components.GlassSurface as Surface
+import androidx.compose.material3.Surface as SurfacePlate
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -175,7 +176,7 @@ fun PanneauIA(
                 )
 
                 // Le champ d'instruction, encadré, point de départ clair.
-                Surface(
+                SurfacePlate(
                     shape = ControlShape,
                     color = RegistreTheme.colors.paper,
                     border = androidx.compose.foundation.BorderStroke(1.dp, RegistreTheme.colors.sage),
@@ -290,7 +291,7 @@ fun PanneauIA(
                 }
 
                 // L'action principale : ce qui va se passer ne fait aucun doute.
-                Surface(
+                SurfacePlate(
                     shape = ControlShape,
                     color = RegistreTheme.accent.teinte,
                     modifier = Modifier
@@ -332,7 +333,7 @@ private fun RésultatIA(
     surRemplacer: () -> Unit,
     surAnnuler: () -> Unit,
 ) {
-    Surface(
+    SurfacePlate(
         shape = AnnotationShape,
         color = RegistreTheme.colors.sage,
         modifier = Modifier.fillMaxWidth(),
@@ -389,7 +390,7 @@ private fun ActionPuce(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
-    Surface(
+    SurfacePlate(
         shape = ControlShape,
         color = if (choisi) RegistreTheme.accent.conteneur else RegistreTheme.colors.sage,
         modifier = modifier
@@ -430,7 +431,7 @@ private fun BoutonPanneau(
     chargement: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    SurfacePlate(
         shape = ControlShape,
         color = RegistreTheme.colors.sage,
         modifier = modifier.clip(ControlShape).clickable(onClick = surClic),
@@ -472,7 +473,7 @@ private fun PuceTon(
     onChoisir: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    SurfacePlate(
         shape = AnnotationShape,
         color = if (choisi) RegistreTheme.accent.conteneur else RegistreTheme.colors.sage,
         modifier = modifier

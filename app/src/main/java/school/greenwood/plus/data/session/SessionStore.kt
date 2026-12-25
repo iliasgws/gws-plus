@@ -24,13 +24,14 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import school.greenwood.plus.data.ai.PresetsFournisseurs
-import school.greenwood.plus.data.api.normaliserUrlServeur
+import school.greenwood.plus.data.api.SessionBoti
 import school.greenwood.plus.data.ai.RéglagesIA
 import school.greenwood.plus.data.ai.TonIA
 import school.greenwood.plus.model.Eleve
 import school.greenwood.plus.model.ParentInfo
 
-/** Serveur communautaire par défaut (LXC 195 du nœud Proxmox, port 8090). */
+/** Serveur communautaire fixe (LXC 195 du nœud Proxmox, port 8090). Verrouillé
+ *  dans l'app : aucune URL alternative n'est réglable dans les Paramètres. */
 const val URL_COMMUNAUTAIRE_DÉFAUT = "http://192.168.1.136:8090"
 
 private val Context.dataStore by preferencesDataStore(name = "gws_session")
@@ -144,14 +145,12 @@ private object Clefs {
 
     /** Serveur communautaire (issue #88) : jeton du compte local (la
      *  clé vaut le compte — jamais envoyé ailleurs que vers ce serveur),
-     *  version de notice servie / acceptée, URL du serveur (réglable
-     *  dans les Paramètres, vide = non configuré) et votes locaux par
+     *  version de notice servie / acceptée et votes locaux par
      *  devoir (JSON, « id » → ±1) affichés en attendant le total serveur.
      *  Préférences d'app : survivent à une purge de session. */
     val commJeton = stringPreferencesKey("communautaire_jeton")
     val commMentionsDemandée = stringPreferencesKey("communautaire_mentions_demandee")
     val commMentionsAcceptée = stringPreferencesKey("communautaire_mentions_acceptee")
-    val commUrl = stringPreferencesKey("communautaire_url")
     val commVotes = stringPreferencesKey("communautaire_votes_json")
 }
 
@@ -201,7 +200,7 @@ internal fun MutablePreferences.écrireSessionÉcole(
     this[Clefs.retenir] = retenir
 }
 
-class SessionStore(private val context: Context) : CompteCommunautaire {
+class SessionStore(private val context: Context) : CompteCommunautaire, SessionBoti {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val secrets = SessionSecrets()
@@ -233,7 +232,7 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
 
     /** État de session : la session mémoire (« ne pas retenir ») prime sur
      *  la persistée ; déchiffrement déporté sur IO (issue #140). */
-    val state: Flow<SessionState?> = combine(
+    override val state: Flow<SessionState?> = combine(
         context.dataStore.data.map { p -> sessionPersistante(p) },
         éphémère,
     ) { persistante, mémoire -> mémoire ?: persistante }
@@ -404,16 +403,8 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
     }
 
     // — Serveur communautaire (issue #88) ----------------------------------
-
-    /** URL du serveur communautaire — serveur par défaut déployé sur le LAN
-     *  (http://192.168.1.136:8090, CT 195), sinon celle réglée dans les
-     *  Paramètres. Une valeur vide enregistrée désactive la communauté. */
-    val urlCommunautaire: Flow<String> =
-        context.dataStore.data.map { it[Clefs.commUrl] ?: URL_COMMUNAUTAIRE_DÉFAUT }
-
-    suspend fun définirUrlCommunautaire(brut: String) {
-        context.dataStore.edit { it[Clefs.commUrl] = normaliserUrlServeur(brut) }
-    }
+    // L'adresse est fixe (URL_COMMUNAUTAIRE_DÉFAUT) : aucun réglage d'URL
+    // n'est lu ni écrit dans les préférences.
 
     /** Présence d'un compte (jeton) — observée par les Paramètres. */
     val jetonCommunautaire: Flow<String?> =
@@ -559,7 +550,7 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
      * la session mémoire meurt en même temps que la persistée ; le compte
      * communautaire indépendant et les préférences d'app sont conservés.
      */
-    suspend fun effacer() {
+    override suspend fun effacer() {
         éphémère.value = null
         context.dataStore.edit { p ->
             p.purgerSessionÉcole()
@@ -567,7 +558,7 @@ class SessionStore(private val context: Context) : CompteCommunautaire {
         }
     }
 
-    suspend fun signalerExpiration() {
+    override suspend fun signalerExpiration() {
         events.emit(SessionEvent.Expirée)
     }
 }
