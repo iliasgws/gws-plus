@@ -34,10 +34,13 @@ historique boutique) poussent sur la pile de leur onglet avec
 ## L'onglet Plus et le tiroir du Registre (2026-09-21)
 
 - **Plus** est un onglet racine comme les autres ; ses sections (Actualités,
-  Boutique) sont poussées **sur la pile de Plus** en `allerDétail`. L'Actualités
-  n'est plus un onglet : sa route reste dans le `NavHost`, l'onglet actif
-  reste Plus (lecture de pile), la teinte reste ambre (table `accentDe`) —
-  le contrat accent-par-route absorbe le déménagement sans bricolage.
+  Boutique) sont poussées **sur la pile de Plus** en `allerDétail`. En mode
+  parent, l'Actualités n'est plus un onglet : sa route reste dans le `NavHost`,
+  n'est jamais redirigée vers l'accueil, l'onglet actif reste Plus (lecture de
+  pile) ou Registre quand elle est ouverte depuis le Registre, et le retour
+  Android revient sur l'écran précédent. En mode élève, Actualités reste un
+  onglet racine. La teinte reste ambre (table `accentDe`) — le contrat
+  accent-par-route absorbe le déménagement sans bricolage.
 - **Le menu du haut** : un hamburger dans l'en-tête du Registre ouvre un
   `ModalNavigationDrawer` avec Mes demandes et Paramètres. Le tiroir ferme
   avant de naviguer ; les routes `demandes` et `parametres` poussent sur la
@@ -48,11 +51,16 @@ historique boutique) poussent sur la pile de leur onglet avec
 
 La barre basse ne lit pas la route exacte : `ongletActifDe` (AppNav.kt) lit la
 pile complète (`NavController.currentBackStack`, StateFlow public) et prend le
-**dernier écran racine d'onglet** qu'elle contient. C'est l'onglet qui
-« possède » la sous-page affichée au-dessus :
+**dernier écran racine d'onglet** qu'elle contient, selon les racines du mode
+courant (`routesOngletsPour(mode)`). C'est l'onglet qui « possède » la
+sous-page affichée au-dessus :
 
 - post ouvert depuis le Registre → l'onglet Registre reste actif ;
-- post ouvert depuis Actualités → l'onglet Actualités reste actif ;
+- post ouvert depuis Actualités → l'onglet Actualités reste actif en élève ;
+- en parent, Actualités ouverte depuis Plus garde Plus actif, et depuis le
+  Registre garde Registre actif (`actualites` n'est alors pas une racine) ;
+- changement de mode : `estRouteOngletInterdite` referme les racines de
+  l'autre mode sur l'accueil, sans toucher aux détails légitimes ;
 - retour arrière → la pile se recalcule et l'onglet d'origine se remet en
   surbrillance, sans état mémorisé à réinitialiser.
 
