@@ -91,6 +91,24 @@ class MediasPartagésTest {
     }
 
     @Test
+    fun `URL relatives et signées résolues sur le serveur scolaire configuré`() {
+        val base = "https://school.example/botiapi/"
+        assertEquals("https://school.example/a.jpg", résoudreURL("/a.jpg", base))
+        assertEquals(
+            "https://school.example/botiapi/relative/photo.jpg",
+            résoudreURL("relative/photo.jpg", base),
+        )
+        val signéeServeur = "https://school.example/view/jeton.1728560000/800/photo.jpg"
+        val médias = médiasÀPartager(
+            pièces = listOf(Attachment(name = "photo.jpg", url = signéeServeur)),
+            imageCouverture = "https://school.example/view/autre.1728560100/800/photo.jpg",
+            base = base,
+        )
+        assertEquals(1, médias.size)
+        assertEquals(signéeServeur, médias.first().url)
+    }
+
+    @Test
     fun `imagesHTML — dédoublonnée, vide pour un corps sans image`() {
         val html = """<img src="$signée"><img src="$signéeAutreJeton"><img src="a.jpg">"""
         assertEquals(2, imagesHTML(html).size)

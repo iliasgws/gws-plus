@@ -7,6 +7,9 @@ import school.greenwood.plus.data.ai.ClassifieurIA
 import school.greenwood.plus.data.api.BotiClient
 import school.greenwood.plus.data.api.BotiHttp
 import school.greenwood.plus.data.api.CommunApi
+import school.greenwood.plus.data.api.GestionnaireServeurScolaire
+import school.greenwood.plus.data.api.PreferencesServeurScolaire
+import school.greenwood.plus.data.api.ServeurScolaire
 import school.greenwood.plus.data.cache.CacheDisque
 import school.greenwood.plus.data.cache.CachesSession
 import school.greenwood.plus.data.cache.PurgeMedias
@@ -39,6 +42,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * Conteneur manuel — un module :app, pas de framework DI (docs/product/DESIGN.md §5).
  */
 class AppContainer(context: Context) {
+    private val préférencesServeur = PreferencesServeurScolaire(context)
+    private val purgeMédias by lazy { PurgeMedias(context) }
+
+    init {
+        // La surcharge du serveur scolaire est lue avant toute construction
+        // réseau (préférence d'appareil, sans secret).
+        ServeurScolaire.chargerSurcharge(préférencesServeur.lire())
+    }
+
     val session = SessionStore(context)
 
     // Les dépendances réseau, disque et dépôts sont construites à la demande
@@ -77,9 +89,27 @@ class AppContainer(context: Context) {
     internal val snapshots by lazy { SnapshotsRegistre(context) }
 
     val auth by lazy {
-        AuthRepository(client, session, caches, { PurgeMedias(context).purger() }) {
+        AuthRepository(client, session, caches, { purgeMédias.purger() }) {
             snapshots.vider()
         }
+    }
+
+    /** Changement d'adresse du serveur scolaire : purge cohérente de la
+     *  session, des caches de données, des médias et de l'instantané. */
+    val gestionnaireServeurScolaire by lazy {
+        GestionnaireServeurScolaire(
+            baseParDéfaut = ServeurScolaire.baseParDéfaut,
+            baseActuelle = { ServeurScolaire.baseActuelle },
+            allowInsecure = { ServeurScolaire.autoriserClair },
+            persister = { préférencesServeur.écrire(it) },
+            appliquerBase = { ServeurScolaire.définirSurcharge(it) },
+            viderRequêtes = { client.viderCacheRequêtes() },
+            annulerChauffage = { chauffage.annuler() },
+            effacerSession = { session.effacer() },
+            viderDonnées = { caches.vider() },
+            purgerMédias = { purgeMédias.purger() },
+            purgerSnapshots = { snapshots.vider() },
+        )
     }
     val registre by lazy { RegistreRepository(client, session, caches) }
     val cours by lazy { CoursRepository(client, caches) }

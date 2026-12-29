@@ -17,9 +17,25 @@
 https://boti.education/p/greenwood/botiapi/
 ```
 
-Pattern per school: `https://boti.education/p/<school-slug>/botiapi/` — all
-Boti Education schools share one backend. Media/files live on a separate
-host: `media.boti.education` (signed, expiring URLs — token appended to path).
+Default base for existing builds: Boti Education's Green Wood school. The
+client no longer hard-codes this address:
+
+- **Android:** build property `gwsSchoolServerUrl` (default above) and runtime
+  setting Paramètres → « Serveur de l'école ». The configured base must be the
+  complete API base ending in `/` (for example `https://ecole.example/botiapi/`).
+  The flat route names below are appended to that base unchanged. Switching
+  server purges session, data caches, media caches, and the registre snapshot.
+- **Hosted MCP:** environment variable `BOTI_BASE_URL` (default above). HTTPS
+  is required in production; plain HTTP requires
+  `BOTI_ALLOW_INSECURE_HTTP=true` and a private-LAN, loopback, or local host.
+
+Pattern per school on Boti: `https://boti.education/p/<school-slug>/botiapi/` —
+all Boti Education schools share one backend. A self-hosted school server may
+serve the same flat `/botiapi/` facade on its own origin. Media/files live on
+`media.boti.education` by default (signed, expiring URLs — token appended to
+path) or on the configured school host under a `/view/` path, optionally with
+a path prefix before `/view/`; relative media URLs are resolved against the
+configured base.
 
 ## Authentication
 

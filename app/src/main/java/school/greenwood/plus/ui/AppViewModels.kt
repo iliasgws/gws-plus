@@ -24,6 +24,8 @@ import school.greenwood.plus.data.api.BotiErreur
 import school.greenwood.plus.data.api.CommunErreur
 import school.greenwood.plus.data.api.DépassementDébit
 import school.greenwood.plus.data.api.JetonRévoqué
+import school.greenwood.plus.data.api.RésultatChangementServeur
+import school.greenwood.plus.data.api.ServeurScolaire
 import school.greenwood.plus.data.cache.SnapshotRegistre
 import school.greenwood.plus.data.repo.NoticeRequise
 import school.greenwood.plus.data.repo.SensSemaine
@@ -2224,6 +2226,12 @@ data class ParamètresÉtat(
     /** Chauffage global des caches : toutes les sections en arrière-plan. */
     val chauffageToutActivé: Boolean = true,
 
+    /** Adresse du serveur scolaire (build par défaut ou réglage d'appareil). */
+    val serveurScolaire: String = ServeurScolaire.baseActuelle,
+    val serveurParDéfaut: String = ServeurScolaire.baseParDéfaut,
+    val changementServeurEnCours: Boolean = false,
+    val erreurServeurScolaire: String? = null,
+
     /** Déconnexion (issue #101) : second accès, depuis les Paramètres. */
     val déconnexionEnCours: Boolean = false,
 )
@@ -2335,6 +2343,37 @@ class ParametresViewModel(private val container: AppContainer) : ViewModel() {
             _état.update { it.copy(révocationEnCours = true) }
             container.communaute.révoquerCompte()
             _état.update { it.copy(révocationEnCours = false) }
+        }
+    }
+
+    /**
+     * Change l'adresse du serveur scolaire. Un changement réussi purge la
+     * session, les caches de données, les médias et l'instantané (la racine
+     * repasse alors sur la connexion) ; la purge ne s'interrompt pas si
+     * l'écran se referme.
+     */
+    fun changerServeurScolaire(url: String) {
+        if (_état.value.changementServeurEnCours) return
+        _état.update { it.copy(changementServeurEnCours = true, erreurServeurScolaire = null) }
+        viewModelScope.launch {
+            val résultat = withContext(NonCancellable) {
+                runCatching { container.gestionnaireServeurScolaire.changer(url) }.getOrNull()
+            }
+            when (résultat) {
+                is RésultatChangementServeur.Modifié -> _état.update {
+                    it.copy(serveurScolaire = résultat.base, changementServeurEnCours = false)
+                }
+                is RésultatChangementServeur.Identique -> _état.update {
+                    it.copy(serveurScolaire = résultat.base, changementServeurEnCours = false)
+                }
+                RésultatChangementServeur.Invalide, null -> _état.update {
+                    it.copy(
+                        changementServeurEnCours = false,
+                        erreurServeurScolaire = "Adresse invalide — utilise une URL complète, " +
+                            "par exemple https://school.example/botiapi/ (HTTPS obligatoire hors debug).",
+                    )
+                }
+            }
         }
     }
 
