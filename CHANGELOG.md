@@ -7,6 +7,12 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ## [0.9.13-beta.1] — 2026-10-06
 ## [Non publié]
 
+## [0.12.0] — 2026-12-29
+
+Version stable après la préversion 0.12.0-beta.1, acceptée par
+l'utilisateur avec sa demande de publication stable. Voir la section bêta
+ci-dessous pour le détail.
+
 ## [0.12.0-beta.1] — 2026-12-29
 
 ### Préversion (bêta)
