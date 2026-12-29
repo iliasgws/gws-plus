@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { Readable } from 'node:stream';
-import { collectBounded, downloadMedia, MediaDownloadError, validatedMediaUrl, publicIp, nativeRequestOptions, pinnedLookup, requestPinned } from '../src/media-download.js';
+import { collectBounded, downloadMedia, MediaDownloadError, validatedMediaUrl, publicIp, localNetworkIp, nativeRequestOptions, pinnedLookup, requestPinned } from '../src/media-download.js';
 import { registerDocumentTools } from '../src/document-tools.js';
 
 const url = 'https://media.boti.education/view/token/320/assets/schools/a/docs/x.pdf';
@@ -14,6 +14,81 @@ test('URL allowlist rejects userinfo, port, fragments and foreign path/host', ()
   for (const bad of [url.replace('https://','https://evil@'), url.replace('.education/','.education:443/'), `${url}#x`, url.replace('/view/','/other/'), url.replace('media.boti','attacker.boti')]) {
     assert.throws(() => validatedMediaUrl(bad), MediaDownloadError);
   }
+});
+
+test('configured school origin is explicitly allowed for signed media paths only', () => {
+  const school = new URL('https://ecole.example/botiapi/');
+  assert.equal(
+    validatedMediaUrl('https://ecole.example/view/token/320/x.pdf', school).toString(),
+    'https://ecole.example/view/token/320/x.pdf',
+  );
+  assert.equal(
+    validatedMediaUrl('https://ecole.example/p/ecole/view/token/320/x.pdf', school).toString(),
+    'https://ecole.example/p/ecole/view/token/320/x.pdf',
+  );
+  for (const bad of [
+    'https://ecole.example/botiapi/login',
+    'https://ecole.example/view/token/320/x.pdf?x=1',
+    'https://ecole.example:8443/view/token/320/x.pdf',
+    'https://evil.example/view/token/320/x.pdf',
+    'http://ecole.example/view/token/320/x.pdf',
+    'https://user@ecole.example/view/token/320/x.pdf',
+  ]) {
+    assert.throws(() => validatedMediaUrl(bad, school), MediaDownloadError, bad);
+  }
+});
+
+test('private LAN addresses are allowed only for the configured school host', async () => {
+  const schoolHttps = new URL('https://ecole.example/botiapi/');
+  const schoolUrl = 'https://ecole.example/view/token/320/x.pdf';
+  const privateDns = async () => [{ address: '192.168.1.50', family: 4 }];
+  const result = await downloadMedia(schoolUrl, 'x.pdf', 'application/pdf', 'school-private', {
+    resolve: privateDns, request: transport, schoolOrigin: schoolHttps,
+  });
+  assert.equal(result.bytes.length, pdf.length);
+
+  await assert.rejects(
+    downloadMedia(url, 'x.pdf', 'application/pdf', 'boti-private', {
+      resolve: privateDns, request: transport, schoolOrigin: schoolHttps,
+    }),
+    (e: any) => e.code === 'forbidden',
+  );
+  await assert.rejects(
+    downloadMedia(url, 'x.pdf', 'application/pdf', 'boti-mixed', {
+      resolve: async () => [{ address: '8.8.8.8', family: 4 }, { address: '127.0.0.1', family: 4 }],
+      request: transport, schoolOrigin: schoolHttps,
+    }),
+    (e: any) => e.code === 'forbidden',
+  );
+  await assert.rejects(
+    downloadMedia('https://evil.example/view/token/320/x.pdf', 'x.pdf', 'application/pdf', 'foreign', {
+      resolve: privateDns, request: transport, schoolOrigin: schoolHttps,
+    }),
+    (e: any) => e.code === 'forbidden',
+  );
+
+  const schoolHttp = new URL('http://192.168.1.50:8080/botiapi/');
+  const httpResult = await downloadMedia('http://192.168.1.50:8080/view/token/320/x.pdf', 'x.pdf', 'application/pdf', 'school-http', {
+    resolve: privateDns, request: transport, schoolOrigin: schoolHttp,
+  });
+  assert.equal(httpResult.bytes.length, pdf.length);
+
+  for (const address of ['127.0.0.1', '10.1.2.3', '172.16.1.1', '192.168.1.50', '::1', 'fd00::10']) {
+    assert.equal(localNetworkIp(address), true, address);
+  }
+  for (const address of ['8.8.8.8', '169.254.1.1', '2001:db8::1']) {
+    assert.equal(localNetworkIp(address), false, address);
+  }
+});
+
+test('native HTTP options pin addresses without TLS fields', () => {
+  const httpOptions = nativeRequestOptions(new URL('http://192.168.1.50:8080/view/token/320/x.pdf'), ['192.168.1.50']);
+  assert.equal(httpOptions.autoSelectFamily, false);
+  assert.equal('servername' in httpOptions, false);
+  assert.equal('rejectUnauthorized' in httpOptions, false);
+  const httpsOptions = nativeRequestOptions(new URL(url), ['8.8.8.8']);
+  assert.equal(httpsOptions.servername, 'media.boti.education');
+  assert.equal(httpsOptions.rejectUnauthorized, true);
 });
 
 test('DNS validates every answer and transport receives a pinned public set', async () => {

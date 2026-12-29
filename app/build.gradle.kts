@@ -16,6 +16,47 @@ if (gwsMcpPublicUrl.isNotBlank()) {
     }
 }
 
+// Adresse de l'API scolaire (façade /botiapi/ du serveur Boti par défaut, ou
+// serveur scolaire auto-hébergé). Le HTTP en clair n'est accepté qu'avec un
+// opt-in explicite et un hôte privé/boucle locale (réseau local ou développement).
+fun hotePriveOuBoucle(hote: String): Boolean {
+    val h = hote.lowercase().trim('[', ']')
+    if (h == "localhost" || h.endsWith(".localhost") || h.endsWith(".local") ||
+        h.endsWith(".lan") || h.endsWith(".internal") || h.endsWith(".home.arpa")
+    ) return true
+    val parts = h.split('.')
+    if (parts.size == 4) {
+        val octets = parts.map { it.toIntOrNull() ?: return false }
+        if (octets.any { it !in 0..255 }) return false
+        val (a, b) = octets
+        return a == 10 || a == 127 || (a == 169 && b == 254) ||
+            (a == 172 && b in 16..31) || (a == 192 && b == 168)
+    }
+    return h == "::1" || h.startsWith("fc") || h.startsWith("fd")
+}
+
+val allowInsecureSchoolServer =
+    providers.gradleProperty("gwsAllowInsecureSchoolServer").orElse("false").get().trim().lowercase() == "true"
+val gwsSchoolServerUrl = providers.gradleProperty("gwsSchoolServerUrl")
+    .orElse("https://boti.education/p/greenwood/botiapi/")
+    .get()
+    .trim()
+    .let { if (it.endsWith("/")) it else "$it/" }
+val schoolUri = URI(gwsSchoolServerUrl)
+require(
+    schoolUri.scheme in setOf("https", "http") &&
+        schoolUri.host != null && schoolUri.userInfo == null &&
+        schoolUri.query == null && schoolUri.fragment == null,
+) {
+    "gwsSchoolServerUrl must be an HTTP(S) URL without query, fragment, or credentials"
+}
+require(schoolUri.scheme != "http" || allowInsecureSchoolServer) {
+    "gwsSchoolServerUrl must use HTTPS; set gwsAllowInsecureSchoolServer=true only for a private-LAN or development school server"
+}
+require(schoolUri.scheme != "http" || hotePriveOuBoucle(schoolUri.host)) {
+    "gwsSchoolServerUrl HTTP is only allowed for a private-LAN, loopback, or local host"
+}
+
 android {
     namespace = "school.greenwood.plus"
     compileSdk = 37
@@ -27,6 +68,8 @@ android {
         versionCode = 145
         versionName = "0.12.0"
         buildConfigField("String", "GWS_MCP_PUBLIC_URL", "\"$gwsMcpPublicUrl\"")
+        buildConfigField("String", "GWS_SCHOOL_SERVER_URL", "\"${gwsSchoolServerUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        buildConfigField("boolean", "GWS_ALLOW_INSECURE_SCHOOL_SERVER", allowInsecureSchoolServer.toString())
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // L'application réelle est la variante par défaut ; la variante
         // « eleve » (voir buildTypes) est une démonstration hors ligne.

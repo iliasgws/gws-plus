@@ -26,9 +26,30 @@ raw probe responses stay out of the repository (personal data).
 - [x] Jeu de démonstration fictif (aucune donnée personnelle réelle), mots de
       passe bcrypt, documentation d'exploitation et de sauvegarde dans
       `docs/development/SCHOOL-SERVER.md`, tests d'intégration PostgreSQL.
-- [ ] Espace web enseignant/administration (chantier 2) et connexion de
-      l'application Android au serveur auto-hébergé (chantier 3), suivis dans
-      leurs branches respectives.
+- [ ] Espace web enseignant/administration (chantier 2), suivi dans sa branche.
+
+## Serveur scolaire auto-hébergé — chantier clients (issue #259)
+
+- [x] Android : base de l'API scolaire configurable par la propriété Gradle
+      `gwsSchoolServerUrl` (Boti Education par défaut) et réglage à l'exécution
+      dans Paramètres → « Serveur de l'école » ; plus d'adresse Boti codée en
+      dur dans `BotiApi.kt` ni `MediasPartagés.kt`.
+- [x] Android : changement de serveur validé et purge cohérente de la session,
+      des caches mémoire/disque, des médias binaires, des instantanés et des
+      requêtes partagées ; routes `/botiapi/`, enveloppe HTTP 200, `paltform`,
+      multipart, médias signés et déconnexion couverts par des tests
+      MockWebServer.
+- [x] Android : résolution des médias signés sur l'hôte configuré (avec
+      préfixe éventuel avant `/view/`) et des URLs relatives contre la base
+      configurée, identité de cache `IdentiteMedias` conservée.
+- [x] MCP hébergé : `BOTI_BASE_URL` HTTPS par défaut, HTTP clair seulement via
+      l'opt-in explicite `BOTI_ALLOW_INSECURE_HTTP=true` et un hôte privé,
+      boucle locale ou local ; téléchargements de médias autorisés pour l'hôte
+      scolaire configuré uniquement, protection SSRF inchangée pour les autres
+      hôtes ; tests et documentation mis à jour.
+- [ ] Vérification sur appareil réel avec un serveur auto-hébergé actif
+      (connexion, accueil, devoirs, actualités, documents, médias, messages,
+      hors ligne) : le serveur `serveur/` est livré par le chantier 1.
 
 ## Documents — fiche, consigne et plusieurs pièces jointes (issue #239)
 

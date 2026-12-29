@@ -1,5 +1,6 @@
-const baseUrl = process.env.BOTI_BASE_URL ?? 'https://boti.education/p/greenwood/botiapi/';
-if (new URL(baseUrl).protocol !== 'https:') throw new Error('BOTI_BASE_URL must use HTTPS');
+import { joinBotiEndpoint, resolveSchoolBaseUrl } from './school-server.js';
+
+const baseUrl = resolveSchoolBaseUrl(process.env);
 const botiHeaders = {
   accept: 'application/json',
   'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
@@ -13,7 +14,7 @@ export type BotiSessionUpdate = { keyToken: string; students: BotiStudent[] };
 class BotiSessionExpiredError extends Error {}
 
 function endpoint(name: string): URL {
-  return new URL(name, baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`);
+  return joinBotiEndpoint(baseUrl, name);
 }
 
 export async function parseResponse(response: Response): Promise<Record<string, any>> {

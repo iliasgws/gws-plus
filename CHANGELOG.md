@@ -10,6 +10,24 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ### Ajouté
 
 - Serveur scolaire auto-hébergé (`serveur/`, issue #259, chantier 1) : service Node.js/TypeScript et PostgreSQL avec migrations SQL, jeu de démonstration fictif, façade `/p/<slug>/botiapi/` compatible avec l'application Android, API REST `/api/` avec sessions révocables et rôles, stockage privé des fichiers, médias locaux signés (15–20 minutes), Docker Compose, tests d'intégration et documentation (`docs/development/SCHOOL-SERVER.md`, `docs/api/SELF-HOSTED-API.md`).
+- Serveur scolaire configurable côté clients (issue #259) : l'application
+  Android lit l'adresse de l'API par la propriété de compilation
+  `gwsSchoolServerUrl` (Boti Education par défaut) et par un réglage
+  Paramètres → « Serveur de l'école » ; changer de serveur efface
+  systématiquement la session, les caches de données, les médias et
+  l'instantané du registre. Les médias signés et les URLs relatives sont
+  résolus sur l'hôte configuré avec la même identité de cache stable.
+- Serveur MCP hébergé : `BOTI_BASE_URL` accepte un serveur auto-hébergé en
+  HTTPS, ou en HTTP clair uniquement avec `BOTI_ALLOW_INSECURE_HTTP=true` et
+  un hôte privé/boucle locale ; les téléchargements de médias autorisent
+  l'hôte scolaire configuré pour les chemins signés `/view/` sans élargir
+  l'autorisation d'adresses privées aux autres hôtes.
+
+### Modifié
+
+- Fin des adresses Boti codées en dur dans `BotiApi.kt` et
+  `MediasPartagés.kt` ; les routes plates `/botiapi/` et tous les écrans,
+  caches hors ligne et tests existants sont conservés.
 
 ## [0.12.0] — 2026-12-29
 
