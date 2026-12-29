@@ -188,6 +188,70 @@ private fun SectionMcp(urlPublique: String) {
     }
 }
 
+/** Adresse du serveur scolaire : réglage d'appareil, changement avec purge. */
+@Composable
+private fun SectionServeurScolaire(
+    adresse: String,
+    adresseParDéfaut: String,
+    enCours: Boolean,
+    erreur: String?,
+    surChanger: (String) -> Unit,
+) {
+    var saisie by remember(adresse) { mutableStateOf(adresse) }
+    SectionLabel("Serveur de l'école")
+    GwsCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = "Adresse actuelle",
+                style = MaterialTheme.typography.bodyMedium,
+                color = RegistreTheme.colors.ink,
+            )
+            Text(
+                text = adresse,
+                style = MaterialTheme.typography.bodySmall,
+                color = RegistreTheme.colors.chalk,
+            )
+            ChampRéglage(
+                valeur = saisie,
+                surChangement = { saisie = it },
+                indicé = "https://school.example/botiapi/",
+            )
+            GlassButton(
+                onClick = { surChanger(saisie) },
+                enabled = !enCours && saisie.isNotBlank(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                shape = ControlShape,
+            ) {
+                Text(if (enCours) "Changement…" else "Enregistrer et changer de serveur")
+            }
+            if (adresse != adresseParDéfaut) {
+                GlassButton(
+                    onClick = { surChanger(adresseParDéfaut) },
+                    enabled = !enCours,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    shape = ControlShape,
+                ) {
+                    Text("Revenir au serveur par défaut")
+                }
+            }
+            erreur?.let { message ->
+                ErrorInline(message = message)
+            }
+            Text(
+                text = "Adresse complète de l'API scolaire, terminée par « /botiapi/ ». " +
+                    "Changer de serveur efface la session de l'école, les données hors ligne, " +
+                    "les médias en cache et l'instantané du registre : il faut se reconnecter. " +
+                    "Les réglages de l'app et le compte communautaire sont conservés.",
+                style = MaterialTheme.typography.bodySmall,
+                color = RegistreTheme.colors.chalk,
+            )
+        }
+    }
+}
+
 @Composable
 private fun RéglageBannière(titre: String, actif: Boolean, surChangement: (Boolean) -> Unit) {
     GwsCard(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
@@ -780,6 +844,15 @@ fun ParametresScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = RegistreTheme.colors.chalk,
                 modifier = Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp),
+            )
+            }
+            item(key = "serveur-scolaire") {
+            SectionServeurScolaire(
+                adresse = état.serveurScolaire,
+                adresseParDéfaut = état.serveurParDéfaut,
+                enCours = état.changementServeurEnCours,
+                erreur = état.erreurServeurScolaire,
+                surChanger = vm::changerServeurScolaire,
             )
             }
             item(key = "compte") {

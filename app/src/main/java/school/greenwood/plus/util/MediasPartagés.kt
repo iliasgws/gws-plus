@@ -1,5 +1,6 @@
 package school.greenwood.plus.util
 
+import school.greenwood.plus.data.api.ServeurScolaire
 import school.greenwood.plus.model.Attachment
 
 /*
@@ -15,9 +16,6 @@ import school.greenwood.plus.model.Attachment
  * reste des titres et des dates — jamais de corps, jamais de média.
  */
 
-/** Base de résolution des URL relatives du HTML (origine de l'API Boti). */
-private const val BASE_HTML = "https://boti.education/p/greenwood/botiapi/"
-
 /** `<img … src="…">` — guillemets simples ou doubles, insensible à la casse. */
 private val IMG_SRC = Regex("""(?i)<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']""")
 
@@ -29,7 +27,7 @@ private val ORIGINE = Regex("""^https?://[^/]+""")
  * absolues, les URL de protocole relatif (`//host/…`), les `data:image/…`
  * et les chemins relatifs résolus contre [base] sont conservés.
  */
-fun résoudreURL(src: String?, base: String = BASE_HTML): String? {
+fun résoudreURL(src: String?, base: String = ServeurScolaire.baseActuelle): String? {
     val brut = src?.trim().orEmpty()
     if (brut.isEmpty() || brut.startsWith("#")) return null
     if (brut.startsWith("data:image/", ignoreCase = true)) return brut
@@ -37,18 +35,19 @@ fun résoudreURL(src: String?, base: String = BASE_HTML): String? {
     val bas = brut.lowercase()
     if (bas.startsWith("http://") || bas.startsWith("https://")) return brut
     if (bas.startsWith("javascript:") || bas.startsWith("about:") || bas.startsWith("blob:")) return null
-    val origine = ORIGINE.find(base)?.value ?: return null
+    val basePropre = if (base.endsWith("/")) base else "$base/"
+    val origine = ORIGINE.find(basePropre)?.value ?: return null
     return when {
         brut.startsWith("/") -> origine + brut
         else -> {
-            val dossier = base.substringBeforeLast('/', "")
+            val dossier = basePropre.substringBeforeLast('/', "")
             "$dossier/$brut"
         }
     }
 }
 
 /** Noms des images référencées par le corps HTML, dans l'ordre, sans doublon. */
-fun imagesHTML(html: String?, base: String = BASE_HTML): List<String> {
+fun imagesHTML(html: String?, base: String = ServeurScolaire.baseActuelle): List<String> {
     if (html.isNullOrBlank()) return emptyList()
     val identités = mutableSetOf<String>()
     return IMG_SRC.findAll(html)
@@ -77,7 +76,7 @@ fun médiasÀPartager(
     html: String? = null,
     imageCouverture: String? = null,
     galerie: List<String> = emptyList(),
-    base: String = BASE_HTML,
+    base: String = ServeurScolaire.baseActuelle,
 ): List<Attachment> {
     val liste = mutableListOf<Attachment>()
     val identités = mutableSetOf<String>()

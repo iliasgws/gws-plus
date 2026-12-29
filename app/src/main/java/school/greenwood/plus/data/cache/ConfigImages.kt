@@ -14,7 +14,8 @@ import school.greenwood.plus.util.IdentiteMedias
 /*
  * Chargeur d'images partagé (issue #108) — des clés de cache stables.
  *
- * `media.boti.education` re-signe chaque URL de média à sa réponse (jeton
+ * Le serveur de médias (media.boti.education par défaut ou le serveur
+ * scolaire configuré) re-signe chaque URL de média à sa réponse (jeton
  * jetable, ~15–20 min ; docs/api/ENDPOINT-MAP.md) : la même photo arrive avec
  * une URL différente selon l'écran — liste du Registre, Actualités, détail
  * d'un billet — donc une clé de cache prise sur l'URL brute manque le cache à

@@ -11,7 +11,9 @@
 > Companion docs: [`BOTI-API.md`](BOTI-API.md) (protocol, auth, quirks) and
 > [`ENDPOINTS.md`](ENDPOINTS.md) (full 100-endpoint inventory from the APK).
 
-Base URL for every endpoint below:
+Base URL for every endpoint below (the default Green Wood Boti base; Android
+and the hosted MCP server can point the same flat routes at a configured
+self-hosted `/botiapi/` server):
 
 ```
 https://boti.education/p/greenwood/botiapi/<endpoint>
@@ -41,11 +43,13 @@ https://boti.education/p/greenwood/botiapi/<endpoint>
    | `📥 le DD/MM/YYYY à HH:MM` | `📥 le 01/09/2026 à 12:47` | nouveautes `date` |
    | `Le DD Mon YYYY` | `Le 14 Sep 2026` | cours_v2 day labels |
 
-4. **`media.boti.education` signed URLs are double-encoded** — decode
-   exactly **once** (keep `%2B`, `%2F`, `%3D` literal on the first pass).
-   URLs expire after ~15–20 minutes. A few fields (default avatars, school
-   icons) point at plain `boti.education` asset paths instead — those are
-   not signed.
+4. **Media signed URLs are double-encoded** — decode exactly **once** (keep
+   `%2B`, `%2F`, `%3D` literal on the first pass). They live on
+   `media.boti.education` by default or on the configured self-hosted school
+   host (`/view/<token>.<timestamp>/<size>/<path>`, optionally with a path
+   prefix before `/view/`) and expire after ~15–20 minutes. A few fields
+   (default avatars, school icons) point at plain asset paths instead — those
+   are not signed.
 5. **`paltform` (sic) is mandatory.** The typo is the official spelling; the
    server expects it. Never "fix" it.
 6. **List envelopes share a skeleton.** Nearly every list endpoint returns

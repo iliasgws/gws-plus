@@ -5,8 +5,9 @@ import java.security.MessageDigest
 /*
  * Identité stable d'un média signé (issue #108).
  *
- * `media.boti.education` signe chaque URL par un jeton jetable collé en tête
- * de chemin (`/view/<jeton>.<timestamp>/<taille>/<chemin>`, docs/api/
+ * Le serveur de médias (media.boti.education par défaut, ou le serveur
+ * scolaire configuré) signe chaque URL par un jeton jetable collé en tête de
+ * chemin (`/view/<jeton>.<timestamp>/<taille>/<chemin>`, docs/api/
  * ENDPOINT-MAP.md) : la même ressource arrive avec une URL différente à chaque
  * réponse du serveur (ré-signature ~15–20 min), donc une clé de cache prise sur
  * l'URL brute manque le cache à chaque écran. La clé porte sur la ressource
@@ -16,9 +17,10 @@ import java.security.MessageDigest
  */
 object IdentiteMedias {
 
-    // /view/ suivi du jeton (base64, peut contenir + / = et donc plusieurs
-    // segments), d'un point, d'un timestamp numérique, puis la vraie voie.
-    private val signée = Regex("""^(https?://[^/]+/view/)(.+?)\.(\d+)/(.*)$""")
+    // Segment(s) de préfixe éventuel puis /view/, suivi du jeton (base64,
+    // peut contenir + / = et donc plusieurs segments), d'un point, d'un
+    // timestamp numérique, puis la vraie voie.
+    private val signée = Regex("""^(https?://[^/]+/(?:[^/]+/)*view/)(.+?)\.(\d+)/(.*)$""")
 
     /** Clé de cache : URL sans la signature. Rend l'URL intacte si la forme
      *  n'est pas celle d'un média signé connu. */

@@ -12,7 +12,8 @@ Repositories (nomment les endpoints, normalisent le JSON brut)
       ↓
 BotiClient (enveloppe de session, multipart, erreurs typées)
       ↓
-Backend Greenwood/Boti (boti.education, protocole documenté dans docs/api/)
+Serveur scolaire configuré (Boti Education par défaut, ou serveur auto-hébergé
+compatible /botiapi/, protocole documenté dans docs/api/)
 ```
 
 ## Les couches
@@ -55,6 +56,28 @@ arrière-plan (`rafraîchissement`), et un échec laisse le contenu en place
 sous une bannière non bloquante. La dernière réponse JSON de chaque section
 est aussi scellée sur disque (`CacheDisque`, `SnapshotRegistre`) pour
 l'ouverture hors ligne (issue #145).
+
+### Serveur scolaire configurable (`data/api/ServeurScolaire.kt`)
+
+L'adresse de l'API scolaire n'est plus codée en dur dans `BotiApi.kt` ni dans
+`MediasPartagés.kt`. La valeur par défaut reste le serveur Boti
+(`https://boti.education/p/greenwood/botiapi/`), fournie à la compilation par
+la propriété Gradle `gwsSchoolServerUrl` (passée dans
+`BuildConfig.GWS_SCHOOL_SERVER_URL`). Les Paramètres permettent aussi de
+changer l'adresse à l'exécution (`PréférencesServeurScolaire`, préférence
+d'appareil sans secret) : `GestionnaireServeurScolaire` valide l'URL, vide les
+requêtes partagées, efface la session, purge les caches mémoire et disque,
+les médias binaires et l'instantané du registre, puis applique et persiste la
+nouvelle base. `BotiHttp` construit Retrofit sur une base technique neutre et
+un intercepteur (`RéécrireVersServeur`) réécrit chaque requête vers la base
+courante en conservant la route plate et la chaîne de requête, y compris un
+préfixe de chemin ou un port personnalisé.
+
+Le HTTP en clair exige un opt-in explicite
+(`gwsAllowInsecureSchoolServer=true` ou build de debug) et un hôte
+privé/boucle locale ; la politique réseau de `src/main` garde HTTPS pour les
+autres hôtes. Le détail de configuration est dans
+[`SETUP.md`](SETUP.md).
 
 ### BotiClient (`data/api/`)
 
@@ -136,6 +159,14 @@ une fois** puis téléchargées dans l'espace privé de l'app — aucune permiss
 de stockage. Les liens signés expirent après 15–20 minutes : un affichage
 fraîchement chargé est toujours frais. L'ouverture passe par FileProvider
 (`file_paths.xml`), jamais par une webview.
+
+Les URLs relatives du HTML, de la couverture et de la galerie sont résolues
+contre la base du serveur scolaire configuré (`ServeurScolaire.baseActuelle`).
+`IdentiteMedias` reconnaît les URLs signées `/view/<jeton>.<timestamp>/…` sur
+l'hôte par défaut comme sur l'hôte configuré, y compris avec un préfixe de
+chemin avant `/view/`, et conserve la même clé de cache stable pour les caches
+mémoire, disque, audio et pièces jointes. Un changement de serveur purge ces
+médias en même temps que la session.
 
 ## Navigation
 

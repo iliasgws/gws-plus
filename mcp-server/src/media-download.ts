@@ -1,8 +1,10 @@
 import dns from 'node:dns/promises';
+import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
 import ipaddr from 'ipaddr.js';
 import { inflateRawSync } from 'node:zlib';
+import { validateSchoolBaseUrl } from './school-server.js';
 
 export type MediaKind = 'pdf' | 'docx' | 'xlsx' | 'pptx' | 'png' | 'jpeg' | 'gif' | 'webp' | 'text' | 'csv';
 export type MediaDownloadErrorCode = 'not_found' | 'forbidden' | 'unsupported_type' | 'too_large' | 'upstream_failure' | 'timeout';
@@ -16,11 +18,30 @@ export type DownloadOptions = {
   maxBytes?: number; timeoutMs?: number;
   now?: () => number;
   quota?: { windowMs: number; maxDownloads: number; maxBytes: number };
+  /** Configured school origin; defaults to the validated BOTI_BASE_URL origin. */
+  schoolOrigin?: URL | null;
 };
 
 const MAX_BYTES = boundedEnv('MEDIA_MAX_BYTES', 15 * 1024 * 1024, 1024, 50 * 1024 * 1024);
 const TIMEOUT_MS = 20_000;
 const HOST = 'media.boti.education';
+
+function configuredSchoolOrigin(): URL | null {
+  try { return validateSchoolBaseUrl(process.env.BOTI_BASE_URL, process.env); } catch { return null; }
+}
+
+function effectivePort(url: URL): string {
+  return url.port || (url.protocol === 'https:' ? '443' : '80');
+}
+
+function isConfiguredSchoolUrl(url: URL, schoolOrigin: URL | null): boolean {
+  if (!schoolOrigin) return false;
+  if (url.protocol !== schoolOrigin.protocol) return false;
+  if (url.hostname.toLowerCase() !== schoolOrigin.hostname.toLowerCase()) return false;
+  if (effectivePort(url) !== effectivePort(schoolOrigin)) return false;
+  if (url.username || url.password || url.hash || url.search) return false;
+  return /(?:^|\/)view\//.test(url.pathname);
+}
 const activeOwners = new Map<string, number>();
 type OwnerBudget = { started: number; downloads: number; bytes: number; reserved: number };
 const ownerBudgets = new Map<string, OwnerBudget>();
@@ -50,15 +71,33 @@ export function safeFilename(value: unknown): string | undefined {
   return clean || undefined;
 }
 
-export function validatedMediaUrl(raw: string): URL {
+export function validatedMediaUrl(raw: string, schoolOrigin: URL | null = configuredSchoolOrigin()): URL {
   let url: URL;
   try { url = new URL(raw); } catch { throw new MediaDownloadError('forbidden', 'Attachment URL is not approved'); }
   const authority = /^https:\/\/([^/?#]+)/i.exec(raw)?.[1];
-  if (url.protocol !== 'https:' || url.hostname !== HOST || !url.pathname.startsWith('/view/') ||
-      url.username || url.password || url.port || url.hash || authority !== HOST) {
+  const isDefaultMedia = url.protocol === 'https:' && url.hostname === HOST &&
+    url.pathname.startsWith('/view/') && !url.username && !url.password &&
+    !url.port && !url.hash && !url.search && authority === HOST;
+  if (!isDefaultMedia && !isConfiguredSchoolUrl(url, schoolOrigin)) {
     throw new MediaDownloadError('forbidden', 'Attachment URL is not approved');
   }
   return url;
+}
+
+/** Private-LAN, ULA, and loopback addresses allowed only for the configured school host. */
+export function localNetworkIp(address: string): boolean {
+  if (!net.isIP(address)) return false;
+  try {
+    const parsed = ipaddr.parse(address);
+    if (parsed.kind() === 'ipv4') {
+      const range = (parsed as ipaddr.IPv4).range();
+      return range === 'private' || range === 'loopback';
+    }
+    const v6 = parsed as ipaddr.IPv6;
+    if (v6.isIPv4MappedAddress()) return localNetworkIp(v6.toIPv4Address().toString());
+    const range = v6.range();
+    return range === 'uniqueLocal' || range === 'loopback';
+  } catch { return false; }
 }
 
 export function publicIp(address: string): boolean {
@@ -167,14 +206,17 @@ export function pinnedLookup(address: string) {
   };
 }
 export function nativeRequestOptions(url:URL,pinned:string[]) {
-  return { method:'GET' as const, headers:{accept:'*/*'}, servername:url.hostname, rejectUnauthorized:true,
-    autoSelectFamily:false, lookup:pinnedLookup(pinned[0]) };
+  const common = { method:'GET' as const, headers:{accept:'*/*'}, autoSelectFamily:false, lookup:pinnedLookup(pinned[0]) };
+  if (url.protocol === 'http:') return common;
+  return { ...common, servername:url.hostname, rejectUnauthorized:true };
 }
-export async function requestPinned(url: URL, pinned: string[], maxBytes: number, timeoutMs: number, requestImpl: typeof https.request = https.request) {
+type PinnedRequestImpl = (url: URL, options: any, onResponse: (res: any) => void) => any;
+export async function requestPinned(url: URL, pinned: string[], maxBytes: number, timeoutMs: number, requestImpl?: PinnedRequestImpl) {
+  const impl: PinnedRequestImpl = requestImpl ?? (url.protocol === 'http:' ? http.request : https.request);
   return new Promise<{ status: number; headers: Record<string, string | undefined>; bytes: Buffer }>((resolve, reject) => {
     let settled=false;
     const fail=(error:unknown)=>{if(!settled){settled=true;reject(error);}};
-    const req = requestImpl(url, nativeRequestOptions(url,pinned), res => {
+    const req = impl(url, nativeRequestOptions(url,pinned), res => {
       const status=res.statusCode??0;
       const rawLength=res.headers['content-length'];
       const length=typeof rawLength==='string' && /^\d+$/.test(rawLength)?Number(rawLength):undefined;
@@ -209,7 +251,8 @@ export async function downloadMedia(rawUrl: string, filenameValue: unknown, decl
   active++; activeOwners.set(ownerKey,(activeOwners.get(ownerKey) ?? 0)+1);
   let reservedBytes=0;
   try {
-    const url = validatedMediaUrl(rawUrl); const filename = safeFilename(filenameValue);
+    const schoolOrigin = options.schoolOrigin === undefined ? configuredSchoolOrigin() : options.schoolOrigin;
+    const url = validatedMediaUrl(rawUrl, schoolOrigin); const filename = safeFilename(filenameValue);
     if (!filename) throw new MediaDownloadError('unsupported_type','Attachment filename is unsupported');
     const ext = filename.split('.').at(-1)?.toLowerCase() ?? ''; const spec = MIME_BY_EXT[ext];
     if (!spec || !DEFAULT_ALLOWED.has(spec.kind)) throw new MediaDownloadError('unsupported_type','Attachment file type is unsupported');
@@ -217,7 +260,10 @@ export async function downloadMedia(rawUrl: string, filenameValue: unknown, decl
     if ((declared && !MIME_ALIASES[spec.kind].includes(declared)) || (declared && declared === 'application/zip')) throw new MediaDownloadError('unsupported_type','Attachment MIME type does not match its filename');
     const resolve = options.resolve ?? (async host => dns.lookup(host,{all:true,verbatim:true}));
     const addresses = await bounded(resolve(url.hostname), options.timeoutMs ?? TIMEOUT_MS);
-    if (!addresses.length || addresses.some(x => !publicIp(x.address))) throw new MediaDownloadError('forbidden','Attachment server address is not public');
+    const allowPrivate = isConfiguredSchoolUrl(url, schoolOrigin);
+    if (!addresses.length || addresses.some(x => !(publicIp(x.address) || (allowPrivate && localNetworkIp(x.address))))) {
+      throw new MediaDownloadError('forbidden','Attachment server address is not public');
+    }
     const configuredMax=options.maxBytes ?? MAX_BYTES;
     const ownerLimited=quota.maxBytes-budget.bytes-budget.reserved<configuredMax;
     const maxBytes=Math.min(configuredMax,quota.maxBytes-budget.bytes-budget.reserved);

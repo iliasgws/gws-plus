@@ -78,6 +78,36 @@ The Docker image listens on port 3000. Mount a durable private volume at
 configuration through the deployment secret manager. `.env.example` contains
 no secret values.
 
+## Self-hosted school server
+
+`BOTI_BASE_URL` defaults to the Boti Education Green Wood API over HTTPS
+(`https://boti.education/p/greenwood/botiapi/`). Set it to the complete API
+base of a self-hosted school server (for example
+`https://ecole.example/botiapi/`); the service appends flat `/botiapi/` route
+names unchanged, so `login`, `acces_check`, `devoirs`, `messages`, and the
+verified write routes keep working. Credentials, query strings, and fragments
+are rejected.
+
+Production deployments must use HTTPS. Plain HTTP is allowed only when both
+conditions hold: `BOTI_ALLOW_INSECURE_HTTP=true` is set explicitly, and the
+base host is a private-LAN, loopback, or local-only host (`10/8`, `172.16/12`,
+`192.168/16`, `169.254/16`, `127/8`, `::1`, `fc00::/7`, `localhost`,
+`*.local`, `*.lan`, `*.internal`, `*.home.arpa`). A public host over HTTP is
+rejected even with the opt-in. For a LAN development server:
+
+```sh
+BOTI_BASE_URL=http://192.168.1.50:8080/botiapi/
+BOTI_ALLOW_INSECURE_HTTP=true
+```
+
+Signed media downloads accept the configured school origin under `/view/`
+paths (optionally with a path prefix before `/view/`) in addition to the
+default `media.boti.education` host. The DNS-pinned public-IP check still
+blocks every other private address: private-LAN, ULA, and loopback answers are
+allowed only for the exact configured school host, never for the default
+media host or a foreign host. HTTP media transport is used only for an
+opted-in HTTP school origin; HTTPS stays pinned with certificate validation.
+
 ## Browser pages
 
 The login, student-choice, consent, account and error pages share one shell
@@ -159,9 +189,11 @@ API scopes. This lets clients such as ChatGPT request a refresh token without
 advertising `offline_access` as a resource permission. The service downloads only PDFs from verified Bibliothèque detail attachments, with a 15 MiB cap,
 strict media-host validation, no redirects, and no persistence. Other signed
 file URLs returned by Boti expire and are not stable links. Download helpers
-validate and pin public DNS addresses to the TLS request; they accept only the
-approved Boti media origin, reject redirects, validate file types and bound
-time, bytes, concurrency and per-account/student download budgets. Downloaded
+validate and pin DNS addresses to the request; they accept only the default
+Boti media origin or the configured school origin, reject redirects, validate
+file types and bound time, bytes, concurrency and per-account/student download
+budgets. Private-network DNS answers are allowed only for the configured
+school host; all other hosts require public addresses and TLS pinning. Downloaded
 files are never executed or stored. Binary extraction/rendering depends on the
 assistant; receiving bytes does not prove the client can read every format.
 
