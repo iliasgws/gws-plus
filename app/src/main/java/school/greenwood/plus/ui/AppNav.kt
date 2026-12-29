@@ -4,6 +4,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.scaleOut
@@ -11,7 +12,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
@@ -37,12 +40,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -69,6 +76,7 @@ import school.greenwood.plus.ui.components.DispositionAdaptative
 import school.greenwood.plus.ui.components.EmptyState
 import school.greenwood.plus.ui.components.GlassScene
 import school.greenwood.plus.ui.components.LocalScreenBackdrop
+import school.greenwood.plus.ui.components.ShellGlassScene
 import school.greenwood.plus.ui.components.backdropSiActif
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -281,6 +289,67 @@ internal fun ongletActifDe(
     return routesPile.filterNotNull().lastOrNull { it in racines }
 }
 
+private val LocalTransitionOnglet = staticCompositionLocalOf<TransitionOnglet?> { null }
+
+/** Durée du glissement horizontal d'un changement d'onglet. */
+private const val DureeGlissementOngletMs = 300
+
+/**
+ * Sens du changement d'onglet : +1 quand l'onglet d'arrivée est à droite de
+ * l'onglet de départ, -1 quand il est à gauche, 0 quand ce n'est pas un
+ * changement d'onglet valide du mode courant.
+ */
+internal fun sensChangementOnglet(
+    mode: ModeCompte,
+    depart: String?,
+    arrivee: String?,
+): Int {
+    if (depart == null || arrivee == null) return 0
+    val onglets = ongletsPour(mode).map { it.route }
+    val departIndex = onglets.indexOf(depart)
+    val arriveeIndex = onglets.indexOf(arrivee)
+    return when {
+        departIndex < 0 || arriveeIndex < 0 || departIndex == arriveeIndex -> 0
+        arriveeIndex > departIndex -> 1
+        else -> -1
+    }
+}
+
+/**
+ * Retient la direction d'un changement d'onglet demandé par l'utilisateur.
+ * Le NavHost la lit au début de la transition, même quand l'écran quitté est
+ * une sous-page (conversation, post, etc.) dont la route n'est pas un onglet.
+ */
+@Stable
+internal class TransitionOnglet {
+    var cible by mutableStateOf<String?>(null)
+        private set
+    var sens by mutableIntStateOf(0)
+        private set
+
+    val actif: Boolean
+        get() = sens != 0 && cible != null
+
+    fun préparer(depart: String?, arrivee: String, mode: ModeCompte) {
+        val direction = sensChangementOnglet(mode, depart, arrivee)
+        sens = direction
+        cible = if (direction != 0) arrivee else null
+    }
+
+    fun terminer() {
+        sens = 0
+        cible = null
+    }
+
+    fun directionPour(mode: ModeCompte, depart: String?, arrivee: String?): Int {
+        if (arrivee == null) return 0
+        val direct = sensChangementOnglet(mode, depart, arrivee)
+        if (direct != 0) return direct
+        val racines = routesOngletsPour(mode)
+        return if (depart !in racines && arrivee == cible) sens else 0
+    }
+}
+
 /** La coquille : barre basse 6 onglets à accents + piles d'onglets. */
 @Composable
 fun Shell(container: AppContainer) {
@@ -295,13 +364,27 @@ fun Shell(container: AppContainer) {
     val modeCompte by container.session.modeCompte.collectAsStateWithLifecycle(initialValue = ModeCompte.Parent)
     val ongletsActifs = ongletsPour(modeCompte)
     val ongletActif = ongletActifDe(stack.map { it.destination?.route }, modeCompte) ?: RouteDépart
+    val transitionOnglet = remember { TransitionOnglet() }
+    val naviguerOnglet: (String) -> Unit = { route ->
+        transitionOnglet.préparer(ongletActif, route, modeCompte)
+        navController.allerÀLOnglet(route)
+    }
+
+    // La direction ne vaut que pour la transition en cours. On l'efface après
+    // la durée du glissement pour que le retour suivant retrouve ses coins
+    // arrondis (issue #124).
+    LaunchedEffect(transitionOnglet.cible) {
+        val cible = transitionOnglet.cible ?: return@LaunchedEffect
+        delay(DureeGlissementOngletMs.toLong() + 60L)
+        if (transitionOnglet.cible == cible) transitionOnglet.terminer()
+    }
 
     // Mode parent (6 onglets) ou élève (7 onglets) — la barre et les gardes
     // suivent ce choix, réglable dans Paramètres. Un onglet de l'autre mode
     // encore ouvert est refermé sur l'accueil — jamais de racine interdite.
     LaunchedEffect(modeCompte, routeCourante) {
         if (estRouteOngletInterdite(routeCourante, modeCompte)) {
-            navController.allerÀLOnglet(RouteDépart)
+            naviguerOnglet(RouteDépart)
         }
     }
 
@@ -334,14 +417,18 @@ fun Shell(container: AppContainer) {
     }
 
     val screenBackdrop = rememberLayerBackdrop()
-    CompositionLocalProvider(LocalGwsAccent provides accentAnimé, LocalScreenBackdrop provides screenBackdrop) {
+    CompositionLocalProvider(
+        LocalGwsAccent provides accentAnimé,
+        LocalScreenBackdrop provides screenBackdrop,
+        LocalTransitionOnglet provides transitionOnglet,
+    ) {
         DispositionAdaptative { largeur ->
         val rail = largeur >= 840.dp
         val choisirOnglet: (String) -> Unit = { route ->
             if (quizEnJeu) ongletEnAttente = route
-            else navController.allerÀLOnglet(route)
+            else naviguerOnglet(route)
         }
-        GlassScene(Modifier.fillMaxSize()) {
+        ShellGlassScene(Modifier.fillMaxSize(), backdrop = screenBackdrop) {
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             bottomBar = {
@@ -362,8 +449,34 @@ fun Shell(container: AppContainer) {
                 .weight(1f).fillMaxSize()
                 .backdropSiActif(screenBackdrop)
                 .background(RegistreTheme.colors.paper),
-            enterTransition = { fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 24 } },
-            exitTransition = { fadeOut(tween(140)) },
+            enterTransition = {
+                val sens = transitionOnglet.directionPour(
+                    modeCompte,
+                    initialState.destination.route,
+                    targetState.destination.route,
+                )
+                if (sens != 0) {
+                    slideInHorizontally(
+                        animationSpec = tween(DureeGlissementOngletMs, easing = FastOutSlowInEasing),
+                    ) { largeur -> if (sens > 0) largeur else -largeur }
+                } else {
+                    fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 24 }
+                }
+            },
+            exitTransition = {
+                val sens = transitionOnglet.directionPour(
+                    modeCompte,
+                    initialState.destination.route,
+                    targetState.destination.route,
+                )
+                if (sens != 0) {
+                    slideOutHorizontally(
+                        animationSpec = tween(DureeGlissementOngletMs, easing = FastOutSlowInEasing),
+                    ) { largeur -> if (sens > 0) -largeur else largeur }
+                } else {
+                    fadeOut(tween(140))
+                }
+            },
             popEnterTransition = { fadeIn(tween(180)) },
             popExitTransition = { fadeOut(tween(240)) + scaleOut(tween(240), targetScale = 0.92f) },
             // Predictive gestures have separate defaults; popExitTransition alone
@@ -380,9 +493,9 @@ fun Shell(container: AppContainer) {
                         container = container,
                         padding = padding,
                         ouvrirParametres = { navController.allerDétail("parametres") },
-                        ouvrirDevoirs = { navController.allerÀLOnglet("devoirs") },
-                        ouvrirExamens = { navController.allerÀLOnglet("examens") },
-                        ouvrirNotes = { navController.allerÀLOnglet("notes") },
+                        ouvrirDevoirs = { naviguerOnglet("devoirs") },
+                        ouvrirExamens = { naviguerOnglet("examens") },
+                        ouvrirNotes = { naviguerOnglet("notes") },
                     )
                 } else RegistreScreen(
                     container = container,
@@ -392,12 +505,12 @@ fun Shell(container: AppContainer) {
                     ouvrirParamètres = { navController.allerDétail("parametres") },
                     ouvrirRepas = { navController.allerDétail("repas-invite") },
                     ouvrirPost = { id -> navController.allerDétail("post/$id") },
-                    ouvrirEmploi = { navController.allerÀLOnglet("cours") },
+                    ouvrirEmploi = { naviguerOnglet("cours") },
                     // « Notes » ouvre l'écran des notes en détail : le parent
                     // y accède depuis l'accueil sans onglet dédié, et le retour
                     // Android revient sur le Registre.
                     ouvrirNotes = { navController.allerDétail("notes-parent") },
-                    ouvrirDevoirs = { navController.allerÀLOnglet("devoirs") },
+                    ouvrirDevoirs = { naviguerOnglet("devoirs") },
                     // « Voir tout » ouvre le flux des actualités en détail :
                     // retour Android = de retour sur le Registre (pile inchangée).
                     ouvrirActualités = { navController.allerDétail("actualites") },
@@ -475,7 +588,7 @@ fun Shell(container: AppContainer) {
                 CoursScreen(
                     container = container,
                     padding = padding,
-                    onOuvrirRessources = { navController.allerÀLOnglet("documents") },
+                    onOuvrirRessources = { naviguerOnglet("documents") },
                 )
             }
             écran("devoirs") {
@@ -644,7 +757,7 @@ fun Shell(container: AppContainer) {
                 onQuitter = {
                     ongletEnAttente = null
                     navController.popBackStack("quiz/{quizId}", inclusive = true, saveState = false)
-                    navController.allerÀLOnglet(cible)
+                    naviguerOnglet(cible)
                 },
             )
         }
@@ -660,10 +773,11 @@ private fun NavGraphBuilder.écran(
     content: @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit,
 ) {
     composable(route = route, arguments = arguments) { entrée ->
+        val glissementOnglet = LocalTransitionOnglet.current?.actif == true
         val arrondi by transition.animateFloat(
             transitionSpec = { tween(240, easing = LinearEasing) },
             label = "coinsRetour",
-        ) { état -> if (état == EnterExitState.PostExit) 28f else 0f }
+        ) { état -> if (état == EnterExitState.PostExit && !glissementOnglet) 28f else 0f }
         // Both entries can be visible during predictive back. The preview must
         // use its own route, not Shell's still-current outgoing destination.
         CompositionLocalProvider(

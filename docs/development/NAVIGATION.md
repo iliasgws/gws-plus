@@ -111,6 +111,20 @@ width change, preserving its ViewModel and draft. Compact windows show only the
 conversation. Post, homework and quiz details, the new-message form and settings
 are centered at a maximum width of 840 dp.
 
+## Glissement entre onglets (issue #248)
+
+Un changement d'onglet racine glisse horizontalement dans le sens de l'ordre
+des onglets : vers la droite, l'ancien écran sort à gauche et le nouveau entre
+par la droite ; vers la gauche, l'inverse. `sensChangementOnglet` calcule la
+direction pour les six onglets parent et les sept onglets élève.
+`TransitionOnglet` retient la direction pendant la transition, y compris
+quand l'écran quitté est une sous-page dont la route n'est pas un onglet.
+Après 300 ms, la direction est effacée pour que le retour suivant retrouve ses
+coins arrondis. Les transitions de détail, le retour prédictif et les piles
+par onglet restent inchangés. La coquille utilise `ShellGlassScene` : même
+fond dégradé que `GlassScene`, mais avec le `screenBackdrop` déjà enregistré
+au lieu d'une seconde couche de verre.
+
 ## Rounded destination exits (issue #124)
 
 All shell destinations use the shared `écran` wrapper in `AppNav.kt`. Its
