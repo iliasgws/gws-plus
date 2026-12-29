@@ -21,8 +21,9 @@ Since issue #109 the images of Actualités (list and post detail, cover + galler
 ## Language rules
 
 - **User-facing text is French.** Every French word MUST keep its proper accents: é, è, ê, ë, à, â, ç, î, ï, ô, û, ù, ü, ÿ, œ. Never strip accents from French text — not in UI strings, not in documentation, not in commit messages, not in PR titles. This includes capitalized words: write « École », not « Ecole »; « élèves », not « eleves ».
+- **Write clear, natural, neutral French.** Avoid slang, familiar turns and unnecessary anglicisms. Prefer common French words (for example « application » rather than « app ») except for exact UI labels, code identifiers, commands, endpoints, file paths and issue references. Use short sentences and precise verbs. Release notes state facts without hype and keep the Keep a Changelog categories.
 - **Agent-facing documentation (including this file) is English**, so any agent can work with it regardless of locale.
-- When editing existing French content, preserve existing accents and fix any that are missing. Before submitting, re-read all French text you touched and check every word for correct accents.
+- When editing existing French content, preserve existing accents and fix any that are missing. Before submitting, re-read all French text you touched and check every word for correct accents. A wording pass must not change facts, versions, hashes, links, identifiers or behaviour.
 
 ## Repository structure
 

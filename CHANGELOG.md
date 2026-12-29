@@ -1,33 +1,38 @@
 # Changelog
 
-Toutes les évolutions notables de Greenwood School + sont listées ici.
+Toutes les évolutions notables de Greenwood School + sont présentées ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/) ; chaque
-version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/releases).
+version correspond à une [publication GitHub](https://github.com/iliasgws/gws-plus/releases).
 
-## [0.9.13-beta.1] — 2026-10-06
 ## [Non publié]
 
 ### Ajouté
 
 - Espace web enseignant et administration (`web-ecole/`, issue #259) :
-  application React/TypeScript responsive au langage visuel « Le registre »,
-  mode démonstration hors serveur avec données fictives, client d’API REST
-  `/api/` aligné sur `docs/api/SELF-HOSTED-API.md` et écrans pour les classes,
-  élèves, emploi du temps, devoirs,
-  actualités, messagerie, notes et examens, absences et discipline,
-  documents, bibliothèque, quiz, demandes et boutique.
-- Serveur scolaire auto-hébergé (`serveur/`, issue #259, chantier 1) : service Node.js/TypeScript et PostgreSQL avec migrations SQL, jeu de démonstration fictif, façade `/p/<slug>/botiapi/` compatible avec l'application Android, API REST `/api/` avec sessions révocables et rôles, stockage privé des fichiers, médias locaux signés (15–20 minutes), Docker Compose, tests d'intégration et documentation (`docs/development/SCHOOL-SERVER.md`, `docs/api/SELF-HOSTED-API.md`).
+  application React/TypeScript responsive reprenant le langage visuel
+  « Le registre », mode de démonstration hors serveur avec données fictives,
+  client d'API REST `/api/` aligné sur `docs/api/SELF-HOSTED-API.md` et écrans
+  pour les classes, les élèves, l'emploi du temps, les devoirs, les actualités,
+  la messagerie, les notes et examens, les absences et la discipline, les
+  documents, la bibliothèque, les quiz, les demandes et la boutique.
+- Serveur scolaire auto-hébergé (`serveur/`, issue #259, chantier 1) : service
+  Node.js/TypeScript et PostgreSQL avec migrations SQL, jeu de démonstration
+  fictif, façade `/p/<slug>/botiapi/` compatible avec l'application Android,
+  API REST `/api/` avec sessions révocables et rôles, stockage privé des
+  fichiers, médias locaux signés (15 à 20 minutes), Docker Compose, tests
+  d'intégration et documentation (`docs/development/SCHOOL-SERVER.md`,
+  `docs/api/SELF-HOSTED-API.md`).
 - Serveur scolaire configurable côté clients (issue #259) : l'application
   Android lit l'adresse de l'API par la propriété de compilation
-  `gwsSchoolServerUrl` (Boti Education par défaut) et par un réglage
-  Paramètres → « Serveur de l'école » ; changer de serveur efface
+  `gwsSchoolServerUrl` (Boti Education par défaut) et par le réglage
+  Paramètres → « Serveur de l'école ». Changer de serveur efface
   systématiquement la session, les caches de données, les médias et
   l'instantané du registre. Les médias signés et les URLs relatives sont
   résolus sur l'hôte configuré avec la même identité de cache stable.
 - Serveur MCP hébergé : `BOTI_BASE_URL` accepte un serveur auto-hébergé en
   HTTPS, ou en HTTP clair uniquement avec `BOTI_ALLOW_INSECURE_HTTP=true` et
-  un hôte privé/boucle locale ; les téléchargements de médias autorisent
-  l'hôte scolaire configuré pour les chemins signés `/view/` sans élargir
+  un hôte privé ou de boucle locale. Les téléchargements de médias autorisent
+  l'hôte scolaire configuré pour les chemins signés `/view/`, sans élargir
   l'autorisation d'adresses privées aux autres hôtes.
 
 ### Modifié
@@ -38,9 +43,9 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ## [0.12.0] — 2026-12-29
 
-Version stable après la préversion 0.12.0-beta.1, acceptée par
-l'utilisateur avec sa demande de publication stable. Voir la section bêta
-ci-dessous pour le détail.
+Version stable qui suit la préversion 0.12.0-beta.1. Elle est publiée après
+accord explicite de l'utilisateur. Voir la section bêta ci-dessous pour le
+détail.
 
 ## [0.12.0-beta.1] — 2026-12-29
 
@@ -48,23 +53,23 @@ ci-dessous pour le détail.
 
 - Regroupe les changements depuis la version 0.11.0 : absences repliées,
   classification IA côté serveur, serveur communautaire verrouillé, détail
-  des fiches Documents, en-têtes et pieds en verre au-dessus du contenu et
+  des fiches Documents, en-têtes et pieds en verre au-dessus du contenu, et
   accélération des données et du rendu.
 
 ### Modifié
 
-- Accueil (mode parent) : la section « Absences et retards » garde une
-  seule carte de synthèse, marquée « Total enregistré » pour préciser que
-  les décomptes ne concernent ni la journée ni la semaine en cours. Un
-  chevron dans l'en-tête déplie les listes détaillées à la demande, et les
-  cartes de détail apparaissent ensemble en s'agrandissant depuis derrière
-  la carte de synthèse (issue #194).
-- Classification IA de l'espace élève désormais **100 % côté serveur**
-  communautaire : l'app appelle `POST /ia/classer` par lots bornés et reçoit
-  les décisions finales (type, catégorie, confiance, origine, date). Jev,
-  le seuil de confiance, l'heuristique de repli, l'extraction des dates et le
-  cache mémoire vivent sur le serveur ; l'app ne porte plus de clé, de LLM de
-  repli ni d'heuristique locale pour le classement.
+- Accueil (mode parent) : la section « Absences et retards » garde une seule
+  carte de synthèse, marquée « Total enregistré » pour préciser que les
+  décomptes ne concernent ni la journée ni la semaine en cours. Un chevron
+  dans l'en-tête déplie les listes détaillées à la demande, et les cartes de
+  détail apparaissent ensemble en s'agrandissant depuis derrière la carte de
+  synthèse (issue #194).
+- Classification IA de l'espace élève désormais **entièrement côté serveur**
+  communautaire : l'application appelle `POST /ia/classer` par lots bornés et
+  reçoit les décisions finales (type, catégorie, confiance, origine, date).
+  Jev, le seuil de confiance, l'heuristique de repli, l'extraction des dates et
+  le cache mémoire vivent sur le serveur ; l'application ne porte plus de clé,
+  de LLM de repli ni d'heuristique locale pour le classement.
 - Serveur communautaire verrouillé sur `http://192.168.1.136:8090` : le champ
   d'URL disparaît des Paramètres et une ancienne valeur enregistrée est
   ignorée ; la communauté et la classification utilisent toujours cette
@@ -73,35 +78,40 @@ ci-dessous pour le détail.
 ### Corrigé
 
 - Onglet Documents : une fiche de la Bibliothèque s'ouvre désormais sur une
-  feuille de détail qui affiche le texte de consigne (`description`) et
-  toutes les pièces jointes signées (`files[]`), avec téléchargement par
-  fichier et « Tout télécharger » dès deux fichiers. Auparavant, seul le
-  premier fichier était téléchargé et le texte était ignoré.
-- La classification IA est mise en cache localement par session et par
-  contenu (empreinte SHA-256) : seuls les contenus absents du cache partent
-  au serveur, en lots parallèles et annulables.
-- Verre liquide : les en-têtes et pieds de page en verre sont désormais
-  peints sur un panneau de verre dépoli explicitement au-dessus du contenu
-  défilant. Le texte de la page ne traverse plus les titres, la recherche,
-  les catégories ni le composeur (issue #235).
+  feuille de détail qui affiche le texte de consigne (`description`) et toutes
+  les pièces jointes signées (`files[]`), avec téléchargement par fichier et
+  « Tout télécharger » dès deux fichiers. Auparavant, seul le premier fichier
+  était téléchargé et le texte était ignoré.
+- La classification IA est mise en cache localement par session et par contenu
+  (empreinte SHA-256) : seuls les contenus absents du cache partent au serveur,
+  en lots parallèles et annulables.
+- Verre liquide : les en-têtes et pieds de page en verre sont désormais peints
+  sur un panneau de verre dépoli placé explicitement au-dessus du contenu
+  défilant. Le texte de la page ne traverse plus les titres, la recherche, les
+  catégories ni le composeur (issue #235).
 
 ### Performances
 
-- Accélération de la couche de données : décodage JSON hors thread principal, requêtes et chauffage dédupliqués, caches disque inchangés non réécrits, médias bornés et repli des actualités allégé.
-- Regroupe les rafraîchissements de l'accueil et des examens, lance les données avant `acces_check` sur une session déjà validée, n'exécute le contrôle des mises à jour qu'une fois par ouverture et construit les dépendances non critiques à la demande.
-- Allège le rendu du verre sur les appareils intermédiaires et modestes
+- Accélération de la couche de données : décodage JSON hors du thread
+  principal, requêtes et chauffage dédupliqués, caches disque inchangés non
+  réécrits, médias bornés et repli des actualités allégé.
+- Regroupement des actualisations de l'accueil et des examens, lancement des
+  données avant `acces_check` sur une session déjà validée, contrôle des mises
+  à jour exécuté une seule fois par ouverture et construction des dépendances
+  non critiques à la demande.
+- Allègement du rendu du verre sur les appareils intermédiaires et modestes
   (surfaces teintées sans couche graphique, boutons et interrupteurs sans
-  échantillonnage du fond), décode les illustrations WebP hors du thread
-  principal, passe Paramètres et le panneau IA en composition paresseuse et
-  évite les recompositions pendant le zoom des images.
+  échantillonnage du fond), décodage des illustrations WebP hors du thread
+  principal, composition paresseuse de Paramètres et du panneau IA, et
+  suppression des recompositions pendant le zoom des images.
 
 ## [0.11.0] — 2026-12-25
 
-Version stable après les préversions 0.11.0-beta.1 et 0.11.0-beta.2,
-acceptée par l'utilisateur avec sa demande de publication stable. Elle
-regroupe les nouveautés de la vague du 20 décembre 2026 et le correctif de
-navigation « Actualités » en mode parent. Voir les sections bêta ci-dessous
-pour le détail.
+Version stable qui suit les préversions 0.11.0-beta.1 et 0.11.0-beta.2. Elle
+est publiée après accord explicite de l'utilisateur. Elle regroupe les
+nouveautés de la vague du 20 décembre 2026 et le correctif de navigation
+« Actualités » en mode parent. Voir les sections bêta ci-dessous pour le
+détail.
 
 ## [0.11.0-beta.2] — 2026-12-25
 
@@ -112,7 +122,7 @@ pour le détail.
 
 ### Corrigé
 
-- En mode parent, « Actualités » ouvert depuis Plus ou depuis le Registre
+- En mode parent, « Actualités », ouvert depuis Plus ou depuis le Registre,
   reste un écran de détail : la barre garde l'onglet d'origine (Plus ou
   Registre) actif et le retour Android revient à l'écran précédent, sans
   renvoyer vers l'accueil. En mode élève, « Actualités » reste un onglet.
@@ -121,60 +131,62 @@ pour le détail.
 
 ### Préversion (bêta)
 
-- Fusion des modes élève et parent, de Liquid Glass, de la communauté en lecture seule, des notes, examens, absences, discipline, calendriers et des améliorations de la vague du 20 décembre.
+- Fusion des modes élève et parent, de Liquid Glass, de la communauté en
+  lecture seule, des notes, examens, absences, discipline, calendriers et des
+  améliorations de la vague du 20 décembre.
 
 ### Ajouté
 
-- Une seconde application de démonstration, « GWS+ Élève », s'installe à
-  côté de l'application réelle (`school.greenwood.plus.eleve`) et fonctionne
+- Une seconde application de démonstration, « GWS+ Élève », s'installe à côté
+  de l'application réelle (`school.greenwood.plus.eleve`) et fonctionne
   entièrement hors ligne, sans aucune permission réseau. Elle ne montre à
   l'élève que cinq écrans — Devoirs, Examens, Notes, Calendrier et Cours —
-  remplis de données fictives calculées autour du jour courant. Les
-  actualités, les messages, les demandes administratives et la boutique
-  n'existent pas dans cette version. Elle se construit avec
-  `./gradlew :app:assembleEleve` et n'est jamais publiée : `assembleRelease`
-  reste réservé à l'application réelle. Chaque devoir s'ouvre sur sa
-  consigne et ses pièces jointes fictives, chaque examen sur ses chapitres,
-  et les contrôles passés montrent la copie corrigée — réponses de l'élève,
-  corrections en rouge et note. Une préversion en brouillon, `v0.11.0-eleve`,
-  porte l'APK de démonstration ; elle n'apparaît pas dans la liste publique
-  et ne peut jamais être proposée comme mise à jour de l'application réelle.
-  La démonstration porte sa propre version (`0.11.0-eleve`, versionCode 125) :
-  elle évolue sans changer le versionCode ni le versionName de l'application
+  remplis de données fictives calculées autour du jour courant. Les actualités,
+  les messages, les demandes administratives et la boutique n'existent pas dans
+  cette version. Elle se construit avec `./gradlew :app:assembleEleve` et n'est
+  jamais publiée : `assembleRelease` reste réservé à l'application réelle.
+  Chaque devoir s'ouvre sur sa consigne et ses pièces jointes fictives, chaque
+  examen sur ses chapitres, et les contrôles passés montrent la copie corrigée
+  — réponses de l'élève, corrections en rouge et note. Une préversion en
+  brouillon, `v0.11.0-eleve`, porte l'APK de démonstration ; elle n'apparaît
+  pas dans la liste publique et ne peut jamais être proposée comme mise à jour
+  de l'application réelle. La démonstration porte sa propre version
+  (`0.11.0-eleve`, versionCode 125) : elle évolue sans changer le versionCode
+  ni le versionName de l'application réelle.
+- Prototype Web Compose/Wasm dans `web/` (#165), avec le vrai moteur
+  KMPLiquidGlass, le fond fourni, un bouton ancré à déformation élastique et
+  une barre de navigation tactile à lentille mobile, réfraction chromatique et
+  flou arrière léger.
+- Composants réutilisables, documentation et compétence d'agent dédiée ; les
+  clics et les glissements partagent la compression et le rebond du sélecteur.
+
+- La démonstration « GWS+ Élève » (`school.greenwood.plus.eleve`, version
+  `0.14.0-eleve`) s'installe à côté de l'application réelle et fonctionne
+  entièrement hors ligne, sans aucune permission réseau. Elle ne montre à
+  l'élève que cinq écrans — Devoirs, Examens, Notes, Calendrier et Cours —
+  remplis de données fictives calculées autour du jour courant. Chaque devoir
+  s'ouvre sur sa consigne et ses pièces jointes fictives ; chaque examen sur
+  ses chapitres, et les contrôles passés montrent la copie corrigée (réponses
+  en bleu, corrections en rouge, note). L'interface reprend le Liquid Glass de
+  la bêta : cartes en verre, barre d'onglets et barres de lecture flottantes
+  au-dessus du contenu, liseré spéculaire, transitions à ressort, chiffres et
+  jauges animés. Un menu liquide s'ouvre depuis le coin supérieur droit : le
+  bouton se comprime à l'appui, le panneau grandit depuis son coin avec un
+  ressort amorti, ses lignes se révèlent en cascade et l'icône se replie en
+  croix. Une lumière suit le doigt et le verre se déforme pendant l'appui et le
+  glissement. Elle se construit avec `./gradlew :app:assembleEleve` et n'est
+  jamais publiée : `assembleRelease` reste réservé à l'application réelle. La
+  démonstration porte sa propre version, réglée dans `androidComponents` ; la
+  mettre à jour ne change ni le versionCode ni le versionName de l'application
   réelle.
-- Prototype Web Compose/Wasm dans `web/` (#165), avec le vrai moteur KMPLiquidGlass,
-  le fond fourni, un bouton ancré à déformation élastique et une barre de navigation
-  tactile à lentille mobile, réfraction chromatique et flou arrière léger.
-- Composants réutilisables, documentation et compétence d’agent dédiée ; clics et
-  glissements partagent la compression et le rebond du sélecteur.
+
 ### Changé
 
 - La barre des six onglets adopte une surface arrondie translucide à reflet
   lumineux, liseré discret et capsule d'accent dégradée. Un appui comprime
   brièvement le contenu de l'onglet avant le rebond ; les libellés, les
-  accents, les zones tactiles et la navigation Android sont conservés.
-  Cet effet visuel ne réalise pas encore le flou ni la réfraction du fond.
-### Ajouté
-
-- Une seconde application de démonstration, « GWS+ Élève »
-  (`school.greenwood.plus.eleve`, version `0.14.0-eleve`), s'installe à côté de
-  l'application réelle et fonctionne entièrement hors ligne, sans aucune
-  permission réseau. Elle ne montre à l'élève que cinq écrans — Devoirs,
-  Examens, Notes, Calendrier et Cours — remplis de données fictives calculées
-  autour du jour courant. Chaque devoir s'ouvre sur sa consigne et ses pièces
-  jointes fictives ; chaque examen sur ses chapitres, et les contrôles passés
-  montrent la copie corrigée (réponses en bleu, corrections en rouge, note).
-  L'interface reprend le Liquid Glass de la bêta : cartes en verre, barre
-  d'onglets et barres de lecture flottantes au-dessus du contenu, liseré
-  spéculaire, transitions à ressort, chiffres et jauges animés. Un menu
-  liquide s'ouvre depuis le coin haut-droit : le bouton se comprime à
-  l'appui, le panneau grandit depuis son coin avec un ressort amorti, ses
-  lignes se révèlent en cascade et l'icône se replie en croix. Une lumière
-  suit le doigt et le verre se déforme pendant l'appui et le glissement. Elle se construit avec `./gradlew :app:assembleEleve` et n'est
-  jamais publiée : `assembleRelease` reste réservé à l'application réelle. La
-  démonstration porte sa propre version, réglée dans `androidComponents`, donc
-  la mettre à jour ne change ni le versionCode ni le versionName de
-  l'application réelle.
+  accents, les zones tactiles et la navigation Android sont conservés. Cet
+  effet visuel ne réalise pas encore le flou ni la réfraction du fond.
 
 ### Corrigé
 

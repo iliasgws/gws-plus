@@ -1,43 +1,45 @@
 # Contribuer à Greenwood School +
 
-Merci de l'intérêt ! Le projet est jeune et les règles sont simples.
+Merci de votre intérêt. Le projet est jeune et les règles sont simples.
 
 ## Avant de proposer
 
-1. **Ouvre une issue d'abord** pour toute fonctionnalité nouvelle — le
-   protocole réseau impose de vérifier avant d'écrire (un envoi raté ne doit
-   jamais être silencieux pour un parent).
-2. Les faits de protocole viennent de
+1. **Ouvrez d'abord une issue** pour toute nouvelle fonctionnalité. Le
+   protocole réseau impose de vérifier avant d'écrire : un envoi manqué ne doit
+   jamais rester silencieux pour un parent.
+2. Les faits de protocole proviennent de
    [`docs/api/BOTI-API.md`](docs/api/BOTI-API.md) et
-   [`docs/api/ENDPOINT-MAP.md`](docs/api/ENDPOINT-MAP.md) ; tout ce qui y est
-   marqué UNVERIFIED demande une vérification réelle avant d'être branché.
+   [`docs/api/ENDPOINT-MAP.md`](docs/api/ENDPOINT-MAP.md). Tout ce qui y est
+   marqué UNVERIFIED doit être vérifié sur le serveur réel avant d'être
+   branché dans un parcours utilisateur.
 
-## Les règles non négociables
+## Règles essentielles
 
-- **Le français garde ses accents** — é, è, ê, à, ç, œ… partout : chaînes UI,
-  docs, messages de commit. « École », jamais « Ecole ».
-- **Aucun secret, aucune donnée personnelle** dans le dépôt — pas de jetons,
-  pas de captures contenant votre nom ou celui de votre enfant, pas de logs
+- **Le français conserve ses accents** — é, è, ê, à, ç, œ… partout : chaînes
+  de l'interface, documentation, messages de commit. « École », jamais
+  « Ecole ».
+- **Aucun secret ni donnée personnelle** dans le dépôt : pas de jetons, pas
+  de captures contenant votre nom ou celui de votre enfant, pas de journaux
   de paramètres de requête (voir
   [`docs/security/SECURITY-NOTES.md`](docs/security/SECURITY-NOTES.md)).
-- **Des commits courts et impératifs**, une seule langue par commit.
-- **Une branche par changement, une PR par branche** — jamais de commit
-  direct sur `main`.
+- **Des commits courts et à l'impératif**, avec une seule langue par commit.
+- **Une branche par changement, une pull request par branche** — ne validez
+  jamais directement sur `main`.
 
-## Vérifier son travail
+## Vérifier votre travail
 
 ```bash
 ./gradlew :app:assembleDebug       # doit réussir
-./gradlew :app:testDebugUnitTest   # doit passer, zéro échec
+./gradlew :app:testDebugUnitTest   # doit passer, sans aucun échec
 ```
 
 Ajoutez des tests unitaires pour toute logique testable sans Android
-(normalisateurs, parsing, fenêtres de dates) — le motif existe dans
-`app/src/test/`.
+(normalisateurs, analyse de données, fenêtres de dates). Des exemples
+existent dans `app/src/test/`.
 
 ## En résumé
 
-- `README.md` — la porte d'entrée, ne pas en faire un entrepôt de doc
-- `docs/` — tout le reste, indexé dans [`docs/README.md`](docs/README.md)
-- [`docs/product/ROADMAP.md`](docs/product/ROADMAP.md) — ce sur quoi on
-  travaille ; mettez-la à jour dans la même PR que votre changement
+- `README.md` — la porte d'entrée ; n'en faites pas un dépôt de documentation.
+- `docs/` — tout le reste, indexé dans [`docs/README.md`](docs/README.md).
+- [`docs/product/ROADMAP.md`](docs/product/ROADMAP.md) — les travaux en
+  cours ; mettez-la à jour dans la même pull request que votre changement.
