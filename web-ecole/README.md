@@ -3,8 +3,9 @@
 Application web autonome, rangée dans `web-ecole/`, pour les enseignants et
 l’administration de Greenwood School (issue #259). Elle reprend le langage
 visuel « Le registre » (`docs/product/DESIGN.md`) et parle à l’API REST
-`/api/` du serveur scolaire auto-hébergé, ou fonctionne entièrement hors
-serveur en mode démonstration.
+`/api/` du serveur scolaire auto-hébergé selon le contrat
+[`../docs/api/SELF-HOSTED-API.md`](../docs/api/SELF-HOSTED-API.md), ou
+fonctionne entièrement hors serveur en mode démonstration.
 
 Aucune donnée réelle d’élève n’est présente dans le dépôt : la démonstration
 n’utilise que des données fictives, datées autour du jour courant, avec des
@@ -78,57 +79,64 @@ Aucun appel réseau n’est effectué en mode démonstration.
 | Boutique et commandes (`#/boutique`) | accès refusé | oui | Liste des commandes, mise à jour du statut, catalogue des produits. |
 
 Une route réservée à l’administration affiche un message d’accès refusé
-clair à un compte enseignant, avec un lien vers le tableau de bord.
+clair à un compte enseignant, avec un lien vers le tableau de bord. Le rôle
+serveur `vie_scolaire` ouvre l’espace d’administration côté web ; le serveur
+contrôle ensuite les écritures autorisées par ressource.
 
-## Contrat d’API et hypothèses d’adaptation
+## Contrat d’API et adaptations
 
-Tout le dialogue avec le serveur est isolé dans **`src/api/client.ts`** ;
-l’interface (`src/api/types.ts`, `src/api/demo.ts`) ne voit jamais de JSON
-brut. Le serveur publie le contrat exact dans
-`docs/api/SELF-HOSTED-API.md` (chantier serveur de l’issue #259). Tant que ce
-document n’est pas disponible dans la branche, le client applique les
-hypothèses suivantes, volontairement regroupées dans ce module pour être
-alignées rapidement :
+Le dialogue avec le serveur est isolé dans **`web-ecole/src/api/client.ts`**
+et suit le contrat publié dans
+[`../docs/api/SELF-HOSTED-API.md`](../docs/api/SELF-HOSTED-API.md).
+L’interface ne voit jamais de JSON brut : les normalisateurs traduisent les
+réponses vers les modèles de `src/api/types.ts`, et `construireCharge`
+produit les corps attendus.
 
-- **Base** : `VITE_API_BASE_URL` ou `/api`. Authentification :
-  `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`. Le corps de
-  connexion est `{ email, password }` ; la réponse peut contenir
-  `token`/`accessToken`/`jeton` et `user`/`utilisateur` ou les champs à plat.
-  Le jeton est envoyé en `Authorization: Bearer …` et les cookies sont inclus.
-- **Ressources** : `GET` et `POST /<ressource>`, `GET`, `PUT` et `DELETE`
-  `/<ressource>/<id>` pour `classes`, `eleves`, `enseignants`, `matieres`,
-  `emploi-du-temps`, `devoirs`, `actualites`, `messages`, `notes`, `examens`,
-  `absences`, `discipline`, `documents`, `bibliotheque`, `quiz`, `demandes`.
-- **Enveloppes** : une liste peut être un tableau nu ou être enveloppée dans
-  `data`, `items`, `resultats`, `results`, `elements`, `<ressource>` (avec
-  `creneaux` pour l’emploi du temps). Un élément créé ou modifié peut être
-  enveloppé dans `data`, `item`, `element`, `resultat`, `<ressource>` ou son
-  singulier (`devoir`, `classe`, `eleve`, etc., table `CLES_SINGULIER`). Une
-  réponse vide à une création renvoie la charge utile avec un identifiant
-  local. Les modifications envoient une charge partielle en `PUT` ; si le
-  serveur exige la ressource complète, adapter `modifier` pour fusionner
-  l’existant avant l’envoi.
-- **Erreurs** : le message est lu dans `error`, `erreur` ou `message`
-  (chaîne ou objet `{ message }`), sinon un message français est choisi selon
-  le code HTTP. Une réponse 401 hors connexion efface la session et affiche
-  « Votre session a expiré. Reconnectez-vous. ». Une panne réseau affiche
-  « Connexion impossible. Vérifiez votre réseau ou l’adresse du serveur. ».
-- **Pièces jointes** : dès qu’un `File` est présent, le corps passe en
-  `multipart/form-data` : champ `donnees` contenant le JSON sans les fichiers,
-  puis chaque fichier ajouté sous le champ répété `fichiers`. En démonstration,
-  les images et petits fichiers sont conservés en URL de données pour l’aperçu.
-- **Champs imbriqués** : la modération des commentaires et la mise à jour des
-  remises d’un devoir passent par un `PUT` sur la ressource parente
-  (`actualites/<id>` ou `devoirs/<id>`), faute d’endpoints dédiés dans la
-  liste fournie. Les normalisateurs (`normaliser*`) acceptent les variantes
-  françaises, anglaises et `snake_case` des champs et des statuts.
-- **Boutique** : `GET /boutique` accepte `{ produits, commandes }` ou un
-  tableau mixte ; la mise à jour d’une commande fait `PUT /boutique/<id>`
-  (méthode `cheminCommande` à adapter si un sous-chemin dédié existe).
+- **Authentification** : `POST /auth/login` avec `{ login, password }`
+  (e-mail ou téléphone), réponse `{ data: { token, expires_at, user,
+  permissions } }`. Le jeton est envoyé en `Authorization: Bearer …` et le
+  cookie HttpOnly `gws_session` est transmis (`credentials: 'include'`).
+  `POST /auth/logout`, `GET /auth/me`. Le rôle serveur `vie_scolaire` est
+  rattaché à l’administration côté web ; le serveur reste seul juge des
+  écritures autorisées par ressource.
+- **CRUD** : `GET` et `POST /<ressource>`, `GET`, `PATCH` et `DELETE
+  /<ressource>/<id>`. Les réponses sont `{ data: … }` ou `{ data: [...],
+  total }` ; une suppression répond `204`. Les mises à jour sont partielles
+  (`PATCH`).
+- **Erreurs** : le message français de `{ error: code, message }` est
+  affiché en priorité, sinon un message français par statut HTTP. Un `401`
+  hors connexion efface la session et affiche « Votre session a expiré.
+  Reconnectez-vous. ». Une panne réseau affiche un message dédié.
+- **Médias** : chaque fichier est d’abord téléversé sur `POST /medias`
+  (multipart, champ `file`, 25 Mio maximum), puis son identifiant est
+  transmis (`media_ids`, `images_media_ids`, `media_id` ou
+  `fichiers[].media_id`). Les URLs signées reçues sont conservées dans
+  `PieceJointe.url`. En démonstration, les images et petits fichiers sont
+  gardés en URL de données pour l’aperçu.
 
-Pour aligner le client sur `docs/api/SELF-HOSTED-API.md`, modifier en priorité
-`src/api/client.ts` : chemins, `CLES_SINGULIER`, `preparerCorps`, messages
-d’erreur et normalisateurs. Les écrans n’ont pas à changer.
+Adaptations entre les modèles de l’interface et le contrat serveur (toutes
+dans `construireCharge` et les normalisateurs) :
+
+| Ressource | Adaptation |
+| --- | --- |
+| `classes` | `nom`, `niveau`, `annee_scolaire` ; `salle` et professeur principal restent des champs de démonstration. |
+| `eleves` | Comptes lus dans `parents[]` et `login` ; le formulaire écrit `nom`, `prenom`, `date_naissance`, `classe_id`, `login`. La création de comptes parents n’est pas exposée par `/api/eleves`. |
+| `enseignants` | `matiereIds` → `matiere_id` (première matière cochée) ; `motDePasse` → `password` (obligatoire à la création, jamais conservé en démonstration). |
+| `emploi-du-temps` | `debut`/`fin` → `heure_debut`/`heure_fin`, identifiants en `snake_case`. |
+| `devoirs` | `piecesJointes` → `media_ids` ; `statut` → `publie` ; les remises viennent de `soumissions[]` (lecture seule côté serveur). |
+| `actualites` | `contenu` → `description`, `statut` → `visible`, images → `images_media_ids`, pièces jointes → `media_ids` ; commentaires modérés via `PATCH`/`DELETE /actualites/:id/commentaires/:cid`. |
+| `messages` | Catégorie résolue (ou créée) via `/messages/themes` puis `theme_id` ; réponse via `POST /messages/:id/reponses` avec `media_ids` ; nouveau fil avec `parent_id` et `eleve_id`. |
+| `notes`, `examens` | `intitule`/`valeur` → `titre`/`note` ; `heure` → `heure_debut`, `chapitres` → `description`. |
+| `absences`, `discipline` | `eleve_id`, `date`, `type`, `justifie`, `justification_motif` ; discipline : `label` et `description` ; classe déduite de l’élève à l’affichage. |
+| `documents`, `bibliotheque` | Document : un média (`media_id`) ; bibliothèque : `fichiers[].media_id` ; `statut` → `visible`. |
+| `quiz` | `titre`/`description` → `label`/`presentation` ; questions `question`, `bonne_reponse` (texte), `reponses[].correct` ; `statut` → `visible`. |
+| `demandes` | Réponse et statut envoyés ensemble à `POST /demandes/:id/reponses` ; le message famille est reconstruit depuis `reponses[]` si besoin. |
+| `boutique` | `GET /boutique` → `data.produits` et `data.commandes` ; statuts `en_cours`/`validee`/`annulee` ↔ `en-cours`/`validee`/`annulee` ; `PATCH /boutique/commandes/:id`. |
+
+Pour faire évoluer l’adaptation, modifier en priorité `src/api/client.ts` :
+`construireCharge` pour les corps envoyés, les normalisateurs pour les
+réponses, et les méthodes dédiées (`repondreMessage`, `modererCommentaire`,
+`repondreDemande`, `modifierCommande`). Les écrans n’ont pas à changer.
 
 ## Accessibilité et responsive
 
@@ -157,13 +165,17 @@ cd web-ecole
 npm test
 ```
 
-La suite Vitest + Testing Library compte 40 tests répartis en 5 fichiers :
+La suite Vitest + Testing Library compte 43 tests répartis en 5 fichiers :
 
-- `src/api/client.test.ts` : connexion, jeton Bearer, 401 et expiration de
-  session, erreurs réseau et serveur en français, normalisation des listes,
-  CRUD et multipart, boutique, normalisateurs métier ;
+- `src/api/client.test.ts` : connexion `{ login, password }` et réponse
+  `{ data }`, rôle `vie_scolaire`, jeton Bearer, 401 et expiration de
+  session, messages d’erreur français, normalisation des listes, CRUD
+  `PATCH`, téléversement `/medias` puis `media_ids`, boutique et statut de
+  commande, réponses de messagerie, modération de commentaire, réponse à une
+  demande, normalisateurs métier ;
 - `src/api/demo.test.ts` : comptes fictifs, refus des mauvais identifiants,
-  CRUD local isolé, remises et commandes, persistance et réinitialisation ;
+  CRUD local isolé, remises et commandes, réponses/modération/demandes,
+  suppression du mot de passe enseignant, persistance et réinitialisation ;
 - `src/logique/calculs.test.ts` : moyenne pondérée, moyennes par élève et de
   classe, validation des notes, conflits d’emploi du temps, remises,
   absences, demandes et validation de quiz ;
@@ -192,7 +204,7 @@ web-ecole/
     ├── main.tsx, App.tsx           # point d’entrée et routes protégées
     ├── api/
     │   ├── types.ts                # modèles métier
-    │   ├── client.ts               # client REST et hypothèses d’adaptation
+    │   ├── client.ts               # client REST et adaptations au contrat
     │   ├── demo.ts                 # mode démonstration hors serveur
     │   └── fichiers.ts             # lecture des fichiers et pièces jointes
     ├── logique/
@@ -212,18 +224,29 @@ web-ecole/
 
 ## Limites connues
 
-- Le contrat `docs/api/SELF-HOSTED-API.md` du chantier serveur n’était pas
-  encore disponible dans la branche au moment de la rédaction : le client
-  applique les hypothèses documentées ci-dessus et devra être aligné si les
-  chemins, enveloppes ou champs multipart diffèrent.
-- Les écritures imbriquées (commentaires, remises) supposent que le serveur
-  accepte leur mise à jour via la ressource parente.
+- Le client a été aligné sur `docs/api/SELF-HOSTED-API.md` et le code
+  `serveur/` ; aucun test de bout en bout contre une instance PostgreSQL du
+  serveur n’a été exécuté dans ce chantier web.
+- Champs de confort du mode démonstration non stockés par le serveur réel :
+  salle et professeur principal des classes, durée d’absence, date, sanction
+  et auteur des entrées de discipline, coefficient d’examen, classe et points
+  d’un quiz. La discipline serveur se limite à `label` et `description`.
+- Les remises de devoirs sont en lecture seule en mode serveur (les élèves
+  les mettent à jour dans l’application) ; la démonstration permet de les
+  simuler.
+- Un document serveur porte un seul média : le premier fichier choisi est
+  téléversé ; la bibliothèque accepte plusieurs fichiers.
+- La création d’un fil de messagerie côté serveur exige un élève rattaché à
+  un parent (`parent_id`) ; les catégories inconnues sont créées via
+  `/messages/themes`.
+- La création de comptes parents n’est pas exposée par l’API `/api/eleves` ;
+  seuls les comptes parents déjà rattachés sont affichés.
 - Le mode démonstration conserve les aperçus des images et des petits
   fichiers dans `localStorage` ; les fichiers plus volumineux ne gardent que
   leurs métadonnées, et un dépassement de quota laisse les modifications en
   mémoire pour la session.
 - La boutique est une liste simple (commandes et produits) avec mise à jour
   du statut des commandes ; la création de produits et le planning des repas
-  invités ne sont pas encore exposés.
-- Les bulletins imprimables et l’import CSV/Excel ne font pas partie de cette
-  première version de l’espace web.
+  invités ne sont pas exposés.
+- Les bulletins imprimables, l’import CSV/Excel et la vérification sur
+  appareil réel ne font pas partie de cette première version de l’espace web.

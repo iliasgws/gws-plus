@@ -55,6 +55,8 @@ export interface Eleve {
   dateNaissance?: string;
   parentNom?: string;
   parentEmail?: string;
+  /** Identifiants des comptes parents rattachés (contrat serveur `parents[].id`). */
+  parentIds?: string[];
   eleveEmail?: string;
   telephone?: string;
 }
@@ -162,6 +164,7 @@ export interface FilMessage {
   participants: string[];
   classeId?: string;
   eleveId?: string;
+  parentId?: string;
   dateDernierMessage?: string;
   nonLu?: boolean;
   messages: MessageUnitaire[];
@@ -278,12 +281,7 @@ export interface ProduitBoutique {
   actif?: boolean;
 }
 
-export type StatutCommande =
-  | 'en_attente'
-  | 'en_preparation'
-  | 'prete'
-  | 'livree'
-  | 'annulee';
+export type StatutCommande = 'en_cours' | 'validee' | 'annulee';
 
 export interface ArticleCommande {
   nom: string;

@@ -22,13 +22,7 @@ import {
   VARIANTES_COMMANDE,
 } from '../logique/libelles';
 
-const STATUTS_COMMANDE: StatutCommande[] = [
-  'en_attente',
-  'en_preparation',
-  'prete',
-  'livree',
-  'annulee',
-];
+const STATUTS_COMMANDE: StatutCommande[] = ['en_cours', 'validee', 'annulee'];
 
 export function Boutique() {
   const { boutique, chargement, erreur, rafraichir, modifierCommande } = useBoutique();
@@ -65,9 +59,8 @@ export function Boutique() {
   const stats = useMemo(() => {
     return {
       total: commandes.length,
-      enAttente: commandes.filter((commande) => commande.statut === 'en_attente').length,
-      aPreparer: commandes.filter((commande) => commande.statut === 'en_preparation').length,
-      pretes: commandes.filter((commande) => commande.statut === 'prete').length,
+      enCours: commandes.filter((commande) => commande.statut === 'en_cours').length,
+      validees: commandes.filter((commande) => commande.statut === 'validee').length,
       montant: commandes
         .filter((commande) => commande.statut !== 'annulee')
         .reduce((somme, commande) => somme + commande.total, 0),
@@ -125,12 +118,10 @@ export function Boutique() {
               <span className="carte-stat-libelle">Commandes</span>
               <span className="carte-stat-note">{pluriel(produits.length, 'produit', 'produits')} au catalogue</span>
             </div>
-            <div className={`carte-stat${stats.enAttente > 0 ? ' carte-stat-action' : ''}`}>
-              <span className="carte-stat-valeur chiffres">{stats.enAttente}</span>
-              <span className="carte-stat-libelle">En attente</span>
-              <span className="carte-stat-note">
-                {stats.aPreparer} en préparation · {stats.pretes} prêtes
-              </span>
+            <div className={`carte-stat${stats.enCours > 0 ? ' carte-stat-action' : ''}`}>
+              <span className="carte-stat-valeur chiffres">{stats.enCours}</span>
+              <span className="carte-stat-libelle">En cours</span>
+              <span className="carte-stat-note">{stats.validees} validées</span>
             </div>
             <div className="carte-stat">
               <span className="carte-stat-valeur chiffres">{formatMontant(stats.montant)}</span>

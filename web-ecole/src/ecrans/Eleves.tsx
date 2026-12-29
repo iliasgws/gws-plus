@@ -409,13 +409,13 @@ export function Eleves() {
                 />
               </div>
               <div className="champ">
-                <label htmlFor="eleve-email">Compte élève (e-mail)</label>
+                <label htmlFor="eleve-email">Compte élève (identifiant ou e-mail)</label>
                 <input
                   id="eleve-email"
                   type="email"
                   value={formulaire.eleveEmail}
                   onChange={(evenement) => setFormulaire({ ...formulaire, eleveEmail: evenement.target.value })}
-                  placeholder="eleve@exemple.example"
+                  placeholder="eleve@exemple.example ou 06…"
                   aria-invalid={erreurFormulaire ? 'true' : undefined}
                 />
               </div>

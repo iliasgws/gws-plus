@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { messageErreur } from '../api/client';
 import { formatTaille, pieceJointeDepuisFichier } from '../api/fichiers';
 import type { Actualite, Commentaire, PieceJointe, StatutCommentaire, StatutPublication } from '../api/types';
@@ -287,24 +287,51 @@ function FormulaireActualiteModal({ actualite, onFermer, onEnregistre }: PropsFo
 }
 
 interface PropsModeration {
-  actualite: Actualite;
+  actualiteId: string;
   onFermer: () => void;
   onMessage: (message: string, erreur?: boolean) => void;
 }
 
-function ModerationCommentaires({ actualite, onFermer, onMessage }: PropsModeration) {
+function ModerationCommentaires({ actualiteId, onFermer, onMessage }: PropsModeration) {
+  const { api } = useSession();
   const actualites = useRessource('actualites');
+  const [detail, setDetail] = useState<Actualite | null>(
+    () => actualites.items.find((element) => element.id === actualiteId) ?? null,
+  );
+  const [chargement, setChargement] = useState(false);
   const [actionId, setActionId] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+
+  useEffect(() => {
+    let annule = false;
+    setChargement(true);
+    api
+      .obtenir<Actualite>('actualites', actualiteId)
+      .then((actualise) => {
+        if (!annule) setDetail(actualise);
+      })
+      .catch((erreurEnvoi) => {
+        if (!annule) setErreur(messageErreur(erreurEnvoi));
+      })
+      .finally(() => {
+        if (!annule) setChargement(false);
+      });
+    return () => {
+      annule = true;
+    };
+  }, [actualiteId, api]);
 
   const changerStatut = async (commentaire: Commentaire, statut: StatutCommentaire) => {
     setErreur(null);
     setActionId(commentaire.id);
-    const commentaires = actualite.commentaires.map((element) =>
-      element.id === commentaire.id ? { ...element, statut } : element,
-    );
     try {
-      await actualites.modifier(actualite.id, { commentaires });
+      const actualise = await api.modererCommentaire(
+        actualiteId,
+        commentaire.id,
+        statut === 'approuve',
+      );
+      setDetail(actualise);
+      await actualites.rafraichir();
       onMessage(`Le commentaire de ${commentaire.auteur} est maintenant « ${LIBELLES_COMMENTAIRE[statut]} ».`);
     } catch (erreurEnvoi) {
       setErreur(messageErreur(erreurEnvoi));
@@ -323,9 +350,9 @@ function ModerationCommentaires({ actualite, onFermer, onMessage }: PropsModerat
     setErreur(null);
     setActionId(commentaire.id);
     try {
-      await actualites.modifier(actualite.id, {
-        commentaires: actualite.commentaires.filter((element) => element.id !== commentaire.id),
-      });
+      const actualise = await api.supprimerCommentaire(actualiteId, commentaire.id);
+      setDetail(actualise);
+      await actualites.rafraichir();
       onMessage(`Le commentaire de ${commentaire.auteur} a été supprimé.`);
     } catch (erreurEnvoi) {
       setErreur(messageErreur(erreurEnvoi));
@@ -334,7 +361,8 @@ function ModerationCommentaires({ actualite, onFermer, onMessage }: PropsModerat
     }
   };
 
-  const tries = [...actualite.commentaires].sort((a, b) => {
+  const commentaires = detail?.commentaires ?? [];
+  const tries = [...commentaires].sort((a, b) => {
     const priorite = (statut: StatutCommentaire) => (statut === 'en_attente' ? 0 : statut === 'approuve' ? 1 : 2);
     return priorite(a.statut) - priorite(b.statut) || b.date.localeCompare(a.date);
   });
@@ -342,7 +370,7 @@ function ModerationCommentaires({ actualite, onFermer, onMessage }: PropsModerat
   return (
     <Modale
       titre="Modérer les commentaires"
-      sousTitre={actualite.titre}
+      sousTitre={detail?.titre ?? 'Chargement de l’actualité…'}
       onFermer={onFermer}
       large
     >
@@ -351,7 +379,9 @@ function ModerationCommentaires({ actualite, onFermer, onMessage }: PropsModerat
           <span>{erreur}</span>
         </Banniere>
       ) : null}
-      {tries.length === 0 ? (
+      {chargement && !detail ? (
+        <Chargement lignes={3} message="Chargement des commentaires…" />
+      ) : tries.length === 0 ? (
         <EtatVide
           titre="Aucun commentaire"
           description="Les commentaires des familles apparaîtront ici pour validation."
@@ -436,9 +466,6 @@ export function Actualites() {
       );
   }, [actualites.items, filtreStatut, recherche]);
 
-  const actualiteModeree = actualiteModereeId
-    ? actualites.items.find((element) => element.id === actualiteModereeId) ?? null
-    : null;
 
   const basculerEpingle = async (actualite: Actualite) => {
     setRetour(null);
@@ -709,9 +736,9 @@ export function Actualites() {
         />
       ) : null}
 
-      {actualiteModeree ? (
+      {actualiteModereeId ? (
         <ModerationCommentaires
-          actualite={actualiteModeree}
+          actualiteId={actualiteModereeId}
           onFermer={() => setActualiteModereeId(null)}
           onMessage={(message, erreur) => setRetour({ message, erreur: Boolean(erreur) })}
         />

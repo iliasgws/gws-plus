@@ -111,10 +111,12 @@ export function NotesExamens() {
   const nomClasse = (id: string) => classes.items.find((classe) => classe.id === id)?.nom ?? 'Classe';
   const nomMatiere = (id: string) => matieres.items.find((matiere) => matiere.id === id)?.nom ?? 'Matière';
   const eleveParId = (id: string) => eleves.items.find((eleve) => eleve.id === id);
+  const classeDeNote = (note: Note) =>
+    note.classeId || eleveParId(note.eleveId)?.classeId || '';
 
   const notesDeLaClasse = useMemo(
-    () => notes.items.filter((note) => note.classeId === filtreClasse),
-    [notes.items, filtreClasse],
+    () => notes.items.filter((note) => classeDeNote(note) === filtreClasse),
+    [notes.items, filtreClasse, eleves.items],
   );
 
   const moyennes = useMemo(
@@ -158,7 +160,7 @@ export function NotesExamens() {
 
   const chargerNote = (note: Note) => {
     setNoteEnEdition(note);
-    setFiltreClasse(note.classeId);
+    setFiltreClasse(classeDeNote(note));
     setEleveId(note.eleveId);
     setMatiereId(note.matiereId);
     setIntitule(note.intitule);

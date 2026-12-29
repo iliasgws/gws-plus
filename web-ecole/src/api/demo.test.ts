@@ -65,10 +65,49 @@ describe('DemoApi — CRUD local sans réseau', () => {
     const boutique = await api.chargerBoutique();
     expect(boutique.produits.length).toBeGreaterThan(0);
     expect(boutique.commandes.length).toBeGreaterThan(0);
-    const commande = await api.modifierCommande('cmd-1', { statut: 'prete' });
-    expect(commande.statut).toBe('prete');
+    const commande = await api.modifierCommande('cmd-1', { statut: 'validee' });
+    expect(commande.statut).toBe('validee');
     const rechargee = await api.chargerBoutique();
-    expect(rechargee.commandes.find((element) => element.id === 'cmd-1')?.statut).toBe('prete');
+    expect(rechargee.commandes.find((element) => element.id === 'cmd-1')?.statut).toBe('validee');
+  });
+
+  it('répond à un message, modère un commentaire et traite une demande', async () => {
+    const api = new DemoApi();
+    const fil = await api.repondreMessage('fil-1', 'Réponse locale', [], {
+      nom: 'Camille Moreau',
+      role: 'enseignant',
+    });
+    expect(fil.messages[fil.messages.length - 1]).toMatchObject({
+      auteur: 'Camille Moreau',
+      contenu: 'Réponse locale',
+    });
+
+    const actualite = await api.modererCommentaire('act-1', 'com-2', true);
+    expect(actualite.commentaires.find((commentaire) => commentaire.id === 'com-2')?.statut).toBe(
+      'approuve',
+    );
+    const apresSuppression = await api.supprimerCommentaire('act-1', 'com-2');
+    expect(apresSuppression.commentaires.some((commentaire) => commentaire.id === 'com-2')).toBe(
+      false,
+    );
+
+    const demande = await api.repondreDemande('dem-1', 'Certificat prêt', 'traitee');
+    expect(demande).toMatchObject({ reponse: 'Certificat prêt', statut: 'traitee' });
+    expect(demande.dateReponse).toBeTruthy();
+  });
+
+  it('ne conserve jamais le mot de passe d’un compte enseignant en démonstration', async () => {
+    const api = new DemoApi();
+    const cree = await api.creer<{ id: string; email: string }>('enseignants', {
+      prenom: 'Test',
+      nom: 'Admin',
+      email: 'test@ecole.example',
+      matiereIds: [],
+      motDePasse: 'secret-temporaire',
+    });
+    const instantane = api.instantane();
+    expect(JSON.stringify(instantane)).not.toContain('secret-temporaire');
+    expect(instantane.enseignants.some((enseignant) => enseignant.id === cree.id)).toBe(true);
   });
 
   it('persiste dans le stockage local et se réinitialise', async () => {

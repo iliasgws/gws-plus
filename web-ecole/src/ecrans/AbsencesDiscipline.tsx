@@ -84,6 +84,9 @@ export function AbsencesDiscipline() {
 
   const nomClasse = (id: string) => classes.items.find((classe) => classe.id === id)?.nom ?? 'Classe';
   const trouverEleve = (id: string) => eleves.items.find((eleve) => eleve.id === id);
+  const classeDEleve = (eleveId: string) => trouverEleve(eleveId)?.classeId ?? '';
+  const classeAbsence = (absence: Absence) => absence.classeId || classeDEleve(absence.eleveId);
+  const classeDiscipline = (incident: Discipline) => incident.classeId || classeDEleve(incident.eleveId);
   const nomEleve = (id: string) => {
     const eleve = trouverEleve(id);
     return eleve ? `${eleve.prenom} ${eleve.nom}` : 'Élève inconnu';
@@ -91,7 +94,7 @@ export function AbsencesDiscipline() {
 
   const absencesFiltrees = useMemo(() => {
     return absences.items
-      .filter((absence) => !filtreClasse || absence.classeId === filtreClasse)
+      .filter((absence) => !filtreClasse || classeAbsence(absence) === filtreClasse)
       .filter((absence) => {
         if (filtreStatut === 'a_justifier') return !absence.justifie;
         if (filtreStatut === 'justifie') return absence.justifie;
@@ -107,7 +110,7 @@ export function AbsencesDiscipline() {
 
   const disciplineFiltrees = useMemo(() => {
     return discipline.items
-      .filter((incident) => !filtreClasse || incident.classeId === filtreClasse)
+      .filter((incident) => !filtreClasse || classeDiscipline(incident) === filtreClasse)
       .filter((incident) =>
         correspondRecherche(
           recherche,
@@ -502,7 +505,7 @@ export function AbsencesDiscipline() {
                       {absencesFiltrees.map((absence) => (
                         <tr key={absence.id}>
                           <td className="cellule-principale">{nomEleve(absence.eleveId)}</td>
-                          <td>{nomClasse(absence.classeId)}</td>
+                          <td>{nomClasse(classeAbsence(absence))}</td>
                           <td>
                             <Badge variante={absence.type === 'retard' ? 'attente' : 'neutre'}>
                               {absence.type === 'retard' ? 'Retard' : 'Absence'}
@@ -646,7 +649,7 @@ export function AbsencesDiscipline() {
                       {disciplineFiltrees.map((incident) => (
                         <tr key={incident.id}>
                           <td className="cellule-principale">{nomEleve(incident.eleveId)}</td>
-                          <td>{nomClasse(incident.classeId)}</td>
+                          <td>{nomClasse(classeDiscipline(incident))}</td>
                           <td className="cellule-nombre">{formatDateCourte(incident.date)}</td>
                           <td>
                             <Badge variante="violet">{incident.type}</Badge>

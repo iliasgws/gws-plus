@@ -12,9 +12,9 @@ import {
 } from '../composants/Composants';
 import { Icone } from '../composants/Icones';
 import { useRessource } from '../contexte/EcoleContexte';
+import { useSession } from '../contexte/SessionContexte';
 import { statistiquesDemandes } from '../logique/calculs';
 import {
-  aujourdhuiIso,
   correspondRecherche,
   formatDateCourte,
   formatDateFr,
@@ -26,6 +26,7 @@ import {
 } from '../logique/libelles';
 
 export function Demandes() {
+  const { api } = useSession();
   const demandes = useRessource('demandes');
   const classes = useRessource('classes');
   const eleves = useRessource('eleves');
@@ -37,7 +38,6 @@ export function Demandes() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [retour, setRetour] = useState<{ message: string; erreur: boolean } | null>(null);
   const [enregistrement, setEnregistrement] = useState(false);
-  const aujourdhui = aujourdhuiIso();
 
   const stats = statistiquesDemandes(demandes.items);
 
@@ -101,12 +101,12 @@ export function Demandes() {
     setEnregistrement(true);
     setErreur(null);
     try {
-      const cloture = statut === 'traitee' || statut === 'refusee';
-      await demandes.modifier(selection.id, {
-        statut,
-        reponse: reponse.trim() || undefined,
-        dateReponse: cloture ? aujourdhui : undefined,
-      });
+      if (reponse.trim()) {
+        await api.repondreDemande(selection.id, reponse.trim(), statut);
+      } else {
+        await demandes.modifier(selection.id, { statut });
+      }
+      await demandes.rafraichir();
       setRetour({
         message: `La demande « ${selection.sujet} » a été mise à jour (${LIBELLES_DEMANDE[statut].toLowerCase()}).`,
         erreur: false,
@@ -337,7 +337,7 @@ export function Demandes() {
                   </dl>
                   <hr className="separateur" />
                   <h3>Message de la famille</h3>
-                  <p style={{ whiteSpace: 'pre-wrap' }}>{selection.contenu}</p>
+                  <p style={{ whiteSpace: 'pre-wrap' }}>{selection.contenu || 'Aucun message complémentaire.'}</p>
                   {selection.reponse ? (
                     <>
                       <hr className="separateur" />

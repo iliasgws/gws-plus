@@ -19,6 +19,7 @@ interface FormulaireEnseignant {
   nom: string;
   email: string;
   telephone: string;
+  motDePasse: string;
   matiereIds: string[];
 }
 
@@ -40,6 +41,7 @@ export function EquipeEtMatieres() {
     nom: '',
     email: '',
     telephone: '',
+    motDePasse: '',
     matiereIds: [],
   });
   const [erreurEnseignant, setErreurEnseignant] = useState<string | null>(null);
@@ -61,9 +63,10 @@ export function EquipeEtMatieres() {
             nom: enseignant.nom,
             email: enseignant.email,
             telephone: enseignant.telephone ?? '',
+            motDePasse: '',
             matiereIds: enseignant.matiereIds,
           }
-        : { prenom: '', nom: '', email: '', telephone: '', matiereIds: [] },
+        : { prenom: '', nom: '', email: '', telephone: '', motDePasse: '', matiereIds: [] },
     );
     setErreurEnseignant(null);
     setModaleEnseignant(true);
@@ -80,11 +83,16 @@ export function EquipeEtMatieres() {
       setErreurEnseignant('Saisissez une adresse e-mail valide pour le compte enseignant.');
       return;
     }
+    if (!enseignantEnEdition && !formulaireEnseignant.motDePasse.trim()) {
+      setErreurEnseignant('Le mot de passe initial est obligatoire pour créer un compte enseignant.');
+      return;
+    }
     const donnees = {
       prenom: formulaireEnseignant.prenom.trim(),
       nom: formulaireEnseignant.nom.trim(),
       email: formulaireEnseignant.email.trim(),
       telephone: formulaireEnseignant.telephone.trim() || undefined,
+      motDePasse: formulaireEnseignant.motDePasse || undefined,
       matiereIds: formulaireEnseignant.matiereIds,
     };
     setEnregistrement(true);
@@ -431,9 +439,31 @@ export function EquipeEtMatieres() {
                   }
                 />
               </div>
+              <div className="champ">
+                <label htmlFor="ens-mot-de-passe">
+                  {enseignantEnEdition ? 'Nouveau mot de passe (facultatif)' : 'Mot de passe initial'}
+                </label>
+                <input
+                  id="ens-mot-de-passe"
+                  type="password"
+                  autoComplete="new-password"
+                  value={formulaireEnseignant.motDePasse}
+                  onChange={(evenement) =>
+                    setFormulaireEnseignant({ ...formulaireEnseignant, motDePasse: evenement.target.value })
+                  }
+                  aria-invalid={erreurEnseignant ? 'true' : undefined}
+                  required={!enseignantEnEdition}
+                />
+                <span className="indication">
+                  Jamais réaffiché ensuite ; en démonstration, il n’est pas conservé.
+                </span>
+              </div>
             </div>
             <fieldset className="champ" style={{ border: 0, padding: 0, margin: 0 }}>
               <legend className="etiquette">Matières enseignées</legend>
+              <span className="indication">
+                Le serveur associe une matière principale par enseignant ; la première cochée est retenue.
+              </span>
               <div className="puces-filtres" style={{ marginTop: 6 }}>
                 {matieres.items.length === 0 ? (
                   <span className="texte-secondaire">Créez d’abord des matières.</span>

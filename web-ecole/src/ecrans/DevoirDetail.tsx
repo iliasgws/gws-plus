@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { messageErreur } from '../api/client';
 import { formatTaille } from '../api/fichiers';
-import type { StatutRemise } from '../api/types';
+import type { Devoir, StatutRemise } from '../api/types';
 import {
   Badge,
   Banniere,
@@ -12,6 +12,7 @@ import {
 } from '../composants/Composants';
 import { Icone } from '../composants/Icones';
 import { useRessource } from '../contexte/EcoleContexte';
+import { useSession } from '../contexte/SessionContexte';
 import {
   remisesParDefaut,
   statistiquesRemises,
@@ -34,6 +35,7 @@ import { FormulaireDevoirModal } from './FormulaireDevoir';
 
 export function DevoirDetail() {
   const { id } = useParams<{ id: string }>();
+  const { api, modeDemo } = useSession();
   const devoirs = useRessource('devoirs');
   const classes = useRessource('classes');
   const matieres = useRessource('matieres');
@@ -43,8 +45,29 @@ export function DevoirDetail() {
   const [retour, setRetour] = useState<string | null>(null);
   const [erreurAction, setErreurAction] = useState<string | null>(null);
   const [miseAJour, setMiseAJour] = useState<string | null>(null);
+  const [detail, setDetail] = useState<Devoir | null>(null);
 
-  const devoir = devoirs.items.find((element) => element.id === id);
+  // Le serveur renvoie les soumissions dans GET /devoirs/:id (pas dans la liste).
+  useEffect(() => {
+    if (!id || modeDemo) {
+      setDetail(null);
+      return;
+    }
+    let annule = false;
+    api
+      .obtenir<Devoir>('devoirs', id)
+      .then((complet) => {
+        if (!annule) setDetail(complet);
+      })
+      .catch(() => {
+        // Le devoir de la liste reste affiché si le détail est indisponible.
+      });
+    return () => {
+      annule = true;
+    };
+  }, [id, api, modeDemo]);
+
+  const devoir = detail ?? devoirs.items.find((element) => element.id === id);
 
   if (devoirs.chargement && devoirs.items.length === 0) {
     return (
@@ -84,7 +107,8 @@ export function DevoirDetail() {
     setErreurAction(null);
     try {
       const statut = devoir.statut === 'publie' ? 'brouillon' : 'publie';
-      await devoirs.modifier(devoir.id, { statut });
+      const resultat = await devoirs.modifier(devoir.id, { statut });
+      if (!modeDemo) setDetail(resultat);
       setRetour(statut === 'publie' ? 'Le devoir est maintenant publié.' : 'Le devoir est repassé en brouillon.');
     } catch (erreur) {
       setErreurAction(messageErreur(erreur));
@@ -283,21 +307,27 @@ export function DevoirDetail() {
                           <Badge variante={VARIANTES_REMISE[statut]}>{LIBELLES_REMISE[statut]}</Badge>
                         </td>
                         <td>
-                          <label className="sr-only" htmlFor={`remise-${eleve.id}`}>
-                            Statut de remise pour {eleve.prenom} {eleve.nom}
-                          </label>
-                          <select
-                            id={`remise-${eleve.id}`}
-                            value={statut}
-                            disabled={miseAJour === eleve.id}
-                            onChange={(evenement) => {
-                              void changerRemise(eleve.id, evenement.target.value as StatutRemise);
-                            }}
-                          >
-                            <option value="non_remis">Non remis</option>
-                            <option value="remis">Remis</option>
-                            <option value="en_retard">En retard</option>
-                          </select>
+                          {modeDemo ? (
+                            <>
+                              <label className="sr-only" htmlFor={`remise-${eleve.id}`}>
+                                Statut de remise pour {eleve.prenom} {eleve.nom}
+                              </label>
+                              <select
+                                id={`remise-${eleve.id}`}
+                                value={statut}
+                                disabled={miseAJour === eleve.id}
+                                onChange={(evenement) => {
+                                  void changerRemise(eleve.id, evenement.target.value as StatutRemise);
+                                }}
+                              >
+                                <option value="non_remis">Non remis</option>
+                                <option value="remis">Remis</option>
+                                <option value="en_retard">En retard</option>
+                              </select>
+                            </>
+                          ) : (
+                            <span className="texte-secondaire">Mis à jour par l’élève</span>
+                          )}
                         </td>
                       </tr>
                     );
@@ -307,7 +337,10 @@ export function DevoirDetail() {
             </div>
           )}
           <p className="texte-secondaire">
-            {pluriel(elevesClasse.length, 'élève suivi', 'élèves suivis')} — les statuts sont enregistrés dans le devoir.
+            {pluriel(elevesClasse.length, 'élève suivi', 'élèves suivis')} —{' '}
+            {modeDemo
+              ? 'les statuts sont enregistrés dans le devoir.'
+              : 'le statut des remises est mis à jour par les élèves depuis l’application.'}
           </p>
         </article>
       </div>
@@ -316,7 +349,8 @@ export function DevoirDetail() {
         <FormulaireDevoirModal
           devoir={devoir}
           onFermer={() => setModaleOuverte(false)}
-          onEnregistre={(_devoir, message) => {
+          onEnregistre={(devoirMisAJour, message) => {
+            if (!modeDemo) setDetail(devoirMisAJour);
             setModaleOuverte(false);
             setRetour(message);
           }}

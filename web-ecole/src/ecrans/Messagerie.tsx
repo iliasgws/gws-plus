@@ -26,7 +26,7 @@ import { CATEGORIES_MESSAGES_DEFAUT } from '../logique/libelles';
 export function Messagerie() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { session, modeDemo } = useSession();
+  const { session, modeDemo, api } = useSession();
   const messages = useRessource('messages');
   const classes = useRessource('classes');
   const eleves = useRessource('eleves');
@@ -81,7 +81,7 @@ export function Messagerie() {
 
   // Marque le fil ouvert comme lu.
   useEffect(() => {
-    if (!filActif || !filActif.nonLu) return;
+    if (!filActif || !filActif.nonLu || !modeDemo) return;
     let annule = false;
     messages
       .modifier(filActif.id, { nonLu: false })
@@ -94,7 +94,7 @@ export function Messagerie() {
       annule = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filActif?.id, filActif?.nonLu]);
+  }, [filActif?.id, filActif?.nonLu, modeDemo]);
 
   const estMoi = (message: MessageUnitaire) =>
     message.auteur === nomUtilisateur ||
@@ -132,20 +132,12 @@ export function Messagerie() {
     if (!utilisateur) return;
     setEnvoiEnCours(true);
     setRetour(null);
-    const nouveauMessage: MessageUnitaire = {
-      id: `msg-${Date.now()}`,
-      auteur: nomUtilisateur,
-      role: utilisateur.role,
-      date: new Date().toISOString(),
-      contenu: reponse.trim(),
-      piecesJointes: piecesReponse,
-    };
     try {
-      await messages.modifier(filActif.id, {
-        messages: [...filActif.messages, nouveauMessage],
-        dateDernierMessage: nouveauMessage.date,
-        nonLu: false,
+      await api.repondreMessage(filActif.id, reponse.trim(), piecesReponse, {
+        nom: nomUtilisateur,
+        role: utilisateur.role,
       });
+      await messages.rafraichir();
       setReponse('');
       setPiecesReponse([]);
       setRetour({ message: 'Votre réponse a été envoyée.', erreur: false });
@@ -180,6 +172,7 @@ export function Messagerie() {
     }
     if (!utilisateur) return;
     const maintenant = new Date().toISOString();
+    const eleveChoisi = eleves.items.find((eleve) => eleve.id === eleveId);
     const nouveau: Omit<FilMessage, 'id'> & { id?: string } = {
       sujet: sujet.trim(),
       categorie,
@@ -189,6 +182,7 @@ export function Messagerie() {
         .filter(Boolean),
       classeId: classeId || undefined,
       eleveId: eleveId || undefined,
+      parentId: eleveChoisi?.parentIds?.[0],
       dateDernierMessage: maintenant,
       nonLu: false,
       messages: [

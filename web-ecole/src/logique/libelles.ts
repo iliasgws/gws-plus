@@ -57,18 +57,14 @@ export const VARIANTES_DEMANDE: Record<StatutDemande, VarianteBadge> = {
 };
 
 export const LIBELLES_COMMANDE: Record<StatutCommande, string> = {
-  en_attente: 'En attente',
-  en_preparation: 'En préparation',
-  prete: 'Prête',
-  livree: 'Livrée',
+  en_cours: 'En cours',
+  validee: 'Validée',
   annulee: 'Annulée',
 };
 
 export const VARIANTES_COMMANDE: Record<StatutCommande, VarianteBadge> = {
-  en_attente: 'attente',
-  en_preparation: 'info',
-  prete: 'violet',
-  livree: 'succes',
+  en_cours: 'attente',
+  validee: 'succes',
   annulee: 'neutre',
 };
 

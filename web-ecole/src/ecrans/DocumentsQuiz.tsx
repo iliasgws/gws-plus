@@ -83,6 +83,10 @@ function FormulaireRessourceModal({ nom, element, onFermer, onEnregistre }: Prop
       setErreur('Choisissez une matière.');
       return;
     }
+    if (!estBibliotheque && fichiers.length === 0) {
+      setErreur('Ajoutez un fichier au document : le serveur exige un média pour chaque document.');
+      return;
+    }
     const donnees = {
       titre: titre.trim(),
       description: description.trim(),

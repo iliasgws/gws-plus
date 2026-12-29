@@ -24,10 +24,12 @@ import type {
   Matiere,
   NomRessource,
   Note,
+  PieceJointe,
   Quiz,
   RessourceBibliotheque,
   ResultatConnexion,
   Role,
+  StatutDemande,
   Utilisateur,
 } from './types';
 import { dateRelativeIso } from '../logique/format';
@@ -949,7 +951,7 @@ export function creerEtatDemo(): EtatDemo {
           { nom: 'Carnet de correspondance', quantite: 2, prixUnitaire: 25 },
         ],
         total: 170,
-        statut: 'en_attente',
+        statut: 'en_cours',
       },
       {
         id: 'cmd-2',
@@ -959,7 +961,7 @@ export function creerEtatDemo(): EtatDemo {
         date: dateRelativeIso(-2),
         articles: [{ nom: 'Carte de cantine (10 repas)', quantite: 1, prixUnitaire: 85 }],
         total: 85,
-        statut: 'en_preparation',
+        statut: 'en_cours',
       },
       {
         id: 'cmd-3',
@@ -969,7 +971,7 @@ export function creerEtatDemo(): EtatDemo {
         date: dateRelativeIso(-2),
         articles: [{ nom: 'Trousse Greenwood', quantite: 1, prixUnitaire: 45 }],
         total: 45,
-        statut: 'prete',
+        statut: 'validee',
       },
       {
         id: 'cmd-4',
@@ -982,7 +984,7 @@ export function creerEtatDemo(): EtatDemo {
           { nom: 'Carte de cantine (10 repas)', quantite: 1, prixUnitaire: 85 },
         ],
         total: 205,
-        statut: 'livree',
+        statut: 'validee',
       },
     ],
   };
@@ -1126,6 +1128,10 @@ export class DemoApi implements EcoleApi {
   ): Promise<T> {
     const liste = this.liste(ressource);
     const brut = cloner((donnees ?? {}) as Record<string, unknown>);
+    if (ressource === 'enseignants') {
+      delete brut.password;
+      delete brut.motDePasse;
+    }
     const id = typeof brut.id === 'string' && brut.id ? brut.id : this.prochainId(ressource);
     const element = { ...brut, id };
     liste.push(element);
@@ -1141,9 +1147,14 @@ export class DemoApi implements EcoleApi {
     const liste = this.liste(ressource);
     const index = liste.findIndex((candidat) => (candidat as { id?: string }).id === id);
     if (index < 0) throw new ApiError('Cet élément est introuvable.', 404);
+    const ajout = cloner((donnees ?? {}) as Record<string, unknown>);
+    if (ressource === 'enseignants') {
+      delete ajout.password;
+      delete ajout.motDePasse;
+    }
     const fusion = {
       ...(liste[index] as Record<string, unknown>),
-      ...cloner((donnees ?? {}) as Record<string, unknown>),
+      ...ajout,
       id,
     };
     liste[index] = fusion;
@@ -1173,6 +1184,68 @@ export class DemoApi implements EcoleApi {
     this.etat.boutique.commandes[index] = fusion;
     this.sauvegarder();
     return cloner(fusion);
+  }
+
+  async repondreMessage(
+    filId: string,
+    contenu: string,
+    piecesJointes: PieceJointe[],
+    auteur?: { nom: string; role: Role },
+  ): Promise<FilMessage> {
+    const index = this.etat.messages.findIndex((fil) => fil.id === filId);
+    if (index < 0) throw new ApiError('Cette conversation est introuvable.', 404);
+    const fil = this.etat.messages[index];
+    const maintenant = new Date().toISOString();
+    fil.messages.push({
+      id: `msg-${Date.now()}`,
+      auteur: auteur?.nom ?? 'Équipe pédagogique',
+      role: auteur?.role ?? 'enseignant',
+      date: maintenant,
+      contenu,
+      piecesJointes: cloner(piecesJointes),
+    });
+    fil.dateDernierMessage = maintenant;
+    fil.nonLu = false;
+    this.sauvegarder();
+    return cloner(fil);
+  }
+
+  async modererCommentaire(
+    actualiteId: string,
+    commentaireId: string,
+    visible: boolean,
+  ): Promise<Actualite> {
+    const actualite = this.etat.actualites.find((element) => element.id === actualiteId);
+    if (!actualite) throw new ApiError('Cette actualité est introuvable.', 404);
+    const commentaire = actualite.commentaires.find((element) => element.id === commentaireId);
+    if (!commentaire) throw new ApiError('Ce commentaire est introuvable.', 404);
+    commentaire.statut = visible ? 'approuve' : 'rejete';
+    this.sauvegarder();
+    return cloner(actualite);
+  }
+
+  async supprimerCommentaire(actualiteId: string, commentaireId: string): Promise<Actualite> {
+    const actualite = this.etat.actualites.find((element) => element.id === actualiteId);
+    if (!actualite) throw new ApiError('Cette actualité est introuvable.', 404);
+    const index = actualite.commentaires.findIndex((element) => element.id === commentaireId);
+    if (index < 0) throw new ApiError('Ce commentaire est introuvable.', 404);
+    actualite.commentaires.splice(index, 1);
+    this.sauvegarder();
+    return cloner(actualite);
+  }
+
+  async repondreDemande(
+    id: string,
+    reponse: string,
+    statut: StatutDemande,
+  ): Promise<Demande> {
+    const demande = this.etat.demandes.find((element) => element.id === id);
+    if (!demande) throw new ApiError('Cette demande est introuvable.', 404);
+    demande.reponse = reponse;
+    demande.statut = statut;
+    demande.dateReponse = dateRelativeIso(0);
+    this.sauvegarder();
+    return cloner(demande);
   }
 
   /** Utilitaire de test : instantané profond de l'état. */

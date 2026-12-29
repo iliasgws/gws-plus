@@ -260,7 +260,7 @@ describe('Demandes et boutique', () => {
 
     expect(await screen.findByRole('heading', { name: 'Boutique et commandes' })).toBeInTheDocument();
     const select = await screen.findByLabelText('Statut de la commande de Sofia Berrada');
-    await user.selectOptions(select, 'prete');
-    expect(await screen.findByText(/est maintenant « Prête »/)).toBeInTheDocument();
+    await user.selectOptions(select, 'validee');
+    expect(await screen.findByText(/est maintenant « Validée »/)).toBeInTheDocument();
   });
 });

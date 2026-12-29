@@ -111,14 +111,13 @@ export function Connexion() {
 
           <form className="formulaire" onSubmit={soumettre} noValidate>
             <div className="champ">
-              <label htmlFor="connexion-email">Adresse e-mail</label>
+              <label htmlFor="connexion-email">Adresse e-mail ou téléphone</label>
               <input
                 id="connexion-email"
                 name="email"
-                type="email"
+                type="text"
                 autoComplete="username"
-                inputMode="email"
-                placeholder="prenom.nom@ecole.example"
+                placeholder="prenom.nom@ecole.example ou 06…"
                 value={email}
                 onChange={(evenement) => setEmail(evenement.target.value)}
                 aria-invalid={erreur ? 'true' : undefined}
