@@ -1,17 +1,17 @@
-# Graph Report - feat-web-ecole-enseigna-308d6d4f266744ec  (2026-12-29)
+# Graph Report - gws-plus  (2026-12-29)
 
 ## Corpus Check
-- 418 files · ~467,805 words
+- 418 files · ~468,035 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 56 file(s) not represented in the graph (top: (none) 17, .xml 15, .ttf 4)
+- Unclassified: 55 file(s) not represented in the graph (top: (none) 16, .xml 15, .ttf 4)
 
 ## Summary
-- 5748 nodes · 17733 edges · 316 communities (227 shown, 89 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 598 edges (avg confidence: 0.89)
+- 5744 nodes · 17728 edges · 318 communities (232 shown, 86 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 597 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3952d877`
+- Built from commit: `2100e04c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,9 +20,9 @@
 - SessionSecrets.kt
 - Components.kt
 - PostDetailScreen.kt
-- BoutiqueScreen.kt
+- CommunauteScreen.kt
 - CacheDécisionsIA
-- VeilleSession
+- RegistreScreen.kt
 - ModeCompte
 - LiquidBottomTabs.kt
 - .analyser
@@ -36,9 +36,10 @@
 - assertequals
 - index.ts
 - ComposeurIA.kt
-- Conversation
+- Post
 - ongletActifDe
 - ConversationScreen.kt
+- ÉcransDémo.kt
 - BotiClient
 - App.tsx
 - media-download.ts
@@ -46,7 +47,7 @@
 - Fichiers
 - CommunauteRepository
 - AppNav.kt
-- TravailÉtudiant
+- ÉvénementÉtudiant
 - SessionSecrets
 - CommunauteScreen.kt
 - common.ts
@@ -59,20 +60,20 @@
 - opencode
 - types.ts
 - DocumentsFiltreTest.kt
-- AppViewModels.kt
+- CommunauteRepository.kt
 - boti.ts
 - SessionStore.kt
 - horsThreadPrincipal
 - client.ts
-- CompteCommunautaireTest.kt
+- CompteCommunautaire
 - scolarite.ts
 - CacheDisque
 - DevoirSuggéré
 - docs/README.md
-- BoutiqueScreen
+- BoutiqueScreen.kt
 - SemaineCours
 - serveur/package.json
-- ServeurScolaireHttpTest.kt
+- QuizScreen.kt
 - UpdatesRepository.kt
 - refusCatégorieRéponse
 - DevoirDetailScreen
@@ -86,30 +87,30 @@
 - wordcraft.js
 - MemoireSession
 - StudentDb
-- format.ts
+- SessionContexte.tsx
 - GlassMotion.kt
 - glassPolicy
 - content.d.ts
 - Callback
-- CommunauteDialogues.kt
+- dispatchers
 - Actualites.tsx
 - TASKS — Issue #8 « Start building the actual app »
 - docs.ts
 - DonneesDémo
-- GwsLoadingIndicator.kt
+- CommunauteRepository
 - SessionStoreTest.kt
 - steps
 - SessionStore
 - mcp-server/package.json
-- IllustrationRessource.kt
+- Absence
 - ÉtudiantViewModel.kt
-- .semaineCours
+- médiasÀPartager
 - EnregistreurAudio
 - AppViewModels.kt
 - Boti Education API — Green Wood School variant
 - CacheAudio
-- RegistreScreen.kt
-- UpdatesRepository
+- CoursScreen.kt
+- BibliothequeTest
 - ParseursScolaires.kt
 - homework-write-tools.ts
 - LecteurAudio
@@ -136,7 +137,7 @@
 - SnapshotRegistre.kt
 - RegistreAccueil.kt
 - Greenwood School +
-- TASKS — Foreground-return refresh (absence ≥ duration chosen in Paramètres)
+- AppÉlèveDémo
 - .clé
 - CLAUDE.md
 - site/package.json
@@ -146,13 +147,13 @@
 - RèglesSauvegardeTest
 - Classification IA de l'espace élève (100 % serveur)
 - GwsAccent
-- Architecture
-- [0.10.1-beta.2] — 2026-10-10
+- CeSoirTest
+- CommunauteNormalizersTest
 - __wbg_get_imports
 - Setup — construire gws-plus
-- ConnexionViewModel
+- VeilleSession
 - ÉcranRacine
-- motifJourOff
+- RegistreAccueilTest
 - .de
 - [0.8.3] — 2026-09-26
 - [0.9.13-beta.2] — 2026-10-08
@@ -168,7 +169,7 @@
 - Greenwood School + — vue d'ensemble
 - Roadmap — beyond the composer (first-week wishlist, 2026-09-19)
 - DonneesDémoTest
-- LiquidGlass.kt
+- LiquidNavigationBar
 - [0.10.1-beta.3] — 2026-10-10
 - [0.10.0-beta.2] — 2026-10-10
 - [0.10.3-beta.1] — 2026-10-20
@@ -181,7 +182,7 @@
 - [0.8.4] — 2026-09-26
 - [0.9.0] — 2026-09-26
 - [0.9.10] — 2026-10-05
-- PanneauIA
+- PanneauIA.kt
 - [0.9.10-beta.2] — 2026-10-05
 - [0.10.2-beta.1] — 2026-10-19
 - [0.9.11] — 2026-10-06
@@ -215,7 +216,7 @@
 - [0.9.8-beta.5] — 2026-10-03
 - [0.9.8-beta.6] — 2026-10-03
 - [0.9.8-beta.7] — 2026-10-03
-- [0.9.8-beta.8] — 2026-10-03
+- LiquidButton.kt
 - [0.9.8-beta.9] — 2026-10-03
 - [0.9.9-beta.1] — 2026-10-05
 - [0.9.14-beta.2] — 2026-10-10
@@ -228,8 +229,8 @@
 - ChatGPTRepository.kt
 - ExamensAccueilTest.kt
 - Security notes from the official app analysis
-- VersionGws
-- PostDetail
+- .quiz
+- NouveautesRepository
 - OuvrirChatGPT.kt
 - .defaultOffThenOpenLocalDocxOffline
 - Greenwood School + hosted MCP service
@@ -242,24 +243,24 @@
 - TitresDuSoir
 - doitOuvrirCréationDevoir
 - PLAN — Documentation / project website for gws-plus
-- MiseAJourTest
+- CarteCeSoir
 - MenuLiquideDémo
 - web/README.md
 - .preview
 - droitsCommunaute
 - DragGestureInspector.kt
-- AGENTS.md
-- PR 1 — Conversation screen (read-only) — branch `messages-conversation`
-- RegistreViewModel
-- Self-hosted school REST API (`/api/`)
+- motifJourOff
+- Theme.kt
+- CatégorieÉvénement
+- VacancesScolairesMaroc.kt
 - getUint8ArrayMemory0
 - __wbg_init
 - [0.10.1-beta.1] — 2026-10-10
 - OrchestrationRegistreTest
 - site/tsconfig.json
 - health-check.mjs
-- [0.10.1-beta.4] — 2026-10-10
-- CalendrierDevoirs.kt
+- TitresDuJourTest.kt
+- ÉlémentCalendrier
 - .listes
 - [0.10.4-beta.1] — 2026-10-25
 - [0.10.4-beta.2] — 2026-10-26
@@ -286,14 +287,17 @@
 - TASKS — Issue #17 « Documents: filter by type + access the quizzes »
 - ChoixModeScreen
 - PLAN — Milestone « Nouveautés » (tab, post_view, latest-article link)
-- GlassContrast.kt
+- CalendrierDevoirsTest.kt
 - ÉtatJour
 - [0.9.7-beta.1] — 2026-10-03
 - [0.9.4-beta.6] — 2026-10-02
+- CibleSignalement
+- [0.9.5-beta.1] — 2026-10-03
+- [0.9.8-beta.7] — 2026-10-03
 
 ## God Nodes (most connected - your core abstractions)
 1. `AppContainer` - 100 edges
-2. `Changelog` - 97 edges
+2. `Changelog` - 96 edges
 3. `SessionStore` - 74 edges
 4. `horsThreadPrincipal()` - 70 edges
 5. `GwsCard()` - 64 edges
@@ -301,48 +305,52 @@
 7. `Puce()` - 58 edges
 8. `RegistreTheme` - 57 edges
 9. `Post` - 55 edges
-10. `GlassSurface()` - 54 edges
+10. `GwsAccent` - 54 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `How to verify work` --references--> `AppContainer`  [INFERRED]
   AGENTS.md → app/src/main/java/school/greenwood/plus/GwsApplication.kt
-- `Branch `mises-a-jour` (issue #46)` --references--> `UpdatesRepository`  [INFERRED]
-  docs/product/ROADMAP.md → app/src/main/java/school/greenwood/plus/data/repo/UpdatesRepository.kt
+- `Coûts de chargement (issue #232)` --references--> `ChauffageTout`  [INFERRED]
+  docs/development/ARCHITECTURE.md → app/src/main/java/school/greenwood/plus/data/repo/Chauffage.kt
+- `Médias signés (`data/api/MediaUrls.kt`, `util/Fichiers.kt`)` --references--> `IdentiteMedias`  [INFERRED]
+  docs/development/ARCHITECTURE.md → app/src/main/java/school/greenwood/plus/util/IdentiteMedias.kt
 - `Trois états racine` --references--> `SessionStore`  [INFERRED]
   docs/development/NAVIGATION.md → app/src/main/java/school/greenwood/plus/data/session/SessionStore.kt
-- `Orchestration du registre (`ui/AppViewModels.kt`)` --references--> `GardeRafraîchissement`  [INFERRED]
-  docs/development/ARCHITECTURE.md → app/src/main/java/school/greenwood/plus/ui/AppViewModels.kt
-- `Pull to refresh on the Registre (issue #104, branch `feat/issue-104-tirer-pour-rafraichir`)` --references--> `EnTêteRegistre()`  [INFERRED]
-  docs/product/ROADMAP.md → app/src/main/java/school/greenwood/plus/ui/screens/registre/RegistreAccueil.kt
+- `Palette (clair / sombre)` --references--> `accentDe()`  [INFERRED]
+  docs/product/DESIGN.md → app/src/main/java/school/greenwood/plus/ui/AppNav.kt
 
 ## Import Cycles
 - None detected.
 
-## Communities (316 total, 89 thin omitted)
+## Communities (318 total, 86 thin omitted)
 
 ### Community 0 - "FusionÉtudiantTest.kt"
-Cohesion: 0.13
-Nodes (21): actualitésDuMois(), cléUniqueNote(), coefficientEffectif(), coefficientMatière(), filtrerÉvénements(), fusionnerTravaux(), moyenneGénérale(), moyenneMatière() (+13 more)
+Cohesion: 0.17
+Nodes (14): actualitésDuMois(), cléUniqueNote(), coefficientEffectif(), coefficientMatière(), compteParJour(), fusionnerTravaux(), moyenneGénérale(), moyenneMatière() (+6 more)
 
 ### Community 1 - "SessionSecrets.kt"
-Cohesion: 0.09
-Nodes (7): Chiffreur, ChiffreurKeystore, ChiffreurCompté, ChiffreurFactice, ChiffreurCompté, ChiffreurFactice, Chiffreur
+Cohesion: 0.14
+Nodes (6): Chiffreur, ChiffreurKeystore, ChiffreurCompté, ChiffreurFactice, ChiffreurFactice, Chiffreur
 
 ### Community 2 - "Components.kt"
-Cohesion: 0.05
-Nodes (47): BandeauAlerte(), BandeauErreur(), BlocSquelette(), BulleSquelette(), EntréeCascade(), ErrorInline(), GwsAvatar(), GwsCard() (+39 more)
+Cohesion: 0.08
+Nodes (29): BandeauAlerte(), BandeauErreur(), BlocSquelette(), BulleSquelette(), EntréeCascade(), ErrorInline(), GwsAvatar(), SqueletteActualites() (+21 more)
 
 ### Community 3 - "PostDetailScreen.kt"
 Cohesion: 0.05
-Nodes (14): BoutonOuvrirChatGPT(), GlassFloatingScaffold(), AperçuImage, AperçuImageRapide(), forcerIcônesClaires(), VisualisationImage, ActualitesScreen(), LigneCopieLocale() (+6 more)
+Nodes (17): BoutonOuvrirChatGPT(), GlassFloatingScaffold(), AperçuImage, AperçuImageRapide(), forcerIcônesClaires(), VisualisationImage, CalendrierDevoirs(), CalendrierDevoirsPreview() (+9 more)
+
+### Community 4 - "CommunauteScreen.kt"
+Cohesion: 0.05
+Nodes (18): CarteActualité(), CarteMiseÀJour(), BoutiqueHistoriqueScreen(), CarteCommande(), PuceSuivi(), TextButtonSmall(), CarteJour(), DialogueSuccèsRepas() (+10 more)
 
 ### Community 5 - "CacheDécisionsIA"
-Cohesion: 0.11
-Nodes (14): DécisionDevoir, DécisionÉvénement, OrigineClassification, Heuristique, Indisponible, Jev, Llm, TypeDevoir (+6 more)
+Cohesion: 0.17
+Nodes (6): DécisionDevoir, DécisionÉvénement, CacheDécisionsIA, DevoirÀClasser, ÉvénementÀClasser, CacheDécisionsIATest
 
-### Community 6 - "VeilleSession"
-Cohesion: 0.30
-Nodes (3): VeilleSession, VeilleSessionTest, Branch `veille-retour-premier-plan`
+### Community 6 - "RegistreScreen.kt"
+Cohesion: 0.06
+Nodes (24): FicheDocumentFeuille(), ActionComplète, ApercuOuverte, BoxVignette(), FeuilleApercu(), appuiLong(), BandeauInstantané(), CarteAbsence() (+16 more)
 
 ### Community 7 - "ModeCompte"
 Cohesion: 0.21
@@ -353,8 +361,8 @@ Cohesion: 0.07
 Nodes (4): LiquidBottomTabs(), LiquidToggle(), DampedDragAnimation, Kyant Backdrop catalog adaptations
 
 ### Community 9 - ".analyser"
-Cohesion: 0.08
-Nodes (19): BotiEnvelope, Résultat, Données, Déconnecté, Erreur, RésultatTableau, Données, Déconnecté (+11 more)
+Cohesion: 0.09
+Nodes (13): BotiEnvelope, Résultat, Données, Déconnecté, Erreur, RésultatTableau, Données, Déconnecté (+5 more)
 
 ### Community 10 - "signedMediaUrl"
 Cohesion: 0.09
@@ -362,14 +370,14 @@ Nodes (86): bcryptjs, buildApiAuthRouter(), cookieOptions(), apiRoute(), authSta
 
 ### Community 11 - "Changelog"
 Cohesion: 0.04
-Nodes (48): [0.10.0] — 2026-10-10, [0.11.0] — 2026-12-25, [0.12.0] — 2026-12-29, [0.2.1] — 2026-09-19, [0.2.2] — 2026-09-19, [0.4.1] — 2026-09-20, [0.6.1-bêta 1] — 2026-09-20, [0.6.1-bêta 2] — 2026-09-21 (+40 more)
+Nodes (50): [0.10.0] — 2026-10-10, [0.10.1-beta.2] — 2026-10-10, [0.10.1-beta.4] — 2026-10-10, [0.11.0] — 2026-12-25, [0.12.0] — 2026-12-29, [0.2.1] — 2026-09-19, [0.2.2] — 2026-09-19, [0.4.1] — 2026-09-20 (+42 more)
 
 ### Community 12 - "ServeurScolaireTest.kt"
-Cohesion: 0.17
+Cohesion: 0.12
 Nodes (8): GestionnaireServeurScolaire, RésultatChangementServeur, Identique, Invalide, Modifié, ServeurScolaire, ServeurScolaireTest, Journal
 
 ### Community 13 - "CommunauteScreen.kt"
-Cohesion: 0.14
+Cohesion: 0.17
 Nodes (20): DroitsCommunaute, Avis(), BoutonAction(), BoutonVoirPlus(), CarteAbus(), CarteCorrection(), CarteDevoir(), CarteProblème() (+12 more)
 
 ### Community 14 - "reminder-tools.ts"
@@ -384,69 +392,65 @@ Nodes (5): GalerieImages, VisualiseurImages(), GalerieImagesTest, Full-screen ne
 Cohesion: 0.09
 Nodes (50): pg, createApp(), clampInt(), Config, addDaysIso(), mondayOfIso(), closePool(), getPool() (+42 more)
 
-### Community 17 - "assertequals"
-Cohesion: 0.11
-Nodes (4): imagesÀPréparer(), piecesÀTélécharger(), voixÀPréparer(), CalendrierDevoirsTest
-
 ### Community 18 - "index.ts"
 Cohesion: 0.06
 Nodes (43): agentInstructions, accountFor(), allowedOrigins, app, auditRoutes, authByToken, AuthContext, authorizationScopes (+35 more)
 
 ### Community 19 - "ComposeurIA.kt"
-Cohesion: 0.07
-Nodes (18): ActionIA, CORRIGER, DÉVELOPPER, RACCOURCIR, RÉÉCRIRE, SIMPLIFIER, STRUCTURER, ComposeurIA (+10 more)
+Cohesion: 0.09
+Nodes (19): ActionIA, CORRIGER, DÉVELOPPER, RACCOURCIR, RÉÉCRIRE, SIMPLIFIER, STRUCTURER, ComposeurIA (+11 more)
 
-### Community 20 - "Conversation"
-Cohesion: 0.07
-Nodes (16): chaufferSections(), Chauffé, MessagesRepository, mimeDe(), questionsPourEnvoi(), QuizChargé, auSource(), Source (+8 more)
+### Community 20 - "Post"
+Cohesion: 0.11
+Nodes (9): chaufferSections(), Chauffé, imagesÀPréparer(), piecesÀTélécharger(), voixÀPréparer(), Conversation, Post, ChauffageTest (+1 more)
 
 ### Community 21 - "ongletActifDe"
-Cohesion: 0.23
-Nodes (10): accentDe(), estRouteOngletInterdite(), ongletActifDe(), routesOngletsPour(), NavigationRoutesTest, L'onglet actif et les sous-pages (issue #34), Palette (clarité / obscurité), Branch `boutique-ecole-plus` (+2 more)
+Cohesion: 0.15
+Nodes (16): accentDe(), estRouteOngletInterdite(), ongletActifDe(), routesOngletsPour(), NavigationRoutesTest, Adaptive tablet layout (issue #134), Composeur et clavier, L'onglet actif et les sous-pages (issue #34) (+8 more)
 
 ### Community 22 - "ConversationScreen.kt"
-Cohesion: 0.08
-Nodes (19): GwsLoadingIndicator(), ChoixCatégorie(), PuceThème(), Composeur(), PastilleEnregistrement(), PucePièce(), Bulle(), BulleEnvoi() (+11 more)
+Cohesion: 0.11
+Nodes (11): MessagingGlass(), GwsLoadingIndicator(), GwsPullToRefreshBox(), LoadingDarkPreview(), Bulle(), BulleEnvoi(), ConversationScreen(), LigneAudio() (+3 more)
+
+### Community 23 - "ÉcransDémo.kt"
+Cohesion: 0.03
+Nodes (12): LiquidBottomTab(), Onglet, BarreOnglets(), BarrePlate(), BarreVerre(), RailOnglets(), OnboardingScreen(), bricolageFont() (+4 more)
 
 ### Community 24 - "BotiClient"
-Cohesion: 0.06
-Nodes (19): BotiApi, BotiClient, PartieFichier, RéponseRécente, BotiErreur, RéponseIllisible, SessionBoti, SessionExpirée (+11 more)
+Cohesion: 0.07
+Nodes (16): BotiApi, BotiClient, PartieFichier, RéponseRécente, BotiErreur, RéponseIllisible, SessionBoti, SessionExpirée (+8 more)
 
 ### Community 25 - "App.tsx"
 Cohesion: 0.15
-Nodes (72): react, react-router-dom, messageErreur(), formatTaille(), PageIntrouvable(), RoutesApplication(), VerificationSession(), Badge() (+64 more)
+Nodes (69): react, react-router-dom, messageErreur(), formatTaille(), pieceJointeDepuisFichier(), PageIntrouvable(), RoutesApplication(), VerificationSession() (+61 more)
 
 ### Community 26 - "media-download.ts"
 Cohesion: 0.05
 Nodes (43): actualAttachmentUrl(), dataObject(), GetData, HasScope, libraryFiles(), MediaDownloader, OwnerKey, registerDocumentTools() (+35 more)
 
 ### Community 27 - "Normalizers"
-Cohesion: 0.07
-Nodes (8): MediaUrls, Normalizers, FicheBibliotheque, BibliothequeTest, DevoirsDetailTest, MediaUrlsTest, Devoir detail (issues #60 + #68, branch `hotfix-devoirs-detail`, 0.8.4), Documents — fiche, consigne et plusieurs pièces jointes (issue #239)
-
-### Community 28 - "Fichiers"
-Cohesion: 0.12
-Nodes (3): Fichiers, DocumentEnCache, LignePublique
+Cohesion: 0.08
+Nodes (9): MediaUrls, Normalizers, Attachment, Devoir, DevoirDétail, SoumissionDétail, DevoirsDetailTest, MediaUrlsTest (+1 more)
 
 ### Community 29 - "CommunauteRepository"
-Cohesion: 0.07
-Nodes (10): CommunApi, RéponseHttp, CommunErreur, CommunParams, CorpsTropLourd, DépassementDébit, Lecture, ServeurNonConfiguré (+2 more)
+Cohesion: 0.11
+Nodes (8): CommunApi, RéponseHttp, CommunErreur, CorpsTropLourd, DépassementDébit, JetonRévoqué, ServeurNonConfiguré, NoticeRequise
 
 ### Community 30 - "AppNav.kt"
-Cohesion: 0.05
-Nodes (56): PreferencesServeurScolaire, AppContainer, VueCalendrierÉtudiant, ActualitésÉvénements, Devoirs, Examens, compteParJour(), trierTravauxRécents() (+48 more)
+Cohesion: 0.06
+Nodes (42): AppContainer, allerDétail(), allerÀLOnglet(), AppNav(), Shell(), écran(), EmptyState(), Puce() (+34 more)
 
-### Community 31 - "TravailÉtudiant"
-Cohesion: 0.12
-Nodes (19): StudentRepository, cléTravail(), marquesCalendrierÉtudiant(), ÉlémentCalendrierÉtudiant, Actualité, Travail, Événement, élémentsDuJourCalendrier() (+11 more)
+### Community 31 - "ÉvénementÉtudiant"
+Cohesion: 0.17
+Nodes (20): marquesCalendrierÉtudiant(), VueCalendrierÉtudiant, ActualitésÉvénements, Devoirs, Examens, ÉlémentCalendrierÉtudiant, Actualité, Travail (+12 more)
 
 ### Community 32 - "SessionSecrets"
-Cohesion: 0.13
+Cohesion: 0.10
 Nodes (7): SessionSecretsKeystoreTest, FormatSecrets, SessionSecrets, valeurÀMigrer(), ChiffreurFactice, SecretsSessionTest, Chiffreur
 
 ### Community 33 - "CommunauteScreen.kt"
-Cohesion: 0.05
-Nodes (22): CarteMiseÀJour(), DialogueDéconnexion(), DialogueOublierCompte(), continuousShape(), GlassAlertDialog(), GlassButton(), GlassDropdownMenu(), GlassIconButton() (+14 more)
+Cohesion: 0.06
+Nodes (10): continuousShape(), GlassAlertDialog(), GlassButton(), GlassDropdownMenu(), GlassIconButton(), GlassPicker(), GlassSwitch(), GlassTextButton() (+2 more)
 
 ### Community 34 - "common.ts"
 Cohesion: 0.13
@@ -461,8 +465,8 @@ Cohesion: 0.05
 Nodes (31): args, dbPath, finalPath, keyPath, outDir, retentionDays, stamp, tempEncrypted (+23 more)
 
 ### Community 37 - "BilanAbsences"
-Cohesion: 0.19
-Nodes (14): chargerRegistre(), EntreeRegistre, AbsenceNotée, Actualite, DevoirDonné, MessageReçu, RegistreDuJour, section() (+6 more)
+Cohesion: 0.17
+Nodes (16): auSource(), chargerRegistre(), EntreeRegistre, AbsenceNotée, Actualite, DevoirDonné, MessageReçu, RegistreDuJour (+8 more)
 
 ### Community 38 - "environment"
 Cohesion: 0.05
@@ -478,11 +482,11 @@ Nodes (36): concurrency, cancel-in-progress, group, BUILD_CODE, GH_TOKEN, ISSUE_
 
 ### Community 42 - "types.ts"
 Cohesion: 0.06
-Nodes (52): ApiError, EcoleApi, CLE_STOCKAGE_DEMO, cloner(), COMPTES_DEMO, creerEtatDemo(), DemoApi, EtatDemo (+44 more)
+Nodes (55): ApiError, EcoleApi, CLE_STOCKAGE_DEMO, cloner(), COMPTES_DEMO, creerEtatDemo(), DemoApi, EtatDemo (+47 more)
 
-### Community 44 - "AppViewModels.kt"
-Cohesion: 0.07
-Nodes (26): JetonRévoqué, SourcesÉlève, CommunNormalizers, NoticeRequise, CibleSignalement, Correction, Devoir, Problème (+18 more)
+### Community 44 - "CommunauteRepository.kt"
+Cohesion: 0.20
+Nodes (7): CommunNormalizers, CorrectionHoraire, Mentions, PièceJointeCommunautaire, ProblèmeHoraire, SectionMentions, SignalementAbus
 
 ### Community 45 - "boti.ts"
 Cohesion: 0.15
@@ -493,16 +497,16 @@ Cohesion: 0.09
 Nodes (7): Clefs, EleveStocke, SessionEvent, Expirée, écrireSessionÉcole(), préférencesComplètes(), SessionÉcoleTest
 
 ### Community 47 - "horsThreadPrincipal"
-Cohesion: 0.05
-Nodes (32): CachesSession, AuthRepository, BoutiqueRepository, ChauffageTout, CoursRepository, SensSemaine, Précédente, Suivante (+24 more)
+Cohesion: 0.06
+Nodes (24): CachesSession, AuthRepository, ChauffageTout, CoursRepository, DevoirsRepository, DisciplineRepository, horsThreadPrincipal(), DemandesRepository (+16 more)
 
 ### Community 48 - "client.ts"
 Cohesion: 0.10
 Nodes (51): booleen(), CLES_SINGULIER, ClientApi, estFormulaire(), estObjet(), extraireJeton(), extraireObjet(), identifiantDe() (+43 more)
 
-### Community 49 - "CompteCommunautaireTest.kt"
-Cohesion: 0.20
-Nodes (4): ApiDeTest, CompteCommunautaireTest, CompteMémoire, échecAttendu()
+### Community 49 - "CompteCommunautaire"
+Cohesion: 0.09
+Nodes (5): CompteCommunautaire, ApiDeTest, CompteCommunautaireTest, CompteMémoire, échecAttendu()
 
 ### Community 50 - "scolarite.ts"
 Cohesion: 0.13
@@ -513,68 +517,76 @@ Cohesion: 0.13
 Nodes (6): CacheDisque, Enveloppe, ÉcritureConnue, empreinteTexte(), CacheDisqueDédupTest, CacheDisqueTest
 
 ### Community 52 - "DevoirSuggéré"
-Cohesion: 0.27
-Nodes (7): cléMatière(), fusionnerDevoirs(), LigneDevoir, Communauté, Officiel, mêmeDevoir(), FusionDevoirsTest
+Cohesion: 0.28
+Nodes (8): cléMatière(), fusionnerDevoirs(), LigneDevoir, Communauté, Officiel, mêmeDevoir(), DevoirSuggéré, FusionDevoirsTest
 
-### Community 53 - "docs/README.md"
-Cohesion: 0.26
-Nodes (3): Boti API endpoints (extracted from the official app bundle), TASKS — Plan Nouveautés « Onglet dédié Actualités & détail des posts », Verification (2026-09-20)
-
-### Community 54 - "BoutiqueScreen"
-Cohesion: 0.18
-Nodes (10): BoutiqueScreen(), CarteProduit(), ChampRecherche(), PuceRubrique(), SqueletteBoutique(), CarteJour(), couleurHex(), DialogueSuccèsRepas() (+2 more)
+### Community 54 - "BoutiqueScreen.kt"
+Cohesion: 0.11
+Nodes (9): BoutiqueItemScreen(), boutonCommander(), libelléPrix(), PuceTaille(), BoutiqueScreen(), CarteProduit(), ChampRecherche(), PuceRubrique() (+1 more)
 
 ### Community 55 - "SemaineCours"
-Cohesion: 0.10
-Nodes (21): Bucket, JourRévision, minutesRévisionMatière(), placer(), planifierRévisions(), SéanceRévision, séancesDuJour(), texteLeçon() (+13 more)
+Cohesion: 0.06
+Nodes (33): Bucket, JourRévision, minutesRévisionMatière(), placer(), planifierRévisions(), SéanceRévision, séancesDuJour(), texteLeçon() (+25 more)
 
 ### Community 56 - "serveur/package.json"
 Cohesion: 0.06
 Nodes (43): cookie-parser, dotenv, supertest, @types/cookie-parser, @types/multer, @types/pg, @types/supertest, dependencies (+35 more)
 
+### Community 57 - "QuizScreen.kt"
+Cohesion: 0.11
+Nodes (14): DialogueDéconnexion(), DialogueOublierCompte(), CarteRéponse(), DialogueQuitterQuiz(), DépartQuiz(), EnTêteQuestion(), horloge(), JeuQuiz() (+6 more)
+
 ### Community 58 - "UpdatesRepository.kt"
-Cohesion: 0.10
-Nodes (7): MiseÀJourÉtat, PublicationStockée, TéléchargementMaj, EnCours, Inactif, Réussi, Échec
+Cohesion: 0.06
+Nodes (13): MiseÀJourÉtat, prendreRésumé(), PublicationGws, PublicationStockée, TéléchargementMaj, EnCours, Inactif, Réussi (+5 more)
 
 ### Community 59 - "refusCatégorieRéponse"
 Cohesion: 0.31
 Nodes (6): ThemeMessage, refusCatégorieNouveau(), refusCatégorieRéponse(), themeDeRéponse(), CatégoriesMessageTest, Message categories on both send paths (issue #99, branch `fix/issue-99-genres-messages`)
 
+### Community 60 - "DevoirDetailScreen"
+Cohesion: 0.20
+Nodes (4): DevoirDetailScreen(), DevoirDetailViewModel, LigneCopieLocale(), LignePièceJointeDétail()
+
+### Community 62 - ".message"
+Cohesion: 0.23
+Nodes (5): Message, MessagesNormalizerTest, PR 1 — Conversation screen (read-only) — branch `messages-conversation`, TASKS — Issue #10 « Messages tab misses sending option », Verification of the write path (2026-09-19)
+
 ### Community 63 - "SessionContexte.tsx"
-Cohesion: 0.04
-Nodes (60): jsdom, react-dom, @testing-library/jest-dom, @testing-library/react, @testing-library/user-event, @types/react, @types/react-dom, vite (+52 more)
+Cohesion: 0.06
+Nodes (39): jsdom, react-dom, @testing-library/jest-dom, @testing-library/user-event, @types/react, @types/react-dom, vite, @vitejs/plugin-react (+31 more)
 
 ### Community 64 - ".copierBorné"
 Cohesion: 0.15
 Nodes (3): TéléchargementBornéTest, InputStream, InputStream
 
 ### Community 65 - "Resources"
-Cohesion: 0.11
-Nodes (18): `/api/absences`, `/api/actualites`, `/api/bibliotheque`, `/api/boutique`, `/api/classes`, `/api/demandes`, `/api/devoirs`, `/api/discipline` (+10 more)
+Cohesion: 0.07
+Nodes (30): `/api/absences`, `/api/actualites`, `/api/bibliotheque`, `/api/boutique`, `/api/classes`, `/api/demandes`, `/api/devoirs`, `/api/discipline` (+22 more)
 
 ### Community 66 - "calculs.ts"
-Cohesion: 0.10
-Nodes (36): JourSemaine, FormulaireCreneau, HEURES_DEFAUT, heureSuivante(), JOURS, minutesEnHeure(), BlocDemandesAdmin(), chevauchementHoraire() (+28 more)
+Cohesion: 0.09
+Nodes (53): EleveDetail(), EXAMEN_VIDE, FormulaireExamen, NotesExamens(), BlocDemandesAdmin(), TableauDeBord(), chevauchementHoraire(), ConflitCreneau (+45 more)
 
 ### Community 67 - "GwsPlusTheme"
-Cohesion: 0.19
-Nodes (5): GlassControlsTest, GlassScene(), darkColorScheme(), GwsPlusTheme(), lightColorScheme()
+Cohesion: 0.37
+Nodes (3): GlassControlsTest, GlassScene(), GwsPlusTheme()
 
 ### Community 68 - "wordcraft.js"
 Cohesion: 0.06
 Nodes (31): cachedTextDecoder, cachedTextEncoder, __wbindgen_enum_GpuAddressMode, __wbindgen_enum_GpuAutoLayoutMode, __wbindgen_enum_GpuBlendFactor, __wbindgen_enum_GpuBlendOperation, __wbindgen_enum_GpuBufferBindingType, __wbindgen_enum_GpuCanvasAlphaMode (+23 more)
 
 ### Community 70 - "StudentDb"
-Cohesion: 0.17
-Nodes (3): StudentDb, normaliserClé(), numéroMois()
+Cohesion: 0.13
+Nodes (4): StudentDb, StudentRepository, normaliserClé(), numéroMois()
 
-### Community 71 - "format.ts"
-Cohesion: 0.11
-Nodes (25): MiseEnPage(), ROLE_LIBELLE, useTheme(), ajouterJoursIso(), analyserDate(), formatCoefficient(), formatDateHeure(), formatJourEtDate() (+17 more)
+### Community 71 - "SessionContexte.tsx"
+Cohesion: 0.08
+Nodes (33): @testing-library/react, Role, Session, App(), MiseEnPage(), ROLE_LIBELLE, CLE_SESSION, ContexteSession (+25 more)
 
 ### Community 72 - "GlassMotion.kt"
-Cohesion: 0.12
-Nodes (5): LiquidButton(), GlassDeformation, glassDeformation(), rememberGlassStretch(), GlassMotionTest
+Cohesion: 0.19
+Nodes (4): GlassDeformation, glassDeformation(), rememberGlassStretch(), GlassMotionTest
 
 ### Community 73 - "glassPolicy"
 Cohesion: 0.11
@@ -584,13 +596,9 @@ Nodes (15): CapaciteVerre, NiveauVerre, niveauVerre(), Complet, Intermediaire, P
 Cohesion: 0.06
 Nodes (30): astro:content, AllValuesOf, AnyEntryMap, CollectionEntry, CollectionKey, ContentCollectionKey, ContentConfig, ContentEntryMap (+22 more)
 
-### Community 76 - "CommunauteDialogues.kt"
-Cohesion: 0.10
-Nodes (12): ChampTexte(), DialogueNotice(), DialogueNoticeEnChargement(), FormulaireDialogue(), SélecteurDateRemise(), VueDialogue(), bricolageFont(), display() (+4 more)
-
 ### Community 77 - "Actualites.tsx"
-Cohesion: 0.10
-Nodes (25): lireFichierEnDataUrl(), pieceJointeDepuisFichier(), pieceJointeSansFichier(), piecesJointesDepuisFichiers(), piecesJointesSansFichiers(), Commentaire, StatutCommande, StatutCommentaire (+17 more)
+Cohesion: 0.11
+Nodes (21): lireFichierEnDataUrl(), pieceJointeSansFichier(), piecesJointesDepuisFichiers(), piecesJointesSansFichiers(), StatutCommande, StatutCommentaire, StatutPublication, StatutRemise (+13 more)
 
 ### Community 78 - "TASKS — Issue #8 « Start building the actual app »"
 Cohesion: 0.07
@@ -601,52 +609,56 @@ Cohesion: 0.06
 Nodes (38): collections, docs, onDocs, Props, { prev, next }, Props, byId(), DocItem (+30 more)
 
 ### Community 80 - "DonneesDémo"
-Cohesion: 0.11
-Nodes (29): BlocPageDémo, Encadré, Question, Texte, CopieDémo, CréneauDémo, dateCourte(), dateLongue() (+21 more)
+Cohesion: 0.12
+Nodes (24): BlocPageDémo, Encadré, Question, Texte, CopieDémo, CréneauDémo, dateCourte(), dateLongue() (+16 more)
+
+### Community 81 - "CommunauteRepository"
+Cohesion: 0.17
+Nodes (10): Lecture, CommunauteRepository, FiltreHoraire, Ouverts, Résolus, Tous, PageCommunautaire, TriDevoirs (+2 more)
 
 ### Community 83 - "steps"
 Cohesion: 0.08
 Nodes (25): defaults, runs-on, steps, timeout-minutes, concurrency, cancel-in-progress, group, run (+17 more)
 
-### Community 84 - "SessionStore"
-Cohesion: 0.11
-Nodes (3): RéglagesIA, SessionStore, Settings toggle and persistence
-
 ### Community 85 - "mcp-server/package.json"
 Cohesion: 0.08
 Nodes (31): dependencies, express@^5.1.0, ipaddr.js@^2.5.0, @modelcontextprotocol/node@2.1.2, @modelcontextprotocol/server@2.4.0, zod@^4.1.12, devDependencies, tsx@^4.20.6 (+23 more)
 
-### Community 86 - "IllustrationRessource.kt"
-Cohesion: 0.15
-Nodes (3): BanniereOnglet(), decoderIllustration(), IllustrationRessource()
+### Community 86 - "Absence"
+Cohesion: 0.23
+Nodes (6): Absence, Apercu, apercuDe(), DétailApercu, ApercuTest, Long-press preview on the Registre cards (issue #107, branch `t3code/fix-issue-107`)
+
+### Community 88 - "médiasÀPartager"
+Cohesion: 0.27
+Nodes (4): imagesHTML(), médiasÀPartager(), résoudreURL(), MediasPartagésTest
 
 ### Community 89 - "EnregistreurAudio"
 Cohesion: 0.24
 Nodes (4): EnregistreurAudio, État, Enregistrement, Inactif
 
 ### Community 90 - "AppViewModels.kt"
-Cohesion: 0.07
-Nodes (34): CatalogueBoutique, commentaireRepas(), JsonElementAlias, ArticleCommande, CantineJour, CommandeBoutique, Commentaire, Demande (+26 more)
+Cohesion: 0.05
+Nodes (36): BoutiqueRepository, CatalogueBoutique, commentaireRepas(), SensSemaine, Précédente, Suivante, JsonElementAlias, SessionState (+28 more)
 
 ### Community 91 - "Boti Education API — Green Wood School variant"
 Cohesion: 0.14
 Nodes (14): Authentication, Base URL, Boti Education API — Green Wood School variant, Endpoint cheat-sheet for gws-plus features, Login, Media / files, `nouveautes` trap: announcement bodies live in `admin_nouveautes`, Push notifications (+6 more)
 
 ### Community 92 - "CacheAudio"
-Cohesion: 0.20
+Cohesion: 0.19
 Nodes (4): PurgeMedias, CacheAudio, Entrée, CacheAudioTest
 
-### Community 93 - "RegistreScreen.kt"
+### Community 93 - "CoursScreen.kt"
 Cohesion: 0.05
-Nodes (21): CarteActualité(), cartesEnColonnes(), DispositionAdaptative(), EcranBanniere(), BandeauFinJournée(), CarteCréneau(), CarteRessources(), CarteRestriction() (+13 more)
+Nodes (17): BanniereOnglet(), cartesEnColonnes(), EcranBanniere(), decoderIllustration(), IllustrationRessource(), BandeauFinJournée(), CarteCréneau(), CarteRessources() (+9 more)
 
-### Community 94 - "UpdatesRepository"
-Cohesion: 0.18
-Nodes (3): prendreRésumé(), UpdatesRepository, Media cache coherence — images, documents, audio (issue #108, branch `t3code/fix-issue-108`)
+### Community 94 - "BibliothequeTest"
+Cohesion: 0.25
+Nodes (3): FicheBibliotheque, BibliothequeTest, Documents — fiche, consigne et plusieurs pièces jointes (issue #239)
 
 ### Community 95 - "ParseursScolaires.kt"
-Cohesion: 0.21
-Nodes (20): blocsListeExamens(), cléStable(), coefficientMatière(), coefficientValide(), dateDepuisJson(), formatCoefficient(), formatNote(), nombre() (+12 more)
+Cohesion: 0.25
+Nodes (18): blocsListeExamens(), cléStable(), coefficientMatière(), coefficientValide(), dateDepuisJson(), formatCoefficient(), formatNote(), nombre() (+10 more)
 
 ### Community 96 - "homework-write-tools.ts"
 Cohesion: 0.16
@@ -657,7 +669,7 @@ Cohesion: 0.17
 Nodes (7): LecteurAudio, État, Fini, Lecture, Pause, Préparation, Prêt
 
 ### Community 98 - "extractDate"
-Cohesion: 0.19
+Cohesion: 0.22
 Nodes (3): extractDate(), extractDateTime(), DatesTest
 
 ### Community 99 - "Screen banners: scroll, collapse, and pin"
@@ -673,8 +685,8 @@ Cohesion: 0.36
 Nodes (4): auteurIdDuJeton(), normaliserUrlServeur(), dateSaisieVersIso(), CommunApiTest
 
 ### Community 103 - "TravailÉtudiant"
-Cohesion: 0.13
-Nodes (19): Repository structure, CatégorieÉvénement, Administration, Autre, Culture, Examens, Réunion, Sortie (+11 more)
+Cohesion: 0.14
+Nodes (23): SourcesÉlève, cléTravail(), descriptionAnnonceExamen(), estCatégorieExamen(), examenDepuisAnnonceÉcole(), examenDepuisÉvénementCommunautaire(), leçonsDepuisDescription(), ligneAprèsPréfixe() (+15 more)
 
 ### Community 104 - "Self-hosted school server (`serveur/`)"
 Cohesion: 0.14
@@ -685,32 +697,32 @@ Cohesion: 0.12
 Nodes (15): compilerOptions, esModuleInterop, forceConsistentCasingInFileNames, module, moduleResolution, outDir, resolveJsonModule, rootDir (+7 more)
 
 ### Community 106 - "GwsAccent"
-Cohesion: 0.19
-Nodes (24): ChiffreFort(), dégradéDoux(), EnTêteDémo(), formatNote(), CarteDevoirDémo(), CarteMatièreDémo(), CelluleJourDémo(), GrilleMois() (+16 more)
+Cohesion: 0.22
+Nodes (21): EnTêteDémo(), PuceDémo(), CarteDevoirDémo(), CarteExamenDémo(), CarteMatièreDémo(), CelluleJourDémo(), GrilleMois(), JourCoursDémo() (+13 more)
 
 ### Community 107 - "AiClassifier.kt"
-Cohesion: 0.15
-Nodes (8): AiClassifier, ClassifieurIA, DemandeDevoir, DemandeÉvénement, RésultatClassification, AiClassifierTest, Dispatcher, Dispatcher
+Cohesion: 0.10
+Nodes (14): AiClassifier, ClassifieurIA, DemandeDevoir, DemandeÉvénement, OrigineClassification, Heuristique, Indisponible, Jev (+6 more)
 
 ### Community 108 - "GlassScene.kt"
-Cohesion: 0.23
-Nodes (7): backdropSiActif(), glassChrome(), glassPanel(), GlassSceneOwner, MessagingGlass(), Rendering ownership, Offline student demo app with Liquid Glass (branch `feat/app-eleve-demo-glass`)
+Cohesion: 0.15
+Nodes (8): GwsApplication, backdropSiActif(), glassChrome(), glassPanel(), GlassSceneOwner, Rendering ownership, Offline student demo app (branch `feat/app-eleve-demo`), Offline student demo app with Liquid Glass (branch `feat/app-eleve-demo-glass`)
 
 ### Community 109 - "ConfigImages.kt"
-Cohesion: 0.23
+Cohesion: 0.25
 Nodes (3): ClesMediasStables, fabriquerChargeur(), JournalImages
 
 ### Community 110 - "4. Écrans"
-Cohesion: 0.10
-Nodes (21): 1. Ce que c'est, pour qui, 2. Direction visuelle : « École vivante », 3. Navigation et geste retour — priorité n°1, 4. Écrans, 5. Architecture (bref), 6. Hors périmètre, 7. Question ouverte : notifications push, Boutique de l'école (GET/POST `shop` — sondé le 21/09/2026) (+13 more)
+Cohesion: 0.09
+Nodes (22): 1. Ce que c'est, pour qui, 2. Direction visuelle : « École vivante », 3. Navigation et geste de retour — priorité n°1, 4. Écrans, 5. Architecture (bref), 6. Hors périmètre, 7. Question ouverte : notifications push, Boutique de l'école (GET/POST `shop` — sondé le 21/09/2026) (+14 more)
 
 ### Community 111 - "compilerOptions"
 Cohesion: 0.11
 Nodes (17): compilerOptions, allowImportingTsExtensions, jsx, lib, module, moduleDetection, moduleResolution, noEmit (+9 more)
 
 ### Community 112 - "BotiApi.kt"
-Cohesion: 0.18
-Nodes (3): BotiHttp, RéécrireVersServeur, Serveur scolaire configurable (`data/api/ServeurScolaire.kt`)
+Cohesion: 0.11
+Nodes (9): BotiHttp, RéécrireVersServeur, ServeurScolaireHttpTest, SessionFactice, Coûts de chargement (issue #232), Interface (`ui/`), Les couches, Serveur scolaire configurable (`data/api/ServeurScolaire.kt`) (+1 more)
 
 ### Community 113 - "avecFaitLocal"
 Cohesion: 0.49
@@ -720,28 +732,32 @@ Nodes (3): avecFaitLocal(), DevoirsFaitLocalTest, « Fait pour moi » — local 
 Cohesion: 0.20
 Nodes (14): comment, confirmationSchema, GetData, HasScope, historyRows(), id, obj(), Params (+6 more)
 
+### Community 115 - "devoirTexteÀCopier"
+Cohesion: 0.17
+Nodes (9): Delegation preferences, Ground rules for agents, How to verify work, Language rules, Project overview, Releasing a version, Repository structure, devoirTexteÀCopier() (+1 more)
+
 ### Community 116 - "Compte rendu — idée du projet"
 Cohesion: 0.20
 Nodes (9): 1. Contexte, 2. Problème actuel, 3. Idée du produit, 4. Objectif principal, 5. Fonctionnalités clés, 6. Bénéfices attendus, 7. Vision générale, 8. Conclusion (+1 more)
 
 ### Community 118 - "SnapshotRegistre.kt"
-Cohesion: 0.13
-Nodes (16): AbsenceSnapshot, BilanAbsencesSnapshot, ConversationSnapshot, DevoirSnapshot, EntréeSnapshot, AbsenceNotée, Actualite, DevoirDonné (+8 more)
+Cohesion: 0.18
+Nodes (15): AbsenceSnapshot, BilanAbsencesSnapshot, ConversationSnapshot, DevoirSnapshot, EntréeSnapshot, AbsenceNotée, Actualite, DevoirDonné (+7 more)
 
 ### Community 119 - "RegistreAccueil.kt"
-Cohesion: 0.08
-Nodes (30): SectionLabel(), CarteSection(), PlusScreen(), BoxVignette(), FeuilleApercu(), BlocBilan(), CarteAbsenceDétaillée(), CarteAccès() (+22 more)
+Cohesion: 0.09
+Nodes (29): GwsCard(), SectionLabel(), ChampRéglage(), OptionActualisation, ParametresScreen(), PuceChoix(), RéglageBannière(), SectionIA() (+21 more)
 
 ### Community 120 - "Greenwood School +"
-Cohesion: 0.18
-Nodes (11): Avertissement, Captures d'écran, Documentation, Démarrage, Démonstration « élève » (hors ligne), Démonstration « élève » (hors ligne, verre liquide), Fonctionnalités, Greenwood School + (+3 more)
+Cohesion: 0.22
+Nodes (9): Avertissement, Documentation, Démarrage, Démonstration « élève » (hors ligne, verre liquide), Fonctionnalités, Greenwood School +, Historique des versions, Technologies (+1 more)
 
-### Community 121 - "TASKS — Foreground-return refresh (absence ≥ duration chosen in Paramètres)"
-Cohesion: 0.18
-Nodes (11): Accueil : message vide et échéance en bas de carte (issue #178), Branch `mises-a-jour` (issue #46), Emploi du temps : descriptions des professeurs (issue #190, remarques 2026-12-20), LAN-hosted community server on Android (issue #94), Message card timestamp contrast (issue #91, branch `fix/issue-91-contraste-date-message`), Open in ChatGPT (issue #150, branch `feat/ouvrir-chatgpt-150`, stacked on #149), Panel redesign (after real-device trial of beta 3), Profile-photo recovery (2026-10-03) (+3 more)
+### Community 121 - "AppÉlèveDémo"
+Cohesion: 0.26
+Nodes (11): accentsDémo(), AppÉlèveDémo(), BandeauDémo(), CarteDémo(), ChiffreFort(), dégradéDoux(), LigneInfo(), morphDevoir() (+3 more)
 
 ### Community 122 - ".clé"
-Cohesion: 0.25
+Cohesion: 0.21
 Nodes (4): IdentiteMedias, IdentiteMediasTest, Serveur scolaire auto-hébergé — chantier clients (issue #259), GWS+ note — configurable self-hosted school server (issue #259)
 
 ### Community 123 - "CLAUDE.md"
@@ -753,8 +769,8 @@ Cohesion: 0.10
 Nodes (21): astro, playwright-core, sharp, shots, p, dependencies, astro@^5.16.0, sharp@^0.35.5 (+13 more)
 
 ### Community 125 - "MessageEnvoi"
-Cohesion: 0.40
-Nodes (4): MessageEnvoi, Statut, EnCours, Échec
+Cohesion: 0.22
+Nodes (5): MessageEnvoi, Statut, EnCours, Échec, ComposeurDonnéesTest
 
 ### Community 127 - "steps"
 Cohesion: 0.08
@@ -768,33 +784,25 @@ Nodes (7): Adresse du serveur verrouillée, Architecture, Classification IA de l
 Cohesion: 0.39
 Nodes (3): darkGwsColors(), GwsColors, lightGwsColors()
 
-### Community 131 - "Architecture"
-Cohesion: 0.14
-Nodes (13): Architecture, Médias signés (`data/api/MediaUrls.kt`, `util/Fichiers.kt`), Navigation, Orchestration du registre (`ui/AppViewModels.kt`), Session (`data/session/SessionStore.kt`), Tests (`app/src/test/`), Veille (`data/session/Veille.kt`), Baseline profile (+5 more)
-
-### Community 132 - "[0.10.1-beta.2] — 2026-10-10"
-Cohesion: 0.67
-Nodes (3): [0.10.1-beta.2] — 2026-10-10, Ajouté, Préversion (bêta)
-
 ### Community 133 - "__wbg_get_imports"
 Cohesion: 0.13
 Nodes (20): addToExternrefTable0(), debugString(), getArrayJsValueViewFromWasm0(), getDataViewMemory0(), handleError(), isLikeNone(), makeMutClosure(), takeFromExternrefTable0() (+12 more)
 
 ### Community 134 - "Setup — construire gws-plus"
 Cohesion: 0.29
-Nodes (7): Avant toute PR, Commandes, Où est quoi, Prérequis, Serveur communautaire sur le réseau local, Serveur scolaire auto-hébergé, Setup — construire gws-plus
+Nodes (7): Avant toute pull request, Commandes, Installation — construire gws-plus, Où est quoi, Prérequis, Serveur communautaire sur le réseau local, Serveur scolaire auto-hébergé
 
-### Community 135 - "ConnexionViewModel"
-Cohesion: 0.14
-Nodes (5): NuméroTéléphoneMarocain, ConnexionViewModel, ConnexionÉtat, NuméroTéléphoneMarocainTest, Login phone local prefix `0` (issue #176)
+### Community 135 - "VeilleSession"
+Cohesion: 0.06
+Nodes (23): VeilleSession, NuméroTéléphoneMarocain, ConnexionViewModel, ConnexionÉtat, GardeRafraîchissement, RegistreViewModel, NuméroTéléphoneMarocainTest, VeilleSessionTest (+15 more)
 
 ### Community 136 - "ÉcranRacine"
 Cohesion: 0.33
 Nodes (6): ÉcranRacine, Chargement, ChoixMode, Connexion, Onboarding, Registre
 
-### Community 137 - "motifJourOff"
-Cohesion: 0.06
-Nodes (20): CeSoir, TitresDuJour, estJourOffScolaire(), JourOffScolaire, JourFérié, Vacances, WeekEnd, motifJourOff() (+12 more)
+### Community 137 - "RegistreAccueilTest"
+Cohesion: 0.24
+Nodes (5): actualiteUneVerticale(), ceSoirVertical(), piluleAccueil(), échéanceCeSoir(), RegistreAccueilTest
 
 ### Community 139 - "[0.8.3] — 2026-09-26"
 Cohesion: 0.40
@@ -806,11 +814,11 @@ Nodes (5): [0.9.13-beta.2] — 2026-10-08, Ajouté, Documentation, Préversion (
 
 ### Community 141 - "Contribuer à Greenwood School +"
 Cohesion: 0.40
-Nodes (5): Avant de proposer, Contribuer à Greenwood School +, En résumé, Les règles non négociables, Vérifier son travail
+Nodes (5): Avant de proposer, Contribuer à Greenwood School +, En résumé, Règles essentielles, Vérifier votre travail
 
 ### Community 142 - "Documentation — gws-plus"
 Cohesion: 0.40
-Nodes (5): Boti API research — le protocole reconstitué, Development — comment c'est construit, Documentation — gws-plus, Product — le produit et son design, Security
+Nodes (5): Documentation — gws-plus, Développement — comment le projet est construit, Produit — le produit et son design, Recherche sur l'API Boti — le protocole reconstitué, Sécurité
 
 ### Community 143 - "[0.10.2-beta.3] — 2026-10-20"
 Cohesion: 0.50
@@ -848,9 +856,13 @@ Nodes (4): Ce qui distingue le projet, Greenwood School + — vue d'ensemble, Le
 Cohesion: 0.50
 Nodes (4): « Download all » for assignments and documents, Homework alternate source, Roadmap — beyond the composer (first-week wishlist, 2026-09-19), Timetable community feedback
 
-### Community 154 - "LiquidGlass.kt"
-Cohesion: 0.07
-Nodes (6): LiquidButton(), liquidGlass(), LiquidNavigationBar(), navigationLensScale(), main(), Playground()
+### Community 153 - "DonneesDémoTest"
+Cohesion: 0.15
+Nodes (3): formatNote(), joursDepuis(), DonneesDémoTest
+
+### Community 154 - "LiquidNavigationBar"
+Cohesion: 0.13
+Nodes (8): foreground(), GlassContrastSource, LiquidButton(), liquidGlass(), LiquidNavigationBar(), navigationLensScale(), main(), Playground()
 
 ### Community 155 - "[0.10.1-beta.3] — 2026-10-10"
 Cohesion: 0.67
@@ -900,8 +912,8 @@ Nodes (3): [0.9.0] — 2026-09-26, Ajouté, Modifié
 Cohesion: 0.67
 Nodes (3): [0.9.10] — 2026-10-05, Changé, Corrigé
 
-### Community 167 - "PanneauIA"
-Cohesion: 0.26
+### Community 167 - "PanneauIA.kt"
+Cohesion: 0.11
 Nodes (8): BadgeGénéréIA(), PuceIcôneIA(), ActionPuce(), BoutonPanneau(), PanneauIA(), PuceTon(), RésultatIA(), Branch `badge-ia` (issue #58)
 
 ### Community 168 - "[0.9.10-beta.2] — 2026-10-05"
@@ -997,8 +1009,8 @@ Cohesion: 0.67
 Nodes (3): [0.9.7-beta.2] — 2026-10-03, Changé, Préversion (bêta)
 
 ### Community 192 - "ÉcranDétailExamen"
-Cohesion: 0.14
-Nodes (22): accentsDémo(), AppÉlèveDémo(), BandeauDémo(), CarteDémo(), DestinationDémo, LigneInfo(), morphDevoir(), PuceDémo() (+14 more)
+Cohesion: 0.20
+Nodes (13): DestinationDémo, BarreLecture(), BarreRetour(), BlocPage(), CartePièceJointe(), NoteRonde(), rouge(), ÉcranDémo (+5 more)
 
 ### Community 193 - "[0.9.8-beta.10] — 2026-10-04"
 Cohesion: 0.67
@@ -1029,10 +1041,6 @@ Cohesion: 0.67
 Nodes (3): [0.9.8-beta.6] — 2026-10-03, Changé, Préversion (bêta)
 
 ### Community 200 - "[0.9.8-beta.7] — 2026-10-03"
-Cohesion: 0.67
-Nodes (3): [0.9.8-beta.7] — 2026-10-03, Ajouté, Préversion (bêta)
-
-### Community 201 - "[0.9.8-beta.8] — 2026-10-03"
 Cohesion: 0.67
 Nodes (3): [0.9.8-beta.8] — 2026-10-03, Ajouté, Préversion (bêta)
 
@@ -1073,8 +1081,8 @@ Cohesion: 0.18
 Nodes (11): answersSchema, confirmationSchema, GetData, HasScope, object(), Params, parseQuiz(), PostData (+3 more)
 
 ### Community 217 - "ChatGPTRepository.kt"
-Cohesion: 0.07
-Nodes (24): ChatGPTRepository, PartageChatGPT, Attachment, Apercu, apercuDe(), DétailApercu, imagesHTML(), médiasÀPartager() (+16 more)
+Cohesion: 0.13
+Nodes (15): ChatGPTRepository, PartageChatGPT, Completude, COMPLÈTE, PARTIELLE, ItemPartagé, libelléIndex(), LigneActualité (+7 more)
 
 ### Community 218 - "ExamensAccueilTest.kt"
 Cohesion: 0.27
@@ -1084,9 +1092,13 @@ Nodes (3): dateExamenAccueil(), examensÀVenir(), ExamensAccueilTest
 Cohesion: 0.20
 Nodes (10): F1 — Hardcoded credentials in the shipped production build [HIGH], F2 — Plaintext credential transmission [MEDIUM], F3 — Verbose production logging [LOW], F4 — No certificate pinning, no obfuscation [INFO], F5 — Broad but plausible permissions [INFO], GWS+ note — hosted MCP service (issue #159), GWS+ note — release signing policy (issue #136, added 2026-10-08), GWS+ note — update checker (issue #46, added 2026-09-22) (+2 more)
 
-### Community 221 - "PostDetail"
-Cohesion: 0.12
-Nodes (13): Post, PostDetail, postTexteÀCopier(), ActualitesTexteÀCopierTest, NormalizersPostTest, 1. Probes → docs (DONE in this branch's spec; map update in the PR), 2. Models — `model/Models.kt`, 3. Normalizers — `data/repo/Normalizers.kt` (+5 more)
+### Community 220 - ".quiz"
+Cohesion: 0.33
+Nodes (3): questionsPourEnvoi(), RéponseJouée, QuizNormalizerTest
+
+### Community 221 - "NouveautesRepository"
+Cohesion: 0.10
+Nodes (17): NouveautesRepository, Commentaire, PostDetail, postTexteÀCopier(), ActualitesTexteÀCopierTest, cours_v2 — timetable (out of v1 scope, shape kept for later), 1. Probes → docs (DONE in this branch's spec; map update in the PR), 2. Models — `model/Models.kt` (+9 more)
 
 ### Community 222 - "OuvrirChatGPT.kt"
 Cohesion: 0.29
@@ -1132,17 +1144,17 @@ Nodes (7): ModeCompte, Parent, Élève, droitsCommunaute(), DroitsCommunauteTest
 Cohesion: 0.26
 Nodes (3): awaitDragOrUp(), drag(), inspectDragGestures()
 
-### Community 240 - "AGENTS.md"
-Cohesion: 0.29
-Nodes (6): Delegation preferences, Ground rules for agents, How to verify work, Language rules, Project overview, Releasing a version
+### Community 240 - "motifJourOff"
+Cohesion: 0.42
+Nodes (4): estJourOffScolaire(), motifJourOff(), VacancesScolairesMarocTest, Calendriers : vacances scolaires du Maroc (issue #199)
 
-### Community 241 - "PR 1 — Conversation screen (read-only) — branch `messages-conversation`"
-Cohesion: 0.67
-Nodes (3): PR 1 — Conversation screen (read-only) — branch `messages-conversation`, TASKS — Issue #10 « Messages tab misses sending option », Verification of the write path (2026-09-19)
+### Community 242 - "CatégorieÉvénement"
+Cohesion: 0.20
+Nodes (9): CatégorieÉvénement, Administration, Autre, Culture, Examens, Réunion, Sortie, Sport (+1 more)
 
-### Community 243 - "Self-hosted school REST API (`/api/`)"
-Cohesion: 0.17
-Nodes (12): Authentication and sessions, Common conventions, `GET /api/auth/me`, Health check, Media files, `POST /api/auth/login`, `POST /api/auth/logout`, Read (+4 more)
+### Community 243 - "VacancesScolairesMaroc.kt"
+Cohesion: 0.22
+Nodes (6): JourOffScolaire, JourFérié, Vacances, WeekEnd, plage(), PlageVacances
 
 ### Community 244 - "getUint8ArrayMemory0"
 Cohesion: 0.40
@@ -1157,20 +1169,20 @@ Cohesion: 0.40
 Nodes (5): [0.10.1-beta.1] — 2026-10-10, Ajouté, Ajouté, Corrigé, Préversion (bêta)
 
 ### Community 247 - "OrchestrationRegistreTest"
-Cohesion: 0.33
+Cohesion: 0.26
 Nodes (3): DéclencheurUnique, ordonnerChargement(), OrchestrationRegistreTest
 
 ### Community 248 - "site/tsconfig.json"
 Cohesion: 0.40
 Nodes (4): astro/tsconfigs/strict, exclude, extends, include
 
-### Community 250 - "[0.10.1-beta.4] — 2026-10-10"
-Cohesion: 0.67
-Nodes (3): [0.10.1-beta.4] — 2026-10-10, Ajouté, Préversion (bêta)
+### Community 251 - "ÉlémentCalendrier"
+Cohesion: 0.53
+Nodes (4): titreCalendrier(), ÉlémentCalendrier, cléÉlément(), LigneÉlémentDémo()
 
-### Community 251 - "CalendrierDevoirs.kt"
-Cohesion: 0.14
-Nodes (4): LiquidBottomTab(), CalendrierDevoirs(), CalendrierDevoirsPreview(), joursDuMois()
+### Community 252 - ".listes"
+Cohesion: 0.36
+Nodes (3): CommunParams, CommunParamsTest, Community server (issue #88, branch `feat/issue-88-serveur-communautaire`)
 
 ### Community 253 - "[0.10.4-beta.1] — 2026-10-25"
 Cohesion: 0.67
@@ -1189,8 +1201,8 @@ Cohesion: 0.67
 Nodes (3): [0.9.7-beta.3] — 2026-10-03, Changé, Préversion (bêta)
 
 ### Community 274 - "[0.11.0-beta.1] — 2026-12-20"
-Cohesion: 0.33
-Nodes (6): [0.11.0-beta.1] — 2026-12-20, Ajouté, Ajouté, Changé, Corrigé, Préversion (bêta)
+Cohesion: 0.40
+Nodes (5): [0.11.0-beta.1] — 2026-12-20, Ajouté, Changé, Corrigé, Préversion (bêta)
 
 ### Community 275 - "Espace web enseignant et administration — Greenwood School"
 Cohesion: 0.20
@@ -1228,25 +1240,37 @@ Nodes (3): [0.9.7-beta.1] — 2026-10-03, Changé, Préversion (bêta)
 Cohesion: 0.67
 Nodes (3): [0.9.4-beta.6] — 2026-10-02, Modifié, Préversion (bêta)
 
+### Community 288 - "CibleSignalement"
+Cohesion: 0.50
+Nodes (4): CibleSignalement, Correction, Devoir, Problème
+
+### Community 316 - "[0.9.5-beta.1] — 2026-10-03"
+Cohesion: 0.67
+Nodes (3): [0.9.5-beta.1] — 2026-10-03, Changé, Préversion (bêta)
+
+### Community 317 - "[0.9.8-beta.7] — 2026-10-03"
+Cohesion: 0.67
+Nodes (3): [0.9.8-beta.7] — 2026-10-03, Ajouté, Préversion (bêta)
+
 ## Knowledge Gaps
-- **87 isolated node(s):** `Devoir`, `Examen`, `Réunion`, `Sortie`, `Vacances` (+82 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1507 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **89 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **87 isolated node(s):** `Invalide`, `Devoir`, `Examen`, `Expirée`, `Aucun` (+82 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1504 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **86 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AppContainer` connect `AppNav.kt` to `Components.kt`, `PostDetailScreen.kt`, `BoutiqueScreen.kt`, `Architecture`, `VeilleSession`, `ConnexionViewModel`, `.de`, `ServeurScolaireTest.kt`, `CommunauteScreen.kt`, `Conversation`, `ConversationScreen.kt`, `BotiClient`, `CommunauteRepository`, `TravailÉtudiant`, `CommunauteScreen.kt`, `AppViewModels.kt`, `horsThreadPrincipal`, `CacheDisque`, `BoutiqueScreen`, `DevoirDetailScreen`, `StudentDb`, `glassPolicy`, `SessionStoreTest.kt`, `SessionStore`, `ÉtudiantViewModel.kt`, `ChatGPTRepository.kt`, `CacheAudio`, `RegistreScreen.kt`, `UpdatesRepository`, `TravailÉtudiant`, `AiClassifier.kt`, `GlassScene.kt`, `AGENTS.md`, `BotiApi.kt`, `RegistreViewModel`, `RegistreAccueil.kt`?**
-  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+- **Why does `AppContainer` connect `AppNav.kt` to `Components.kt`, `PostDetailScreen.kt`, `CommunauteScreen.kt`, `RegistreScreen.kt`, `VeilleSession`, `.de`, `ServeurScolaireTest.kt`, `CommunauteScreen.kt`, `ConversationScreen.kt`, `BotiClient`, `CommunauteRepository`, `horsThreadPrincipal`, `CacheDisque`, `BoutiqueScreen.kt`, `QuizScreen.kt`, `UpdatesRepository.kt`, `DevoirDetailScreen`, `StudentDb`, `glassPolicy`, `dispatchers`, `CommunauteRepository`, `SessionStoreTest.kt`, `SessionStore`, `ÉtudiantViewModel.kt`, `ChatGPTRepository.kt`, `AppViewModels.kt`, `CacheAudio`, `NouveautesRepository`, `CoursScreen.kt`, `AiClassifier.kt`, `GlassScene.kt`, `BotiApi.kt`, `devoirTexteÀCopier`, `RegistreAccueil.kt`?**
+  _High betweenness centrality (0.119) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `AppContainer` (e.g. with `How to verify work` and `Repository structure`) actually correct?**
   _`AppContainer` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Devoir`, `Examen`, `Réunion` to the rest of the system?**
+- **What connects `Invalide`, `Devoir`, `Examen` to the rest of the system?**
   _87 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `FusionÉtudiantTest.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.1349527665317139 - nodes in this community are weakly interconnected._
-- **Why does `Changelog` connect `Changelog` to `[0.9.7-beta.3] — 2026-10-03`, `[0.10.1-beta.2] — 2026-10-10`, `[0.8.3] — 2026-09-26`, `[0.9.13-beta.2] — 2026-10-08`, `[0.9.7-beta.1] — 2026-10-03`, `[0.10.2-beta.3] — 2026-10-20`, `[0.2.0] — 2026-09-19`, `[0.4.0] — 2026-09-19`, `[0.11.0-beta.1] — 2026-12-20`, `[0.6.0] — 2026-09-20`, `[0.12.0-beta.1] — 2026-12-29`, `[0.11.0-beta.2] — 2026-12-25`, `[0.6.1] — 2026-09-21`, `[0.9.4-beta.2] — 2026-09-30`, `[0.9.4-beta.4] — 2026-09-30`, `[0.9.8] — 2026-10-04`, `[0.10.1-beta.3] — 2026-10-10`, `[0.10.0-beta.2] — 2026-10-10`, `[0.10.3-beta.1] — 2026-10-20`, `[0.10.2-beta.2] — 2026-10-19`, `[0.10.2-beta.4] — 2026-10-20`, `[0.10.2-beta.5] — 2026-10-20`, `[0.1.0] — 2026-09-18`, `[0.3.0] — 2026-09-19`, `[0.6.0-bêta 1] — 2026-09-20`, `[0.8.4] — 2026-09-26`, `[0.9.0] — 2026-09-26`, `[0.9.10] — 2026-10-05`, `[0.9.4-beta.6] — 2026-10-02`, `[0.9.10-beta.2] — 2026-10-05`, `[0.10.2-beta.1] — 2026-10-19`, `[0.9.11] — 2026-10-06`, `[0.9.11-beta.1] — 2026-10-06`, `[0.9.11-beta.2] — 2026-10-06`, `[0.9.11-beta.3] — 2026-10-06`, `[0.9.12] — 2026-10-06`, `[0.9.12-beta.1] — 2026-10-06`, `[0.9.12-beta.2] — 2026-10-06`, `[0.9.14-beta.1] — 2026-10-09`, `[0.10.0-beta.1] — 2026-10-10`, `[0.9.14-beta.3] — 2026-10-10`, `[0.9.3] — 2026-09-30`, `[0.9.4-beta.1] — 2026-09-30`, `[0.9.4-beta.5] — 2026-10-02`, `[0.9.10-beta.1] — 2026-10-05`, `[0.9.4-beta.7] — 2026-10-02`, `[0.9.4-beta.8] — 2026-10-02`, `[0.9.5] — 2026-10-03`, `[0.9.5-beta.2] — 2026-10-03`, `[0.9.6-beta.1] — 2026-10-03`, `[0.9.7-beta.2] — 2026-10-03`, `[0.9.8-beta.10] — 2026-10-04`, `[0.9.8-beta.1] — 2026-10-03`, `[0.9.8-beta.2] — 2026-10-03`, `[0.9.8-beta.3] — 2026-10-03`, `[0.9.8-beta.4] — 2026-10-03`, `[0.9.8-beta.5] — 2026-10-03`, `[0.9.8-beta.6] — 2026-10-03`, `[0.9.8-beta.7] — 2026-10-03`, `[0.9.8-beta.8] — 2026-10-03`, `[0.9.8-beta.9] — 2026-10-03`, `[0.9.9-beta.1] — 2026-10-05`, `[0.9.14-beta.2] — 2026-10-10`, `[Non publié]`, `[0.10.1-beta.1] — 2026-10-10`, `[0.10.1-beta.4] — 2026-10-10`, `[0.10.4-beta.1] — 2026-10-25`, `[0.10.4-beta.2] — 2026-10-26`, `[0.9.10-beta.3] — 2026-10-05`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
+- **Should `SessionSecrets.kt` be split into smaller, more focused modules?**
+  _Cohesion score 0.14461538461538462 - nodes in this community are weakly interconnected._
+- **Why does `Endpoint map (parent app)` connect `Endpoint map (parent app)` to `NouveautesRepository`, `docs/README.md`?**
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `SessionStore` (e.g. with `Project overview` and `SessionSecrets`) actually correct?**
   _`SessionStore` has 9 INFERRED edges - model-reasoned connections that need verification._
-- **Should `SessionSecrets.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.0945945945945946 - nodes in this community are weakly interconnected._
+- **Should `Components.kt` be split into smaller, more focused modules?**
+  _Cohesion score 0.07656341320864991 - nodes in this community are weakly interconnected._

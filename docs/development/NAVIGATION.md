@@ -1,7 +1,7 @@
 # Navigation — le contrat
 
-La navigation est la priorité n°1 du projet : un geste de retour qui se
-comporte pareil partout, des piles qui ne se mélangent jamais.
+La navigation est la priorité principale du projet : un geste de retour au
+comportement identique partout et des piles qui ne se mélangent jamais.
 
 ## Trois états racine
 
@@ -12,56 +12,57 @@ l'état de session (DataStore) :
 Chargement → Onboarding (premier lancement) → Connexion → Registre (la coquille)
 ```
 
-Quand le serveur tue la session (`disconnect: true`), l'état retombe sur la
-connexion, **où que l'on soit** : `SessionStore` émet un événement, la
-coquille dépille sa pile et la racine bascule.
+Quand le serveur invalide la session (`disconnect: true`), l'état retombe sur
+la connexion, **où que l'on soit** : `SessionStore` émet un événement, la
+structure principale vide sa pile et la racine bascule.
 
 ## La coquille : six onglets, six piles
 
-`Shell` : un `Scaffold` + barre basse (Registre, Cours, Devoirs, Documents,
+`Shell` : un `Scaffold` et une barre basse (Registre, Cours, Devoirs, Documents,
 Messages, **Plus**) autour d'un `NavHost`. Chaque onglet garde sa pile via
 `saveState`/`restoreState` (`allerÀLOnglet`) :
 
 - retour depuis un onglet racine → Registre ;
-- retour depuis le Registre → quitter l'app ;
-- jamais de racine poussée sur une pile de détail (`allerDétail` ne dépille
+- retour depuis le Registre → quitter l'application ;
+- aucune racine n'est poussée sur une pile de détail (`allerDétail` ne dépile
   rien).
 
-Les détails (post, demandes, conversation, nouveau message, boutique,
-historique boutique) poussent sur la pile de leur onglet avec
+Les détails (publication, demandes, conversation, nouveau message, boutique,
+historique de boutique) sont poussés sur la pile de leur onglet avec
 `launchSingleTop`.
 
 ## L'onglet Plus et le tiroir du Registre (2026-09-21)
 
 - **Plus** est un onglet racine comme les autres ; ses sections (Actualités,
-  Boutique) sont poussées **sur la pile de Plus** en `allerDétail`. En mode
-  parent, l'Actualités n'est plus un onglet : sa route reste dans le `NavHost`,
+  Boutique) sont poussées **sur la pile de Plus** par `allerDétail`. En mode
+  parent, Actualités n'est plus un onglet : sa route reste dans le `NavHost`,
   n'est jamais redirigée vers l'accueil, l'onglet actif reste Plus (lecture de
-  pile) ou Registre quand elle est ouverte depuis le Registre, et le retour
-  Android revient sur l'écran précédent. En mode élève, Actualités reste un
-  onglet racine. La teinte reste ambre (table `accentDe`) — le contrat
-  accent-par-route absorbe le déménagement sans bricolage.
+  pile) ou Registre quand l'écran est ouvert depuis le Registre, et le retour
+  Android revient à l'écran précédent. En mode élève, Actualités reste un
+  onglet racine. La teinte reste ambre (table `accentDe`) : le contrat
+  accent-par-route s'applique sans changement.
 - **Le menu du haut** : un hamburger dans l'en-tête du Registre ouvre un
-  `ModalNavigationDrawer` avec Mes demandes et Paramètres. Le tiroir ferme
-  avant de naviguer ; les routes `demandes` et `parametres` poussent sur la
-  pile du Registre, inchangées. La liste du Registre ne porte plus que du
-  contenu (les lignes Demandes/Paramètres de bas de liste ont disparu).
+  `ModalNavigationDrawer` avec Mes demandes et Paramètres. Le tiroir se ferme
+  avant la navigation ; les routes `demandes` et `parametres` sont poussées sur
+  la pile du Registre, sans changement. La liste du Registre ne porte plus que
+  du contenu (les lignes Demandes et Paramètres en bas de liste ont disparu).
 
 ## L'onglet actif et les sous-pages (issue #34)
 
-La barre basse ne lit pas la route exacte : `ongletActifDe` (AppNav.kt) lit la
-pile complète (`NavController.currentBackStack`, StateFlow public) et prend le
-**dernier écran racine d'onglet** qu'elle contient, selon les racines du mode
-courant (`routesOngletsPour(mode)`). C'est l'onglet qui « possède » la
+La barre basse ne se fonde pas sur la route exacte : `ongletActifDe` (AppNav.kt)
+lit la pile complète (`NavController.currentBackStack`, StateFlow public) et
+retient le **dernier écran racine d'onglet** qu'elle contient, selon les racines
+du mode courant (`routesOngletsPour(mode)`). C'est l'onglet qui porte la
 sous-page affichée au-dessus :
 
-- post ouvert depuis le Registre → l'onglet Registre reste actif ;
-- post ouvert depuis Actualités → l'onglet Actualités reste actif en élève ;
-- en parent, Actualités ouverte depuis Plus garde Plus actif, et depuis le
+- publication ouverte depuis le Registre → l'onglet Registre reste actif ;
+- publication ouverte depuis Actualités → l'onglet Actualités reste actif en
+  mode élève ;
+- en mode parent, Actualités ouverte depuis Plus garde Plus actif, et depuis le
   Registre garde Registre actif (`actualites` n'est alors pas une racine) ;
-- changement de mode : `estRouteOngletInterdite` referme les racines de
-  l'autre mode sur l'accueil, sans toucher aux détails légitimes ;
-- retour arrière → la pile se recalcule et l'onglet d'origine se remet en
+- changement de mode : `estRouteOngletInterdite` referme les racines de l'autre
+  mode sur l'accueil, sans toucher aux détails légitimes ;
+- retour arrière → la pile est recalculée et l'onglet d'origine se remet en
   surbrillance, sans état mémorisé à réinitialiser.
 
 La couleur d'accent de l'écran (voir `accentDe`) reste, elle, statique : le
@@ -70,29 +71,29 @@ le Registre — la pile pilote la sélection, la table pilote la teinte.
 
 ## Sortie d'un quiz en jeu (issue #17)
 
-Un quiz lancé (phase `Jeu`) protège sa sortie — ses réponses seraient perdues
-et le score non enregistré. Trois chemins, une même confirmation
-(`DialogueQuitterQuiz`) :
+Un quiz lancé (phase `Jeu`) protège sa sortie : ses réponses seraient perdues
+et le score ne serait pas enregistré. Trois chemins mènent à la même
+confirmation (`DialogueQuitterQuiz`) :
 
-- geste/bouton retour système → `BackHandler` dans `QuizScreen` (actif
+- geste ou bouton de retour système → `BackHandler` dans `QuizScreen` (actif
   uniquement pendant `Jeu`) ;
-- flèche d'en-tête de l'écran quiz → même état de confirmation ;
-- changement d'onglet dans la barre basse → la coquille observe le signal
-  `container.quizEnJeu` (piloté par le `QuizViewModel` : levé à `démarrer`,
-  baissé au résultat, au rechargement et dans `onCleared`) et met l'onglet
-  demandé en attente le temps du dialogue.
+- flèche d'en-tête de l'écran de quiz → même état de confirmation ;
+- changement d'onglet dans la barre basse → la structure principale observe le
+  signal `container.quizEnJeu` (piloté par le `QuizViewModel` : levé à
+  `démarrer`, baissé au résultat, au rechargement et dans `onCleared`) et met
+  l'onglet demandé en attente le temps du dialogue.
 
-Quitter confirmé : le quiz est dépilé **sans** sauvegarde d'état
-(`popBackStack(…, saveState = false)` — le ViewModel meurt, on ne retombe
-jamais sur une partie abandonnée) puis l'onglet demandé est suivi via
+Après confirmation, le quiz est dépilé **sans** sauvegarde d'état
+(`popBackStack(…, saveState = false)` — le ViewModel est détruit et l'on ne
+revient jamais sur une partie abandonnée), puis l'onglet demandé est suivi via
 `allerÀLOnglet`. Les phases `Départ` et `Résultat` restent librement
-quittables — rien à perdre.
+quittables, sans risque de perte.
 
 ## Retour prédictif
 
-`enableOnBackInvokedCallback` dans le manifeste, edge-to-edge partout :
-le geste système prédit le retour sur tous les écrans. **À ne pas régresser**
-— c'est le point de vigilance n°1 des revues.
+`enableOnBackInvokedCallback` dans le manifeste, edge-to-edge partout : le
+geste système prédit le retour sur tous les écrans. **À ne pas régresser** :
+c'est le point de vigilance principal des revues.
 
 ## Adaptive tablet layout (issue #134)
 
@@ -138,5 +139,5 @@ the shell-level provider remains available for UI outside destinations.
 ## Composeur et clavier
 
 Les écrans avec composeur (conversation, nouveau message) appliquent
-`imePadding()` : le clavier repousse le contenu, la barre d'envoi reste
+`imePadding()` : le clavier repousse le contenu et la barre d'envoi reste
 visible au-dessus de la zone de saisie.
