@@ -1,0 +1,38 @@
+name: web-ecole
+
+on:
+  push:
+    paths:
+      - 'web-ecole/**'
+      - '.github/workflows/web-ecole.yml'
+  pull_request:
+    paths:
+      - 'web-ecole/**'
+      - '.github/workflows/web-ecole.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: web-ecole-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web-ecole
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web-ecole/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Run tests
+        run: npm test
+      - name: Build
+        run: npm run build

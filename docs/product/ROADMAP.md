@@ -4,6 +4,20 @@ Living checklist for the first application milestone. Agent-facing doc (English)
 Probe findings are distilled into `docs/api/BOTI-API.md` and `docs/api/ENDPOINT-MAP.md`;
 raw probe responses stay out of the repository (personal data).
 
+## Espace web enseignant et administration (issue #259)
+
+- [x] Application web autonome `web-ecole/` (Vite + React + TypeScript,
+      « Le registre », `web-ecole/README.md`) : connexion et rôles enseignant
+      et administration, tableau de bord, classes et élèves, emploi du temps,
+      devoirs, actualités, messagerie, notes et examens, absences et
+      discipline, documents, bibliothèque, quiz, demandes et boutique.
+- [x] Mode démonstration hors serveur avec données fictives et persistance
+      locale, sans aucun appel réseau.
+- [x] Client d’API REST `/api/` isolé dans `web-ecole/src/api/client.ts`,
+      aligné sur `docs/api/SELF-HOSTED-API.md` (téléversement des médias,
+      mises à jour `PATCH`, réponses et modération dédiées) ; tests Vitest
+      (client, logique et écrans) et workflow `.github/workflows/web-ecole.yml`.
+
 ## Serveur scolaire auto-hébergé — socle (issue #259, chantier 1)
 
 - [x] Service `serveur/` Node.js 22+ / TypeScript + PostgreSQL : schéma SQL et
@@ -26,7 +40,7 @@ raw probe responses stay out of the repository (personal data).
 - [x] Jeu de démonstration fictif (aucune donnée personnelle réelle), mots de
       passe bcrypt, documentation d'exploitation et de sauvegarde dans
       `docs/development/SCHOOL-SERVER.md`, tests d'intégration PostgreSQL.
-- [ ] Espace web enseignant/administration (chantier 2), suivi dans sa branche.
+- [x] Espace web enseignant/administration (chantier 2) : `web-ecole/`, client REST `/api/` aligné sur `docs/api/SELF-HOSTED-API.md`, mode démonstration, tests Vitest ; voir sa section dédiée ci-dessus.
 
 ## Serveur scolaire auto-hébergé — chantier clients (issue #259)
 

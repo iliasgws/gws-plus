@@ -41,6 +41,7 @@ Current contents (update this section whenever files are added or removed):
 | `docs/security/` | `SECURITY-NOTES.md` |
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradlew`, `gradle/wrapper/` | Gradle 9.6 build (AGP 9.4.1, Kotlin 2.4.20, built-in Kotlin — no `kotlin.android` plugin) |
 | `web/` | Compose/Wasm Liquid Glass playground, Yarn dependency lock, and reusable agent skill under `web/skills/gws-web-liquid-glass/`; start with `web/README.md` |
+| `web-ecole/` | French web space for teachers and school administration (issue #259): Vite + React + TypeScript in the « Le registre » visual language, offline demo mode with fictional data, isolated REST `/api/` client aligned with `docs/api/SELF-HOSTED-API.md`, Vitest tests; start with `web-ecole/README.md` |
 | `app/` | The Android application (`:app` module), namespace `school.greenwood.plus` |
 | `app/src/eleve/` | Demo-only source set: manifest without network/audio/install/notification permissions, and the « GWS+ Élève » app name; built as the debug-only `eleve` variant (`school.greenwood.plus.eleve`) |
 | `…/demo/` | Offline student demo (`AppÉlèveDémo.kt`, `ÉcransDémo.kt`, `DétailsDémo.kt`, `DonneesDemo.kt`): five kid-safe tabs (Devoirs, Examens, Notes, Calendrier, Cours), a local detail stack, in-app readers for fictional attachments and corrected exam copies, deterministic mock data dated around today, no server and no disk I/O |
