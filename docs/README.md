@@ -24,6 +24,7 @@ la racine reste la porte d'entrée ; tout le reste vit ici.
 | [`development/LIQUID-GLASS.md`](development/LIQUID-GLASS.md) | Liquid Glass : couches de rendu, contrôles partagés, compatibilité et vérification |
 | [`development/WORDCRAFT.md`](development/WORDCRAFT.md) | Lecteur WordCraft en bêta : formats, confidentialité, limites et vérification |
 | [`development/PERFORMANCE.md`](development/PERFORMANCE.md) | Démarrage et rafraîchissement : orchestration, mesure JVM et procédure sur appareil (issue #232) |
+| [`development/SCHOOL-SERVER.md`](development/SCHOOL-SERVER.md) | Serveur scolaire auto-hébergé : démarrage Docker Compose, façade Boti, sécurité, médias signés, sauvegardes et limites (issue #259) |
 
 ## Boti API research — le protocole reconstitué
 
@@ -32,6 +33,7 @@ la racine reste la porte d'entrée ; tout le reste vit ici.
 | [`api/BOTI-API.md`](api/BOTI-API.md) | Le protocole : enveloppe, session, pièges connus |
 | [`api/ENDPOINT-MAP.md`](api/ENDPOINT-MAP.md) | Formes observées, endpoint par endpoint |
 | [`api/ENDPOINTS.md`](api/ENDPOINTS.md) | Inventaire complet des 100 endpoints de l'APK |
+| [`api/SELF-HOSTED-API.md`](api/SELF-HOSTED-API.md) | Contrat de l'API REST `/api/` du serveur auto-hébergé pour l'espace web enseignant/administration (issue #259) |
 
 ## Security
 

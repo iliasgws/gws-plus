@@ -9,6 +9,7 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 
 ### Ajouté
 
+- Serveur scolaire auto-hébergé (`serveur/`, issue #259, chantier 1) : service Node.js/TypeScript et PostgreSQL avec migrations SQL, jeu de démonstration fictif, façade `/p/<slug>/botiapi/` compatible avec l'application Android, API REST `/api/` avec sessions révocables et rôles, stockage privé des fichiers, médias locaux signés (15–20 minutes), Docker Compose, tests d'intégration et documentation (`docs/development/SCHOOL-SERVER.md`, `docs/api/SELF-HOSTED-API.md`).
 - Serveur scolaire configurable côté clients (issue #259) : l'application
   Android lit l'adresse de l'API par la propriété de compilation
   `gwsSchoolServerUrl` (Boti Education par défaut) et par un réglage

@@ -35,8 +35,9 @@ Current contents (update this section whenever files are added or removed):
 | `AGENTS.md` | This file — rules for AI agents |
 | `docs/README.md` | Documentation index — start any doc dive here |
 | `docs/product/` | `OVERVIEW.md` (what & why), `FONCTIONNALITES.md` (full delivered feature inventory with PR references), `DESIGN.md` (« Le registre » design system), `ROADMAP.md` (living milestone + roadmap checklist) |
-| `docs/development/` | `SETUP.md` (toolchain), `ARCHITECTURE.md` (layers), `NAVIGATION.md` (back-stack contract), `REGISTRE-BANNER.md` (banner scroll/pin threshold, fade, layering, status bar) |
-| `docs/api/` | `BOTI-API.md` (protocol), `ENDPOINT-MAP.md` (observed shapes), `ENDPOINTS.md` (100-endpoint inventory) |
+| `docs/development/` | `SETUP.md` (toolchain), `ARCHITECTURE.md` (layers), `NAVIGATION.md` (back-stack contract), `REGISTRE-BANNER.md` (banner scroll/pin threshold, fade, layering, status bar), `SCHOOL-SERVER.md` (self-hosted server: setup, Boti facade, security, backups, limits — issue #259) |
+| `docs/api/` | `BOTI-API.md` (protocol), `ENDPOINT-MAP.md` (observed shapes), `ENDPOINTS.md` (100-endpoint inventory), `SELF-HOSTED-API.md` (REST `/api/` contract for the web client — issue #259) |
+| `serveur/` | Self-hosted school server (issue #259 workstream 1): Node.js 22+/TypeScript + PostgreSQL, SQL migrations, fictional demo seed, Boti-compatible `/p/<slug>/botiapi/` facade for the Android app, REST `/api/` with revocable sessions and staff roles, private file volume, signed expiring media URLs, Dockerfile and Compose, integration tests; never commit real credentials or personal data |
 | `docs/security/` | `SECURITY-NOTES.md` |
 | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradlew`, `gradle/wrapper/` | Gradle 9.6 build (AGP 9.4.1, Kotlin 2.4.20, built-in Kotlin — no `kotlin.android` plugin) |
 | `web/` | Compose/Wasm Liquid Glass playground, Yarn dependency lock, and reusable agent skill under `web/skills/gws-web-liquid-glass/`; start with `web/README.md` |
