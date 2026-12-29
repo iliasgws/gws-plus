@@ -7,6 +7,15 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ## [0.9.13-beta.1] — 2026-10-06
 ## [Non publié]
 
+### Ajouté
+
+- Espace web enseignant et administration (`web-ecole/`, issue #259) :
+  application React/TypeScript responsive au langage visuel « Le registre »,
+  mode démonstration hors serveur avec données fictives, client d’API REST
+  `/api/` isolé et écrans pour les classes, élèves, emploi du temps, devoirs,
+  actualités, messagerie, notes et examens, absences et discipline,
+  documents, bibliothèque, quiz, demandes et boutique.
+
 ## [0.12.0] — 2026-12-29
 
 Version stable après la préversion 0.12.0-beta.1, acceptée par

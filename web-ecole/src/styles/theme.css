@@ -1,0 +1,319 @@
+/*
+ * « Le registre » — jetons de l'espace web enseignant / administration.
+ * Reprend la palette de docs/product/DESIGN.md et de ui/theme/Color.kt :
+ * encre verte, papier crème, sauge, rouge stylo sémantique, accents par
+ * section. Les polices OFL Bricolage Grotesque et Public Sans sont
+ * embarquées ; des polices système prennent le relais si besoin.
+ */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('../assets/fonts/bricolage_grotesque.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Public Sans';
+  src: url('../assets/fonts/public_sans.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  --ink: #1f3324;
+  --paper: #f7f1e5;
+  --page: #ffffff;
+  --sage: #ebe6d7;
+  --red-pen: #b3382a;
+  --chalk: #5e6b5c;
+  --signet: #e27a0f;
+  --outline: #949b8c;
+  --outline-variant: #ddd5c2;
+  --error-bg: #f6ddd6;
+  --error-text: #8c2a1f;
+  --succes-bg: #ddebD3;
+  --succes-text: #1b4226;
+  --ambre-bg: #fae6cc;
+  --ambre-text: #6e3d08;
+  --bleu-bg: #d9e7f2;
+  --bleu-text: #16456b;
+  --violet-bg: #e9e1f6;
+  --violet-text: #4a2b7a;
+  --ocre-bg: #f4e8c6;
+  --ocre-text: #574100;
+  --corail-bg: #f9dee6;
+  --corail-text: #8c2149;
+  --sarcelle-bg: #d3eae7;
+  --sarcelle-text: #0b4b46;
+
+  --font-display: 'Bricolage Grotesque', 'Trebuchet MS', system-ui, sans-serif;
+  --font-texte: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --rayon-page: 24px;
+  --rayon-champ: 16px;
+  --rayon-annotation: 10px;
+
+  --ombre-carte: 0 1px 2px rgba(31, 51, 36, 0.05), 0 14px 34px -24px rgba(31, 51, 36, 0.4);
+  --ombre-flottante: 0 18px 50px -20px rgba(20, 27, 21, 0.45);
+  --largeur-barre: 264px;
+
+  --accent: #256b3b;
+  --accent-conteneur: #ddebD3;
+  --accent-sur: #1b4226;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #e9f0e6;
+  --paper: #141b15;
+  --page: #1d271e;
+  --sage: #262f24;
+  --red-pen: #f0917f;
+  --chalk: #9aab97;
+  --signet: #ffa94f;
+  --outline: #6f7b6d;
+  --outline-variant: #39443a;
+  --error-bg: #4a231c;
+  --error-text: #f6b3a6;
+  --succes-bg: #1f3a26;
+  --succes-text: #c8eacf;
+  --ambre-bg: #452b10;
+  --ambre-text: #ffd9a8;
+  --bleu-bg: #17324a;
+  --bleu-text: #cce4f6;
+  --violet-bg: #382856;
+  --violet-text: #e7dbf9;
+  --ocre-bg: #3d340d;
+  --ocre-text: #f5e5ab;
+  --corail-bg: #481d2c;
+  --corail-text: #fbd2dc;
+  --sarcelle-bg: #173c38;
+  --sarcelle-text: #a9e5dd;
+  --ombre-carte: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 36px -24px rgba(0, 0, 0, 0.8);
+  --accent: #8ed6a4;
+  --accent-conteneur: #1f3a26;
+  --accent-sur: #c8eacf;
+}
+
+:root,
+[data-accent='vert'] {
+  --accent: #256b3b;
+  --accent-conteneur: #ddebD3;
+  --accent-sur: #1b4226;
+}
+
+[data-accent='ambre'] {
+  --accent: #a85e10;
+  --accent-conteneur: #fae6cc;
+  --accent-sur: #6e3d08;
+}
+
+[data-accent='bleu'] {
+  --accent: #21618f;
+  --accent-conteneur: #d9e7f2;
+  --accent-sur: #16456b;
+}
+
+[data-accent='violet'] {
+  --accent: #6b3fa8;
+  --accent-conteneur: #e9e1f6;
+  --accent-sur: #4a2b7a;
+}
+
+[data-accent='ocre'] {
+  --accent: #7d5e00;
+  --accent-conteneur: #f4e8c6;
+  --accent-sur: #574100;
+}
+
+[data-accent='corail'] {
+  --accent: #c13b69;
+  --accent-conteneur: #f9dee6;
+  --accent-sur: #8c2149;
+}
+
+[data-accent='sarcelle'] {
+  --accent: #16665e;
+  --accent-conteneur: #d3eae7;
+  --accent-sur: #0b4b46;
+}
+
+[data-theme='dark'] [data-accent='vert'],
+[data-theme='dark'][data-accent='vert'] {
+  --accent: #8ed6a4;
+  --accent-conteneur: #1f3a26;
+  --accent-sur: #c8eacf;
+}
+
+[data-theme='dark'] [data-accent='ambre'],
+[data-theme='dark'][data-accent='ambre'] {
+  --accent: #ffb35c;
+  --accent-conteneur: #452b10;
+  --accent-sur: #ffd9a8;
+}
+
+[data-theme='dark'] [data-accent='bleu'],
+[data-theme='dark'][data-accent='bleu'] {
+  --accent: #96c6ec;
+  --accent-conteneur: #17324a;
+  --accent-sur: #cce4f6;
+}
+
+[data-theme='dark'] [data-accent='violet'],
+[data-theme='dark'][data-accent='violet'] {
+  --accent: #cda9f4;
+  --accent-conteneur: #382856;
+  --accent-sur: #e7dbf9;
+}
+
+[data-theme='dark'] [data-accent='ocre'],
+[data-theme='dark'][data-accent='ocre'] {
+  --accent: #e6c368;
+  --accent-conteneur: #3d340d;
+  --accent-sur: #f5e5ab;
+}
+
+[data-theme='dark'] [data-accent='corail'],
+[data-theme='dark'][data-accent='corail'] {
+  --accent: #f59fb4;
+  --accent-conteneur: #481d2c;
+  --accent-sur: #fbd2dc;
+}
+
+[data-theme='dark'] [data-accent='sarcelle'],
+[data-theme='dark'][data-accent='sarcelle'] {
+  --accent: #7fd8cf;
+  --accent-conteneur: #173c38;
+  --accent-sur: #a9e5dd;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-texte);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.2px;
+}
+
+h1 {
+  font-size: clamp(26px, 2.4vw, 32px);
+  letter-spacing: -0.5px;
+}
+
+h2 {
+  font-size: 21px;
+}
+
+h3 {
+  font-size: 17px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--accent-sur);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent-conteneur);
+  color: var(--accent-sur);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.chiffres {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
