@@ -173,6 +173,13 @@ class UpdatesRepository(
          *  Paramètres depuis la ligne « Version installée ». */
         const val PAGE_RELEASES = "https://github.com/$DÉPÔT/releases"
 
+        /** Limite de fréquence des contrôles automatiques (12 h). Le bouton
+         *  « Vérifier » des Paramètres reste toujours explicite et immédiat. */
+        internal const val INTERVALLE_VÉRIFICATION_MS = 12L * 60 * 60 * 1000
+
+        internal fun vérificationRécente(dernier: Long?, maintenant: Long = System.currentTimeMillis()): Boolean =
+            dernier != null && maintenant - dernier in 0 until INTERVALLE_VÉRIFICATION_MS
+
         private const val CANAL_ID = "mises-a-jour"
 
         private val http = OkHttpClient.Builder()
@@ -237,10 +244,9 @@ class UpdatesRepository(
     val état: StateFlow<MiseÀJourÉtat> = _état.asStateFlow()
 
     /** Démarrage de l'app : reprend la publication connue (persistée) et le
-     *  canal bêta, puis vérifie à chaque ouverture — l'API Releases est
-     *  publique et bon marché, plus de throttle. Échec silencieux — on
-     *  retentera à la prochaine ouverture. */
-    suspend fun vérifierAuBesoin() {
+     *  canal bêta, puis vérifie au plus une fois par 12 h. Échec silencieux —
+     *  on retentera à la prochaine ouverture. */
+    suspend fun vérifierAuBesoin() = withContext(Dispatchers.Default) {
         val bêta = session.majCanalBêta.first()
         // Le réglage regagne l'état partagé à chaque ouverture — après une
         // installation, la publication stockée n'est plus « plus récente »
@@ -256,13 +262,18 @@ class UpdatesRepository(
                 _état.update { it.copy(disponible = pub) }
             }
         }
-        vérifier(manuel = false)
+        vérifierInterne(manuel = false, respecterThrottle = true)
     }
 
     /** Contrôle explicite (Paramètres) — les erreurs y sont affichées. */
     suspend fun vérifier(manuel: Boolean = true) {
+        vérifierInterne(manuel, respecterThrottle = !manuel)
+    }
+
+    private suspend fun vérifierInterne(manuel: Boolean, respecterThrottle: Boolean) {
         if (_état.value.téléchargement is TéléchargementMaj.EnCours) return
         val bêta = session.majCanalBêta.first()
+        if (respecterThrottle && vérificationRécente(session.majDernièreVérification.first())) return
         _état.update { it.copy(contrôle = true, canalBêta = bêta, erreur = null) }
         try {
             val publications = withContext(Dispatchers.IO) { récupérerPublications() }
@@ -301,8 +312,9 @@ class UpdatesRepository(
     suspend fun définirCanalBêta(actif: Boolean) {
         session.définirMajCanalBêta(actif)
         _état.update { it.copy(canalBêta = actif) }
-        // Le canal peut faire apparaître ou disparaître la publication.
-        vérifier(manuel = false)
+        // Le canal peut faire apparaître ou disparaître la publication :
+        // changement explicite, le throttle de 12 h ne s'y applique pas.
+        vérifierInterne(manuel = false, respecterThrottle = false)
     }
 
     /** Télécharge l'APK depuis le lien direct GitHub et prépare le fichier. */

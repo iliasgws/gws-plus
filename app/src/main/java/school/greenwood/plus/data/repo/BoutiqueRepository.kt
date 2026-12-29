@@ -61,19 +61,20 @@ class BoutiqueRepository(
     }
 
     /** Catalogue d'une rubrique. Serveur : GET `shop?rubrique=…&search=…`. */
-    suspend fun catalogue(rubrique: String = "-1", recherche: String = ""): CatalogueBoutique {
-        val rep = client.get(
-            "shop",
-            mapOf(
-                "rubrique" to rubrique,
-                "search" to recherche,
-            ),
-        )
-        // Une recherche saisie n'est pas un état durable : seul le catalogue
-        // d'une rubrique est mis en cache (« Repas invité » = rubrique « 2 »).
-        if (recherche.isEmpty()) caches.écrireDisque("shop-$rubrique", rep)
-        return parserCatalogue(rep)
-    }
+    suspend fun catalogue(rubrique: String = "-1", recherche: String = ""): CatalogueBoutique =
+        horsThreadPrincipal {
+            val rep = client.get(
+                "shop",
+                mapOf(
+                    "rubrique" to rubrique,
+                    "search" to recherche,
+                ),
+            )
+            // Une recherche saisie n'est pas un état durable : seul le catalogue
+            // d'une rubrique est mis en cache (« Repas invité » = rubrique « 2 »).
+            if (recherche.isEmpty()) caches.écrireDisque("shop-$rubrique", rep)
+            parserCatalogue(rep)
+        }
 
     private fun parserCatalogue(rep: JsonObject) = CatalogueBoutique(
         produits = Normalizers.arr(rep, "products")
@@ -87,25 +88,30 @@ class BoutiqueRepository(
 
     /** Catalogue déjà vu, relu hors connexion. */
     suspend fun catalogueEnCache(rubrique: String = "-1"): CatalogueBoutique? =
-        (caches.lireDisque("shop-$rubrique") as? JsonObject)?.let(::parserCatalogue)
+        horsThreadPrincipal {
+            (caches.lireDisque("shop-$rubrique") as? JsonObject)?.let(::parserCatalogue)
+        }
 
     /** Détail d'un produit ; [commandeId] le passe en mode modification d'une
      *  commande existante (le serveur renvoie alors `commande{size,qte,comment}`). */
-    suspend fun détail(produitId: String, commandeId: String? = null): ProduitDétail {
-        val rep = client.get(
-            "shop",
-            buildMap {
-                put("product", produitId)
-                commandeId?.let { put("commande", it) }
-            },
-        )
-        caches.écrireDisque("produit-$produitId", rep)
-        return Normalizers.produitDétail(rep) ?: error("Produit illisible")
-    }
+    suspend fun détail(produitId: String, commandeId: String? = null): ProduitDétail =
+        horsThreadPrincipal {
+            val rep = client.get(
+                "shop",
+                buildMap {
+                    put("product", produitId)
+                    commandeId?.let { put("commande", it) }
+                },
+            )
+            caches.écrireDisque("produit-$produitId", rep)
+            Normalizers.produitDétail(rep) ?: error("Produit illisible")
+        }
 
     /** Détail produit déjà vu, relu hors connexion. */
     suspend fun détailEnCache(produitId: String): ProduitDétail? =
-        (caches.lireDisque("produit-$produitId") as? JsonObject)?.let(Normalizers::produitDétail)
+        horsThreadPrincipal {
+            (caches.lireDisque("produit-$produitId") as? JsonObject)?.let(Normalizers::produitDétail)
+        }
 
     /**
      * Passer commande — le POST crée la commande immédiatement (sonde du
@@ -123,7 +129,7 @@ class BoutiqueRepository(
         commentaire: String,
         prix: String?,
         commandeId: String? = null,
-    ): RésultatCommande {
+    ): RésultatCommande = horsThreadPrincipal {
         val s = session.state.first() ?: error("Session absente")
         val rep = client.post(
             endpoint = "shop",
@@ -142,7 +148,7 @@ class BoutiqueRepository(
         )
         // L'échec métier peut venir en enveloppe `error` (BotiErreur) ou en
         // alerte portant un drapeau `error` — le bundle teste les deux.
-        return RésultatCommande(
+        RésultatCommande(
             succès = Normalizers.bool(rep, "error") != true,
             titre = Normalizers.str(rep, "header_msg"),
             message = Normalizers.str(rep, "message"),
@@ -157,24 +163,25 @@ class BoutiqueRepository(
      * libellé de réservation du planning (« Réservé 1/1 ») ne compte que les
      * commandes validées.
      */
-    suspend fun commanderRepas(produitId: String, jourValeur: String?): RésultatCommande {
-        val détail = détail(produitId)
-        val variante = détail.variantes.firstOrNull()
-        return commander(
-            produitId = produitId,
-            varianteId = variante?.id,
-            taille = null,
-            quantité = 1,
-            commentaire = commentaireRepas(jourValeur),
-            prix = variante?.montant ?: détail.prixRaw,
-        )
-    }
+    suspend fun commanderRepas(produitId: String, jourValeur: String?): RésultatCommande =
+        horsThreadPrincipal {
+            val détail = détail(produitId)
+            val variante = détail.variantes.firstOrNull()
+            commander(
+                produitId = produitId,
+                varianteId = variante?.id,
+                taille = null,
+                quantité = 1,
+                commentaire = commentaireRepas(jourValeur),
+                prix = variante?.montant ?: détail.prixRaw,
+            )
+        }
 
     /** Historique des commandes, la plus récente d'abord (GET `new_history`). */
-    suspend fun historique(): List<CommandeBoutique> {
+    suspend fun historique(): List<CommandeBoutique> = horsThreadPrincipal {
         val rep = client.get("shop", mapOf("new_history" to "true"))
         caches.écrireDisque("shop-historique", rep)
-        return parserHistorique(rep)
+        parserHistorique(rep)
     }
 
     private fun parserHistorique(rep: JsonObject): List<CommandeBoutique> =
@@ -183,29 +190,32 @@ class BoutiqueRepository(
 
     /** Historique déjà vu, relu hors connexion. */
     suspend fun historiqueEnCache(): List<CommandeBoutique>? =
-        (caches.lireDisque("shop-historique") as? JsonObject)?.let(::parserHistorique)
+        horsThreadPrincipal {
+            (caches.lireDisque("shop-historique") as? JsonObject)?.let(::parserHistorique)
+        }
 
     /**
      * Suppression d'une commande — entière, ou d'un seul article avec
      * [articleId] (POST `delete_history`, mêmes drapeaux `can_delete` que le
      * bundle). Réponse vide observée en sonde : `[]` quand ça passe.
      */
-    suspend fun supprimer(commandeId: String, articleId: String? = null): Boolean {
-        val s = session.state.first() ?: error("Session absente")
-        val rep = client.post(
-            endpoint = "shop",
-            fields = buildMap {
-                put("commande", commandeId)
-                articleId?.let { put("detailsId", it) }
-                put("delete_history", "true")
-                put("eleve_id", s.eleveId)
-                put("user_id", s.userId)
-                put("parent_id", s.parentId)
-            },
-        )
-        return Normalizers.bool(rep, "error") != true
-            .also { succès -> if (succès) signalerChangement() }
-    }
+    suspend fun supprimer(commandeId: String, articleId: String? = null): Boolean =
+        horsThreadPrincipal {
+            val s = session.state.first() ?: error("Session absente")
+            val rep = client.post(
+                endpoint = "shop",
+                fields = buildMap {
+                    put("commande", commandeId)
+                    articleId?.let { put("detailsId", it) }
+                    put("delete_history", "true")
+                    put("eleve_id", s.eleveId)
+                    put("user_id", s.userId)
+                    put("parent_id", s.parentId)
+                },
+            )
+            Normalizers.bool(rep, "error") != true
+                .also { succès -> if (succès) signalerChangement() }
+        }
 }
 
 /**

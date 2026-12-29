@@ -37,6 +37,10 @@ class CachesSession(
     val posts = MemoireSession<List<Post>>()
     val cours = MemoireSession<SemaineCours>()
 
+    /** Décisions de classification IA (issue #232), estampillées session et
+     *  purgées avec les autres caches à la connexion/déconnexion. */
+    val classementsIA = CacheDécisionsIA()
+
     /** Alerte rouge (issue #188) : devoirs nouvellement ajoutés avec une date
      *  déjà passée. Partagée entre les vues parent et élève tant que
      *  l'utilisateur ne l'a pas fermée, puis effacée avec la session. */
@@ -92,6 +96,7 @@ class CachesSession(
         messages.vider()
         posts.vider()
         cours.vider()
+        classementsIA.vider()
         fermerAlerteDevoirsDatesPassees()
     }
 }

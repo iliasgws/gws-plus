@@ -154,8 +154,25 @@ val OngletsÉlève = listOf(
 fun ongletsPour(mode: ModeCompte): List<Onglet> =
     if (mode == ModeCompte.Élève) OngletsÉlève else Onglets
 
-/** Les routes racines des onglets, dans les deux modes (départ inclus). */
-private val RoutesOnglets = (Onglets + OngletsÉlève).map { it.route }.toSet()
+/** Les routes racines d'onglet de chaque mode. */
+private val RoutesOngletsParent: Set<String> = Onglets.map { it.route }.toSet()
+private val RoutesOngletsÉlève: Set<String> = OngletsÉlève.map { it.route }.toSet()
+
+/** Les routes racines valables dans le mode courant. */
+internal fun routesOngletsPour(mode: ModeCompte): Set<String> =
+    if (mode == ModeCompte.Élève) RoutesOngletsÉlève else RoutesOngletsParent
+
+/**
+ * Une route racine de l'autre mode referme la pile sur l'accueil au changement
+ * de mode. En mode parent, « actualites » est un écran de détail ouvert depuis
+ * Plus ou le Registre : elle n'est donc jamais interdite.
+ */
+internal fun estRouteOngletInterdite(route: String?, mode: ModeCompte): Boolean = when (mode) {
+    ModeCompte.Parent ->
+        route != null && route in RoutesOngletsÉlève && route !in RoutesOngletsParent && route != "actualites"
+    ModeCompte.Élève ->
+        route != null && route in RoutesOngletsParent && route !in RoutesOngletsÉlève
+}
 
 /** La route de départ de la coquille, utilisée comme repère de toutes les piles. */
 private const val RouteDépart = "registre"
@@ -256,11 +273,13 @@ private fun accentDe(route: String?, couleurs: school.greenwood.plus.ui.theme.Gw
  * depuis le Registre garde le Registre actif ; ouvert depuis Actualités,
  * Actualités — le retour dépile et l'onglet se recalcule tout seul.
  */
-private fun ongletActifDe(pile: List<NavBackStackEntry>): String? =
-    pile.lastOrNull { entrée ->
-        val route = entrée.destination?.route
-        route != null && route in RoutesOnglets
-    }?.destination?.route
+internal fun ongletActifDe(
+    routesPile: List<String?>,
+    mode: ModeCompte,
+): String? {
+    val racines = routesOngletsPour(mode)
+    return routesPile.filterNotNull().lastOrNull { it in racines }
+}
 
 /** La coquille : barre basse 6 onglets à accents + piles d'onglets. */
 @Composable
@@ -270,19 +289,18 @@ fun Shell(container: AppContainer) {
     val routeCourante = destinationCourante?.destination?.route
 
     // L'onglet actif suit la pile : une sous-page (post, quiz, conversation…)
-    // laisse son onglet parent actif dans la barre basse (issue #34).
+    // laisse son onglet parent actif dans la barre basse (issue #34). La règle
+    // suit le mode : en parent, « actualites » est un détail, pas un onglet.
     val stack by navController.currentBackStack.collectAsStateWithLifecycle(initialValue = emptyList())
-    val ongletActif = ongletActifDe(stack) ?: RouteDépart
-
-    // Mode parent (6 onglets) ou élève (7 onglets) — la barre et les routes
-    // racines autorisées suivent ce choix, réglable dans Paramètres.
     val modeCompte by container.session.modeCompte.collectAsStateWithLifecycle(initialValue = ModeCompte.Parent)
     val ongletsActifs = ongletsPour(modeCompte)
-    val routesActives = ongletsActifs.map { it.route }.toSet()
-    // Un onglet parent (Messages, Plus) encore ouvert au moment du passage en
-    // mode élève est refermé sur l'aperçu — jamais de route racine interdite.
+    val ongletActif = ongletActifDe(stack.map { it.destination?.route }, modeCompte) ?: RouteDépart
+
+    // Mode parent (6 onglets) ou élève (7 onglets) — la barre et les gardes
+    // suivent ce choix, réglable dans Paramètres. Un onglet de l'autre mode
+    // encore ouvert est refermé sur l'accueil — jamais de racine interdite.
     LaunchedEffect(modeCompte, routeCourante) {
-        if (routeCourante in RoutesOnglets && routeCourante !in routesActives) {
+        if (estRouteOngletInterdite(routeCourante, modeCompte)) {
             navController.allerÀLOnglet(RouteDépart)
         }
     }

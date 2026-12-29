@@ -35,7 +35,9 @@ class MainActivity : ComponentActivity() {
         // Retour au premier plan : la durée d'absence est comparée au réglage
         // (lisible seulement en suspension) — au-delà, les écrans chargés
         // rafraîchissent en silence. Au démarrage à froid, aucun arrêt n'est
-        // enregistré : la reprise ne déclenche rien, les init{} chargent.
+        // enregistré : ni coroutine ni lecture des préférences, les init{}
+        // chargent déjà. Un cycle arrêt → reprise reste inchangé.
+        if (!container.veille.aUnArrêtEnAttente()) return
         lifecycleScope.launch {
             container.veille.enregistrerReprise(container.session.actualisationRetour.first())
         }

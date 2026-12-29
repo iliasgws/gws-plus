@@ -28,7 +28,9 @@ Modified files retain their upstream names. Local adaptations:
   second navigation request. A drag requests navigation only on release and
   does not locally commit selection (the quiz confirmation can reject it).
   GWS+ adds an optional `height: Dp = 64.dp` parameter (default unchanged) for
-  the larger first-launch Parent / Élève selector.
+  the larger first-launch Parent / Élève selector. When `glassPolicy` has no
+  active effects (modest device or API below 31), the hidden refraction-row
+  capture and all `drawBackdrop` passes are replaced by plain capsule tints.
 - `LiquidToggle`: theme accent; latest callbacks and values; layout-aware keys;
   decorative mode for the existing accessible settings row; no duplicate thumb
   semantics. Cancellation restores external state without writing a setting.

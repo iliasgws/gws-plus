@@ -52,8 +52,9 @@ n'écrit jamais le cache ; une liste vide est un état valide. Les ViewModels
 préremplissent leur état depuis ces caches avant chaque appel : le contenu
 connu s'affiche immédiatement pendant que le réseau rafraîchit en
 arrière-plan (`rafraîchissement`), et un échec laisse le contenu en place
-sous une bannière non bloquante. Cache mémoire seulement : un démarrage à
-froid part des squelettes, rien ne touche au disque.
+sous une bannière non bloquante. La dernière réponse JSON de chaque section
+est aussi scellée sur disque (`CacheDisque`, `SnapshotRegistre`) pour
+l'ouverture hors ligne (issue #145).
 
 ### BotiClient (`data/api/`)
 
@@ -67,7 +68,31 @@ Une seule interface `BotiApi` (un GET à paramètres, un POST multipart) et
   donc le branchement se fait sur le JSON — `disconnect: true` → purge de la
   session + événement global, `error: true` → `BotiErreur` avec le message
   du serveur ;
-- supporte les parts répétées (`files[]`, audio) pour le composeur.
+- supporte les parts répétées (`files[]`, audio) pour le composeur ;
+- lit le corps de réponse sur `Dispatchers.IO` et analyse l'enveloppe sur
+  `Dispatchers.Default`, jamais sur le thread principal ;
+- regroupe les GET identiques en vol et sert une réponse réussie pendant
+  5 secondes ; un POST réussi ou un `disconnect` vide ce partage. Les
+  parcours de fraîcheur explicite (messages `fraîche`, détails, session)
+  contournent cette fenêtre. Les dépôts exécutent aussi leurs normalisations
+  hors thread principal (`HorsThreadPrincipal.kt`).
+
+### Coûts de chargement (issue #232)
+
+- `ChauffageTout` ne relance pas une passe en cours et attend 60 s après une
+  passe complète ; ses téléchargements de médias sont bornés à 3 en parallèle.
+- Le cache disque scellé compare l'empreinte du contenu et n'écrit pas un
+  contenu inchangé ; la clé Keystore est réutilisée localement. Le cache
+  privé des pièces jointes est plafonné à 200 Mio avec éviction des plus
+  anciens, à côté du cache audio de 48 Mio.
+- La Bibliothèque interroge les matières avec au plus 4 requêtes simultanées ;
+  le repli `admin_nouveautes` lit le flux en continu et ne retient que la
+  description demandée (cache borné à 8 entrées).
+- Les contrôles GitHub automatiques sont de nouveau limités à une fois par
+  12 h ; le bouton « Vérifier » et le changement de canal restent immédiats.
+- L'URL communautaire par défaut n'est active que si un jeton de compte
+  communautaire existe ou si une URL a été réglée : aucun appel de fond vers
+  l'adresse LAN par défaut sans configuration.
 
 ## Session (`data/session/SessionStore.kt`)
 
@@ -84,7 +109,25 @@ elle émet un signal (`retoursPérimés`) que chaque ViewModel de données
 écoute pour relancer son `charger` — le contenu connu reste affiché
 (`rafraîchissement`), aucun écran n'est remis à zéro. Le quiz en jeu, le
 composeur et la connexion ne s'abonnent pas ; l'Actualités passe par
-`rafraîchir()` pour garder sa profondeur de pagination.
+`rafraîchir()` pour garder sa profondeur de pagination. Au démarrage à froid,
+aucun arrêt n'est en attente : `MainActivity.onStart` ne lit pas les
+préférences et ne lance pas de coroutine de veille.
+
+## Orchestration du registre (`ui/AppViewModels.kt`)
+
+Le registre charge ses quatre sources en parallèle (issue #145) derrière une
+garde en vol (`GardeRafraîchissement`) : un geste, un signal ou un retour au
+premier plan pendant un chargement rejoint celui en cours. La session non
+encore validée dans le processus appelle `acces_check` avant toute requête
+Boti ; une session déjà validée charge d'abord les données, puis renouvelle
+la session (photos signées) après la fin des requêtes — jamais pendant. Les
+données connues (base locale, cache mémoire, instantané scellé) sont posées
+avant tout appel réseau. Le rafraîchissement des examens ne s'annule plus
+pour repartir et attend la validation ; le chauffage global n'est déclenché
+qu'à l'ouverture et au geste tirer-pour-rafraîchir, pas au retour au premier
+plan. Le contrôle GitHub des mises à jour est unique par portée d'activité ;
+le contrôle explicite des Paramètres reste direct. Détail et procédure de
+mesure : [`PERFORMANCE.md`](PERFORMANCE.md).
 
 ## Médias signés (`data/api/MediaUrls.kt`, `util/Fichiers.kt`)
 

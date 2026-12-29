@@ -1,7 +1,17 @@
 package school.greenwood.plus.ui.screens.registre
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,6 +60,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -604,76 +615,75 @@ private fun LigneExamenAccueil(examen: TravailÉtudiant) {
     }
 }
 
-/** Résumé de la pilule repliée : uniquement les décomptes vérifiés. */
-internal fun résuméAbsences(bilan: BilanAbsences): String {
-    if (bilan.total <= 0 && bilan.retards <= 0) return "Aucune absence ni retard"
-    val absences = if (bilan.total <= 1) "${bilan.total} absence" else "${bilan.total} absences"
-    val retards = if (bilan.retards <= 1) "${bilan.retards} retard" else "${bilan.retards} retards"
-    return listOfNotNull(
-        absences.takeIf { bilan.total > 0 },
-        retards.takeIf { bilan.retards > 0 },
-    ).joinToString(" · ")
-}
-
 /**
- * Les absences et les retards du compte parent (issue #194), repliés dans
- * une seule pilule sur l'accueil : le chevron ouvre à la demande les décomptes
- * vérifiés de `stats_absences` / `stats_retards`, puis les listes
- * `justifiees`, `non_justifiees` et les items d'`actions` où `retard` est
- * vrai. Seuls les champs vérifiés sont affichés.
+ * Les absences et les retards du compte parent (issue #194) : sur l'accueil,
+ * seule la carte de synthèse reste visible. Le chevron de l'en-tête déplie à
+ * la demande les listes `justifiees`, `non_justifiees` et les items
+ * d'`actions` où `retard` est vrai. Seuls les champs vérifiés sont affichés.
  */
 @Composable
 internal fun SectionAbsencesRetards(bilan: BilanAbsences) {
     var ouvert by rememberSaveable { mutableStateOf(false) }
+    val rotationChevron by animateFloatAsState(
+        targetValue = if (ouvert) 180f else 0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "chevron-absences-retards",
+    )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .clip(PiluleShape)
-                .background(RegistreTheme.colors.page)
-                .border(1.dp, RegistreTheme.colors.sage, PiluleShape)
+                .clip(ControlShape)
                 .semantics {
                     stateDescription = if (ouvert) "Développé" else "Replié"
                 }
-                .clickable { ouvert = !ouvert }
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .clickable { ouvert = !ouvert },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(
+            SectionLabel(
+                text = "Absences et retards",
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+            )
+            Box(
+                modifier = Modifier
+                    .width(72.dp)
+                    .height(36.dp)
+                    .clip(ControlShape)
+                    .background(RegistreTheme.colors.page)
+                    .border(1.dp, RegistreTheme.colors.sage, ControlShape),
+                contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = "Absences et retards",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = RegistreTheme.colors.ink,
-                )
-                Text(
-                    text = résuméAbsences(bilan),
-                    style = MaterialTheme.typography.bodySmall.tabulaire(),
-                    color = RegistreTheme.colors.chalk,
+                Icon(
+                    imageVector = Icons.Rounded.ExpandMore,
+                    contentDescription = if (ouvert) "Replier le détail" else "Déplier le détail",
+                    tint = RegistreTheme.colors.chalk,
+                    modifier = Modifier
+                        .size(22.dp)
+                        .rotate(rotationChevron),
                 )
             }
-            Icon(
-                imageVector = Icons.Rounded.ExpandMore,
-                contentDescription = null,
-                tint = RegistreTheme.colors.chalk,
-                modifier = Modifier
-                    .size(22.dp)
-                    .rotate(if (ouvert) 180f else 0f),
-            )
         }
-        if (ouvert) {
-            GwsCard(
-                modifier = Modifier.fillMaxWidth(),
-                relief = 1.dp,
+        GwsCard(
+            modifier = Modifier.fillMaxWidth(),
+            relief = 1.dp,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                Text(
+                    text = "Total enregistré",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = RegistreTheme.colors.chalk,
+                )
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     BlocBilan(
@@ -694,14 +704,45 @@ internal fun SectionAbsencesRetards(bilan: BilanAbsences) {
                     )
                 }
             }
-            if (bilan.justifiees.isNotEmpty()) {
-                GroupeAbsences(titre = "Absences justifiées", absences = bilan.justifiees)
-            }
-            if (bilan.nonJustifiees.isNotEmpty()) {
-                GroupeAbsences(titre = "Absences non justifiées", absences = bilan.nonJustifiees)
-            }
-            if (bilan.listeRetards.isNotEmpty()) {
-                GroupeAbsences(titre = "Retards", absences = bilan.listeRetards)
+        }
+        AnimatedVisibility(
+            visible = ouvert,
+            enter = expandVertically(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow,
+                ),
+                expandFrom = Alignment.Top,
+            ) + fadeIn(tween(220)) + scaleIn(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessMediumLow,
+                ),
+                initialScale = 0.92f,
+                transformOrigin = TransformOrigin(0.5f, 0f),
+            ),
+            exit = shrinkVertically(
+                animationSpec = tween(200),
+                shrinkTowards = Alignment.Top,
+            ) + fadeOut(tween(140)) + scaleOut(
+                animationSpec = tween(180),
+                targetScale = 0.92f,
+                transformOrigin = TransformOrigin(0.5f, 0f),
+            ),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (bilan.justifiees.isNotEmpty()) {
+                    GroupeAbsences(titre = "Absences justifiées", absences = bilan.justifiees)
+                }
+                if (bilan.nonJustifiees.isNotEmpty()) {
+                    GroupeAbsences(titre = "Absences non justifiées", absences = bilan.nonJustifiees)
+                }
+                if (bilan.listeRetards.isNotEmpty()) {
+                    GroupeAbsences(titre = "Retards", absences = bilan.listeRetards)
+                }
             }
         }
     }

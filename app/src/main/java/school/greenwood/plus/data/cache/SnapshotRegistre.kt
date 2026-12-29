@@ -413,6 +413,18 @@ internal class SnapshotsRegistre(
 
     constructor(context: Context) : this(File(context.noBackupFilesDir, FICHIER))
 
+    /** Empreinte du dernier contenu écrit/relu, sans l'époque (diagnostic) :
+     *  un écran identique n'est pas rechiffré ni réécrit à chaque passage. */
+    private var dernièreEmpreinte: ByteArray? = null
+
+    private fun empreinte(snapshot: SnapshotRegistre): ByteArray =
+        empreinteTexte(
+            jsonSnapshot.encodeToString(
+                SnapshotRegistre.serializer(),
+                snapshot.copy(époque = 0L),
+            ),
+        )
+
     /** Dernier instantané de CETTE session ; null partout ailleurs. */
     suspend fun lire(clé: String): SnapshotRegistre? = withContext(Dispatchers.IO) {
         val brut = runCatching {
@@ -424,11 +436,18 @@ internal class SnapshotsRegistre(
         runCatching { jsonSnapshot.decodeFromString(SnapshotRegistre.serializer(), ouvert) }
             .getOrNull()
             ?.takeIf { it.version == VERSION_SNAPSHOT && it.clé == clé }
+            ?.also { dernièreEmpreinte = empreinte(it) }
     }
 
     /** Écriture atomique (fichier temporaire puis remplacement). */
     suspend fun écrire(snapshot: SnapshotRegistre) = withContext(Dispatchers.IO) {
         runCatching {
+            val marque = empreinte(snapshot)
+            if (fichier.isFile && fichier.length() > 0 &&
+                dernièreEmpreinte?.contentEquals(marque) == true
+            ) {
+                return@withContext
+            }
             val scellé = secrets.seal(
                 jsonSnapshot.encodeToString(SnapshotRegistre.serializer(), snapshot),
             )
@@ -439,11 +458,13 @@ internal class SnapshotsRegistre(
                 fichier.delete()
                 temporaire.renameTo(fichier)
             }
+            dernièreEmpreinte = marque
         }
         Unit
     }
 
     suspend fun vider() = withContext(Dispatchers.IO) {
+        dernièreEmpreinte = null
         runCatching {
             fichier.delete()
             File(fichier.parentFile, fichier.name + ".tmp").delete()

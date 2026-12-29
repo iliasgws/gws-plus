@@ -46,6 +46,7 @@ import school.greenwood.plus.data.session.ModeCompte
 import school.greenwood.plus.ui.components.GlassAlertDialog
 import school.greenwood.plus.ui.components.GlassButton
 import school.greenwood.plus.ui.components.GlassTextButton
+import school.greenwood.plus.ui.components.CapaciteVerre
 import school.greenwood.plus.ui.components.LocalGlassScene
 import school.greenwood.plus.ui.components.LocalScreenBackdrop
 import school.greenwood.plus.ui.components.glassPolicy
@@ -149,7 +150,7 @@ fun ChoixModeScreen(onChoisir: (ModeCompte) -> Unit) {
             height = 148.dp,
             selectionVisible = choix != null,
             containerColor = RegistreTheme.colors.page.copy(
-                alpha = glassPolicy(Build.VERSION.SDK_INT).chromeOpacity,
+                alpha = glassPolicy(Build.VERSION.SDK_INT, CapaciteVerre.effetsActifs).chromeOpacity,
             ),
             accentColor = RegistreTheme.accent.teinte,
         ) {

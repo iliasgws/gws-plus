@@ -17,23 +17,23 @@ class DisciplineRepository(
     private val client: BotiClient,
     private val caches: CachesSession,
 ) {
-    suspend fun liste(): List<Discipline> {
+    suspend fun liste(): List<Discipline> = horsThreadPrincipal {
         val rep = client.getTableau("discipline", mapOf("page" to "1"))
         val résultat = Normalizers.disciplines(rep)
         caches.clé()?.let { clé -> caches.disciplines.écrire(clé, résultat) }
         caches.écrireDisque("discipline", rep)
-        return résultat
+        résultat
     }
 
     /** Dernière liste connue, estampillée session — null si rien en cache ou
      *  si la session a changé depuis l'écriture. */
-    suspend fun listeEnCache(): List<Discipline>? {
-        val clé = caches.clé() ?: return null
-        caches.disciplines.lire(clé)?.let { return it }
+    suspend fun listeEnCache(): List<Discipline>? = horsThreadPrincipal {
+        val clé = caches.clé() ?: return@horsThreadPrincipal null
+        caches.disciplines.lire(clé)?.let { return@horsThreadPrincipal it }
         // Redémarrage hors connexion : le tableau scellé repeuple la mémoire.
-        val brut = caches.lireDisque("discipline") as? JsonArray ?: return null
+        val brut = caches.lireDisque("discipline") as? JsonArray ?: return@horsThreadPrincipal null
         val liste = Normalizers.disciplines(brut)
         caches.disciplines.écrire(clé, liste)
-        return liste
+        liste
     }
 }

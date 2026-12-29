@@ -266,13 +266,19 @@ data class FicheBibliotheque(
     val par: String? = null,
     val couleur: String? = null,
     val image: String? = null,
+    /** Texte de consigne éventuel porté par la carte de liste (`description`
+     *  ou `intro`) — le détail `ressource_details` porte le texte complet. */
+    val description: String? = null,
 )
 
 /** Le détail d'une fiche (GET `ressource_details?ressource=<id>` — forme
  *  vérifiée en sonde le 22/09/2026) : c'est ici que les pièces jointes
- *  portent leur URL média signée, prête pour Fichiers.télécharger. */
+ *  portent leur URL média signée, prête pour Fichiers.télécharger, et que
+ *  vit la consigne (`description`). Une fiche porte souvent plusieurs
+ *  fichiers et un texte d'affectation — tout est conservé. */
 data class FicheBibliothequeDetail(
     val id: String,
+    val titre: String? = null,
     val matiere: String? = null,
     val description: String? = null,
     val fichiers: List<Attachment> = emptyList(),

@@ -57,12 +57,12 @@ class CommunauteRepository(
     suspend fun disponible(): Boolean = api.santé()
 
     /** `GET /mentions` — mémorise la version servie ; à comparer à l'acceptée. */
-    suspend fun mentions(): Mentions {
+    suspend fun mentions(): Mentions = horsThreadPrincipal {
         val réponse = api.lecture("mentions")
         val mentions = CommunNormalizers.mentions(réponse.corps)
             ?: throw CommunErreur(500, "Notice illisible")
         compte.noterVersionServie(mentions.version)
-        return mentions
+        mentions
     }
 
     /** Vrai si la notice doit s'afficher avant la prochaine écriture :
@@ -97,10 +97,10 @@ class CommunauteRepository(
      * besoin), et UN seul recomplément sur 401. [action] reçoit le jeton à
      * mettre dans l'en-tête `Authorization`.
      */
-    suspend fun <T> écrire(action: suspend (jeton: String) -> T): T {
+    suspend fun <T> écrire(action: suspend (jeton: String) -> T): T = horsThreadPrincipal {
         val jeton = compte.jeton() ?: créerCompte()
         if (noticeÀAfficher()) throw NoticeRequise(compte.mentionsDemandée() ?: "")
-        return try {
+        try {
             action(jeton)
         } catch (err: JetonRévoqué) {
             // 401 : révoqué ou inconnu → nouveau compte, puis notice de nouveau.
@@ -129,7 +129,7 @@ class CommunauteRepository(
         matière: String? = null,
         offset: Int = 0,
         limite: Int = CommunParams.LIMITE_DÉFAUT,
-    ): PageCommunautaire<DevoirSuggéré> {
+    ): PageCommunautaire<DevoirSuggéré> = horsThreadPrincipal {
         val réponse = api.lecture(
             "devoirs",
             CommunParams.listes(tri = tri.param, matière = matière, offset = offset, limite = limite),
@@ -137,7 +137,7 @@ class CommunauteRepository(
         if (offset == 0 && matière == null) {
             caches?.écrireDisque("commu-devoirs-$tri", enveloppe(réponse))
         }
-        return pageDevoirs(réponse.corps, réponse.total)
+        pageDevoirs(réponse.corps, réponse.total)
     }
 
     private suspend fun pageDevoirs(corps: kotlinx.serialization.json.JsonElement, total: Int?) =
@@ -149,33 +149,36 @@ class CommunauteRepository(
 
     /** Première page déjà vue, relu hors connexion. */
     suspend fun devoirsEnCache(tri: TriDevoirs = TriDevoirs.Votes): PageCommunautaire<DevoirSuggéré>? =
-        deEnvelope("commu-devoirs-$tri")?.let { (corps, total) -> pageDevoirs(corps, total) }
+        horsThreadPrincipal {
+            deEnvelope("commu-devoirs-$tri")?.let { (corps, total) -> pageDevoirs(corps, total) }
+        }
 
     /** Événements publics du serveur communautaire (GET `/evenements`). */
-    suspend fun événements(limite: Int = 100): List<ÉvénementCommunautaire> {
+    suspend fun événements(limite: Int = 100): List<ÉvénementCommunautaire> = horsThreadPrincipal {
         val réponse = api.lecture(
             "evenements",
             mapOf("limite" to limite.coerceIn(1, CommunParams.LIMITE_MAXIMALE).toString()),
         )
-        return CommunNormalizers.liste(réponse.corps, CommunNormalizers::événement)
+        CommunNormalizers.liste(réponse.corps, CommunNormalizers::événement)
     }
 
-    suspend fun événementsEnCache(): List<ÉvénementCommunautaire>? =
+    suspend fun événementsEnCache(): List<ÉvénementCommunautaire>? = horsThreadPrincipal {
         deEnvelope("commu-evenements")?.let { (corps, _) ->
             CommunNormalizers.liste(corps, CommunNormalizers::événement)
         }
+    }
 
     suspend fun problèmes(
         filtre: FiltreHoraire = FiltreHoraire.Tous,
         offset: Int = 0,
         limite: Int = CommunParams.LIMITE_DÉFAUT,
-    ): PageCommunautaire<ProblèmeHoraire> {
+    ): PageCommunautaire<ProblèmeHoraire> = horsThreadPrincipal {
         val réponse = api.lecture(
             "edt/problemes",
             CommunParams.listes(état = filtre.param, offset = offset, limite = limite),
         )
         if (offset == 0) caches?.écrireDisque("commu-problemes-$filtre", enveloppe(réponse))
-        return PageCommunautaire(
+        PageCommunautaire(
             éléments = CommunNormalizers.liste(réponse.corps, CommunNormalizers::problèmeHoraire),
             total = réponse.total,
         )
@@ -183,24 +186,26 @@ class CommunauteRepository(
 
     /** Première page déjà vue, relu hors connexion. */
     suspend fun problèmesEnCache(filtre: FiltreHoraire = FiltreHoraire.Tous): PageCommunautaire<ProblèmeHoraire>? =
-        deEnvelope("commu-problemes-$filtre")?.let { (corps, total) ->
-            PageCommunautaire(
-                éléments = CommunNormalizers.liste(corps, CommunNormalizers::problèmeHoraire),
-                total = total,
-            )
+        horsThreadPrincipal {
+            deEnvelope("commu-problemes-$filtre")?.let { (corps, total) ->
+                PageCommunautaire(
+                    éléments = CommunNormalizers.liste(corps, CommunNormalizers::problèmeHoraire),
+                    total = total,
+                )
+            }
         }
 
     suspend fun corrections(
         problèmeId: Long? = null,
         offset: Int = 0,
         limite: Int = CommunParams.LIMITE_DÉFAUT,
-    ): PageCommunautaire<CorrectionHoraire> {
+    ): PageCommunautaire<CorrectionHoraire> = horsThreadPrincipal {
         val réponse = api.lecture(
             "edt/corrections",
             CommunParams.listes(problèmeId = problèmeId, offset = offset, limite = limite),
         )
         if (offset == 0 && problèmeId == null) caches?.écrireDisque("commu-corrections", enveloppe(réponse))
-        return PageCommunautaire(
+        PageCommunautaire(
             éléments = CommunNormalizers.liste(réponse.corps, CommunNormalizers::correctionHoraire),
             total = réponse.total,
         )
@@ -208,25 +213,28 @@ class CommunauteRepository(
 
     /** Première page déjà vue, relu hors connexion. */
     suspend fun correctionsEnCache(): PageCommunautaire<CorrectionHoraire>? =
-        deEnvelope("commu-corrections")?.let { (corps, total) ->
-            PageCommunautaire(
-                éléments = CommunNormalizers.liste(corps, CommunNormalizers::correctionHoraire),
-                total = total,
-            )
+        horsThreadPrincipal {
+            deEnvelope("commu-corrections")?.let { (corps, total) ->
+                PageCommunautaire(
+                    éléments = CommunNormalizers.liste(corps, CommunNormalizers::correctionHoraire),
+                    total = total,
+                )
+            }
         }
 
     /** Signalements d'abus — liste publique SANS pagination (APP.md §3). */
-    suspend fun signalements(): List<SignalementAbus> {
+    suspend fun signalements(): List<SignalementAbus> = horsThreadPrincipal {
         val réponse = api.lecture("signalements")
         caches?.écrireDisque("commu-abus", enveloppe(réponse))
-        return CommunNormalizers.liste(réponse.corps, CommunNormalizers::signalementAbus)
+        CommunNormalizers.liste(réponse.corps, CommunNormalizers::signalementAbus)
     }
 
     /** Liste déjà vue, relu hors connexion. */
-    suspend fun signalementsEnCache(): List<SignalementAbus>? =
+    suspend fun signalementsEnCache(): List<SignalementAbus>? = horsThreadPrincipal {
         deEnvelope("commu-abus")?.let { (corps, _) ->
             CommunNormalizers.liste(corps, CommunNormalizers::signalementAbus)
         }
+    }
 
     // — Hors-ligne ---------------------------------------------------------
 

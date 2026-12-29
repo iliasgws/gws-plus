@@ -1,12 +1,23 @@
 package school.greenwood.plus.data.local
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.JsonObject
 import school.greenwood.plus.data.ai.AiClassifier
 import school.greenwood.plus.data.ai.CatégorieÉvénement
+import school.greenwood.plus.data.ai.DemandeDevoir
+import school.greenwood.plus.data.ai.DemandeÉvénement
 import school.greenwood.plus.data.ai.DécisionDevoir
+import school.greenwood.plus.data.ai.DécisionÉvénement
+import school.greenwood.plus.data.ai.OrigineClassification
+import school.greenwood.plus.data.ai.TypeDevoir
+import school.greenwood.plus.data.cache.CachesSession
+import school.greenwood.plus.data.cache.DevoirÀClasser
+import school.greenwood.plus.data.cache.ÉvénementÀClasser
 import school.greenwood.plus.data.api.BotiClient
 import school.greenwood.plus.data.repo.CommunauteRepository
 import school.greenwood.plus.data.repo.DevoirsRepository
@@ -19,10 +30,16 @@ import school.greenwood.plus.logic.fusionnerTravaux
 import school.greenwood.plus.logic.parserExamens
 import school.greenwood.plus.logic.parserNotes
 import school.greenwood.plus.model.ActualitéÉtudiante
+import school.greenwood.plus.model.Devoir
+import school.greenwood.plus.model.DevoirSuggéré
+import school.greenwood.plus.model.ExamenScolaire
 import school.greenwood.plus.model.NoteÉtudiante
+import school.greenwood.plus.model.NoteScolaire
+import school.greenwood.plus.model.Post
 import school.greenwood.plus.model.SourceDonnée
 import school.greenwood.plus.model.TravailÉtudiant
 import school.greenwood.plus.model.TypeTravail
+import school.greenwood.plus.model.ÉvénementCommunautaire
 import school.greenwood.plus.model.ÉvénementÉtudiant
 import java.time.LocalDate
 
@@ -41,33 +58,129 @@ class StudentRepository(
     private val nouveautes: NouveautesRepository,
     private val communaute: CommunauteRepository,
     private val classifieur: AiClassifier,
+    private val caches: CachesSession,
 ) {
+
+    private data class SourcesÉlève(
+        val devoirsOfficiels: List<Devoir>,
+        val suggestions: List<DevoirSuggéré>,
+        val posts: List<Post>,
+        val événementsComm: List<ÉvénementCommunautaire>,
+        val notesBrutes: List<NoteScolaire>,
+        val examensBruts: List<ExamenScolaire>,
+    )
 
     private suspend fun eleveIdCourant(): String =
         session.state.firstOrNull()?.eleveId?.takeIf { it.isNotBlank() } ?: "eleve"
 
+    /** Clé de session école complète (compte + enfant + sélection courante). */
+    private suspend fun cléSessionCache(): String? {
+        val état = session.state.firstOrNull() ?: return null
+        if (état.userId.isBlank()) return null
+        val index = session.eleveIndex.first()
+        return "${état.userId}/${état.eleveId}/$index"
+    }
+
+    /** Tolère une source en panne sans jamais avaler une annulation. */
+    private suspend fun <T> tolérer(bloc: suspend () -> T): T? =
+        try {
+            bloc()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+
     /** Tire école + communauté, classe, fusionne et remplace la base de l'élève. */
     suspend fun rafraichir(): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching {
+        try {
             val eleveId = eleveIdCourant()
 
-            val devoirsOfficiels = runCatching { devoirs.liste() }.getOrDefault(emptyList())
-            val suggestions = runCatching { communaute.devoirs(limite = 200).éléments }.getOrDefault(emptyList())
-            val posts = runCatching { nouveautes.liste(départ = 0, limite = 30) }.getOrDefault(emptyList())
-            val événementsComm = runCatching { communaute.événements(limite = 100) }.getOrDefault(emptyList())
-            // Côté parent, les notes sont servies par `examens_dynamic` (blocs
-            // `list_examens` avec objet `note`) ; `note_matieres` est l'endpoint
-            // enseignant et ne renvoie rien avec une session parent.
-            val notesBrutes = runCatching { boti.get("examens_dynamic") }.getOrNull()?.let { parserNotes(it.toString()) } ?: emptyList()
-            val examensBruts = runCatching { boti.get("examens_v2") }.getOrNull()?.let { parserExamens(it.toString()) } ?: emptyList()
-
-            val décisionsOfficielles = mutableMapOf<String, DécisionDevoir>()
-            devoirsOfficiels.forEach { d ->
-                décisionsOfficielles[d.id] = classifieur.classifierDevoir(d.title, d.description, d.matiere)
+            val sources = coroutineScope {
+                val devoirsOfficiels = async { tolérer { devoirs.liste() }.orEmpty() }
+                val suggestions = async { tolérer { communaute.devoirs(limite = 200).éléments }.orEmpty() }
+                val posts = async { tolérer { nouveautes.liste(départ = 0, limite = 30) }.orEmpty() }
+                val événementsComm = async { tolérer { communaute.événements(limite = 100) }.orEmpty() }
+                // Côté parent, les notes sont servies par `examens_dynamic` (blocs
+                // `list_examens` avec objet `note`) ; `note_matieres` est l'endpoint
+                // enseignant et ne renvoie rien avec une session parent.
+                val notesBrutes = async {
+                    tolérer { boti.get("examens_dynamic") }?.let { parserNotes(it.toString()) }.orEmpty()
+                }
+                val examensBruts = async {
+                    tolérer { boti.get("examens_v2") }?.let { parserExamens(it.toString()) }.orEmpty()
+                }
+                SourcesÉlève(
+                    devoirsOfficiels = devoirsOfficiels.await(),
+                    suggestions = suggestions.await(),
+                    posts = posts.await(),
+                    événementsComm = événementsComm.await(),
+                    notesBrutes = notesBrutes.await(),
+                    examensBruts = examensBruts.await(),
+                )
             }
-            val décisionsSuggestions = mutableMapOf<Long, DécisionDevoir>()
-            suggestions.forEach { s ->
-                décisionsSuggestions[s.id] = classifieur.classifierDevoir(s.contenu.take(120), s.contenu, s.matière)
+            val (devoirsOfficiels, suggestions, posts, événementsComm, notesBrutes, examensBruts) = sources
+
+            // Cache de décisions IA (issue #232) : estampillé session, relu
+            // depuis la mémoire puis le disque chiffré, jamais partagé entre
+            // comptes ou enfants.
+            val cléCache = cléSessionCache()
+            val cacheIA = caches.classementsIA
+            val déjàEnMémoire = cacheIA.préparer(cléCache)
+            if (cléCache != null && !déjàEnMémoire) {
+                cacheIA.importer(cléCache, tolérer { caches.lireDisque(NOM_CACHE_CLASSEMENTS) })
+            }
+            val versionCacheAvant = cacheIA.version
+
+            // Classification IA : 100 % côté serveur communautaire
+            // (`POST /ia/classer`, lots bornés et parallèles). Seuls les
+            // contenus absents du cache local par empreinte sont envoyés ;
+            // sans serveur, aucune décision inventée localement : type neutre
+            // « Devoir » et origine « Indisponible ».
+            suspend fun classerDevoirsServeur(lot: List<DevoirÀClasser>): List<DécisionDevoir> {
+                if (lot.isEmpty()) return emptyList()
+                val demandes = lot.mapIndexed { i, d ->
+                    DemandeDevoir("c:$i", d.titre, d.description, d.matière)
+                }
+                val résultat = tolérer { classifieur.classifier(demandes, emptyList()) }
+                return lot.indices.map { i ->
+                    résultat?.devoirs?.get("c:$i")
+                        ?: DécisionDevoir(TypeDevoir.Devoir, 0.0, OrigineClassification.Indisponible)
+                }
+            }
+            suspend fun classerÉvénementsServeur(lot: List<ÉvénementÀClasser>): List<DécisionÉvénement> {
+                if (lot.isEmpty()) return emptyList()
+                val demandes = lot.mapIndexed { i, e ->
+                    DemandeÉvénement("c:$i", e.titre, e.description, e.dateBrute)
+                }
+                val résultat = tolérer { classifieur.classifier(emptyList(), demandes) }
+                return lot.indices.map { i ->
+                    résultat?.événements?.get("c:$i")
+                        ?: DécisionÉvénement(CatégorieÉvénement.Autre, 0.0, null, OrigineClassification.Indisponible)
+                }
+            }
+
+            val décisionsOfficielles = cacheIA.classerDevoirsEnLot(
+                cléCache,
+                devoirsOfficiels.map { DevoirÀClasser(it.title, it.description, it.matiere) },
+            ) { lot -> classerDevoirsServeur(lot) }
+                .let { décisions ->
+                    devoirsOfficiels.mapIndexed { index, d -> d.id to décisions[index] }.toMap()
+                }
+            val décisionsSuggestions = cacheIA.classerDevoirsEnLot(
+                cléCache,
+                suggestions.map { DevoirÀClasser(it.contenu.take(120), it.contenu, it.matière) },
+            ) { lot -> classerDevoirsServeur(lot) }
+                .let { décisions ->
+                    suggestions.mapIndexed { index, s -> s.id to décisions[index] }.toMap()
+                }
+            val décisionsPosts = cacheIA.classerÉvénementsEnLot(
+                cléCache,
+                posts.map { ÉvénementÀClasser(it.title, it.intro ?: it.description, null) },
+            ) { lot -> classerÉvénementsServeur(lot) }
+
+            if (cléCache != null && cacheIA.version != versionCacheAvant) {
+                cacheIA.exporter(cléCache)?.let { caches.écrireDisque(NOM_CACHE_CLASSEMENTS, it) }
             }
 
             val travauxÉcole = fusionnerTravaux(
@@ -78,11 +191,11 @@ class StudentRepository(
                 typeSuggestion = { s -> décisionsSuggestions[s.id]?.let(::typeTravail) ?: TypeTravail.Devoir },
                 confianceOfficiel = { d ->
                     val dé = décisionsOfficielles[d.id]
-                    (dé?.confiance ?: 0.0) to (dé?.origine?.name ?: "Heuristique")
+                    (dé?.confiance ?: 0.0) to (dé?.origine?.name ?: "Indisponible")
                 },
                 confianceSuggestion = { s ->
                     val dé = décisionsSuggestions[s.id]
-                    (dé?.confiance ?: 0.0) to (dé?.origine?.name ?: "Heuristique")
+                    (dé?.confiance ?: 0.0) to (dé?.origine?.name ?: "Indisponible")
                 },
             )
 
@@ -102,10 +215,13 @@ class StudentRepository(
                 )
             }
 
-            // Annonces d'examens : actualités classées « Examens » par l'IA
-            // (Jev/LLM/heuristique) et événements communautaires de même catégorie.
-            val postsClassés = posts.map { post ->
-                post to classifieur.classifierÉvénement(post.title, post.intro ?: post.description, null)
+            // Annonces d'examens : actualités classées « Examens » par le
+            // serveur (Jev/heuristique) et événements communautaires de même
+            // catégorie. Une actualité sans décision serveur n'est pas classée.
+            val postsClassés = posts.mapIndexedNotNull { index, post ->
+                décisionsPosts[index]
+                    .takeIf { it.origine != OrigineClassification.Indisponible }
+                    ?.let { dé -> post to dé }
             }
             val examensAnnoncésÉcole = postsClassés.mapNotNull { (post, dé) ->
                 examenDepuisAnnonceÉcole(
@@ -185,6 +301,11 @@ class StudentRepository(
             db.remplacerNotes(eleveId, notes)
             db.remplacerÉvénements(eleveId, événementsCommunauté + événementsÉcole)
             db.remplacerActualités(eleveId, actualités)
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 
@@ -230,4 +351,8 @@ class StudentRepository(
 
     private fun résuméTexte(brut: String): String =
         brut.replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ").trim().take(220)
+
+    private companion object {
+        const val NOM_CACHE_CLASSEMENTS = "classements-ia"
+    }
 }

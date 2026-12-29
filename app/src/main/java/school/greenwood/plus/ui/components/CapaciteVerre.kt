@@ -11,37 +11,52 @@ import android.content.Context
  * chromatique, effet de profondeur). Sur un téléphone à mémoire vive limitée,
  * ces passes saturent le processeur graphique et l'interface saccade.
  *
- * Règle : Android classe lui-même les appareils « low RAM »
- * (`ActivityManager.isLowRamDevice`), et tout appareil à 4 Gio de mémoire ou
- * moins est traité comme modeste. Sur ces appareils, la politique de verre
- * (`glassPolicy`) coupe le flou et la lentille : les surfaces restent teintées
- * et lisibles, sans passe graphique coûteuse. Sur un appareil puissant, le
- * rendu complet est conservé.
+ * Trois niveaux, décidés une seule fois au démarrage :
+ * - Plat : Android « low RAM » ou 4 Gio et moins. Aucun flou, aucune lentille,
+ *   aucun échantillonnage du fond ; les surfaces restent teintées et lisibles.
+ * - Intermédiaire : plus de 4 Gio mais 6 Gio ou moins. Les contrôles clés
+ *   (barre d'onglets, boutons, icônes) gardent le verre, mais les surfaces de
+ *   contenu (cartes, panneaux) deviennent des teintes opaques sans couche GPU.
+ * - Complet : plus de 6 Gio. Le rendu verre complet est conservé.
  *
  * La décision est prise une seule fois au démarrage et ne dépend pas de la
  * composition : elle ne peut donc pas changer pendant qu'un écran s'affiche.
  */
+internal enum class NiveauVerre { Plat, Intermediaire, Complet }
+
+internal fun niveauVerre(lowRam: Boolean, memoireTotaleOctets: Long): NiveauVerre = when {
+    lowRam || memoireTotaleOctets <= CapaciteVerre.SeuilMémoireFaibleOctets -> NiveauVerre.Plat
+    memoireTotaleOctets <= CapaciteVerre.SeuilMémoireConfortableOctets -> NiveauVerre.Intermediaire
+    else -> NiveauVerre.Complet
+}
+
 internal object CapaciteVerre {
     /** Seuil de mémoire vive : 4 Gio (en octets). */
     internal const val SeuilMémoireFaibleOctets = 4L * 1024L * 1024L * 1024L
 
+    /** Seuil des appareils intermédiaires : 6 Gio (en octets). */
+    internal const val SeuilMémoireConfortableOctets = 6L * 1024L * 1024L * 1024L
+
     @Volatile
-    private var faible = false
+    private var niveau = NiveauVerre.Complet
 
     /** Vrai quand le rendu complet (flou + lentille) est raisonnable. */
     val effetsActifs: Boolean
-        get() = !faible
+        get() = niveau != NiveauVerre.Plat
+
+    /** Vrai quand les surfaces de contenu peuvent aussi échantillonner le fond. */
+    val surfacesVerreActives: Boolean
+        get() = niveau == NiveauVerre.Complet
 
     /** À appeler une fois au démarrage, avant toute composition. */
     fun initialiser(context: Context) {
-        faible = estAppareilModeste(context.applicationContext)
-    }
-
-    private fun estAppareilModeste(context: Context): Boolean {
-        val gestionnaire = context.getSystemService(ActivityManager::class.java) ?: return false
-        if (gestionnaire.isLowRamDevice) return true
+        val gestionnaire = context.getSystemService(ActivityManager::class.java)
+        if (gestionnaire == null) {
+            niveau = NiveauVerre.Complet
+            return
+        }
         val mémoire = ActivityManager.MemoryInfo()
         gestionnaire.getMemoryInfo(mémoire)
-        return mémoire.totalMem in 1..SeuilMémoireFaibleOctets
+        niveau = niveauVerre(gestionnaire.isLowRamDevice, mémoire.totalMem)
     }
 }

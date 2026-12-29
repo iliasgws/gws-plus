@@ -98,6 +98,26 @@ class VeilleSessionTest {
     }
 
     @Test
+    fun `aucun arrêt en attente au démarrage à froid`() {
+        val veille = VeilleSession()
+        assertFalse(veille.aUnArrêtEnAttente())
+        veille.enregistrerArrêt(0L)
+        assertTrue(veille.aUnArrêtEnAttente())
+    }
+
+    @Test
+    fun `une reprise, même sous le seuil, consomme l'arrêt en attente`() {
+        val veille = VeilleSession()
+        veille.enregistrerArrêt(0L)
+        assertFalse(veille.enregistrerReprise(minutes = 5, horodatage = 1_000L))
+        assertFalse("l'arrêt n'est pas réutilisé par la reprise suivante", veille.aUnArrêtEnAttente())
+
+        veille.enregistrerArrêt(2_000L)
+        assertFalse(veille.enregistrerReprise(minutes = 0, horodatage = 10_000_000L))
+        assertFalse(veille.aUnArrêtEnAttente())
+    }
+
+    @Test
     fun `le signal parvient aux écrans à l'écoute`() = runBlocking {
         val veille = VeilleSession()
         veille.enregistrerArrêt(0L)

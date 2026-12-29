@@ -38,6 +38,7 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -167,17 +168,19 @@ fun VisualiseurImages(
             val pagerState = rememberPagerState(
                 initialPage = indexInitial.coerceIn(0, images.lastIndex),
             ) { images.size }
+            val pagerScrollAutorisé by remember(pagerState) {
+                derivedStateOf {
+                    !gesteMultiple.value && (zooms[pagerState.currentPage] ?: 1f) <= 1f
+                }
+            }
 
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize().backdropSiActif(imageBackdrop).background(Color.Black),
-                userScrollEnabled = !gesteMultiple.value &&
-                    (zooms[pagerState.currentPage] ?: 1f) <= 1f,
+                userScrollEnabled = pagerScrollAutorisé,
             ) { page ->
                 var chargement by remember { mutableStateOf(true) }
                 var erreur by remember { mutableStateOf(false) }
-                val zoom = zooms.getOrPut(page) { 1f }
-                val décalage = décalages.getOrPut(page) { Offset.Zero }
 
                 Box(
                     Modifier
@@ -246,6 +249,10 @@ fun VisualiseurImages(
                         Modifier
                             .fillMaxSize()
                             .graphicsLayer {
+                                // Lecture différée dans la couche graphique :
+                                // chaque mouvement du doigt ne recompose rien.
+                                val zoom = zooms[page] ?: 1f
+                                val décalage = décalages[page] ?: Offset.Zero
                                 // Zoom autour du centre par défaut ; le décalage
                                 // n'est pas amplifié par l'échelle, on l'applique
                                 // donc tel quel.

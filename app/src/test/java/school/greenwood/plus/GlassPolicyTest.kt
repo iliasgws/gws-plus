@@ -8,6 +8,8 @@ import school.greenwood.plus.ui.components.CapaciteVerre
 import school.greenwood.plus.ui.components.glassPolicy
 import school.greenwood.plus.ui.components.GlassBlurDp
 import school.greenwood.plus.ui.components.GlassRefractionDp
+import school.greenwood.plus.ui.components.NiveauVerre
+import school.greenwood.plus.ui.components.niveauVerre
 
 class GlassPolicyTest {
     @Test fun olderDevicesKeepLegibleOpaqueSurfaces() {
@@ -58,5 +60,17 @@ class GlassPolicyTest {
 
     @Test fun modestDeviceThresholdStaysAtFourGibibytes() {
         assertEquals(4294967296L, CapaciteVerre.SeuilMémoireFaibleOctets)
+    }
+
+    @Test fun midRangePhonesDisableContentSurfaceGlassButKeepChrome() {
+        val faible = CapaciteVerre.SeuilMémoireFaibleOctets
+        val confortable = CapaciteVerre.SeuilMémoireConfortableOctets
+        assertEquals(6L * 1024L * 1024L * 1024L, confortable)
+
+        assertEquals(NiveauVerre.Plat, niveauVerre(lowRam = true, memoireTotaleOctets = confortable + 1))
+        assertEquals(NiveauVerre.Plat, niveauVerre(lowRam = false, memoireTotaleOctets = faible))
+        assertEquals(NiveauVerre.Intermediaire, niveauVerre(lowRam = false, memoireTotaleOctets = faible + 1))
+        assertEquals(NiveauVerre.Intermediaire, niveauVerre(lowRam = false, memoireTotaleOctets = confortable))
+        assertEquals(NiveauVerre.Complet, niveauVerre(lowRam = false, memoireTotaleOctets = confortable + 1))
     }
 }

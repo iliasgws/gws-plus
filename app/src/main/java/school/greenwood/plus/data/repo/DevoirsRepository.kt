@@ -37,7 +37,7 @@ class DevoirsRepository(
     private val session: SessionStore,
 ) {
 
-    suspend fun liste(): List<Devoir> {
+    suspend fun liste(): List<Devoir> = horsThreadPrincipal {
         val rep = client.get("devoirs", mapOf("start" to "0", "limit" to "60"))
         val avecLocal = avecFaitLocal(parserListe(rep), session.devoirsFaitLocal.first())
         // Dernière liste connue (issue #21) — une liste vide est un état valide.
@@ -55,7 +55,7 @@ class DevoirsRepository(
             caches.devoirs.écrire(clé, avecLocal)
         }
         caches.écrireDisque("devoirs", rep)
-        return avecLocal
+        avecLocal
     }
 
     /** Réponse brute `GET devoirs` → liste fusionnée des trois seaux. */
@@ -84,17 +84,17 @@ class DevoirsRepository(
 
     /** Dernière liste connue, estampillée session — null si rien en cache ou
      *  si la session a changé depuis l'écriture. */
-    suspend fun listeEnCache(): List<Devoir>? {
-        val clé = caches.clé() ?: return null
+    suspend fun listeEnCache(): List<Devoir>? = horsThreadPrincipal {
+        val clé = caches.clé() ?: return@horsThreadPrincipal null
         val mémoire = caches.devoirs.lire(clé)
         // Redémarrage hors connexion : la réponse scellée repeuple la mémoire.
         val liste = mémoire ?: (caches.lireDisque("devoirs") as? JsonObject)
             ?.let { brut ->
                 parserListe(brut).also { caches.devoirs.écrire(clé, it) }
-            } ?: return null
+            } ?: return@horsThreadPrincipal null
         // On réapplique le marquage local (issue #82) : les caches écrits avant
         // cette fonctionnalité ne le portent pas encore.
-        return avecFaitLocal(liste, session.devoirsFaitLocal.first())
+        avecFaitLocal(liste, session.devoirsFaitLocal.first())
     }
 
     /** Filtre client sur l'échéance — le paramètre `date` du serveur est ignoré. */
@@ -103,21 +103,21 @@ class DevoirsRepository(
 
     /** Payload détail (issue #68) — GET `devoirs&devoir=<id>` : pièces jointes,
      *  état de soumission et droits, absents des items de la liste. */
-    suspend fun détail(id: String): DevoirDétail? {
-        val rep = client.get("devoirs", mapOf("devoir" to id))
-        if (Normalizers.str(rep, "id") == null) return null
+    suspend fun détail(id: String): DevoirDétail? = horsThreadPrincipal {
+        val rep = client.get("devoirs", mapOf("devoir" to id), frais = true)
+        if (Normalizers.str(rep, "id") == null) return@horsThreadPrincipal null
         caches.écrireDisque("devoir-$id", rep)
-        val infos = Normalizers.devoirDétail(rep) ?: return null
+        val infos = Normalizers.devoirDétail(rep) ?: return@horsThreadPrincipal null
         val ids = session.devoirsFaitLocal.first()
-        return if (id in ids) infos.copy(devoir = infos.devoir.copy(faitLocal = true)) else infos
+        if (id in ids) infos.copy(devoir = infos.devoir.copy(faitLocal = true)) else infos
     }
 
     /** Détail déjà vu, relu hors connexion (pièces jointes signées comprises). */
-    suspend fun détailEnCache(id: String): DevoirDétail? {
-        val brut = caches.lireDisque("devoir-$id") as? JsonObject ?: return null
-        val infos = Normalizers.devoirDétail(brut) ?: return null
+    suspend fun détailEnCache(id: String): DevoirDétail? = horsThreadPrincipal {
+        val brut = caches.lireDisque("devoir-$id") as? JsonObject ?: return@horsThreadPrincipal null
+        val infos = Normalizers.devoirDétail(brut) ?: return@horsThreadPrincipal null
         val ids = session.devoirsFaitLocal.first()
-        return if (id in ids) infos.copy(devoir = infos.devoir.copy(faitLocal = true)) else infos
+        if (id in ids) infos.copy(devoir = infos.devoir.copy(faitLocal = true)) else infos
     }
 
     /**
@@ -126,11 +126,11 @@ class DevoirsRepository(
      * l'administration ne le voient pas. Réversible d'un clic, contrairement
      * au fait officiel (POST définitif). Retourne le nouvel état.
      */
-    suspend fun basculerFaitLocal(id: String): Boolean {
+    suspend fun basculerFaitLocal(id: String): Boolean = horsThreadPrincipal {
         val fait = id !in session.devoirsFaitLocal.first()
         session.marquerDevoirFaitLocal(id, fait)
         rafraîchirCache(id) { it.copy(faitLocal = fait) }
-        return fait
+        fait
     }
 
     /**
@@ -140,39 +140,41 @@ class DevoirsRepository(
      * dans le JSON (`base64File`), comme l'upload du bundle. Définitif :
      * l'UI demande confirmation avant d'appeler.
      */
-    suspend fun soumettre(devoirId: String, copies: List<File> = emptyList()): SoumissionDétail {
-        val s = session.state.first() ?: error("Session absente")
-        val fichiers = copies.map { pièce ->
-            buildMap {
-                put("name", JsonPrimitive(pièce.name))
-                put("extention", JsonPrimitive(pièce.extension))
-                put("base64File", JsonPrimitive(Fichiers.enDataURL(pièce)))
-            }
-        }.map(::JsonObject)
-        val rep = client.post(
-            endpoint = "devoirs_date_v2",
-            fields = mapOf(
-                "eleve_id" to s.eleveId,
-                "user_id" to s.userId,
-                "parent_id" to s.parentId,
-                "devoir" to JsonObject(
-                    mapOf(
-                        "id" to JsonPrimitive(devoirId),
-                        "files" to JsonArray(fichiers),
-                    ),
-                ).toString(),
-            ),
-        )
-        return Normalizers.soumission(rep)
-    }
+    suspend fun soumettre(devoirId: String, copies: List<File> = emptyList()): SoumissionDétail =
+        horsThreadPrincipal {
+            val s = session.state.first() ?: error("Session absente")
+            val fichiers = copies.map { pièce ->
+                buildMap {
+                    put("name", JsonPrimitive(pièce.name))
+                    put("extention", JsonPrimitive(pièce.extension))
+                    put("base64File", JsonPrimitive(Fichiers.enDataURL(pièce)))
+                }
+            }.map(::JsonObject)
+            val rep = client.post(
+                endpoint = "devoirs_date_v2",
+                fields = mapOf(
+                    "eleve_id" to s.eleveId,
+                    "user_id" to s.userId,
+                    "parent_id" to s.parentId,
+                    "devoir" to JsonObject(
+                        mapOf(
+                            "id" to JsonPrimitive(devoirId),
+                            "files" to JsonArray(fichiers),
+                        ),
+                    ).toString(),
+                ),
+            )
+            Normalizers.soumission(rep)
+        }
 
     /** Répercute un changement d'état (fait / copies envoyées) dans la
      *  dernière liste connue, pour que le retour à l'onglet soit à jour. */
-    suspend fun rafraîchirCache(id: String, transformer: (Devoir) -> Devoir) {
-        val clé = caches.clé() ?: return
-        val liste = caches.devoirs.lire(clé) ?: return
-        caches.devoirs.écrire(clé, liste.map { if (it.id == id) transformer(it) else it })
-    }
+    suspend fun rafraîchirCache(id: String, transformer: (Devoir) -> Devoir) =
+        horsThreadPrincipal {
+            val clé = caches.clé() ?: return@horsThreadPrincipal
+            val liste = caches.devoirs.lire(clé) ?: return@horsThreadPrincipal
+            caches.devoirs.écrire(clé, liste.map { if (it.id == id) transformer(it) else it })
+        }
 
     private fun publicationParId(rep: JsonObject): Map<String, java.time.LocalDateTime> {
         val data = rep["data"] as? JsonArray ?: return emptyMap()

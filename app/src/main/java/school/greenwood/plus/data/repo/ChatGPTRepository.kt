@@ -52,7 +52,7 @@ class ChatGPTRepository(
 ) {
 
     /** Détail d'un devoir ouvert → prompt + ses vraies pièces jointes. */
-    suspend fun préparerDevoir(devoir: Devoir): PartageChatGPT {
+    suspend fun préparerDevoir(devoir: Devoir): PartageChatGPT = horsThreadPrincipal {
         val (listeDevoirs, complétudeDevoirs) = chargerDevoirs()
         val (listeActualités, complétudeActualités) = chargerActualités()
         val (fichiers, nonJointes) = téléchargerMédias(devoir.attachments)
@@ -72,7 +72,7 @@ class ChatGPTRepository(
             fichiersPartagés = fichiers.map { it.name },
             piècesNonJointes = nonJointes,
         )
-        return PartageChatGPT(
+        PartageChatGPT(
             texte = texteChatGPT(
                 item = item,
                 // L'élément sélectionné est déjà en entier plus haut : jamais
@@ -88,7 +88,7 @@ class ChatGPTRepository(
     }
 
     /** Actualité ouverte → prompt (corps complet) + ses pièces jointes. */
-    suspend fun préparerActualité(post: PostDetail): PartageChatGPT {
+    suspend fun préparerActualité(post: PostDetail): PartageChatGPT = horsThreadPrincipal {
         val (listeDevoirs, complétudeDevoirs) = chargerDevoirs()
         val (listeActualités, complétudeActualités) = chargerActualités()
         // Images de l'actualité SÉLECTIONNÉE : pièces jointes explicites +
@@ -116,7 +116,7 @@ class ChatGPTRepository(
             fichiersPartagés = fichiers.map { it.name },
             piècesNonJointes = nonJointes,
         )
-        return PartageChatGPT(
+        PartageChatGPT(
             texte = texteChatGPT(
                 item = item,
                 devoirs = listeDevoirs.map(::ligneDevoir),
