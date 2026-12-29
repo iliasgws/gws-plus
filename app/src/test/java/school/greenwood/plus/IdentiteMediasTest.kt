@@ -82,6 +82,28 @@ class IdentiteMediasTest {
     }
 
     @Test
+    fun `même ressource signée sur le serveur scolaire configuré - même clé`() {
+        val serveur1 = "https://school.example/view/jetonA.1788283943/original/devoir.pdf"
+        val serveur2 = "https://school.example/view/jetonB.1788284001/original/devoir.pdf"
+        assertEquals(
+            "https://school.example/view/original/devoir.pdf",
+            IdentiteMedias.clé(serveur1),
+        )
+        assertEquals(IdentiteMedias.clé(serveur1), IdentiteMedias.clé(serveur2))
+    }
+
+    @Test
+    fun `préfixe de chemin avant view conservé dans la clé stable`() {
+        val serveur1 = "https://school.example/p/ecole/view/jetonA.1788283943/original/devoir.pdf"
+        val serveur2 = "https://school.example/p/ecole/view/jetonB.1788284001/original/devoir.pdf"
+        assertEquals(
+            "https://school.example/p/ecole/view/original/devoir.pdf",
+            IdentiteMedias.clé(serveur1),
+        )
+        assertEquals(IdentiteMedias.clé(serveur1), IdentiteMedias.clé(serveur2))
+    }
+
+    @Test
     fun `fichierÀEmpreinte garde l'extension et le nom lisible`() {
         val nom = IdentiteMedias.fichierÀEmpreinte("Cours de maths.pdf", IdentiteMedias.clé(signée1))
         assertTrue(nom.startsWith("Cours de maths-"))

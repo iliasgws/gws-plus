@@ -48,6 +48,9 @@ cd gws-plus
 
 L'APK sort dans `app/build/outputs/apk/debug/`. Guide complet
 (JDK, SDK, `local.properties`) → [docs/development/SETUP.md](docs/development/SETUP.md).
+Par défaut, l'application utilise l'API Boti Education ; pour un serveur
+scolaire auto-hébergé, utilisez la propriété `gwsSchoolServerUrl` ou le
+réglage Paramètres → « Serveur de l'école » (voir `SETUP.md`).
 
 ### Démonstration « élève » (hors ligne)
 

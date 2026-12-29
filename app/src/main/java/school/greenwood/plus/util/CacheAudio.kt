@@ -17,8 +17,9 @@ import java.util.UUID
  * Cache local des messages vocaux (issue #108).
  *
  * Le lecteur jouait l'URL signée du serveur en flux direct : le média est
- * servi sous `media.boti.education` avec une signature collée en tête de
- * chemin qui expire au bout de 15–20 minutes, donc reprendre un fil plus
+ * servi par le serveur de médias (media.boti.education par défaut ou le
+ * serveur scolaire configuré) avec une signature collée en tête de chemin qui
+ * expire au bout de 15–20 minutes, donc reprendre un fil plus
  * tard — ou faire défiler la bulle hors puis dedans — retombait sur une URL
  * morte et la préparation du lecteur échouait en silence. On télécharge
  * donc la voix dans `cache/audio/`, sous un nom dérivé de l'identité stable

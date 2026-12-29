@@ -24,6 +24,35 @@ variante configurée, fournissez uniquement son origine HTTPS :
 Sans cette propriété, la section est masquée. N'intégrez pas une URL locale,
 de préproduction ou non validée dans un APK destiné aux familles.
 
+## Serveur scolaire auto-hébergé
+
+L'application se connecte par défaut à l'API Boti
+(`https://boti.education/p/greenwood/botiapi/`). Pour une compilation vers un
+serveur scolaire auto-hébergé compatible `/botiapi/`, fournissez l'adresse
+complète de l'API (le slash final est ajouté si besoin) :
+
+```bash
+./gradlew :app:assembleDebug -PgwsSchoolServerUrl=https://ecole.example/botiapi/
+```
+
+En développement ou sur le réseau local uniquement, le HTTP en clair exige
+deux conditions : l'opt-in explicite et un hôte privé, de boucle locale ou
+local (par exemple `192.168.x.x`, `10.x.x.x`, `localhost`). La politique
+réseau de `src/main` continue de refuser le clair ailleurs, donc un APK de
+release destiné aux familles doit utiliser HTTPS.
+
+```bash
+./gradlew :app:assembleDebug \
+  -PgwsSchoolServerUrl=http://192.168.1.50:8080/botiapi/ \
+  -PgwsAllowInsecureSchoolServer=true
+```
+
+L'adresse peut aussi être changée à l'exécution dans Paramètres → « Serveur
+de l'école ». Ce changement valide l'URL, efface la session de l'école, les
+caches de données, les médias en cache et l'instantané du registre, puis
+renvoie sur la connexion ; les réglages de l'app et le compte communautaire
+restent conservés. Le détail est dans [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
 ## Commandes
 
 ```bash
@@ -43,9 +72,9 @@ ignorée. Le serveur sert la communauté (`/devoirs`, `/evenements`) et la
 classification IA côté serveur (`/ia/classer`).
 
 La politique réseau de `src/main` autorise le clair uniquement pour cette
-adresse LAN ; tout le reste (API Boti, GitHub, serveur MCP) reste en HTTPS.
-La variante debug autorise aussi un serveur HTTP local pour le développement
-(issue #94).
+adresse LAN et les hôtes de boucle locale ; tout le reste (API scolaire
+configurée, GitHub, serveur MCP) reste en HTTPS par défaut. La variante debug
+autorise aussi un serveur HTTP local pour le développement (issue #94).
 
 ## Avant toute PR
 

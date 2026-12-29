@@ -119,6 +119,39 @@ The current debug key's exposure is not treated as an authorization
 boundary: updates are trusted via the GitHub Releases source, and the
 certificate only establishes install-chain continuity.
 
+## GWS+ note — configurable self-hosted school server (issue #259)
+
+The Android app no longer hard-codes the Boti API host in `BotiApi.kt` or
+`MediasPartagés.kt`. The default remains `https://boti.education/p/greenwood/botiapi/`
+(build property `gwsSchoolServerUrl`), so existing builds keep using HTTPS to
+Boti. A runtime setting in Paramètres can point the app at a self-hosted
+`/botiapi/` server; switching server clears the school session, memory and
+disk data caches, binary media caches (images, attachments, audio, public
+download registry), the registre snapshot, and the shared request cache before
+persisting the new address. The preference contains only the server URL, never
+credentials, and does not affect the independent community account.
+
+Plain HTTP is refused unless explicitly opted in at build time
+(`gwsAllowInsecureSchoolServer=true`, or debug builds) and only for a
+private-LAN, loopback, or local host. The release network security config
+still blocks cleartext outside its listed hosts, so production builds must use
+HTTPS. Signed media URLs are accepted on the configured server host
+(`/view/<token>.<timestamp>/…`, with or without a path prefix before `/view/`);
+`IdentiteMedias` still removes the disposable token from cache keys, and
+relative media URLs resolve against the configured base. No token is logged.
+
+The hosted MCP server validates `BOTI_BASE_URL` the same way: HTTPS by default,
+plain HTTP only with `BOTI_ALLOW_INSECURE_HTTP=true` and a private-LAN,
+loopback, or local host; credentials, query, and fragment are rejected. Flat
+`/botiapi/` route handling is preserved. Media downloads accept signed `/view/`
+URLs from the configured school origin in addition to the default
+`media.boti.education` host. The public-IP DNS check still applies everywhere
+except that the exact configured school host may resolve to private-LAN,
+ULA, or loopback addresses; every other host, including the default media
+host, still requires public addresses and remains pinned to TLS. This scopes
+the allowance to the configured school server only and does not weaken SSRF
+protection broadly.
+
 ## GWS+ note — hosted MCP service (issue #159)
 
 The `mcp-server/` implementation is not yet approved for family use. OAuth
