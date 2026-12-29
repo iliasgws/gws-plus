@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gws}
+      POSTGRES_USER: ${POSTGRES_USER:-gws}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gws-local-dev}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gws} -d ${POSTGRES_DB:-gws}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  serveur:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      SCHOOL_SLUG: ${SCHOOL_SLUG:-greenwood}
+      SCHOOL_NAME: ${SCHOOL_NAME:-Greenwood School}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+      DATABASE_URL: postgres://${POSTGRES_USER:-gws}:${POSTGRES_PASSWORD:-gws-local-dev}@db:5432/${POSTGRES_DB:-gws}
+      FILES_DIR: /data/files
+      # Valeur de développement uniquement : définir MEDIA_SIGNING_SECRET en production.
+      MEDIA_SIGNING_SECRET: ${MEDIA_SIGNING_SECRET:-dev-only-change-me}
+      MEDIA_URL_TTL_SECONDS: ${MEDIA_URL_TTL_SECONDS:-1080}
+      APP_SESSION_TTL_DAYS: ${APP_SESSION_TTL_DAYS:-30}
+      STAFF_SESSION_TTL_HOURS: ${STAFF_SESSION_TTL_HOURS:-12}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      RUN_MIGRATIONS: "true"
+      SEED_DEMO: ${SEED_DEMO:-true}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo1234!}
+    volumes:
+      - files_data:/data/files
+    ports:
+      - "${PORT:-3000}:3000"
+
+volumes:
+  pgdata:
+  files_data:

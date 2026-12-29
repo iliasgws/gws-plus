@@ -4,6 +4,32 @@ Living checklist for the first application milestone. Agent-facing doc (English)
 Probe findings are distilled into `docs/api/BOTI-API.md` and `docs/api/ENDPOINT-MAP.md`;
 raw probe responses stay out of the repository (personal data).
 
+## Serveur scolaire auto-hébergé — socle (issue #259, chantier 1)
+
+- [x] Service `serveur/` Node.js 22+ / TypeScript + PostgreSQL : schéma SQL et
+      migrations (`001_core` … `004_documents_shop`), volume privé `/data/files`,
+      `Dockerfile`, `docker-compose.yml`, `.env.example` sans secret, point de
+      santé `/health`.
+- [x] Façade Boti `/p/<slug>/botiapi/` (enveloppe HTTP 200, `paltform`,
+      multipart, listes `data`/`empty`/`translation`) pour login, logout,
+      acces_check, eleves, actualités, devoirs (liste, détail, remise),
+      cours_v2, absences, discipline, notes/examens, messages, contact,
+      demandes, bibliothèque, ressources, quiz, boutique et commandes.
+- [x] Médias locaux signés expirant en 15–20 minutes, chemin stable compatible
+      avec `MediaUrls.kt` et `IdentiteMedias.kt`, téléchargement authentifié
+      `/api/medias/:id/content`.
+- [x] API REST `/api/` (sessions révocables par cookie ou bearer, rôles
+      enseignant / vie scolaire / administration) pour classes, élèves,
+      enseignants, matières, emploi du temps, devoirs, actualités, messages,
+      notes, examens, absences, discipline, documents, bibliothèque, quiz,
+      demandes, boutique ; contrat exact dans `docs/api/SELF-HOSTED-API.md`.
+- [x] Jeu de démonstration fictif (aucune donnée personnelle réelle), mots de
+      passe bcrypt, documentation d'exploitation et de sauvegarde dans
+      `docs/development/SCHOOL-SERVER.md`, tests d'intégration PostgreSQL.
+- [ ] Espace web enseignant/administration (chantier 2) et connexion de
+      l'application Android au serveur auto-hébergé (chantier 3), suivis dans
+      leurs branches respectives.
+
 ## Documents — fiche, consigne et plusieurs pièces jointes (issue #239)
 
 Une fiche de la Bibliothèque contient souvent plusieurs documents et un

@@ -7,6 +7,10 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ## [0.9.13-beta.1] — 2026-10-06
 ## [Non publié]
 
+### Ajouté
+
+- Serveur scolaire auto-hébergé (`serveur/`, issue #259, chantier 1) : service Node.js/TypeScript et PostgreSQL avec migrations SQL, jeu de démonstration fictif, façade `/p/<slug>/botiapi/` compatible avec l'application Android, API REST `/api/` avec sessions révocables et rôles, stockage privé des fichiers, médias locaux signés (15–20 minutes), Docker Compose, tests d'intégration et documentation (`docs/development/SCHOOL-SERVER.md`, `docs/api/SELF-HOSTED-API.md`).
+
 ## [0.12.0] — 2026-12-29
 
 Version stable après la préversion 0.12.0-beta.1, acceptée par
