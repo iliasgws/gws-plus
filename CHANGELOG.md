@@ -7,6 +7,15 @@ version correspond à une [release GitHub](https://github.com/iliasgws/gws-plus/
 ## [0.9.13-beta.1] — 2026-10-06
 ## [Non publié]
 
+## [0.12.0-beta.1] — 2026-12-29
+
+### Préversion (bêta)
+
+- Regroupe les changements depuis la version 0.11.0 : absences repliées,
+  classification IA côté serveur, serveur communautaire verrouillé, détail
+  des fiches Documents, en-têtes et pieds en verre au-dessus du contenu et
+  accélération des données et du rendu.
+
 ### Modifié
 
 - Accueil (mode parent) : la section « Absences et retards » garde une
